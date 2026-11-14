@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/CameraManager.cpp OBJ: core\XBox\OfficialRelease\CameraManager.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 inline void* operator new(unsigned int, void* _Where) { return _Where; }

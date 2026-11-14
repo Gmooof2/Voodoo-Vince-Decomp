@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp OBJ: Xbox\Official_Release\Sprite.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 
@@ -293,8 +292,6 @@ void Sprite::SetTexture(const SwampString& filename)
 // FUNCTION: USA 0x000BD746
 // PROTOTYPE: PREVIEW 0x004A849D identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 97.87 (T4.c3 H.01 hand form; 98.6 was with the attribute D116 now refuses)
 void Sprite::Render() const
 {
     if (!_w || !_h)
@@ -307,10 +304,14 @@ void Sprite::Render() const
         x1 = w * -0.5f;
         y1 = h * -0.5f;
     }
+    // !FAKE: inliner; stand-in local; retail stores the scaled alpha to a stack float for the cvttss2si load
     float v1 = _alpha * 255.0f;
+    // !FAKE: c2 register allocation; stand-in local; retail converts into eax once and copies it to ecx before the or
+    // Stands in for: v[i].color = (_mm_cvtt_ss2si(_mm_load_ss(&v1)) << 24) | _color; (in the loop)
+    int v2 = _mm_cvtt_ss2si(_mm_load_ss(&v1));
     SpriteVertex v[4];
     for (int i = 0; i < 4; i++) {
-        v[i].color = (_mm_cvtt_ss2si(_mm_load_ss(&v1)) << 24) | _color;
+        v[i].color = (v2 << 24) | _color;
         v[i].loc.z = 0.5f;
         v[i].loc.w = 1.0f;
         v[i].tex.Set(_uv[i].u, _uv[i].v);
@@ -351,4 +352,3 @@ void Sprite::Render() const
     D3DDevice_SetRenderState_Simple(0x40304, 0);
     r.EnableDepthBuffering(wasDepth);
 }
-#endif

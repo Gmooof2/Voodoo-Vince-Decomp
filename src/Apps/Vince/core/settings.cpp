@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/settings.cpp OBJ: core\XBox\OfficialRelease\Settings.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 inline void* operator new(unsigned int, void* p) { return p; }

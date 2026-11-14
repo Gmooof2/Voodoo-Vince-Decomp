@@ -8,6 +8,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     basic_string(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     ~basic_string() { _Tidy(true); }
@@ -17,6 +18,7 @@ public:
     basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& assign(const E* _Ptr);
+    int compare(const E* _Ptr) const;
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -31,6 +33,11 @@ private:
     unsigned int _Myres;               // 0x18
 };
 template <class E, class T, class A> basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
+template <class E, class T, class A>
+inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return _Left.compare(_Right) == 0;
+}
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 

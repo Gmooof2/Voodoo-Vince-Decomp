@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp OBJ: Xbox\OfficialRelease\VoodooShopVince.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

@@ -2,3 +2,8 @@
 # (<path from repo root, src/ = tests/gate/src><TAB><verbatim line><TAB><reason>); no hedge entries.
 # 5.5 T13 baseline entries (format as config/provenance_accepted.txt): the fixture's one short `!FAKE` label
 fake-fields	src/Apps/Vince/scripts/french_quarter/FlourSack.cpp	// !FAKE: test scaffold, not game code: retail emits the implicit ??1FlourSackMain@@UAE@XZ because FlourSack.obj defines	5.5 T13 baseline (V5.5-C4)
+# 6.2 T7: params baseline (4 entries), shrink-only
+params	src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp	void SetOption(unsigned int option, bool a, bool b);	6.2 T7 baseline: name differs from its PDB proc (shrink-only)
+params	src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp	void SetOption(unsigned int option, bool a, bool b);	6.2 T7 baseline: name differs from its PDB proc (shrink-only)
+params	src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp	ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool a, bool b);	6.2 T7 baseline: name differs from its PDB proc (shrink-only)
+params	src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp	ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool a, bool b);	6.2 T7 baseline: name differs from its PDB proc (shrink-only)

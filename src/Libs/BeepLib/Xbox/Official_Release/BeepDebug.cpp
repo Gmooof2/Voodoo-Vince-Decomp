@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp OBJ: Xbox\Official_Release\BeepDebug.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as init.cpp

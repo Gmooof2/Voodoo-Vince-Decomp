@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/ManorHouse/TumblerRoomCutscenes.cpp OBJ: Xbox\OfficialRelease\TumblerRoomCutscenes.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

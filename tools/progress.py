@@ -32,6 +32,10 @@ Stale report (5.4 T1): load() refuses (2) a summary.json without ingestSha256 or
   xdk_report.ingest_sha256(pin) of the current derived/ghidra/retail-<pin8>/ ingest (`run PY tools/xdk_report.py`).
 Current last.json (5.5 T6): default and --last runs refuse (2) a last.json with a failed row, or whose `tree`
   list_sha256 / fp_sha256 differ from config/matched_set.toml / config/verifier.sha256 now (last_current()).
+Readability (6.2 T5): default and --last runs add, after the bytes denominator line, `readability (src at <head 12>):
+  units in ruled form R of U, !FAKE levers L, field_ placeholders F` (readability_census.form_counts on the src of
+  last.json tree.head, extracted under .run/<phase>/progress_src/ and removed after; standard §6); no tree.head ->
+  refused (2). --self-test feeds a planted fixture src to the same line.
 Exit: 0 ok; 1 a check failed; 2 refusal (stderr `progress: REFUSED <why>`).
 """
 import argparse
@@ -48,6 +52,7 @@ import byte_compare  # noqa: E402
 import coff_info  # noqa: E402
 import delink  # noqa: E402
 import matched_set  # noqa: E402
+import readability_census  # noqa: E402
 import xdk_report  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
@@ -249,7 +254,14 @@ def compute(inp):
     return errs, {"a": a, "B": B, "c": c, "D": D}, lines
 
 
-def render(inp, fig):
+def readability_line(src, head):
+    """6.2 T5 (standard §6): the progress readability figure line for the tree src at commit head."""
+    k = readability_census.form_counts(src)
+    return (f"readability (src at {head[:12]}): units in ruled form {k['ruled']} of {k['unit_files']}, !FAKE levers "
+            f"{k['levers']}, field_ placeholders {k['field']}")
+
+
+def render(inp, fig, rd=None):
     a, B, c, D = fig["a"], fig["B"], fig["c"], fig["D"]
     p = 100.0 * a / B if B else 0.0
     q = 100.0 * c / D if D else 0.0
@@ -260,20 +272,21 @@ def render(inp, fig):
             f"game, or class in mixed/unidentified and the section's dominant == game + {n} listed gap functions "
             f"({gp})",
             f"bytes denominator: {_rel(inp['summ_path'])} sections[], sum of game + (mixed + unidentified where "
-            f"dominant == game) + {m} bytes",
+            f"dominant == game) + {m} bytes"] + ([rd] if rd else []) + [
             f"remainder: {B - a} functions, {D - c} bytes",
             f"claim type: gate verdicts (D40), rows with matched_set.is_done in {_rel(inp['last_path'])}",
             f"last.json date: {inp['last'].get('date')}"]
 
 
-def run(last_path, gap_path=None, validate=True, **kw):
-    """-> (rc, figures or None, output lines). kw: load()'s xdk_dir, check_ingest (self-test controls only)."""
+def run(last_path, gap_path=None, validate=True, rd=None, **kw):
+    """-> (rc, figures or None, output lines). rd: the readability line (main only). kw: load()'s xdk_dir,
+    check_ingest (self-test controls only)."""
     try:
         inp = load(last_path, gap_path, validate, **kw)
     except Refuse as e:
         return 2, None, [f"progress: REFUSED {e}"]
     errs, fig, lines = compute(inp)
-    out = lines + render(inp, fig)
+    out = lines + render(inp, fig, rd)
     if errs:
         return 1, fig, out + [f"FAIL {e}" for e in errs]
     return 0, fig, out
@@ -357,6 +370,22 @@ def self_test():
         rc, _, lines = run(lp)
         results.append(rc == 2)
         print(f"control absent-last.json: rc {rc} == 2 {'ok' if rc == 2 else 'FAIL'} ({lines[-1]})")
+        # 6.2 T5: the readability line on a planted src (fixture-only; last.json here has no tree): two unit-mapped
+        # files, one in ruled form, one with a UNIT line, a lever label and a field_ placeholder
+        rs = d / "readability_src"
+        units = sorted(k for k, v in readability_census.build.unit_map(readability_census.build.UNITS).items()
+                       if v and k.endswith((".c", ".cpp")))[:2]
+        (rs / units[0]).parent.mkdir(parents=True, exist_ok=True)
+        (rs / units[0]).write_text("// NAMES: retail\n\nint f(void) { return 0; }\n", encoding="utf-8", newline="\n")
+        (rs / units[1]).parent.mkdir(parents=True, exist_ok=True)
+        (rs / units[1]).write_text("// NAMES: retail\n// UNIT: src/x.cpp OBJ: x.obj OPT: /O2\n"
+                                   "// !FAKE: __forceinline planted lever\nint g(int *p) { return p[0]; }  "
+                                   "// field_1C\n", encoding="utf-8", newline="\n")
+        want = ("readability (src at 0123456789ab): units in ruled form 1 of 2, !FAKE levers 1, field_ placeholders 1")
+        got = readability_line(rs, "0123456789abcdef")
+        ok = got == want
+        results.append(ok)
+        print(f"self-test readability line: {got!r} {'ok' if ok else 'FAIL (want ' + repr(want) + ')'}")
         # T6 (2.1): rewrite only on a content change; scratch doc, never docs/progress.md
         sd, figs = d / "progress.md", [f"fig {i}" for i in range(6)]
         w0 = write_doc(sd, figs, "2000-01-01 00:00:00")
@@ -422,11 +451,27 @@ def main(argv):
     if why:
         _print(2, [f"progress: REFUSED {why}"])
         return 2
-    rc, fig, lines = run(lp)
+    head = (json.loads(lp.read_text(encoding="utf-8")).get("tree") or {}).get("head") if lp.is_file() else None
+    if lp.is_file() and not head:  # 6.2 T5: the readability line reads the gated tree's src (absence: load())
+        _print(2, [f"progress: REFUSED {_rel(lp)} tree head absent (re-run PY tools/gate.py)"])
+        return 2
+    rd = None
+    if head:
+        sd = readability_census.RUN / "progress_src"
+        shutil.rmtree(sd, ignore_errors=True)
+        try:
+            readability_census.extract_src(head, sd)
+            rd = readability_line(sd, head)
+        except readability_census.pl.Refuse as e:
+            _print(2, [f"progress: REFUSED readability: {e}"])
+            return 2
+        finally:
+            shutil.rmtree(sd, ignore_errors=True)
+    rc, fig, lines = run(lp, rd=rd)
     _print(rc, lines)
     if rc == 0 and not args.last:
         now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-        wrote = write_doc(DOC, lines[-6:], now)
+        wrote = write_doc(DOC, lines[-7:], now)  # 6.2 T5: was lines[-6:] (+ the readability line)
         print(f"{'wrote' if wrote else 'unchanged (figures equal; not rewritten)'} {_rel(DOC)}")
     return rc
 

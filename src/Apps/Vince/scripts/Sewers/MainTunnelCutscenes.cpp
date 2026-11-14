@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp OBJ: Xbox\OfficialRelease\MainTunnelCutscenes.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;

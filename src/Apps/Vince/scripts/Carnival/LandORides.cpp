@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/LandORides.cpp OBJ: Xbox\OfficialRelease\LandORides.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -219,77 +218,73 @@ public:
     void Add(const SwampString& name, CreationFunc func);
 };
 
-class SwingCatsMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
+class CarnivalRideMain : public CritterMain { // NAME: proto-pdb:default.pdb
 
-class ZipperMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    char field_BC[0xD8 - 0xBC];        // 0xBC (not reached)
 };
+DECOMP_SIZE_ASSERT(CarnivalRideMain, 0xD8);
 
-class FerrisWheelMain { // NAME: proto-pdb:default.pdb
+class SwingCatsMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
 public:
+    SwingCatsMain(SwampSceneNode* node);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class SlingShotMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
 };
+DECOMP_SIZE_ASSERT(SwingCatsMain, 0xF4); // was 0xD8 (prototype PDB size)
 
-class ShrimpBoatMain { // NAME: proto-pdb:default.pdb
+class ZipperMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
 public:
+    ZipperMain(SwampSceneNode* node);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class TrucksMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
 };
+DECOMP_SIZE_ASSERT(ZipperMain, 0xF4); // was 0xD8 (prototype PDB size)
 
-class RoundAMain { // NAME: proto-pdb:default.pdb
+class FerrisWheelMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
 public:
+    FerrisWheelMain(SwampSceneNode* node);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class LandORidesLightsMain { // NAME: proto-pdb:default.pdb
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(FerrisWheelMain, 0xF4); // was 0xD8 (prototype PDB size)
+
+class SlingShotMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
+public:
+    SlingShotMain(SwampSceneNode* node);
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(SlingShotMain, 0xF4); // was 0xD8 (prototype PDB size)
+
+class ShrimpBoatMain : public CarnivalRideMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -297,7 +292,59 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    ShrimpBoatMain(SwampSceneNode* node);
+private:
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+private:
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
 };
+DECOMP_SIZE_ASSERT(ShrimpBoatMain, 0xF4);
+
+class TrucksMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
+public:
+    TrucksMain(SwampSceneNode* node);
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(TrucksMain, 0xF4); // was 0xD8 (prototype PDB size)
+
+class RoundAMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
+public:
+    RoundAMain(SwampSceneNode* node);
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(RoundAMain, 0xF4); // was 0xD8 (prototype PDB size)
+
+class LandORidesLightsMain : public CarnivalRideMain { // NAME: proto-pdb:default.pdb
+public:
+    LandORidesLightsMain(SwampSceneNode* node);
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0xF4); the PDB says 0xD8, not reached
+    char field_D8[0xF4 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(LandORidesLightsMain, 0xF4); // was 0xD8 (prototype PDB size)
 
 class CannonAMain : public RidesCannonMain { // NAME: proto-pdb:default.pdb
 public:
@@ -439,6 +486,25 @@ SwampScript* ChopperMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\landorides\\LandORides.h", 32) ChopperMain(node);
+}
+
+// FUNCTION: USA 0x000501E3
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// i10: site-corr pin 0x000500A7 ??0ShrimpBoatMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+SwampScript* ShrimpBoatMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 303) ShrimpBoatMain(node);
+}
+#endif
+
+// FUNCTION: USA 0x00050237
+// NAME: proto-pdb:default.pdb
+SwampScript* RoundAMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 323) RoundAMain(node);
 }
 
 // FUNCTION: USA 0x00050986
@@ -723,3 +789,52 @@ SwampScript* CannonEMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("LandORides\\LandORides.cpp", 524) CannonEMain(node);
 }
+
+// FUNCTION: USA 0x0004FEE1
+// NAME: proto-pdb:default.pdb
+SwampScript* LandORidesLightsMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 334) LandORidesLightsMain(node);
+}
+
+// FUNCTION: USA 0x0005013B
+// NAME: proto-pdb:default.pdb
+SwampScript* SwingCatsMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 263) SwingCatsMain(node);
+}
+
+// FUNCTION: USA 0x00050165
+// NAME: proto-pdb:default.pdb
+SwampScript* ZipperMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 273) ZipperMain(node);
+}
+
+// FUNCTION: USA 0x0005018F
+// NAME: proto-pdb:default.pdb
+SwampScript* FerrisWheelMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 283) FerrisWheelMain(node);
+}
+
+// FUNCTION: USA 0x000501B9
+// NAME: proto-pdb:default.pdb
+SwampScript* SlingShotMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 293) SlingShotMain(node);
+}
+
+// FUNCTION: USA 0x0005020D
+// NAME: proto-pdb:default.pdb
+SwampScript* TrucksMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("LandORides\\LandORides.cpp", 313) TrucksMain(node);
+}
+

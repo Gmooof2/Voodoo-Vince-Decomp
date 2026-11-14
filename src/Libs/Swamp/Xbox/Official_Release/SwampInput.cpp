@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp OBJ: Xbox\Official_Release\SwampInput.obj OPT: /O1 /Oy /Oi
 #include <stdio.h>
 #include <stdlib.h>
 #include "../../../../include/decomp.h"

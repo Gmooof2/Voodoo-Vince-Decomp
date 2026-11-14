@@ -74,7 +74,8 @@ CLI: gate.py [--self-test | --warm-audit] [--config P]
                lock-imports (no scratch repo: delink imported after the lock layer through the default sys.modules
                path -> only `lock-imports` fails naming tools/delink.py; its modules removed after).
                Bytecode: a fresh sys.pycache_prefix under <.run/phase>/gate/ is set before the tools imports
-               (removed at exit) and passed to child Pythons as PYTHONPYCACHEPREFIX (3.5 T4, C0158).
+               (removed at exit) and passed to child Pythons as PYTHONPYCACHEPREFIX (3.5 T4, C0158). One owner per
+               process tree (6.4 T15): gate.py children inherit it (VV_GATE_PYC_PREFIX); stale dirs are swept.
                3.5 T4 gap controls: data-impostor (the fn as a const data array of the retail bytes, read from the
                XBE at run time into the scratch copy only, in a .text COMDAT -> bytes REFUSED `not a function`;
                objdiff reports fuzzy 0.0), xbe-wrong (config copy, retail_xbe byte-flipped -> xbe_sha1 + bytes setup
@@ -177,6 +178,10 @@ Lanes consumed on every return after they start (5.5 T12.c3, I73 F1, G17): a bui
 from the build to the bytes layer (then global `gate error`: `fail: gate error <Type>: <e>`, `gate: ERROR ...` printed,
 rc 1, 2 for a SystemExit), runs the audit, provenance and annotations handlers, prints every global so far and returns
 (no count line); was: the lanes joined and their verdicts dropped, or abandoned by the exception.
+6.3 T19: a provenance fail list or annotations fail/order list that is not a list of str is `fail: <key> lane error:
+result not a list`; a lane child's LISTED module with bytecode in a `__pycache__` under the lock root, or a child with
+sys.pycache_prefix unset, fails lock-imports (`lane child: ...`, as verifier_lock.pycache). Controls lane-proc-prov-fail,
+lane-proc-notlist, lane-proc-pyc.
 Exit: 0 every function and global check pass and N >= 1; 1 any failure, N = 0, or missing list (reason printed);
 2 refusal (malformed list, cut.complete absent/malformed/stale, cut pin mismatch, build Refuse, unexpected byte_compare setup refusal,
 relink refusal, 5.1 T2: another gate holds the run lock RUN_LOCK (`gate: REFUSED run lock: another gate is running
@@ -208,19 +213,66 @@ import time
 from pathlib import Path
 
 
-def _pyc_prefix():
-    """3.5 T4 F1 (C0158): a fresh empty pycache dir under .run/<phase>/gate/ (phase as byte_compare._phase_run_dir,
-    inlined: it must exist before any tools import), so no repo __pycache__ pyc runs instead of a listed source."""
+PYC_ENV = "VV_GATE_PYC_PREFIX"  # 6.4 T15 (I118): the owner's prefix, inherited by every gate.py child of its tree
+PYC_OWNER = "owner.lock"  # in the prefix: byte 0 locked by the owner while it lives (the OS drops it at death)
+PYC_LEGACY_AGE = 60  # s: a pyc-* dir without an owner file is swept only when older (an owner between mkdtemp and lock)
+
+
+def _pyc_stale(d):
+    """6.4 T15 (I118): True when pyc dir d has no live owner: its owner lock can be taken (dead owner), or it has no
+    owner file and is older than PYC_LEGACY_AGE (a pre-6.4 dir). A held lock (a live gate or library importer): False."""
+    f = d / PYC_OWNER
+    try:
+        if not f.is_file():
+            return time.time() - d.stat().st_mtime > PYC_LEGACY_AGE
+        with open(f, "r+b") as fh:
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            fh.seek(0)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+        return True
+    except OSError:
+        return False
+
+
+def _pyc_run_dir():
+    """-> .run/<phase>/gate/ (phase as byte_compare._phase_run_dir, inlined: it must exist before any tools import)."""
     repo = Path(__file__).resolve().parent.parent
     run, plan = repo / ".run", repo / "phase-ends" / "current" / "PHASE_PLAN.md"
     m = re.search(r"^# Phase (\S+)", plan.read_text(encoding="utf-8"), re.M) if plan.is_file() else None
-    run = (run / m.group(1) if m else run) / "gate"
+    return (run / m.group(1) if m else run) / "gate"
+
+
+def _pyc_prefix(run):
+    """3.5 T4 F1 (C0158): a fresh empty pycache dir under run (_pyc_run_dir), so no repo __pycache__ pyc runs instead
+    of a listed source. 6.4 T15 (I118): first sweeps the stale pyc-* dirs there (_pyc_stale); the new dir holds
+    PYC_OWNER, locked by the returned handle -> (prefix, handle). Was: mkdtemp only (a killed process left its dir)."""
     run.mkdir(parents=True, exist_ok=True)
-    return tempfile.mkdtemp(prefix="pyc-", dir=run)
+    for d in sorted(run.glob("pyc-*")):
+        if d.is_dir() and _pyc_stale(d):
+            shutil.rmtree(d, ignore_errors=True)
+    prefix = tempfile.mkdtemp(prefix="pyc-", dir=run)
+    fh = open(Path(prefix) / PYC_OWNER, "w+b")
+    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    return prefix, fh
 
 
-sys.pycache_prefix = _pyc_prefix()  # was: unset (repo tools/__pycache__ pycs loaded by timestamp; C0158)
-atexit.register(shutil.rmtree, sys.pycache_prefix, True)
+def _pyc_release(fh, prefix):
+    """The owner's atexit (6.4 T15): drop the owner lock, then remove the prefix."""
+    fh.close()
+    shutil.rmtree(prefix, ignore_errors=True)
+
+
+# 6.4 T15 (I118): one prefix owner per process tree. A gate.py child of an owner (a lane child, a --ctl-worker, a spawn
+# pool worker re-importing gate.py as __mp_main__, a gate.py subprocess) inherits PYC_ENV and registers no cleanup; was:
+# every process not a lane child made and removed its own dir, so a killed pool worker leaked one per kill (6.3 T10:
+# a lane child loaded the parent's PYTHONPYCACHEPREFIX; subsumed here).
+_PYC_PARENT = os.environ.get(PYC_ENV)
+if _PYC_PARENT and (Path(_PYC_PARENT) / PYC_OWNER).is_file():
+    sys.pycache_prefix = _PYC_PARENT
+else:
+    sys.pycache_prefix, _PYC_LOCK = _pyc_prefix(_pyc_run_dir())  # was: unset (repo tools/__pycache__ pycs loaded by timestamp; C0158)
+    os.environ[PYC_ENV] = sys.pycache_prefix
+    atexit.register(_pyc_release, _PYC_LOCK, sys.pycache_prefix)
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import annotations  # noqa: E402  annotations layer (4.1 T4)
 import audit_public  # noqa: E402  value classes and the marker name, one source (4.1 T3.1)
@@ -323,6 +375,127 @@ class _Lane:
         return self.out[0]
 
 
+LANE_REFUSE = {"provenance_lint": provenance_lint.Refuse, "matched_set": matched_set.Refuse}  # 6.3 T10: a child's
+# Refuse, by its class's module, re-raised in the parent as that class
+
+
+class _ProcLane:
+    """6.3 T10: a lane as a child process (`gate.py --lane SPEC`, _lane_child), for run() only (_core lane_procs); the
+    same get/secs as _Lane. The child's JSON carries the result, a Refuse (re-raised here as its class) or any other
+    exception (a _LaneDead verdict), its loaded module files and names (for lock-imports; 6.3 T19: + each module's
+    spec.cached and the child's sys.pycache_prefix, for _kid_pycache) and its seconds. A child
+    that exits non-zero or leaves no well-formed result is a dead lane (D26)."""
+
+    def __init__(self, kind, args):
+        self.kind, self.secs, self.modules, self.names = kind, 0.0, [], []
+        self.cached, self.prefix = [], None  # 6.3 T19 (C0158): the child's [file, spec.cached] pairs, pycache prefix
+        base = byte_compare._phase_run_dir() / "gate"
+        base.mkdir(parents=True, exist_ok=True)
+        self.dir = Path(tempfile.mkdtemp(prefix=f"lane-{kind}-", dir=base))
+        spec = {"kind": kind, "args": [str(x) if isinstance(x, Path) else x for x in args],
+                "out": str(self.dir / "out.json"), "run_dir": str(byte_compare._phase_run_dir()),
+                "scratch": str(matched_set.SCRATCH), "locals_scratch": str(provenance_lint.LOCALS_SCRATCH),
+                "t_spawn": time.time()}
+        (self.dir / "spec.json").write_text(json.dumps(spec), encoding="utf-8")
+        env = dict(os.environ, PYTHONPYCACHEPREFIX=sys.pycache_prefix)
+        with open(self.dir / "stray.txt", "wb") as so:  # the child's own prints: never read (verdicts from the JSON)
+            self.p = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--lane",
+                                       str(self.dir / "spec.json")], stdin=subprocess.DEVNULL, stdout=so,
+                                      stderr=subprocess.STDOUT, env=env)
+
+    def get(self, key, caught=False):
+        """-> the child's result; raises its Refuse, or _LaneDead (dead child, garbled result, any other exception;
+        caught: as _Lane, every non-Refuse error is already a _LaneDead here)."""
+        rc = self.p.wait()
+        try:
+            doc = json.loads((self.dir / "out.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            doc = None
+        shutil.rmtree(self.dir, ignore_errors=True)
+        if rc != 0:
+            raise _LaneDead(f"fail: {key} lane error: child rc {rc}")
+        if not (isinstance(doc, dict) and isinstance(doc.get("modules"), list) and isinstance(doc.get("names"), list)
+                and sum(k in doc for k in ("ok", "refuse", "error")) == 1):
+            raise _LaneDead(f"fail: {key} lane error: no result")
+        self.modules = [f for f in doc["modules"] if isinstance(f, str)]
+        self.names = [n for n in doc["names"] if isinstance(n, str)]
+        self.cached = [c for c in doc.get("cached") or [] if isinstance(c, list) and len(c) == 2
+                       and isinstance(c[0], str) and isinstance(c[1], (str, type(None)))]  # 6.3 T19
+        self.prefix = doc.get("prefix") if isinstance(doc.get("prefix"), str) else None  # absent: unset (fails closed)
+        self.secs = round(float(doc.get("secs", 0.0)), 2)
+        if "refuse" in doc:
+            mod, msg = (doc["refuse"] + [None, None])[:2] if isinstance(doc["refuse"], list) else (None, None)
+            if mod not in LANE_REFUSE:
+                raise _LaneDead(f"fail: {key} lane error: no result")
+            raise LANE_REFUSE[mod](msg)
+        if "error" in doc:
+            raise _LaneDead(f"fail: {key} lane error {doc['error']}")
+        return doc["ok"]
+
+
+def _lint_lane(*a):  # 6.3 T19: the provenance lane's call, child and thread alike (F5: every locals obj in scratch)
+    return provenance_lint.lint(*a, cache=False)
+
+
+def _kid_pycache(kid, root):
+    """6.3 T19 (C0158): verifier_lock.pycache over a lane child's [file, spec.cached] pairs and prefix -> causes."""
+    listed, rroot = {p.lower() for p in verifier_lock.LISTED}, Path(root).resolve()
+    causes, loaded = [], False
+    for f, cached in kid.cached:
+        r = verifier_lock._rel(f, root)
+        if not r or r.lower() not in listed or not cached:
+            continue
+        loaded = True
+        try:
+            c = Path(cached).resolve().relative_to(rroot)
+        except (OSError, ValueError):
+            continue
+        if "__pycache__" in c.parts:
+            causes.append(f"lane child: {r} bytecode from repo {c.as_posix()}")
+    if loaded and kid.prefix is None:
+        causes.insert(0, "lane child: pycache prefix unset")
+    return causes
+
+
+def _lane_child(spec_path):
+    """gate.py --lane SPEC (6.3 T10): one lane's callable in this process, its outcome as JSON at spec `out`; the
+    parent's scratch dirs rebound here (as gate_controls.worker); no run lock, no timing.step, no marker. -> 0."""
+    spec = json.loads(Path(spec_path).read_text(encoding="utf-8"))
+    run_dir = Path(spec["run_dir"])
+    byte_compare._phase_run_dir = lambda: run_dir
+    matched_set.SCRATCH = Path(spec["scratch"])
+    provenance_lint.LOCALS_SCRATCH = Path(spec["locals_scratch"])
+    boot = time.time() - spec["t_spawn"]
+    t0 = time.perf_counter()
+    doc = {}
+    try:
+        a = spec["args"]
+        if spec["kind"] == "provenance":
+            doc["ok"] = _lint_lane(*a)  # 6.3 T19: the one lane lint call; was: provenance_lint.lint, uncached, here
+        else:
+            doc["ok"] = annotations.check(*a)
+    except (provenance_lint.Refuse, matched_set.Refuse) as e:
+        doc["refuse"] = [type(e).__module__, str(e)]
+    except BaseException as e:  # SystemExit (a vv_inputs refusal) and the like: the parent's _LaneDead verdict
+        doc["error"] = f"{type(e).__name__}: {e}"
+    doc["secs"] = round(time.perf_counter() - t0 + boot, 2)
+    doc["boot"] = round(boot, 2)
+    doc["modules"] = [f for m in list(sys.modules.values()) if (f := getattr(m, "__file__", None))]
+    doc["names"] = list(sys.modules)
+    doc["cached"] = [[f, getattr(getattr(m, "__spec__", None), "cached", None)] for m in list(sys.modules.values())
+                     if (f := getattr(m, "__file__", None))]  # 6.3 T19 (C0158): read here, in the child
+    doc["prefix"] = sys.pycache_prefix
+    try:
+        text = json.dumps(doc)
+    except (TypeError, ValueError) as e:
+        text = json.dumps({k: v for k, v in doc.items() if k not in ("ok", "refuse")}
+                          | {"error": f"result not JSON {type(e).__name__}: {e}"})
+    out = Path(spec["out"])
+    out.with_suffix(".tmp").write_text(text, encoding="utf-8")
+    out.with_suffix(".tmp").replace(out)
+    return 0
+
+
 def _sha(path, algo):
     return hashlib.new(algo, Path(path).read_bytes()).hexdigest()
 
@@ -349,8 +522,12 @@ def _objdiff(bdir, units, cfg):
         tail = " | ".join((p.stdout + p.stderr).strip().splitlines()[-3:])
         return {}, f"fail: objdiff-cli report rc {p.returncode}: {tail}"
     got = {}
-    for u in json.loads(report.read_text(encoding="utf-8")).get("units", []):
-        got[u.get("name")] = {f.get("name"): float(f.get("fuzzy_match_percent", 0.0)) for f in u.get("functions", [])}
+    try:  # 6.3 T10 (I91): a malformed report fails this layer by name; was: unguarded (the gate's `gate error`)
+        for u in json.loads(report.read_text(encoding="utf-8")).get("units", []):
+            got[u.get("name")] = {f.get("name"): float(f.get("fuzzy_match_percent", 0.0))
+                                  for f in u.get("functions", [])}
+    except (ValueError, TypeError, AttributeError):
+        return {}, "fail: objdiff-cli report malformed"
     return got, "pass"
 
 
@@ -366,8 +543,8 @@ def run(src_root, list_path, self_test=False, config=None, warm_audit=False):
     # 5.4 T5.c5: the real run writes the audit's history cache; it reads it only on warm_audit; was: no audit args
     audit_args = () if self_test else ("--cache", str(AUDIT_CACHE), *(("--warm",) if warm_audit else ()))
     return _core(src_root, list_path, config=config, write_last=not self_test, audit_args=audit_args,
-                 lint_accepted=FIX_ACC if self_test else None, tree=True)  # 4.5 T16.2.c5: the 4-tuple, the tree
-    # line; was: [0] (rc only), no tree
+                 lint_accepted=FIX_ACC if self_test else None, tree=True,  # 4.5 T16.2.c5: the 4-tuple, the tree
+                 lane_procs=True)  # line; was: [0] (rc only), no tree. 6.3 T10: lanes as processes; was: threads
 
 
 def _core(src_root, list_path, config=None, write_last=False, units_path=None, symtabs=None, tdir=None, bdir=None,
@@ -378,7 +555,9 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
           marker_root=None, audit_tools=None,  # 4.1 T3.1: the tree holding config/PUBLIC_TREE, the audit script's dir
           run_annotations=True,  # 4.1 T4
           run_pins=True,  # 4.2 T5
-          tree=False, cut_pin=None):  # 4.5 T16.2.c5: print the tree line (G16); the cut pin file (G17, None = CUT_PIN)
+          tree=False, cut_pin=None,  # 4.5 T16.2.c5: print the tree line (G16); the cut pin file (G17, None = CUT_PIN)
+          lane_procs=False):  # 6.3 T10: provenance and annotations lanes as child processes (run()); threads by
+    # default, since controls monkeypatch this process's state
     """-> (rc, {symbol: {check: verdict}}, {global: verdict}, {"bdir", "failures"}); prints the gate output.
     Overrides default to the gate's own inputs (units.toml, SYMTABS, the pinned delink dir, <.run/phase>/gate/build).
     run_relink / run_audit False (self-test controls other than `relink` / `audit`, 2.6 T11): that layer is not run
@@ -443,6 +622,12 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
     # run there. relink stays on this thread: relink.gate_check's own redirect_stdout/stderr (process-global) would
     # interleave with bytes' redirect below and leave sys.stdout pointing at its buffer
     lanes, astats = {}, {}
+    largs = (src_root, list_path, lint_rev, lint_accepted or provenance_lint.ACCEPTED, lint_base, config)
+    if lane_procs:  # 6.3 T10: the child processes start first: they share no memory with the prebuild below
+        if run_lint:
+            lanes["provenance"] = _ProcLane("provenance", largs)
+        if run_annotations:
+            lanes["annotations"] = _ProcLane("annotations", (src_root, list_path))
     if run_lint:  # 5.5 T12.c2 (G5, I71): the PDB parses (pdb_types.recs, module-global) are built here, on this thread,
         # before any lane: the provenance lane and matched_set.check's State then only read them; was: the lane's
         # Pdb cleared and reloaded recs while this thread built State. A failure is left to the layer that needs it
@@ -455,12 +640,12 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
     if run_audit:
         lanes["audit"] = _Lane(_tool, "audit_public", audit_args, config, audit_tools or TOOLS, stats=astats)  # 3.5
         # T4 F4; was: no config. 5.5 T12.c2 (I73 F2): stats; was: none
-    if run_lint:
-        lanes["provenance"] = _Lane(provenance_lint.lint, src_root, list_path, lint_rev,
-                                    lint_accepted or provenance_lint.ACCEPTED, lint_base, config, cache=False)
+    if run_lint and not lane_procs:  # 6.3 T10: + `not lane_procs` (the process lane above)
+        lanes["provenance"] = _Lane(_lint_lane, *largs)  # 6.3 T10: largs; was: inline. 6.3 T19: _lint_lane; was:
+        # provenance_lint.lint, uncached, here
         # 3.5 T4 F4; was: no config (default config inputs). 3.5 T4 F5: cache=False, every locals obj compiled in
         # scratch; was: the derived cache
-    if run_annotations:
+    if run_annotations and not lane_procs:  # 6.3 T10: + `not lane_procs` (the process lane above)
         lanes["annotations"] = _Lane(annotations.check, src_root, list_path)
 
     def consume():  # 5.5 T12.c3 (I73 F1, G17): every started lane through its layer's handler (verdict, print,
@@ -496,6 +681,8 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
             try:
                 pf = lanes["provenance"].get("provenance")[0]  # 5.4 T5.c3: the lane's provenance_lint.lint result (its
                 # call and history at the lane start, after the cut); was: called here
+                if not (isinstance(pf, list) and all(isinstance(x, str) for x in pf)):  # 6.3 T19: no print loop
+                    raise _LaneDead("fail: provenance lane error: result not a list")  # over a non-list; was: none
                 info["provenance"] = pf
                 for ln in pf:
                     print(ln)
@@ -518,6 +705,8 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
             try:
                 af, _nrows, _nfiles, orders = lanes["annotations"].get("annotations")  # 5.4 T5.c3: the lane's
                 # annotations.check(src_root, list_path) result; was: called here
+                if not all(isinstance(x, list) and all(isinstance(s, str) for s in x) for x in (af, orders)):
+                    raise _LaneDead("fail: annotations lane error: result not a list")  # 6.3 T19; was: none
                 info["annotations"], info["annotation_orders"] = af, orders
                 for ln in orders + af:
                     print(ln)
@@ -705,7 +894,14 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
         except Exception as e:  # a layer that cannot run fails; the other layers still run (D51)
             glob["pin_rows"] = f"fail: pin_rows error {type(e).__name__}: {e}"
         mark("pins")
+    kids = [ln for ln in lanes.values() if isinstance(ln, _ProcLane)]  # 6.3 T10: + each lane child's modules, names
+    if kids:
+        lock_modules = [*(lock_modules if lock_modules is not None else
+                          [getattr(m, "__file__", None) for m in list(sys.modules.values())]),
+                        *(f for k in kids for f in k.modules)]
+        lock_names = [*(lock_names if lock_names is not None else list(sys.modules)), *(n for k in kids for n in k.names)]
     lcauses = verifier_lock.unlisted(lock_root, lock_modules, lock_names)  # modules imported lazily by the layers above
+    lcauses += [c for k in kids for c in _kid_pycache(k, lock_root)]  # 6.3 T19 (C0158): each child's bytecode; was: none
     glob["lock-imports"] = "pass" if not lcauses else "fail: " + "; ".join(lcauses)
     mark("lock-imports")
     # report
@@ -814,12 +1010,15 @@ def main(argv):
     ap.add_argument("--self-test", action="store_true", help="run on the gate fixture (tests/gate/), not the matched set")
     ap.add_argument("--config", help="config path (default config/local_paths.json)")
     ap.add_argument("--ctl-worker", help=argparse.SUPPRESS)  # 5.4 T5.c2: internal, a self-test worker's spec json
+    ap.add_argument("--lane", help=argparse.SUPPRESS)  # 6.3 T10: internal, a lane child's spec json (_ProcLane)
     ap.add_argument("--warm-audit", action="store_true",
                     help="real run only: the audit reads its history cache (5.4 T5.c5); default cold")
     a = ap.parse_args(argv)
     if a.warm_audit and (a.self_test or a.ctl_worker):
         print("gate: REFUSED --warm-audit: real run only (the self-test stays cold)")
         return 2
+    if a.lane:  # 6.3 T10: a lane child: no run lock (its parent holds it), no timing.step, no marker
+        return _lane_child(a.lane)
     if a.ctl_worker:  # 5.4 T5.c2: a self-test control worker: no run lock (its parent holds it), no positive run
         _UNTIMED.append("worker")  # 5.4 T5.c4: a control's main() call in a worker records nothing
         import gate_controls

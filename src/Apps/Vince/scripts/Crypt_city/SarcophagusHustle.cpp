@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/SarcophagusHustle.cpp OBJ: Xbox\OfficialRelease\SarcophagusHustle.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

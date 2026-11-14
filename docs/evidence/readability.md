@@ -8402,18 +8402,5181 @@ src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:305 uncited
 <!-- readability:NAME-SCAN -->
 ## NAME-SCAN
 
-- HEAD: `1b932528170e6bd86c674caf913a9b91505c7cc7`
+- HEAD: `5348d97bdd89cd13a7d99ed6a5c5c16d8964aa3f`
 - Tree: working-copy allowlist
 
 - names in the list: 23017
-- files scanned: 611, binary skipped: 0
-- tagged-src: exact 75985, variant 0, mangled 11
-- untagged-src: exact 1262, variant 31548, mangled 0
-- symbols-config: exact 37524, variant 6341, mangled 5760
-- tests: exact 837, variant 234, mangled 3
-- tools: exact 14750, variant 11224, mangled 24
-- docs: exact 90005, variant 29796, mangled 6767
-- untagged-src rows: 605, listed 605, unlisted 0
+- files scanned: 1129, binary skipped: 0
+- tagged-src: exact 108487, variant 0, mangled 27
+- untagged-src: exact 1774, variant 43552, mangled 2
+- symbols-config: exact 62002, variant 10841, mangled 7514
+- tests: exact 1547, variant 2273, mangled 3
+- tools: exact 22302, variant 17746, mangled 37
+- docs: exact 146828, variant 51456, mangled 9432
+- untagged-src rows: 750, listed 750, unlisted 0
+- unused LISTED entries: 0
 - name_scan: 0 unlisted untagged-src rows
 
 <!-- /readability:NAME-SCAN -->
+
+<!-- readability:6.2-BEFORE -->
+## 6.2-BEFORE
+
+- REV: `fc3ab2f4f3f5a25364b503b464a7d50f695a9eed`
+- REV:src: `6be53b26fe6e01136f931f078952b6eaf06970d0`
+- census run at HEAD: `f53c3c1f209307a0a4ee9f79e8a5c6782525b6ef`; config/ read from the working tree
+- `git status --porcelain -- src` empty: n/a (--rev: committed blobs)
+- source files: 241
+
+### Unit file forms (standard §1.1-§1.3, §6)
+
+Unit files (.c/.cpp mapped by units.toml): 219; with a UNIT line 219; with a NAMES line 0; in the ruled form (no UNIT line, line 1 a NAMES line, every quoted include src-rooted) 0. `!FAKE` levers (labels neither retail-string-literal nor scaffold): 1039. `field_` placeholders: 2075.
+
+### `!FAKE` labels by class
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| retail-string-literal | 374 | 0 | 113 |
+| scaffold | 110 | 0 | 55 |
+| explicit-instantiation | 15 | 0 | 8 |
+| forceinline | 0 | 0 | 0 |
+| register-local | 8 | 0 | 6 |
+| volatile-local | 2 | 0 | 1 |
+| pragma | 4 | 0 | 4 |
+| copy-ctor | 0 | 0 | 0 |
+| other | 1010 | 0 | 154 |
+| total | 1523 | 0 | 183 |
+
+Labels: 1523; raw lines holding `// !FAKE:`: 1523. A label is a comment whose text starts `// !FAKE:`; the 0 other line(s) mention it inside a longer comment (prose or commented-out code) and are free text.
+By file: 183 files; top: src/Apps/Vince/core/HUDUI.cpp 66, src/Apps/Vince/scripts/french_quarter/theSquare.cpp 37, src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp 35, src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp 32, src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp 31, src/Apps/Vince/core/Critter.cpp 30.
+
+### Raw casts by form (code only, all of src)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| deref-offset | 0 | 0 | 0 |
+| ptr-offset | 10 | 0 | 6 |
+| byte-index | 0 | 0 | 0 |
+| byte-ptr | 90 | 0 | 40 |
+| pdb-typed | 346 | 2 | 116 |
+| other-ptr | 67 | 2 | 37 |
+| int-offset | 1 | 0 | 1 |
+| total | 514 | 4 | 134 |
+
+These counts cover all of src and every pointer cast form. `provenance_lint --casts` covers matched-scope files (215 of 241) and PDB-typed casts only, whatever their form. Its committed docs/matching/cast_census.md states 292; the same test over this source gives 351, so where they differ that file predates this source (not regenerated here).
+
+`ptr-offset`:
+
+- src/Apps/Vince/core/xbresource.cpp:129
+- src/Apps/Vince/core/xbresource.cpp:198
+- src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:346
+- src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:351
+- src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:100
+- src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:442
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:780
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:826
+- src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:59
+- src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:64
+
+`byte-ptr`: 90 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp 10, src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp 9, src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp 6, src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp 6, src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp 5, src/Apps/Vince/core/LevelLoader.cpp 3.
+
+`pdb-typed`: 348 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp 22, src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp 16, src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp 16, src/Apps/Vince/scripts/Carnival/ScareHouse.cpp 9, src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp 9, src/Apps/Vince/core/FanCeiling.cpp 8.
+
+`other-ptr`: 69 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp 12, src/Apps/Vince/core/xbfont.cpp 5, src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp 5, src/Apps/Vince/core/CarriedObject.cpp 3, src/Apps/Vince/scripts/Bayou/Onion.cpp 3, src/Apps/Vince/core/BasicDoor.cpp 2.
+
+`int-offset`:
+
+- src/Libs/BeepLib/Xbox/Official_Release/BeepAlloc.cpp:164
+
+### Placeholders by prefix (whole lines)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| function | 0 | 0 | 0 |
+| global | 0 | 0 | 0 |
+| struct | 0 | 0 | 0 |
+| field | 2075 | 0 | 202 |
+| total | 2075 | 0 | 202 |
+
+In code: 2066; in a comment or string only: 9.
+
+### Unit-to-file coverage
+
+`.c/.cpp` files: 219: 0 rows 0, 1 row 219, >1 rows 0. units.toml rows: 689; rows mapped to no src file: 470; mapped files with `opt` unknown: 0. Header files are outside the mapping.
+
+### D66 candidates by status (`volatile`, `#pragma optimize`; code only, all of src)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| no-label | 3 | 0 | 1 |
+| label-other | 0 | 0 | 0 |
+| labelled | 3 | 0 | 2 |
+| total | 6 | 0 | 2 |
+
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:393 volatile no-label
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:394 volatile no-label
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:396 volatile no-label
+
+### Neutral-named locals absent from a non-empty PDB list
+
+Matched bodies: 2799: no obj proc 0, no obj locals 15, with obj locals 2784, of which empty PDB list (not checkable) 0. Candidates: 219.
+
+- src/Apps/Vince/core/Critter.cpp:921 v4
+- src/Apps/Vince/core/FanCeiling.cpp:406 v6
+- src/Apps/Vince/core/FanCeiling.cpp:408 v3
+- src/Apps/Vince/core/FanCeiling.cpp:418 v5
+- src/Apps/Vince/core/GameRegions.cpp:198 p
+- src/Apps/Vince/core/HUDUI.cpp:1164 v1
+- src/Apps/Vince/core/HUDUI.cpp:1167 v0
+- src/Apps/Vince/core/HUDUI.cpp:1219 v1
+- src/Apps/Vince/core/HUDUI.cpp:1222 v0
+- src/Apps/Vince/core/HUDUI.cpp:1265 v1
+- src/Apps/Vince/core/HUDUI.cpp:1267 v0
+- src/Apps/Vince/core/HUDUI.cpp:1471 v9
+- src/Apps/Vince/core/HUDUI.cpp:1477 v11
+- src/Apps/Vince/core/HUDUI.cpp:1487 v13
+- src/Apps/Vince/core/HUDUI.cpp:1606 v2
+- src/Apps/Vince/core/HUDUI.cpp:1647 v1
+- src/Apps/Vince/core/HUDUI.cpp:1914 v0
+- src/Apps/Vince/core/HUDUI.cpp:2113 v1
+- src/Apps/Vince/core/HUDUI.cpp:2116 v0
+- src/Apps/Vince/core/HUDUI.cpp:2282 p
+- src/Apps/Vince/core/Monster.cpp:654 v0
+- src/Apps/Vince/core/Music.cpp:473 v0
+- src/Apps/Vince/core/Music.cpp:555 v0
+- src/Apps/Vince/core/Music.cpp:672 tmp
+- src/Apps/Vince/core/Music.cpp:674 v1
+- src/Apps/Vince/core/Music.cpp:696 tmp
+- src/Apps/Vince/core/Particle.cpp:39 p
+- src/Apps/Vince/core/Particle.cpp:46 p
+- src/Apps/Vince/core/PitFrog.cpp:253 v0
+- src/Apps/Vince/core/Switch.cpp:376 p
+- src/Apps/Vince/core/VinceCam.cpp:582 tmp
+- src/Apps/Vince/core/VinceSwing.cpp:297 tmp
+- src/Apps/Vince/core/VinceWalkOut.cpp:360 v1
+- src/Apps/Vince/core/VinceWalkOut.cpp:361 v3
+- src/Apps/Vince/core/VinceWalkOut.cpp:367 v2
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:565 tmp
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:624 tmp
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1074 v1
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1075 tmp
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:825 v1
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:829 v2
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:838 v3
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:848 v4
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:852 v5
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:856 v6
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:868 v7
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:872 v8
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:928 v0
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1028 v4
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1029 v5
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1040 v0
+- src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:463 v0
+- src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:465 v1
+- src/Apps/Vince/scripts/Bayou/Onion.cpp:856 v0
+- src/Apps/Vince/scripts/Bayou/Onion.cpp:1210 v1
+- src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:155 tmp
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:467 v2
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:471 v3
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:481 v5
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:790 v0
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:793 tmp
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:801 v1
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:815 v2
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1071 v0
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1078 v1
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:257 v0
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:370 v0
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:371 v1
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:372 v2
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:726 v0
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1313 v2
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1314 v5
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1315 v1
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1317 v6
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1319 p
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:80 v1
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:81 v0
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:396 v1
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:399 v3
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:657 v0
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:659 v1
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:665 v2
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:684 v3
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:773 v3
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:930 v1
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:952 v1
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:953 v2
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1170 v5
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1183 v6
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1185 v7
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1189 v9
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1191 v8
+- src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:717 tmp
+- src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:746 tmp
+- src/Apps/Vince/scripts/Sewers/SearchlightBeam.cpp:27 v1
+- src/Apps/Vince/scripts/Sewers/SearchlightBeam.cpp:29 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:455 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:455 v1
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:605 tmp
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:611 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:629 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:659 tmp
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:664 v2
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:670 v3
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:671 v4
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:673 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:674 v1
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:704 v2
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:710 v3
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:711 v4
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:713 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:714 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:472 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:490 v2
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:517 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:522 v3
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:697 v2
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:699 v0
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:701 v1
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:798 v2
+- src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:208 v0
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:606 v2
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:607 v3
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:608 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:404 v3
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:405 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:420 v0
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:423 v1
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:429 v2
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:434 v3
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:435 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:470 tmp
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:474 v1
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:929 tmp
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:951 v1
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1042 p
+- src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:252 v3
+- src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:253 v4
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:530 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:595 v5
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:198 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:211 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:237 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:243 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:262 v2
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:350 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyForce.cpp:159 tmp
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:175 v0
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:214 v0
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:216 v1
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:217 v2
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:417 v0
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:419 v1
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:442 v0
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:565 tmp
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:571 v4
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:578 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:255 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:287 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:305 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:322 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:344 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:350 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:356 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:362 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:405 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:407 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:253 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:569 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:644 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:669 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:840 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:841 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:859 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:861 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:865 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:564 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:592 p
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1026 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:826 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:404 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:497 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:836 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:837 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:839 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:840 v5
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:851 v7
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:853 v9
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:887 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:888 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:890 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:891 v5
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:902 v7
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:904 v9
+- src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:336 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:357 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:509 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:382 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:383 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:420 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:442 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1448 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1546 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1679 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1876 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1991 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:390 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:408 v6
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:409 v7
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:470 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:471 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:598 p
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:434 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:435 v2
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:436 v3
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:439 v5
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:441 v7
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:457 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampVector.cpp:62 v0
+
+### Parameter names by status (matched bodies; vs the PDB proc's names, standard §3)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| pdb | 2022 | 30 | 194 |
+| neutral | 31 | 0 | 17 |
+| other | 9 | 0 | 6 |
+| unnamed | 4 | 0 | 3 |
+| noproc | 0 | 0 | 0 |
+| total | 2066 | 30 | 197 |
+
+`other`:
+
+- src/Apps/Vince/core/Critter.cpp:1694 v
+- src/Apps/Vince/core/HUDUI.cpp:1833 v
+- src/Apps/Vince/core/HUDUI.cpp:1877 v
+- src/Apps/Vince/core/LoadScreens.cpp:158 strName
+- src/Apps/Vince/core/Music.cpp:536 v
+- src/Apps/Vince/core/SignTrolley.cpp:1227 v
+- src/Apps/Vince/core/SignTrolley.cpp:1237 v
+- src/Apps/Vince/core/SignTrolley.cpp:1309 v
+- src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:338 v
+
+`unnamed`:
+
+- src/Apps/Vince/scripts/Carnival/EvilVince.cpp:199
+- src/Apps/Vince/scripts/Carnival/EvilVince.cpp:255
+- src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:216
+- src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:208
+
+### Free-text comment lines by status
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| cited | 273 | 0 | 64 |
+| unresolved | 8 | 0 | 2 |
+| uncited | 1686 | 247 | 184 |
+| total | 1967 | 247 | 195 |
+
+Comment lines: 31519; annotation form 29295; with no letter or digit 10 (neither listed).
+
+### List
+
+src/Apps/Vince/SwampD3D.cpp:24 uncited
+src/Apps/Vince/core/AmbientBird.cpp:5 cited
+src/Apps/Vince/core/AmbientBird.cpp:6 cited
+src/Apps/Vince/core/AmbientBird.cpp:7 cited
+src/Apps/Vince/core/AmbientBird.cpp:311 uncited
+src/Apps/Vince/core/BasicDoor.cpp:82 uncited
+src/Apps/Vince/core/BasicDoor.cpp:123 uncited
+src/Apps/Vince/core/BasicDoor.cpp:235 uncited
+src/Apps/Vince/core/Bead.cpp:171 uncited
+src/Apps/Vince/core/Bead.cpp:351 uncited
+src/Apps/Vince/core/Boomerang.cpp:88 uncited
+src/Apps/Vince/core/Boomerang.cpp:89 uncited
+src/Apps/Vince/core/BubbaGator.cpp:125 uncited
+src/Apps/Vince/core/BubbaGator.cpp:126 uncited
+src/Apps/Vince/core/BubbaGator.cpp:134 cited
+src/Apps/Vince/core/CameraManager.cpp:8 uncited
+src/Apps/Vince/core/CameraManager.cpp:513 uncited
+src/Apps/Vince/core/CameraManager.cpp:522 uncited
+src/Apps/Vince/core/CameraManager.cpp:669 uncited
+src/Apps/Vince/core/CameraManager.cpp:697 uncited
+src/Apps/Vince/core/CameraManager.cpp:702 uncited
+src/Apps/Vince/core/CameraManager.cpp:703 uncited
+src/Apps/Vince/core/CameraManager.cpp:740 uncited
+src/Apps/Vince/core/CameraManager.cpp:741 uncited
+src/Apps/Vince/core/CameraManager.cpp:1077 uncited
+src/Apps/Vince/core/CameraManager.cpp:1104 uncited
+src/Apps/Vince/core/CameraManager.cpp:1105 uncited
+src/Apps/Vince/core/CameraManager.cpp:1106 uncited
+src/Apps/Vince/core/CarriedObject.cpp:52 uncited
+src/Apps/Vince/core/CarriedObject.cpp:187 uncited
+src/Apps/Vince/core/CarriedObject.cpp:199 uncited
+src/Apps/Vince/core/CarriedObject.cpp:207 uncited
+src/Apps/Vince/core/CarriedObject.cpp:209 uncited
+src/Apps/Vince/core/CarriedObject.cpp:297 uncited
+src/Apps/Vince/core/CarriedObject.cpp:301 uncited
+src/Apps/Vince/core/CarriedObject.cpp:302 uncited
+src/Apps/Vince/core/Critter.cpp:3 uncited
+src/Apps/Vince/core/Critter.cpp:14 uncited
+src/Apps/Vince/core/Critter.cpp:129 uncited
+src/Apps/Vince/core/Critter.cpp:324 uncited
+src/Apps/Vince/core/Critter.cpp:325 uncited
+src/Apps/Vince/core/Critter.cpp:772 uncited
+src/Apps/Vince/core/Critter.cpp:858 uncited
+src/Apps/Vince/core/Critter.cpp:881 uncited
+src/Apps/Vince/core/Critter.cpp:882 uncited
+src/Apps/Vince/core/Critter.cpp:884 uncited
+src/Apps/Vince/core/Critter.cpp:886 uncited
+src/Apps/Vince/core/Critter.cpp:910 uncited
+src/Apps/Vince/core/Critter.cpp:1119 uncited
+src/Apps/Vince/core/Critter.cpp:1170 uncited
+src/Apps/Vince/core/Critter.cpp:1171 uncited
+src/Apps/Vince/core/Critter.cpp:1308 uncited
+src/Apps/Vince/core/Critter.cpp:1312 uncited
+src/Apps/Vince/core/Critter.cpp:1332 uncited
+src/Apps/Vince/core/Critter.cpp:1644 uncited
+src/Apps/Vince/core/Critter.cpp:1650 uncited
+src/Apps/Vince/core/Critter.cpp:1693 uncited
+src/Apps/Vince/core/Critter.h:13 uncited
+src/Apps/Vince/core/CritterMain.h:20 uncited
+src/Apps/Vince/core/Cutscene.cpp:88 uncited
+src/Apps/Vince/core/Cutscene.cpp:392 uncited
+src/Apps/Vince/core/Cutscene.cpp:416 uncited
+src/Apps/Vince/core/Cutscene.cpp:417 uncited
+src/Apps/Vince/core/Eyecam.cpp:3 uncited
+src/Apps/Vince/core/Eyecam.cpp:219 uncited
+src/Apps/Vince/core/Eyecam.cpp:220 uncited
+src/Apps/Vince/core/Eyecam.cpp:244 uncited
+src/Apps/Vince/core/FanCeiling.cpp:254 cited
+src/Apps/Vince/core/FireRegion.cpp:101 uncited
+src/Apps/Vince/core/FontManager.cpp:6 uncited
+src/Apps/Vince/core/FontManager.cpp:119 uncited
+src/Apps/Vince/core/GameRegions.cpp:197 uncited
+src/Apps/Vince/core/GoldJuneBug.cpp:12 cited
+src/Apps/Vince/core/GoldJuneBug.cpp:199 uncited
+src/Apps/Vince/core/GoldJuneBug.cpp:247 cited
+src/Apps/Vince/core/GoldJuneBug.cpp:323 cited
+src/Apps/Vince/core/HUDUI.cpp:3 uncited
+src/Apps/Vince/core/HUDUI.cpp:11 uncited
+src/Apps/Vince/core/HUDUI.cpp:33 cited
+src/Apps/Vince/core/HUDUI.cpp:39 cited
+src/Apps/Vince/core/HUDUI.cpp:41 uncited
+src/Apps/Vince/core/HUDUI.cpp:42 uncited
+src/Apps/Vince/core/HUDUI.cpp:48 cited
+src/Apps/Vince/core/HUDUI.cpp:88 uncited
+src/Apps/Vince/core/HUDUI.cpp:89 uncited
+src/Apps/Vince/core/HUDUI.cpp:113 cited
+src/Apps/Vince/core/HUDUI.cpp:114 cited
+src/Apps/Vince/core/HUDUI.cpp:115 cited
+src/Apps/Vince/core/HUDUI.cpp:116 cited
+src/Apps/Vince/core/HUDUI.cpp:118 cited
+src/Apps/Vince/core/HUDUI.cpp:120 cited
+src/Apps/Vince/core/HUDUI.cpp:123 cited
+src/Apps/Vince/core/HUDUI.cpp:143 cited
+src/Apps/Vince/core/HUDUI.cpp:146 cited
+src/Apps/Vince/core/HUDUI.cpp:156 cited
+src/Apps/Vince/core/HUDUI.cpp:509 uncited
+src/Apps/Vince/core/HUDUI.cpp:510 uncited
+src/Apps/Vince/core/HUDUI.cpp:773 cited
+src/Apps/Vince/core/HUDUI.cpp:775 uncited
+src/Apps/Vince/core/HUDUI.cpp:781 cited
+src/Apps/Vince/core/HUDUI.cpp:806 uncited
+src/Apps/Vince/core/HUDUI.cpp:826 uncited
+src/Apps/Vince/core/HUDUI.cpp:846 uncited
+src/Apps/Vince/core/HUDUI.cpp:847 uncited
+src/Apps/Vince/core/HUDUI.cpp:857 cited
+src/Apps/Vince/core/HUDUI.cpp:863 uncited
+src/Apps/Vince/core/HUDUI.cpp:891 uncited
+src/Apps/Vince/core/HUDUI.cpp:892 uncited
+src/Apps/Vince/core/HUDUI.cpp:956 uncited
+src/Apps/Vince/core/HUDUI.cpp:966 uncited
+src/Apps/Vince/core/HUDUI.cpp:976 uncited
+src/Apps/Vince/core/HUDUI.cpp:1163 uncited
+src/Apps/Vince/core/HUDUI.cpp:1191 uncited
+src/Apps/Vince/core/HUDUI.cpp:1192 uncited
+src/Apps/Vince/core/HUDUI.cpp:1193 uncited
+src/Apps/Vince/core/HUDUI.cpp:1194 uncited
+src/Apps/Vince/core/HUDUI.cpp:1199 uncited
+src/Apps/Vince/core/HUDUI.cpp:1218 uncited
+src/Apps/Vince/core/HUDUI.cpp:1264 uncited
+src/Apps/Vince/core/HUDUI.cpp:1398 uncited
+src/Apps/Vince/core/HUDUI.cpp:1402 uncited
+src/Apps/Vince/core/HUDUI.cpp:1452 uncited
+src/Apps/Vince/core/HUDUI.cpp:1587 uncited
+src/Apps/Vince/core/HUDUI.cpp:1705 uncited
+src/Apps/Vince/core/HUDUI.cpp:1706 uncited
+src/Apps/Vince/core/HUDUI.cpp:1753 uncited
+src/Apps/Vince/core/HUDUI.cpp:1754 uncited
+src/Apps/Vince/core/HUDUI.cpp:1832 uncited
+src/Apps/Vince/core/HUDUI.cpp:1876 uncited
+src/Apps/Vince/core/HUDUI.cpp:1944 uncited
+src/Apps/Vince/core/HUDUI.cpp:1945 uncited
+src/Apps/Vince/core/HUDUI.cpp:2112 uncited
+src/Apps/Vince/core/HUDUI.cpp:2149 uncited
+src/Apps/Vince/core/HUDUI.cpp:2150 uncited
+src/Apps/Vince/core/HUDUI.cpp:2151 uncited
+src/Apps/Vince/core/HUDUI.cpp:2152 uncited
+src/Apps/Vince/core/HUDUI.cpp:2153 uncited
+src/Apps/Vince/core/HUDUI.cpp:2154 uncited
+src/Apps/Vince/core/HUDUI.cpp:2155 uncited
+src/Apps/Vince/core/HUDUI.cpp:2158 uncited
+src/Apps/Vince/core/HUDUI.cpp:2165 uncited
+src/Apps/Vince/core/HUDUI.cpp:2166 uncited
+src/Apps/Vince/core/HUDUI.cpp:2314 uncited
+src/Apps/Vince/core/Intro.cpp:5 cited
+src/Apps/Vince/core/KillerDillo.cpp:1 uncited
+src/Apps/Vince/core/KillerDillo.cpp:27 cited
+src/Apps/Vince/core/KillerDillo.cpp:28 cited
+src/Apps/Vince/core/KillerDillo.cpp:79 uncited
+src/Apps/Vince/core/KillerDillo.cpp:81 uncited
+src/Apps/Vince/core/KillerDillo.cpp:94 uncited
+src/Apps/Vince/core/KillerDillo.cpp:98 uncited
+src/Apps/Vince/core/KillerDillo.cpp:112 uncited
+src/Apps/Vince/core/KillerDillo.cpp:147 uncited
+src/Apps/Vince/core/LevelLoader.cpp:7 uncited
+src/Apps/Vince/core/LevelLoader.cpp:19 uncited
+src/Apps/Vince/core/LevelLoader.cpp:20 uncited
+src/Apps/Vince/core/LevelLoader.cpp:22 uncited
+src/Apps/Vince/core/LevelLoader.cpp:32 uncited
+src/Apps/Vince/core/LevelLoader.cpp:34 uncited
+src/Apps/Vince/core/LevelLoader.cpp:35 uncited
+src/Apps/Vince/core/LevelLoader.cpp:36 uncited
+src/Apps/Vince/core/LevelLoader.cpp:38 uncited
+src/Apps/Vince/core/LevelLoader.cpp:45 cited
+src/Apps/Vince/core/LevelLoader.cpp:147 uncited
+src/Apps/Vince/core/LevelLoader.cpp:299 uncited
+src/Apps/Vince/core/LevelLoader.cpp:463 uncited
+src/Apps/Vince/core/LevelLoader.cpp:646 uncited
+src/Apps/Vince/core/LevelLoader.cpp:647 uncited
+src/Apps/Vince/core/LevelLoader.cpp:661 uncited
+src/Apps/Vince/core/LevelLoader.cpp:662 uncited
+src/Apps/Vince/core/LevelLoader.cpp:664 uncited
+src/Apps/Vince/core/LevelLoader.cpp:665 uncited
+src/Apps/Vince/core/LevelLoader.cpp:667 uncited
+src/Apps/Vince/core/LevelLoader.cpp:668 uncited
+src/Apps/Vince/core/LevelLoader.cpp:687 uncited
+src/Apps/Vince/core/LevelLoader.cpp:925 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1013 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1025 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1026 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1027 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1059 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1145 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1156 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1190 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1191 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1297 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1365 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1400 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1401 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1407 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1410 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1416 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1681 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1682 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1683 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1684 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1687 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1688 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1694 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1696 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1698 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1706 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1707 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1708 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1716 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1723 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1725 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1729 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1737 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1738 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1741 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1743 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1745 uncited
+src/Apps/Vince/core/LevelScript.cpp:25 cited
+src/Apps/Vince/core/LevelScript.cpp:36 uncited
+src/Apps/Vince/core/LevelScript.cpp:185 uncited
+src/Apps/Vince/core/LoadScreens.cpp:168 uncited
+src/Apps/Vince/core/LoadScreens.cpp:169 uncited
+src/Apps/Vince/core/Locator.cpp:64 uncited
+src/Apps/Vince/core/Locator.cpp:107 uncited
+src/Apps/Vince/core/Locator.cpp:162 uncited
+src/Apps/Vince/core/Locator.cpp:167 uncited
+src/Apps/Vince/core/Locator.cpp:588 uncited
+src/Apps/Vince/core/Main.cpp:21 cited
+src/Apps/Vince/core/Main.cpp:125 uncited
+src/Apps/Vince/core/MondoMole.cpp:314 cited
+src/Apps/Vince/core/Monster.cpp:241 uncited
+src/Apps/Vince/core/Monster.cpp:286 uncited
+src/Apps/Vince/core/Monster.cpp:299 uncited
+src/Apps/Vince/core/Monster.cpp:472 uncited
+src/Apps/Vince/core/Monster.cpp:612 uncited
+src/Apps/Vince/core/Monster.cpp:653 uncited
+src/Apps/Vince/core/MultiAnimation.cpp:5 cited
+src/Apps/Vince/core/MultiAnimation.cpp:6 cited
+src/Apps/Vince/core/Music.cpp:7 uncited
+src/Apps/Vince/core/Music.cpp:8 uncited
+src/Apps/Vince/core/Music.cpp:24 cited
+src/Apps/Vince/core/Music.cpp:57 uncited
+src/Apps/Vince/core/Music.cpp:58 uncited
+src/Apps/Vince/core/Music.cpp:80 uncited
+src/Apps/Vince/core/Music.cpp:174 uncited
+src/Apps/Vince/core/Music.cpp:444 uncited
+src/Apps/Vince/core/Music.cpp:475 uncited
+src/Apps/Vince/core/Music.cpp:535 uncited
+src/Apps/Vince/core/Music.cpp:553 uncited
+src/Apps/Vince/core/Music.cpp:653 uncited
+src/Apps/Vince/core/Music.cpp:695 uncited
+src/Apps/Vince/core/Music.cpp:711 uncited
+src/Apps/Vince/core/Music.cpp:760 uncited
+src/Apps/Vince/core/Music.cpp:761 uncited
+src/Apps/Vince/core/PitFrog.cpp:251 uncited
+src/Apps/Vince/core/PowerIcon.cpp:94 uncited
+src/Apps/Vince/core/PowerIcon.cpp:96 uncited
+src/Apps/Vince/core/PowerIcon.cpp:110 uncited
+src/Apps/Vince/core/PowerIcon.cpp:114 uncited
+src/Apps/Vince/core/PowerIcon.cpp:139 uncited
+src/Apps/Vince/core/PowerIcon.cpp:148 uncited
+src/Apps/Vince/core/PowerIcon.cpp:150 uncited
+src/Apps/Vince/core/PowerIcon.cpp:173 uncited
+src/Apps/Vince/core/PowerIcon.cpp:188 uncited
+src/Apps/Vince/core/PowerIcon.cpp:197 uncited
+src/Apps/Vince/core/PowerIcon.cpp:276 uncited
+src/Apps/Vince/core/SignTrolley.cpp:6 uncited
+src/Apps/Vince/core/SignTrolley.cpp:119 uncited
+src/Apps/Vince/core/SignTrolley.cpp:675 uncited
+src/Apps/Vince/core/SignTrolley.cpp:798 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1040 cited
+src/Apps/Vince/core/SignTrolley.cpp:1053 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1086 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1147 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1172 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1178 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1185 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1195 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1202 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1209 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1216 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1226 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1236 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1243 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1251 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1252 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1267 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1308 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1315 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1384 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1487 uncited
+src/Apps/Vince/core/Switch.cpp:189 uncited
+src/Apps/Vince/core/Switch.cpp:237 uncited
+src/Apps/Vince/core/Switch.cpp:347 uncited
+src/Apps/Vince/core/Switch.cpp:348 uncited
+src/Apps/Vince/core/Switch.cpp:349 uncited
+src/Apps/Vince/core/Switch.cpp:400 uncited
+src/Apps/Vince/core/Switch.cpp:401 uncited
+src/Apps/Vince/core/Switch.cpp:433 uncited
+src/Apps/Vince/core/Switch.cpp:434 uncited
+src/Apps/Vince/core/TrainingSign.cpp:134 uncited
+src/Apps/Vince/core/TrainingSign.cpp:144 uncited
+src/Apps/Vince/core/Trolley.cpp:306 uncited
+src/Apps/Vince/core/Trolley.cpp:339 uncited
+src/Apps/Vince/core/Trolley.cpp:353 cited
+src/Apps/Vince/core/Trolley.cpp:423 uncited
+src/Apps/Vince/core/Trolley.cpp:444 cited
+src/Apps/Vince/core/Vince.h:11 cited
+src/Apps/Vince/core/VinceCam.cpp:374 uncited
+src/Apps/Vince/core/VinceCam.cpp:386 uncited
+src/Apps/Vince/core/VinceCarryHeavy.cpp:139 uncited
+src/Apps/Vince/core/VinceDrinkjug.cpp:233 uncited
+src/Apps/Vince/core/VinceDrinkjug.cpp:246 uncited
+src/Apps/Vince/core/VinceSwing.cpp:33 uncited
+src/Apps/Vince/core/VinceSwing.cpp:253 uncited
+src/Apps/Vince/core/VinceSwing.cpp:323 uncited
+src/Apps/Vince/core/VinceSwing.cpp:324 uncited
+src/Apps/Vince/core/VinceSwing.cpp:325 uncited
+src/Apps/Vince/core/VinceSwing.cpp:352 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:59 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:61 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:73 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:77 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:83 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:107 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:15 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:263 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:359 uncited
+src/Apps/Vince/core/WalkSounds.cpp:4 uncited
+src/Apps/Vince/core/WalkSounds.cpp:9 uncited
+src/Apps/Vince/core/WalkSounds.cpp:10 uncited
+src/Apps/Vince/core/WalkSounds.cpp:83 uncited
+src/Apps/Vince/core/WalkSounds.cpp:92 uncited
+src/Apps/Vince/core/WalkSounds.cpp:110 uncited
+src/Apps/Vince/core/WalkSounds.cpp:128 uncited
+src/Apps/Vince/core/WalkSounds.cpp:154 uncited
+src/Apps/Vince/core/WalkSounds.cpp:155 uncited
+src/Apps/Vince/core/WalkSounds.cpp:185 uncited
+src/Apps/Vince/core/WaterRegion.cpp:289 uncited
+src/Apps/Vince/core/WaterRegion.cpp:296 uncited
+src/Apps/Vince/core/WaterRegion.cpp:348 uncited
+src/Apps/Vince/core/WaterRegion.cpp:349 uncited
+src/Apps/Vince/core/WaterRegion.cpp:510 uncited
+src/Apps/Vince/core/WaterRegion.cpp:511 uncited
+src/Apps/Vince/core/WaterRegion.cpp:554 uncited
+src/Apps/Vince/core/WaterRegion.cpp:567 uncited
+src/Apps/Vince/core/WaterRegion.cpp:591 uncited
+src/Apps/Vince/core/WaterRegion.cpp:613 uncited
+src/Apps/Vince/core/WaterRegion.cpp:641 uncited
+src/Apps/Vince/core/WaterRegion.cpp:668 uncited
+src/Apps/Vince/core/Whammy.cpp:25 uncited
+src/Apps/Vince/core/Whammy.cpp:35 uncited
+src/Apps/Vince/core/Whammy.cpp:37 uncited
+src/Apps/Vince/core/Whammy.cpp:38 uncited
+src/Apps/Vince/core/Whammy.cpp:49 uncited
+src/Apps/Vince/core/Whammy.cpp:53 uncited
+src/Apps/Vince/core/Whammy.cpp:54 uncited
+src/Apps/Vince/core/Whammy.cpp:55 uncited
+src/Apps/Vince/core/Whammy.cpp:76 uncited
+src/Apps/Vince/core/Whammy.cpp:98 uncited
+src/Apps/Vince/core/Whammy.cpp:101 uncited
+src/Apps/Vince/core/Whammy.cpp:102 uncited
+src/Apps/Vince/core/Whammy.cpp:103 uncited
+src/Apps/Vince/core/Whammy.cpp:104 uncited
+src/Apps/Vince/core/Whammy.cpp:105 uncited
+src/Apps/Vince/core/Whammy.cpp:106 uncited
+src/Apps/Vince/core/Whammy.cpp:107 uncited
+src/Apps/Vince/core/Whammy.cpp:108 uncited
+src/Apps/Vince/core/Whammy.cpp:109 uncited
+src/Apps/Vince/core/Whammy.cpp:133 uncited
+src/Apps/Vince/core/Whammy.cpp:134 uncited
+src/Apps/Vince/core/Whammy.cpp:152 uncited
+src/Apps/Vince/core/Whammy.cpp:283 uncited
+src/Apps/Vince/core/Whammy.cpp:294 uncited
+src/Apps/Vince/core/Whammy.cpp:379 uncited
+src/Apps/Vince/core/Whammy.cpp:580 uncited
+src/Apps/Vince/core/Whammy.cpp:647 uncited
+src/Apps/Vince/core/Whammy.h:14 uncited
+src/Apps/Vince/core/Whammy.h:15 uncited
+src/Apps/Vince/core/Whammy.h:25 uncited
+src/Apps/Vince/core/Whammy.h:36 uncited
+src/Apps/Vince/core/Whammy.h:40 uncited
+src/Apps/Vince/core/Whammy.h:41 uncited
+src/Apps/Vince/core/Whammy.h:63 uncited
+src/Apps/Vince/core/Whammy.h:74 uncited
+src/Apps/Vince/core/Whammy.h:78 uncited
+src/Apps/Vince/core/Whammy.h:89 uncited
+src/Apps/Vince/core/Whammy.h:93 uncited
+src/Apps/Vince/core/Whammy.h:104 uncited
+src/Apps/Vince/core/Whammy.h:108 uncited
+src/Apps/Vince/core/Whammy.h:124 uncited
+src/Apps/Vince/core/Whammy.h:128 uncited
+src/Apps/Vince/core/Whammy.h:139 uncited
+src/Apps/Vince/core/Whammy.h:143 uncited
+src/Apps/Vince/core/Whammy.h:154 uncited
+src/Apps/Vince/core/Whammy.h:158 uncited
+src/Apps/Vince/core/Whammy.h:169 uncited
+src/Apps/Vince/core/Whammy.h:173 uncited
+src/Apps/Vince/core/Whammy.h:184 uncited
+src/Apps/Vince/core/Whammy.h:188 uncited
+src/Apps/Vince/core/Whammy.h:205 uncited
+src/Apps/Vince/core/Whammy.h:206 uncited
+src/Apps/Vince/core/Whammy.h:235 uncited
+src/Apps/Vince/core/Whammy.h:236 uncited
+src/Apps/Vince/core/Whammy.h:237 uncited
+src/Apps/Vince/core/Whammy.h:254 uncited
+src/Apps/Vince/core/settings.cpp:11 cited
+src/Apps/Vince/core/xbfont.cpp:17 uncited
+src/Apps/Vince/core/xbfont.cpp:18 uncited
+src/Apps/Vince/core/xbfont.cpp:23 cited
+src/Apps/Vince/core/xbfont.cpp:30 cited
+src/Apps/Vince/core/xbfont.cpp:31 cited
+src/Apps/Vince/core/xbresource.cpp:4 cited
+src/Apps/Vince/core/xbresource.cpp:93 cited
+src/Apps/Vince/init.cpp:4 uncited
+src/Apps/Vince/init.cpp:9 uncited
+src/Apps/Vince/init.cpp:10 uncited
+src/Apps/Vince/init.cpp:65 uncited
+src/Apps/Vince/init.cpp:67 uncited
+src/Apps/Vince/init.cpp:73 uncited
+src/Apps/Vince/init.cpp:87 uncited
+src/Apps/Vince/init.cpp:101 uncited
+src/Apps/Vince/init.cpp:127 uncited
+src/Apps/Vince/init.cpp:141 uncited
+src/Apps/Vince/init.cpp:155 uncited
+src/Apps/Vince/init.cpp:169 uncited
+src/Apps/Vince/init.cpp:173 uncited
+src/Apps/Vince/init.cpp:215 uncited
+src/Apps/Vince/init.cpp:216 uncited
+src/Apps/Vince/init.cpp:227 uncited
+src/Apps/Vince/init.cpp:230 uncited
+src/Apps/Vince/init.cpp:237 uncited
+src/Apps/Vince/init.cpp:242 uncited
+src/Apps/Vince/init.cpp:259 uncited
+src/Apps/Vince/init.cpp:372 uncited
+src/Apps/Vince/init.cpp:373 uncited
+src/Apps/Vince/init.cpp:374 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:161 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:168 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:224 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:332 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:339 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:341 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:343 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:345 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:427 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:428 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:616 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:635 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:641 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:651 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:659 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:46 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:47 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:48 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:49 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:51 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:53 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:56 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:78 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:81 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:85 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:364 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:380 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:388 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:423 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:658 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:4 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:49 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:66 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:70 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:127 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:129 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:131 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:133 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:172 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:223 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:225 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:227 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:270 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:271 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:275 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:282 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:322 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:324 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:351 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:368 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:370 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:371 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:372 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:374 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:376 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:385 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:387 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:407 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:416 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:433 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:439 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:448 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:459 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:463 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:506 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:548 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:550 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:554 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:556 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:621 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:623 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:642 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:643 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:645 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:702 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:703 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:704 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:792 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:862 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:866 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:867 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:892 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:893 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:910 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:911 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:938 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:939 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:940 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:942 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:944 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:948 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:958 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:959 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:961 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:963 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:965 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:966 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:968 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:970 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:972 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:977 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:979 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:988 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:989 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:994 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1009 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1016 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1032 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1033 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1034 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1039 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1060 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1066 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1071 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1072 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1101 uncited
+src/Apps/Vince/scripts/Bayou/FanHurricane.cpp:254 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:62 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:72 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:78 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:82 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:87 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:88 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:123 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:125 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:137 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:141 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:147 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:149 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:163 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:180 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:4 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:28 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:58 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:82 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:86 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:456 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:568 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:595 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:596 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:597 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:598 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:638 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:639 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:640 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:641 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:642 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:643 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:644 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:645 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:646 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:647 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:648 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:649 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:650 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:651 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:652 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:653 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:654 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:655 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:656 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:657 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:658 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:659 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:660 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:661 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:662 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:663 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:664 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:665 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:666 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:667 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:668 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:669 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:670 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:671 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:672 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:674 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:675 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:676 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:927 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:930 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:948 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:965 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:990 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:996 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:997 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:998 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:999 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:1000 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:1026 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:11 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:35 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:339 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:462 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:488 cited
+src/Apps/Vince/scripts/Bayou/JimmysFanboatCutscenes.cpp:195 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:7 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:8 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:37 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:38 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:64 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:112 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:118 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:132 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:146 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:162 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:212 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:249 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:367 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:368 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:407 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:544 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:558 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:621 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:671 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:690 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:691 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:749 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:934 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:954 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1295 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1383 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1425 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1436 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1478 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:257 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:269 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:273 uncited
+src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:176 cited
+src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:201 cited
+src/Apps/Vince/scripts/Bayou/VinceInWind.cpp:171 uncited
+src/Apps/Vince/scripts/Bayou/VinceInWind.cpp:212 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:271 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:273 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:385 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:389 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:390 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:426 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:542 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:573 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:580 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:601 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:607 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:621 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:142 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:148 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:266 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:224 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:259 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:367 uncited
+src/Apps/Vince/scripts/Carnival/Carnival.cpp:88 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:54 cited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:55 cited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:103 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:105 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:117 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:121 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:127 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:154 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:162 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:32 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:156 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:182 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:183 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:197 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:223 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:240 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:253 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:266 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:287 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:294 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:298 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:307 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:323 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:324 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:325 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:326 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:336 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:350 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:354 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:356 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:362 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:439 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:443 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:448 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:450 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:561 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:581 uncited
+src/Apps/Vince/scripts/Carnival/Generator.cpp:230 uncited
+src/Apps/Vince/scripts/Carnival/Generator.cpp:244 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:61 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:63 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:75 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:104 cited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:118 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:120 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:152 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:192 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:233 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:243 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:312 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:320 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:332 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:355 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:360 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:380 uncited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:177 cited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:199 uncited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:247 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:95 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:247 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:324 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:325 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:368 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:369 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:424 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:432 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:476 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:482 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:483 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:553 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:661 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:673 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:699 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:860 uncited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:62 cited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:456 uncited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:469 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:280 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:281 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:284 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:294 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:423 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:425 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:443 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:447 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:454 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:637 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:670 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:681 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:683 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:699 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:759 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:760 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:773 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:917 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:964 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:965 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:979 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:981 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1019 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1023 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1027 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1033 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1036 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1037 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1090 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1163 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1180 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1303 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1312 cited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:52 cited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:248 uncited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:255 uncited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:262 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:37 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:104 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:105 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:169 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:170 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:309 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:150 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:266 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:366 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:397 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:503 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:510 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:525 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:534 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:538 cited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:148 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:150 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:163 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:167 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:171 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:172 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:173 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:224 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:225 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:280 cited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:327 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:335 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:408 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:185 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:319 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:320 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:369 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:5 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:71 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:173 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:174 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:175 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:271 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:315 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:335 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:336 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:337 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:338 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:350 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:385 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:131 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:232 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:233 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:241 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:4 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:8 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:20 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:27 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:147 cited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:170 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:242 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:245 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:247 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:260 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:264 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:308 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:336 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:342 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:349 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:352 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:436 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:442 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:579 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:586 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:657 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:658 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:659 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:794 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:796 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:797 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:814 uncited
+src/Apps/Vince/scripts/Crypt_city/Net.cpp:197 cited
+src/Apps/Vince/scripts/Crypt_city/Net.cpp:211 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:28 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:408 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:515 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:522 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:734 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:951 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:977 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:987 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:993 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:994 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:995 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:996 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:997 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1116 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1132 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1190 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1311 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1312 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1403 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp:148 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp:154 uncited
+src/Apps/Vince/scripts/Crypt_city/SarcophagusHustle.cpp:105 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:58 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:60 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:72 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:76 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:80 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:94 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:1 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:3 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:28 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:29 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:30 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:136 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:284 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:305 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:363 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:365 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:377 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:381 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:385 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:389 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:393 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:443 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:449 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:451 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:493 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:545 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:546 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:15 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:179 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:190 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:200 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:204 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:245 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:249 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:253 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:267 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:317 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:325 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:347 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:361 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:367 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:382 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:410 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:418 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:562 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:603 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:610 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:611 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:613 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:618 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:619 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1051 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1057 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1058 uncited
+src/Apps/Vince/scripts/Crypt_city/gwistlethorpe.cpp:93 uncited
+src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:247 cited
+src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:398 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:164 cited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:174 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:180 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:198 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:261 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:409 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:490 cited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:520 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:521 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:522 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:523 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:628 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:710 uncited
+src/Apps/Vince/scripts/ManorHouse/TumblerRoomCutscenes.cpp:170 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:269 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1004 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1021 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1022 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1040 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1103 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1105 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:104 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:110 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:202 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:301 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:334 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:492 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:504 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:110 cited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:332 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:536 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:537 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:774 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:816 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:879 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:933 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:1075 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:1089 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:106 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:152 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:154 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:173 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:243 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:282 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:275 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:279 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:441 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:160 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:307 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:341 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:480 cited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:577 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:620 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:708 uncited
+src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:161 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.cpp:41 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:10 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:11 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:12 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:13 uncited
+src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:246 uncited
+src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:369 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:5 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:278 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:347 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:569 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:570 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:814 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:897 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1044 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1056 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1108 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1109 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1115 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1183 uncited
+src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:421 uncited
+src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:423 uncited
+src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:165 uncited
+src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:273 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:32 cited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:359 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:360 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:361 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:363 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:371 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:25 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:26 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:301 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:439 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:441 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:456 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:460 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:560 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:593 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:594 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:595 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:724 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:733 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:750 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:751 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:752 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:917 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:1 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:195 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:196 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:286 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:288 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:316 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:318 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:321 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:325 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:329 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:333 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:339 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:340 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:342 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:559 uncited
+src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:64 cited
+src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:233 uncited
+src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:451 uncited
+src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:643 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:26 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:29 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:84 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:183 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:189 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:190 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:231 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:283 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:87 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:202 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:203 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:204 uncited
+src/Apps/Vince/scripts/french_quarter/Rocket.cpp:224 uncited
+src/Apps/Vince/scripts/french_quarter/Rocket.cpp:240 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:387 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:488 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:491 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:492 uncited
+src/Apps/Vince/scripts/french_quarter/Scale.cpp:211 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:136 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:168 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:187 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:188 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:190 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:191 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:189 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:254 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:263 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:297 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:69 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:71 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:84 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:88 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:144 cited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:352 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:353 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:362 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:363 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:364 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:365 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:366 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:372 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:373 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:168 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:169 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:180 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:181 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:187 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:140 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:183 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:219 cited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:82 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:110 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:152 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:154 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:162 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:164 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:180 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:182 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:206 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:215 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:225 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:248 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:249 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:251 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:258 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:267 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:276 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:292 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:294 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:339 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:341 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:359 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:363 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:367 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:371 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:562 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:595 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:601 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:602 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:603 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:604 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:605 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:606 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:656 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:696 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:769 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:788 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:898 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:899 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:928 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:948 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1041 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1161 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1199 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1297 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1298 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1313 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1314 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1329 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1330 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1474 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1486 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1498 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:13 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:19 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:24 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:27 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:86 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:88 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:92 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:94 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:96 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:97 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:101 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:107 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:109 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:124 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:130 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:182 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:309 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:310 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:358 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:503 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:522 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:523 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:524 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:566 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:4 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:5 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:31 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:33 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:58 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:94 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:152 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:319 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:326 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:332 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:337 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:344 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:350 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:351 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:352 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:356 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:364 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:395 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:396 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:397 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:506 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:507 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:681 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:689 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:750 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:75 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:180 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepAlloc.cpp:160 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:9 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:19 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:18 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:27 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:28 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:30 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:47 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:61 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:86 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:87 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:88 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:89 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:90 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:91 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:92 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:200 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:219 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:250 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:252 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:253 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:13 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:14 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:15 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:16 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:17 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:21 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:22 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:23 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:27 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:32 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:43 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:57 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:58 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:61 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:62 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:76 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:77 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:81 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:82 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:83 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:84 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:85 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:96 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:97 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:111 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:112 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:113 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:128 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:143 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:152 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:153 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:154 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:155 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:158 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:168 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:175 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:216 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:217 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:262 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:264 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:362 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:9 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:14 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:18 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:22 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:49 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:53 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:57 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:64 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:109 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:118 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:131 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:140 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:145 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:150 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:156 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:162 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:167 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:172 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:177 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:181 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:185 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:195 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:199 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:204 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:209 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:215 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:222 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:228 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:234 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:240 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:245 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:251 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:267 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:278 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:282 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:289 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:294 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:301 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:307 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:319 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:324 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:333 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:337 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:342 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:348 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:353 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:360 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:371 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:378 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:384 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:392 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:396 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:403 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:410 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:416 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:420 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:425 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:430 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:438 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:448 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:450 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:462 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:463 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:481 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:500 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:507 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:519 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:522 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:524 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:526 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:533 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:538 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:542 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:547 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:632 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:681 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:687 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:809 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:810 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:811 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:826 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:11 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:30 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:31 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:36 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:37 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:40 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:58 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:70 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:81 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:484 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:485 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:15 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:17 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:27 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:42 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:43 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:44 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:55 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:61 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:62 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:64 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:65 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:66 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:67 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:82 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:85 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:88 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:89 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:105 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:106 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:107 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:113 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:116 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:117 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:118 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:119 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:120 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:121 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:122 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:123 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:124 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:22 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:23 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:24 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:27 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:48 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:54 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:55 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:57 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:58 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:60 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:63 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:67 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:68 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:71 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:25 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:27 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:42 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:49 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:55 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:56 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:58 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:60 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:61 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:88 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:105 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:107 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:108 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:109 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:110 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:113 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:116 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:120 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:123 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:135 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:142 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:143 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:144 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:145 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:153 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:157 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:158 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:159 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:160 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:161 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:162 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:163 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:164 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:165 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:166 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:167 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:168 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:169 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:171 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:174 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:178 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:179 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:180 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:181 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:193 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:198 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:199 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:205 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:207 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:211 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:213 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:214 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:216 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:217 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:219 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:221 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:222 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:223 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:225 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:229 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:232 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:279 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:21 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:42 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:44 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:45 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:46 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:68 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:71 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:88 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:154 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:169 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:177 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:185 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:194 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:5 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:42 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:44 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:45 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:46 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:53 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:60 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:62 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:63 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:64 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:65 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:82 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:85 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:88 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:107 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:108 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:109 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:113 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:116 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:117 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:118 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:119 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:120 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:125 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:138 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:142 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:147 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:151 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:155 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:160 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:163 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:168 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:173 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:177 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:181 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:187 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:191 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:9 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:139 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:61 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:151 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:160 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:172 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:210 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:311 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:312 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:515 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:665 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:707 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:20 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:276 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:277 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:278 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:279 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:364 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:365 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:366 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:367 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyForce.cpp:153 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyManager.cpp:6 cited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyManager.cpp:8 cited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:191 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:194 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:197 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:220 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:235 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:236 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:145 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:165 uncited
+src/Libs/Swamp/Xbox/Official_Release/HeatShimmer.cpp:65 uncited
+src/Libs/Swamp/Xbox/Official_Release/HeatShimmer.cpp:74 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:40 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:79 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:208 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:246 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:247 uncited
+src/Libs/Swamp/Xbox/Official_Release/Localize.cpp:21 cited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:69 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:196 cited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:269 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:388 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:389 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:405 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:431 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:432 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:446 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:451 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:458 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:473 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:10 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:11 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:21 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:60 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:76 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:111 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:112 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:124 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:125 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:126 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:182 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:290 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:291 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:300 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:39 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:40 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:41 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:45 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:46 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:3 cited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:117 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:118 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:124 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:164 cited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:201 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:202 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:434 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:539 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:562 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:820 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:821 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:822 uncited
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:147 uncited
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:148 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:52 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:109 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:110 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:111 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:338 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:498 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:569 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:588 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:589 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:630 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:10 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:11 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:13 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:14 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:21 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:31 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:65 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:66 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:110 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:226 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:228 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:238 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:296 uncited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:182 cited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:184 cited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:185 cited
+src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:143 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:183 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:260 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:261 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:276 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:318 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:375 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:376 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:5 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:45 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:200 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:259 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:303 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:304 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:11 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:90 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:133 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:134 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:201 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:202 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:322 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:420 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:471 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:502 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:516 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:596 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:700 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:24 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:189 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:304 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:8 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:19 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:23 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:76 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:89 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:107 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:303 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:316 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:323 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:336 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:356 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:462 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:465 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:507 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:510 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:541 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:549 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:879 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:880 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:920 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:921 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1055 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1094 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1095 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1151 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1153 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1154 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1207 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1215 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1225 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1257 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1264 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp:21 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp:590 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:7 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:17 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:19 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:36 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:66 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:136 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:149 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:176 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:184 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:211 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:293 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:338 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:384 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:398 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:457 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:547 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:632 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:702 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:703 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:833 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:883 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:884 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1000 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1024 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1062 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1067 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:111 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:112 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:183 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:7 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:43 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:224 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:381 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:403 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:446 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:447 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:482 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:493 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:499 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:600 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:607 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:614 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:679 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:680 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:722 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:723 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:39 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:40 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:244 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:324 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:325 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:362 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:391 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:417 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:533 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:701 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:773 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:794 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:827 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:834 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:835 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:880 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:886 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:949 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:950 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:96 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:98 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:99 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:100 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:222 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:256 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:340 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:342 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:344 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:361 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:363 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:6 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:21 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:32 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:47 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:48 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:49 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:63 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:79 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:81 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:178 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:179 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:185 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:797 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:804 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:807 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:808 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:915 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:923 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:939 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:940 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1129 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1130 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1138 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1140 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:194 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:422 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:429 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:448 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:993 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:1068 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShaderResource.cpp:121 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:77 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:119 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:196 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:236 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:19 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:37 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:109 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:300 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:323 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:324 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:374 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:375 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:377 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:378 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:379 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:380 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:381 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:432 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:476 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:628 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:228 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:279 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:324 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:8 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:9 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:38 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:42 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:46 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:50 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:58 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:62 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:73 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:77 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:81 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:87 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:93 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:98 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:105 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:118 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:127 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:132 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:137 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:143 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:149 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:154 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:159 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:164 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:168 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:172 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:182 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:186 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:191 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:197 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:204 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:210 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:216 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:222 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:227 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:233 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:295 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:303 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:314 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:319 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:327 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:331 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:389 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:391 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:398 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:402 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:407 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:409 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:416 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:421 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:428 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:440 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:448 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:455 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:459 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:465 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:468 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:477 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:482 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:486 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:490 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:494 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:498 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:503 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:508 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:517 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:528 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:530 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:544 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:563 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:582 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:589 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:602 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:605 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:608 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:610 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:617 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:622 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:627 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:779 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:825 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:827 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:862 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:863 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:932 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:934 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1031 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1033 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1151 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1153 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1452 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1519 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1683 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2052 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2093 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2094 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2095 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:141 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:142 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:175 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:176 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:177 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:187 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:137 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:143 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:146 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:149 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:152 uncited
+src/Libs/Swamp/include/FogZone.h:19 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:38 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:40 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:42 uncited
+src/Libs/Swamp/include/SwampInput.h:3 uncited
+src/Libs/Swamp/include/SwampScript.h:3 uncited
+src/Libs/Swamp/include/SwampScript.h:51 uncited
+src/Libs/Swamp/include/SwampScript.h:54 uncited
+src/Libs/SwampShared/Matrix.h:13 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP.cpp:361 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP.cpp:412 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:83 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:174 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:249 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:272 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBog.cpp:95 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:6 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:9 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:19 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:43 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:57 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:78 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:114 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:190 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:516 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:173 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:233 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:67 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:64 uncited
+
+<!-- /readability:6.2-BEFORE -->
+
+<!-- readability:6.2-AFTER -->
+## 6.2-AFTER
+
+- HEAD: `f53c3c1f209307a0a4ee9f79e8a5c6782525b6ef`
+- HEAD:src: `516ef9a60c6fb0366861cab95217104fc13f1536`
+- `git status --porcelain -- src` empty: yes
+- source files: 251
+
+### Unit file forms (standard §1.1-§1.3, §6)
+
+Unit files (.c/.cpp mapped by units.toml): 219; with a UNIT line 0; with a NAMES line 5; in the ruled form (no UNIT line, line 1 a NAMES line, every quoted include src-rooted) 5. `!FAKE` levers (labels neither retail-string-literal nor scaffold): 1035. `field_` placeholders: 2065.
+
+### `!FAKE` labels by class
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| retail-string-literal | 374 | 0 | 113 |
+| scaffold | 108 | 0 | 53 |
+| explicit-instantiation | 15 | 0 | 8 |
+| forceinline | 0 | 0 | 0 |
+| register-local | 8 | 0 | 6 |
+| volatile-local | 2 | 0 | 1 |
+| pragma | 3 | 0 | 3 |
+| copy-ctor | 0 | 0 | 0 |
+| other | 1007 | 0 | 153 |
+| total | 1517 | 0 | 183 |
+
+Labels: 1517; raw lines holding `// !FAKE:`: 1517. A label is a comment whose text starts `// !FAKE:`; the 0 other line(s) mention it inside a longer comment (prose or commented-out code) and are free text.
+By file: 183 files; top: src/Apps/Vince/core/HUDUI.cpp 66, src/Apps/Vince/scripts/french_quarter/theSquare.cpp 37, src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp 35, src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp 32, src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp 31, src/Apps/Vince/core/Critter.cpp 30.
+
+### Raw casts by form (code only, all of src)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| deref-offset | 0 | 0 | 0 |
+| ptr-offset | 10 | 0 | 6 |
+| byte-index | 0 | 0 | 0 |
+| byte-ptr | 90 | 0 | 40 |
+| pdb-typed | 341 | 2 | 115 |
+| other-ptr | 67 | 2 | 37 |
+| int-offset | 1 | 0 | 1 |
+| total | 509 | 4 | 134 |
+
+These counts cover all of src and every pointer cast form. `provenance_lint --casts` covers matched-scope files (217 of 251) and PDB-typed casts only, whatever their form. Its committed docs/matching/cast_census.md states 292; the same test over this source gives 346, so where they differ that file predates this source (not regenerated here).
+
+`ptr-offset`:
+
+- src/Apps/Vince/core/xbresource.cpp:128
+- src/Apps/Vince/core/xbresource.cpp:197
+- src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:345
+- src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:350
+- src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:99
+- src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:441
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:779
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:825
+- src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:58
+- src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:63
+
+`byte-ptr`: 90 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp 10, src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp 9, src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp 6, src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp 6, src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp 5, src/Apps/Vince/core/LevelLoader.cpp 3.
+
+`pdb-typed`: 343 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp 22, src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp 16, src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp 16, src/Apps/Vince/scripts/Carnival/ScareHouse.cpp 9, src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp 9, src/Apps/Vince/core/FanCeiling.cpp 8.
+
+`other-ptr`: 69 hits; top files: src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp 12, src/Apps/Vince/core/xbfont.cpp 5, src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp 5, src/Apps/Vince/core/CarriedObject.cpp 3, src/Apps/Vince/scripts/Bayou/Onion.cpp 3, src/Apps/Vince/core/BasicDoor.cpp 2.
+
+`int-offset`:
+
+- src/Libs/BeepLib/Xbox/Official_Release/BeepAlloc.cpp:163
+
+### Placeholders by prefix (whole lines)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| function | 0 | 0 | 0 |
+| global | 0 | 0 | 0 |
+| struct | 0 | 0 | 0 |
+| field | 2065 | 0 | 203 |
+| total | 2065 | 0 | 203 |
+
+In code: 2056; in a comment or string only: 9.
+
+### Unit-to-file coverage
+
+`.c/.cpp` files: 219: 0 rows 0, 1 row 219, >1 rows 0. units.toml rows: 689; rows mapped to no src file: 470; mapped files with `opt` unknown: 0. Header files are outside the mapping.
+
+### D66 candidates by status (`volatile`, `#pragma optimize`; code only, all of src)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| no-label | 3 | 0 | 1 |
+| label-other | 0 | 0 | 0 |
+| labelled | 3 | 0 | 2 |
+| total | 6 | 0 | 2 |
+
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:392 volatile no-label
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:393 volatile no-label
+- src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:395 volatile no-label
+
+### Neutral-named locals absent from a non-empty PDB list
+
+Matched bodies: 2799: no obj proc 0, no obj locals 15, with obj locals 2784, of which empty PDB list (not checkable) 0. Candidates: 219.
+
+- src/Apps/Vince/core/Critter.cpp:920 v4
+- src/Apps/Vince/core/FanCeiling.cpp:405 v6
+- src/Apps/Vince/core/FanCeiling.cpp:407 v3
+- src/Apps/Vince/core/FanCeiling.cpp:417 v5
+- src/Apps/Vince/core/GameRegions.cpp:197 p
+- src/Apps/Vince/core/HUDUI.cpp:1163 v1
+- src/Apps/Vince/core/HUDUI.cpp:1166 v0
+- src/Apps/Vince/core/HUDUI.cpp:1218 v1
+- src/Apps/Vince/core/HUDUI.cpp:1221 v0
+- src/Apps/Vince/core/HUDUI.cpp:1264 v1
+- src/Apps/Vince/core/HUDUI.cpp:1266 v0
+- src/Apps/Vince/core/HUDUI.cpp:1470 v9
+- src/Apps/Vince/core/HUDUI.cpp:1476 v11
+- src/Apps/Vince/core/HUDUI.cpp:1486 v13
+- src/Apps/Vince/core/HUDUI.cpp:1605 v2
+- src/Apps/Vince/core/HUDUI.cpp:1646 v1
+- src/Apps/Vince/core/HUDUI.cpp:1913 v0
+- src/Apps/Vince/core/HUDUI.cpp:2112 v1
+- src/Apps/Vince/core/HUDUI.cpp:2115 v0
+- src/Apps/Vince/core/HUDUI.cpp:2281 p
+- src/Apps/Vince/core/Monster.cpp:653 v0
+- src/Apps/Vince/core/Music.cpp:472 v0
+- src/Apps/Vince/core/Music.cpp:554 v0
+- src/Apps/Vince/core/Music.cpp:671 tmp
+- src/Apps/Vince/core/Music.cpp:673 v1
+- src/Apps/Vince/core/Music.cpp:695 tmp
+- src/Apps/Vince/core/Particle.cpp:38 p
+- src/Apps/Vince/core/Particle.cpp:45 p
+- src/Apps/Vince/core/PitFrog.cpp:252 v0
+- src/Apps/Vince/core/Switch.cpp:375 p
+- src/Apps/Vince/core/VinceCam.cpp:581 tmp
+- src/Apps/Vince/core/VinceSwing.cpp:296 tmp
+- src/Apps/Vince/core/VinceWalkOut.cpp:359 v1
+- src/Apps/Vince/core/VinceWalkOut.cpp:360 v3
+- src/Apps/Vince/core/VinceWalkOut.cpp:366 v2
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:564 tmp
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:623 tmp
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1073 v1
+- src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1074 tmp
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:824 v1
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:828 v2
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:837 v3
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:847 v4
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:851 v5
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:855 v6
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:867 v7
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:871 v8
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:927 v0
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1027 v4
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1028 v5
+- src/Apps/Vince/scripts/Bayou/Hannah.cpp:1039 v0
+- src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:462 v0
+- src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:464 v1
+- src/Apps/Vince/scripts/Bayou/Onion.cpp:855 v0
+- src/Apps/Vince/scripts/Bayou/Onion.cpp:1209 v1
+- src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:154 tmp
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:466 v2
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:470 v3
+- src/Apps/Vince/scripts/Carnival/LandORides.cpp:480 v5
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:789 v0
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:792 tmp
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:800 v1
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:814 v2
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1070 v0
+- src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1077 v1
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:256 v0
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:369 v0
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:370 v1
+- src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:371 v2
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:725 v0
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1312 v2
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1313 v5
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1314 v1
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1316 v6
+- src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1318 p
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:79 v1
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:80 v0
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:395 v1
+- src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:398 v3
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:656 v0
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:658 v1
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:664 v2
+- src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:683 v3
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:772 v3
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:929 v1
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:951 v1
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:952 v2
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1169 v5
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1182 v6
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1184 v7
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1188 v9
+- src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1190 v8
+- src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:716 tmp
+- src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:745 tmp
+- src/Apps/Vince/scripts/Sewers/SearchlightBeam.cpp:26 v1
+- src/Apps/Vince/scripts/Sewers/SearchlightBeam.cpp:28 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:454 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:454 v1
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:604 tmp
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:610 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:628 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:658 tmp
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:663 v2
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:669 v3
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:670 v4
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:672 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:673 v1
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:703 v2
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:709 v3
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:710 v4
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:712 v0
+- src/Apps/Vince/scripts/french_quarter/Blender.cpp:713 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:471 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:489 v2
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:516 v1
+- src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:521 v3
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:696 v2
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:698 v0
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:700 v1
+- src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:797 v2
+- src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:207 v0
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:605 v2
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:606 v3
+- src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:607 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:403 v3
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:404 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:419 v0
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:422 v1
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:428 v2
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:433 v3
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:434 v4
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:469 tmp
+- src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:473 v1
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:928 tmp
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:950 v1
+- src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1041 p
+- src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:251 v3
+- src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:252 v4
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:529 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:594 v5
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:197 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:210 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:236 v1
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:242 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:261 v2
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:349 v0
+- src/Libs/FireFlyLib/Xbox/Official_Release/FFlyForce.cpp:158 tmp
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:174 v0
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:213 v0
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:215 v1
+- src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:216 v2
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:416 v0
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:418 v1
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:441 v0
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:564 tmp
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:570 v4
+- src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:577 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:254 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:286 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:304 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:321 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:343 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:349 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:355 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:361 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:404 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:406 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:252 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:568 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:643 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:668 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:839 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:840 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:858 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:860 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:864 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:563 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:591 p
+- src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1025 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:825 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:403 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:496 tmp
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:835 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:836 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:838 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:839 v5
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:850 v7
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:852 v9
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:886 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:887 v3
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:889 v4
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:890 v5
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:901 v7
+- src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:903 v9
+- src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:335 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:356 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:508 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:381 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:382 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:419 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:441 v1
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1447 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1545 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1678 v0
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1875 v2
+- src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1990 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:389 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:407 v6
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:408 v7
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:469 v0
+- src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:470 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:597 p
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:433 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:434 v2
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:435 v3
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:438 v5
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:440 v7
+- src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:456 v1
+- src/Libs/SwampShared/Xbox/Official_Release/SwampVector.cpp:61 v0
+
+### Parameter names by status (matched bodies; vs the PDB proc's names, standard §3)
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| pdb | 2022 | 30 | 194 |
+| neutral | 30 | 0 | 16 |
+| other | 9 | 0 | 6 |
+| unnamed | 4 | 0 | 3 |
+| noproc | 0 | 0 | 0 |
+| total | 2065 | 30 | 197 |
+
+`other`:
+
+- src/Apps/Vince/core/Critter.cpp:1693 v
+- src/Apps/Vince/core/HUDUI.cpp:1832 v
+- src/Apps/Vince/core/HUDUI.cpp:1876 v
+- src/Apps/Vince/core/LoadScreens.cpp:157 strName
+- src/Apps/Vince/core/Music.cpp:535 v
+- src/Apps/Vince/core/SignTrolley.cpp:1226 v
+- src/Apps/Vince/core/SignTrolley.cpp:1236 v
+- src/Apps/Vince/core/SignTrolley.cpp:1308 v
+- src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:337 v
+
+`unnamed`:
+
+- src/Apps/Vince/scripts/Carnival/EvilVince.cpp:198
+- src/Apps/Vince/scripts/Carnival/EvilVince.cpp:254
+- src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:215
+- src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:207
+
+### Free-text comment lines by status
+
+| | first-party | third-party | files |
+|---|---:|---:|---:|
+| cited | 274 | 0 | 66 |
+| unresolved | 8 | 0 | 2 |
+| uncited | 1684 | 247 | 186 |
+| total | 1966 | 247 | 198 |
+
+Comment lines: 31104; annotation form 28881; with no letter or digit 10 (neither listed).
+
+### List
+
+src/Apps/Vince/SwampD3D.cpp:23 uncited
+src/Apps/Vince/core/AmbientBird.cpp:4 cited
+src/Apps/Vince/core/AmbientBird.cpp:5 cited
+src/Apps/Vince/core/AmbientBird.cpp:6 cited
+src/Apps/Vince/core/AmbientBird.cpp:310 uncited
+src/Apps/Vince/core/BasicDoor.cpp:81 uncited
+src/Apps/Vince/core/BasicDoor.cpp:122 uncited
+src/Apps/Vince/core/BasicDoor.cpp:234 uncited
+src/Apps/Vince/core/Bead.cpp:170 uncited
+src/Apps/Vince/core/Bead.cpp:350 uncited
+src/Apps/Vince/core/Boomerang.cpp:87 uncited
+src/Apps/Vince/core/Boomerang.cpp:88 uncited
+src/Apps/Vince/core/BubbaGator.cpp:124 uncited
+src/Apps/Vince/core/BubbaGator.cpp:125 uncited
+src/Apps/Vince/core/BubbaGator.cpp:133 cited
+src/Apps/Vince/core/CameraManager.cpp:7 uncited
+src/Apps/Vince/core/CameraManager.cpp:512 uncited
+src/Apps/Vince/core/CameraManager.cpp:521 uncited
+src/Apps/Vince/core/CameraManager.cpp:668 uncited
+src/Apps/Vince/core/CameraManager.cpp:696 uncited
+src/Apps/Vince/core/CameraManager.cpp:701 uncited
+src/Apps/Vince/core/CameraManager.cpp:702 uncited
+src/Apps/Vince/core/CameraManager.cpp:739 uncited
+src/Apps/Vince/core/CameraManager.cpp:740 uncited
+src/Apps/Vince/core/CameraManager.cpp:1076 uncited
+src/Apps/Vince/core/CameraManager.cpp:1103 uncited
+src/Apps/Vince/core/CameraManager.cpp:1104 uncited
+src/Apps/Vince/core/CameraManager.cpp:1105 uncited
+src/Apps/Vince/core/CarriedObject.cpp:51 uncited
+src/Apps/Vince/core/CarriedObject.cpp:186 uncited
+src/Apps/Vince/core/CarriedObject.cpp:198 uncited
+src/Apps/Vince/core/CarriedObject.cpp:206 uncited
+src/Apps/Vince/core/CarriedObject.cpp:208 uncited
+src/Apps/Vince/core/CarriedObject.cpp:296 uncited
+src/Apps/Vince/core/CarriedObject.cpp:300 uncited
+src/Apps/Vince/core/CarriedObject.cpp:301 uncited
+src/Apps/Vince/core/Critter.cpp:2 uncited
+src/Apps/Vince/core/Critter.cpp:13 uncited
+src/Apps/Vince/core/Critter.cpp:128 uncited
+src/Apps/Vince/core/Critter.cpp:323 uncited
+src/Apps/Vince/core/Critter.cpp:324 uncited
+src/Apps/Vince/core/Critter.cpp:771 uncited
+src/Apps/Vince/core/Critter.cpp:857 uncited
+src/Apps/Vince/core/Critter.cpp:880 uncited
+src/Apps/Vince/core/Critter.cpp:881 uncited
+src/Apps/Vince/core/Critter.cpp:883 uncited
+src/Apps/Vince/core/Critter.cpp:885 uncited
+src/Apps/Vince/core/Critter.cpp:909 uncited
+src/Apps/Vince/core/Critter.cpp:1118 uncited
+src/Apps/Vince/core/Critter.cpp:1169 uncited
+src/Apps/Vince/core/Critter.cpp:1170 uncited
+src/Apps/Vince/core/Critter.cpp:1307 uncited
+src/Apps/Vince/core/Critter.cpp:1311 uncited
+src/Apps/Vince/core/Critter.cpp:1331 uncited
+src/Apps/Vince/core/Critter.cpp:1643 uncited
+src/Apps/Vince/core/Critter.cpp:1649 uncited
+src/Apps/Vince/core/Critter.cpp:1692 uncited
+src/Apps/Vince/core/Critter.h:13 uncited
+src/Apps/Vince/core/CritterMain.h:27 uncited
+src/Apps/Vince/core/Cutscene.cpp:87 uncited
+src/Apps/Vince/core/Cutscene.cpp:391 uncited
+src/Apps/Vince/core/Cutscene.cpp:415 uncited
+src/Apps/Vince/core/Cutscene.cpp:416 uncited
+src/Apps/Vince/core/Eyecam.cpp:2 uncited
+src/Apps/Vince/core/Eyecam.cpp:218 uncited
+src/Apps/Vince/core/Eyecam.cpp:219 uncited
+src/Apps/Vince/core/Eyecam.cpp:243 uncited
+src/Apps/Vince/core/FanCeiling.cpp:253 cited
+src/Apps/Vince/core/FireRegion.cpp:100 uncited
+src/Apps/Vince/core/FontManager.cpp:5 uncited
+src/Apps/Vince/core/FontManager.cpp:118 uncited
+src/Apps/Vince/core/GameRegions.cpp:196 uncited
+src/Apps/Vince/core/GoldJuneBug.cpp:11 cited
+src/Apps/Vince/core/GoldJuneBug.cpp:198 uncited
+src/Apps/Vince/core/GoldJuneBug.cpp:246 cited
+src/Apps/Vince/core/GoldJuneBug.cpp:322 cited
+src/Apps/Vince/core/HUDUI.cpp:2 uncited
+src/Apps/Vince/core/HUDUI.cpp:10 uncited
+src/Apps/Vince/core/HUDUI.cpp:32 cited
+src/Apps/Vince/core/HUDUI.cpp:38 cited
+src/Apps/Vince/core/HUDUI.cpp:40 uncited
+src/Apps/Vince/core/HUDUI.cpp:41 uncited
+src/Apps/Vince/core/HUDUI.cpp:47 cited
+src/Apps/Vince/core/HUDUI.cpp:87 uncited
+src/Apps/Vince/core/HUDUI.cpp:88 uncited
+src/Apps/Vince/core/HUDUI.cpp:112 cited
+src/Apps/Vince/core/HUDUI.cpp:113 cited
+src/Apps/Vince/core/HUDUI.cpp:114 cited
+src/Apps/Vince/core/HUDUI.cpp:115 cited
+src/Apps/Vince/core/HUDUI.cpp:117 cited
+src/Apps/Vince/core/HUDUI.cpp:119 cited
+src/Apps/Vince/core/HUDUI.cpp:122 cited
+src/Apps/Vince/core/HUDUI.cpp:142 cited
+src/Apps/Vince/core/HUDUI.cpp:145 cited
+src/Apps/Vince/core/HUDUI.cpp:155 cited
+src/Apps/Vince/core/HUDUI.cpp:508 uncited
+src/Apps/Vince/core/HUDUI.cpp:509 uncited
+src/Apps/Vince/core/HUDUI.cpp:772 cited
+src/Apps/Vince/core/HUDUI.cpp:774 uncited
+src/Apps/Vince/core/HUDUI.cpp:780 cited
+src/Apps/Vince/core/HUDUI.cpp:805 uncited
+src/Apps/Vince/core/HUDUI.cpp:825 uncited
+src/Apps/Vince/core/HUDUI.cpp:845 uncited
+src/Apps/Vince/core/HUDUI.cpp:846 uncited
+src/Apps/Vince/core/HUDUI.cpp:856 cited
+src/Apps/Vince/core/HUDUI.cpp:862 uncited
+src/Apps/Vince/core/HUDUI.cpp:890 uncited
+src/Apps/Vince/core/HUDUI.cpp:891 uncited
+src/Apps/Vince/core/HUDUI.cpp:955 uncited
+src/Apps/Vince/core/HUDUI.cpp:965 uncited
+src/Apps/Vince/core/HUDUI.cpp:975 uncited
+src/Apps/Vince/core/HUDUI.cpp:1162 uncited
+src/Apps/Vince/core/HUDUI.cpp:1190 uncited
+src/Apps/Vince/core/HUDUI.cpp:1191 uncited
+src/Apps/Vince/core/HUDUI.cpp:1192 uncited
+src/Apps/Vince/core/HUDUI.cpp:1193 uncited
+src/Apps/Vince/core/HUDUI.cpp:1198 uncited
+src/Apps/Vince/core/HUDUI.cpp:1217 uncited
+src/Apps/Vince/core/HUDUI.cpp:1263 uncited
+src/Apps/Vince/core/HUDUI.cpp:1397 uncited
+src/Apps/Vince/core/HUDUI.cpp:1401 uncited
+src/Apps/Vince/core/HUDUI.cpp:1451 uncited
+src/Apps/Vince/core/HUDUI.cpp:1586 uncited
+src/Apps/Vince/core/HUDUI.cpp:1704 uncited
+src/Apps/Vince/core/HUDUI.cpp:1705 uncited
+src/Apps/Vince/core/HUDUI.cpp:1752 uncited
+src/Apps/Vince/core/HUDUI.cpp:1753 uncited
+src/Apps/Vince/core/HUDUI.cpp:1831 uncited
+src/Apps/Vince/core/HUDUI.cpp:1875 uncited
+src/Apps/Vince/core/HUDUI.cpp:1943 uncited
+src/Apps/Vince/core/HUDUI.cpp:1944 uncited
+src/Apps/Vince/core/HUDUI.cpp:2111 uncited
+src/Apps/Vince/core/HUDUI.cpp:2148 uncited
+src/Apps/Vince/core/HUDUI.cpp:2149 uncited
+src/Apps/Vince/core/HUDUI.cpp:2150 uncited
+src/Apps/Vince/core/HUDUI.cpp:2151 uncited
+src/Apps/Vince/core/HUDUI.cpp:2152 uncited
+src/Apps/Vince/core/HUDUI.cpp:2153 uncited
+src/Apps/Vince/core/HUDUI.cpp:2154 uncited
+src/Apps/Vince/core/HUDUI.cpp:2157 uncited
+src/Apps/Vince/core/HUDUI.cpp:2164 uncited
+src/Apps/Vince/core/HUDUI.cpp:2165 uncited
+src/Apps/Vince/core/HUDUI.cpp:2313 uncited
+src/Apps/Vince/core/Intro.cpp:4 cited
+src/Apps/Vince/core/KillerDillo.cpp:26 cited
+src/Apps/Vince/core/KillerDillo.cpp:27 cited
+src/Apps/Vince/core/KillerDillo.cpp:78 uncited
+src/Apps/Vince/core/KillerDillo.cpp:80 uncited
+src/Apps/Vince/core/KillerDillo.cpp:93 uncited
+src/Apps/Vince/core/KillerDillo.cpp:97 uncited
+src/Apps/Vince/core/KillerDillo.cpp:111 uncited
+src/Apps/Vince/core/KillerDillo.cpp:146 uncited
+src/Apps/Vince/core/LevelLoader.cpp:6 uncited
+src/Apps/Vince/core/LevelLoader.cpp:18 uncited
+src/Apps/Vince/core/LevelLoader.cpp:19 uncited
+src/Apps/Vince/core/LevelLoader.cpp:21 uncited
+src/Apps/Vince/core/LevelLoader.cpp:31 uncited
+src/Apps/Vince/core/LevelLoader.cpp:33 uncited
+src/Apps/Vince/core/LevelLoader.cpp:34 uncited
+src/Apps/Vince/core/LevelLoader.cpp:35 uncited
+src/Apps/Vince/core/LevelLoader.cpp:37 uncited
+src/Apps/Vince/core/LevelLoader.cpp:44 cited
+src/Apps/Vince/core/LevelLoader.cpp:146 uncited
+src/Apps/Vince/core/LevelLoader.cpp:298 uncited
+src/Apps/Vince/core/LevelLoader.cpp:462 uncited
+src/Apps/Vince/core/LevelLoader.cpp:645 uncited
+src/Apps/Vince/core/LevelLoader.cpp:646 uncited
+src/Apps/Vince/core/LevelLoader.cpp:660 uncited
+src/Apps/Vince/core/LevelLoader.cpp:661 uncited
+src/Apps/Vince/core/LevelLoader.cpp:663 uncited
+src/Apps/Vince/core/LevelLoader.cpp:664 uncited
+src/Apps/Vince/core/LevelLoader.cpp:666 uncited
+src/Apps/Vince/core/LevelLoader.cpp:667 uncited
+src/Apps/Vince/core/LevelLoader.cpp:686 uncited
+src/Apps/Vince/core/LevelLoader.cpp:924 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1012 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1024 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1025 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1026 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1058 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1144 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1155 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1189 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1190 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1296 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1364 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1399 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1400 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1406 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1409 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1415 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1680 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1681 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1682 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1683 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1686 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1687 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1693 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1695 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1697 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1705 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1706 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1707 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1715 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1722 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1724 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1728 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1736 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1737 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1740 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1742 uncited
+src/Apps/Vince/core/LevelLoader.cpp:1744 uncited
+src/Apps/Vince/core/LevelScript.cpp:24 cited
+src/Apps/Vince/core/LevelScript.cpp:35 uncited
+src/Apps/Vince/core/LevelScript.cpp:184 uncited
+src/Apps/Vince/core/LoadScreens.cpp:167 uncited
+src/Apps/Vince/core/LoadScreens.cpp:168 uncited
+src/Apps/Vince/core/Locator.cpp:63 uncited
+src/Apps/Vince/core/Locator.cpp:106 uncited
+src/Apps/Vince/core/Locator.cpp:161 uncited
+src/Apps/Vince/core/Locator.cpp:166 uncited
+src/Apps/Vince/core/Locator.cpp:587 uncited
+src/Apps/Vince/core/Main.cpp:20 cited
+src/Apps/Vince/core/Main.cpp:124 uncited
+src/Apps/Vince/core/MondoMole.cpp:313 cited
+src/Apps/Vince/core/Monster.cpp:240 uncited
+src/Apps/Vince/core/Monster.cpp:285 uncited
+src/Apps/Vince/core/Monster.cpp:298 uncited
+src/Apps/Vince/core/Monster.cpp:471 uncited
+src/Apps/Vince/core/Monster.cpp:611 uncited
+src/Apps/Vince/core/Monster.cpp:652 uncited
+src/Apps/Vince/core/MultiAnimation.cpp:4 cited
+src/Apps/Vince/core/MultiAnimation.cpp:5 cited
+src/Apps/Vince/core/Music.cpp:6 uncited
+src/Apps/Vince/core/Music.cpp:7 uncited
+src/Apps/Vince/core/Music.cpp:23 cited
+src/Apps/Vince/core/Music.cpp:56 uncited
+src/Apps/Vince/core/Music.cpp:57 uncited
+src/Apps/Vince/core/Music.cpp:79 uncited
+src/Apps/Vince/core/Music.cpp:173 uncited
+src/Apps/Vince/core/Music.cpp:443 uncited
+src/Apps/Vince/core/Music.cpp:474 uncited
+src/Apps/Vince/core/Music.cpp:534 uncited
+src/Apps/Vince/core/Music.cpp:552 uncited
+src/Apps/Vince/core/Music.cpp:652 uncited
+src/Apps/Vince/core/Music.cpp:694 uncited
+src/Apps/Vince/core/Music.cpp:710 uncited
+src/Apps/Vince/core/Music.cpp:759 uncited
+src/Apps/Vince/core/Music.cpp:760 uncited
+src/Apps/Vince/core/PitFrog.cpp:250 uncited
+src/Apps/Vince/core/PowerIcon.cpp:93 uncited
+src/Apps/Vince/core/PowerIcon.cpp:95 uncited
+src/Apps/Vince/core/PowerIcon.cpp:109 uncited
+src/Apps/Vince/core/PowerIcon.cpp:113 uncited
+src/Apps/Vince/core/PowerIcon.cpp:138 uncited
+src/Apps/Vince/core/PowerIcon.cpp:147 uncited
+src/Apps/Vince/core/PowerIcon.cpp:149 uncited
+src/Apps/Vince/core/PowerIcon.cpp:172 uncited
+src/Apps/Vince/core/PowerIcon.cpp:187 uncited
+src/Apps/Vince/core/PowerIcon.cpp:196 uncited
+src/Apps/Vince/core/PowerIcon.cpp:275 uncited
+src/Apps/Vince/core/SignTrolley.cpp:5 uncited
+src/Apps/Vince/core/SignTrolley.cpp:118 uncited
+src/Apps/Vince/core/SignTrolley.cpp:674 uncited
+src/Apps/Vince/core/SignTrolley.cpp:797 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1039 cited
+src/Apps/Vince/core/SignTrolley.cpp:1052 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1085 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1146 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1171 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1177 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1184 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1194 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1201 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1208 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1215 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1225 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1235 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1242 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1250 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1251 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1266 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1307 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1314 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1383 uncited
+src/Apps/Vince/core/SignTrolley.cpp:1486 uncited
+src/Apps/Vince/core/Switch.cpp:188 uncited
+src/Apps/Vince/core/Switch.cpp:236 uncited
+src/Apps/Vince/core/Switch.cpp:346 uncited
+src/Apps/Vince/core/Switch.cpp:347 uncited
+src/Apps/Vince/core/Switch.cpp:348 uncited
+src/Apps/Vince/core/Switch.cpp:399 uncited
+src/Apps/Vince/core/Switch.cpp:400 uncited
+src/Apps/Vince/core/Switch.cpp:432 uncited
+src/Apps/Vince/core/Switch.cpp:433 uncited
+src/Apps/Vince/core/TrainingSign.cpp:133 uncited
+src/Apps/Vince/core/TrainingSign.cpp:143 uncited
+src/Apps/Vince/core/Trolley.cpp:305 uncited
+src/Apps/Vince/core/Trolley.cpp:338 uncited
+src/Apps/Vince/core/Trolley.cpp:352 cited
+src/Apps/Vince/core/Trolley.cpp:422 uncited
+src/Apps/Vince/core/Trolley.cpp:443 cited
+src/Apps/Vince/core/Vince.h:11 cited
+src/Apps/Vince/core/VinceCam.cpp:373 uncited
+src/Apps/Vince/core/VinceCam.cpp:385 uncited
+src/Apps/Vince/core/VinceCarryHeavy.cpp:138 uncited
+src/Apps/Vince/core/VinceDrinkjug.cpp:232 uncited
+src/Apps/Vince/core/VinceDrinkjug.cpp:245 uncited
+src/Apps/Vince/core/VinceSwing.cpp:32 uncited
+src/Apps/Vince/core/VinceSwing.cpp:252 uncited
+src/Apps/Vince/core/VinceSwing.cpp:322 uncited
+src/Apps/Vince/core/VinceSwing.cpp:323 uncited
+src/Apps/Vince/core/VinceSwing.cpp:324 uncited
+src/Apps/Vince/core/VinceSwing.cpp:351 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:58 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:60 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:72 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:76 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:82 uncited
+src/Apps/Vince/core/VinceWalkIn.cpp:106 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:14 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:262 uncited
+src/Apps/Vince/core/VinceWalkOut.cpp:358 uncited
+src/Apps/Vince/core/WalkSounds.cpp:3 uncited
+src/Apps/Vince/core/WalkSounds.cpp:8 uncited
+src/Apps/Vince/core/WalkSounds.cpp:9 uncited
+src/Apps/Vince/core/WalkSounds.cpp:82 uncited
+src/Apps/Vince/core/WalkSounds.cpp:91 uncited
+src/Apps/Vince/core/WalkSounds.cpp:109 uncited
+src/Apps/Vince/core/WalkSounds.cpp:127 uncited
+src/Apps/Vince/core/WalkSounds.cpp:153 uncited
+src/Apps/Vince/core/WalkSounds.cpp:154 uncited
+src/Apps/Vince/core/WalkSounds.cpp:184 uncited
+src/Apps/Vince/core/WaterRegion.cpp:288 uncited
+src/Apps/Vince/core/WaterRegion.cpp:295 uncited
+src/Apps/Vince/core/WaterRegion.cpp:347 uncited
+src/Apps/Vince/core/WaterRegion.cpp:348 uncited
+src/Apps/Vince/core/WaterRegion.cpp:509 uncited
+src/Apps/Vince/core/WaterRegion.cpp:510 uncited
+src/Apps/Vince/core/WaterRegion.cpp:553 uncited
+src/Apps/Vince/core/WaterRegion.cpp:566 uncited
+src/Apps/Vince/core/WaterRegion.cpp:590 uncited
+src/Apps/Vince/core/WaterRegion.cpp:612 uncited
+src/Apps/Vince/core/WaterRegion.cpp:640 uncited
+src/Apps/Vince/core/WaterRegion.cpp:667 uncited
+src/Apps/Vince/core/Whammy.cpp:25 uncited
+src/Apps/Vince/core/Whammy.cpp:35 uncited
+src/Apps/Vince/core/Whammy.cpp:37 uncited
+src/Apps/Vince/core/Whammy.cpp:38 uncited
+src/Apps/Vince/core/Whammy.cpp:49 uncited
+src/Apps/Vince/core/Whammy.cpp:53 uncited
+src/Apps/Vince/core/Whammy.cpp:54 uncited
+src/Apps/Vince/core/Whammy.cpp:55 uncited
+src/Apps/Vince/core/Whammy.cpp:76 cited
+src/Apps/Vince/core/Whammy.cpp:96 uncited
+src/Apps/Vince/core/Whammy.cpp:99 uncited
+src/Apps/Vince/core/Whammy.cpp:100 uncited
+src/Apps/Vince/core/Whammy.cpp:101 uncited
+src/Apps/Vince/core/Whammy.cpp:102 uncited
+src/Apps/Vince/core/Whammy.cpp:103 uncited
+src/Apps/Vince/core/Whammy.cpp:104 uncited
+src/Apps/Vince/core/Whammy.cpp:105 uncited
+src/Apps/Vince/core/Whammy.cpp:106 uncited
+src/Apps/Vince/core/Whammy.cpp:107 uncited
+src/Apps/Vince/core/Whammy.cpp:129 uncited
+src/Apps/Vince/core/Whammy.cpp:130 uncited
+src/Apps/Vince/core/Whammy.cpp:146 uncited
+src/Apps/Vince/core/Whammy.cpp:267 uncited
+src/Apps/Vince/core/Whammy.cpp:277 uncited
+src/Apps/Vince/core/Whammy.cpp:362 uncited
+src/Apps/Vince/core/Whammy.cpp:539 uncited
+src/Apps/Vince/core/Whammy.cpp:601 uncited
+src/Apps/Vince/core/Whammy.h:15 uncited
+src/Apps/Vince/core/Whammy.h:16 uncited
+src/Apps/Vince/core/Whammy.h:26 uncited
+src/Apps/Vince/core/Whammy.h:37 uncited
+src/Apps/Vince/core/Whammy.h:41 uncited
+src/Apps/Vince/core/Whammy.h:42 uncited
+src/Apps/Vince/core/Whammy.h:64 uncited
+src/Apps/Vince/core/Whammy.h:75 uncited
+src/Apps/Vince/core/Whammy.h:79 uncited
+src/Apps/Vince/core/Whammy.h:90 uncited
+src/Apps/Vince/core/Whammy.h:94 uncited
+src/Apps/Vince/core/Whammy.h:105 uncited
+src/Apps/Vince/core/Whammy.h:109 uncited
+src/Apps/Vince/core/Whammy.h:125 uncited
+src/Apps/Vince/core/Whammy.h:129 uncited
+src/Apps/Vince/core/Whammy.h:140 uncited
+src/Apps/Vince/core/Whammy.h:144 uncited
+src/Apps/Vince/core/Whammy.h:155 uncited
+src/Apps/Vince/core/Whammy.h:159 uncited
+src/Apps/Vince/core/Whammy.h:170 uncited
+src/Apps/Vince/core/Whammy.h:174 uncited
+src/Apps/Vince/core/Whammy.h:185 uncited
+src/Apps/Vince/core/Whammy.h:189 uncited
+src/Apps/Vince/core/Whammy.h:206 uncited
+src/Apps/Vince/core/Whammy.h:207 uncited
+src/Apps/Vince/core/Whammy.h:236 uncited
+src/Apps/Vince/core/Whammy.h:237 uncited
+src/Apps/Vince/core/Whammy.h:238 uncited
+src/Apps/Vince/core/Whammy.h:255 cited
+src/Apps/Vince/core/settings.cpp:10 cited
+src/Apps/Vince/core/xbfont.cpp:16 uncited
+src/Apps/Vince/core/xbfont.cpp:17 uncited
+src/Apps/Vince/core/xbfont.cpp:22 cited
+src/Apps/Vince/core/xbfont.cpp:29 cited
+src/Apps/Vince/core/xbfont.cpp:30 cited
+src/Apps/Vince/core/xbresource.cpp:3 cited
+src/Apps/Vince/core/xbresource.cpp:92 cited
+src/Apps/Vince/init.cpp:3 uncited
+src/Apps/Vince/init.cpp:8 uncited
+src/Apps/Vince/init.cpp:9 uncited
+src/Apps/Vince/init.cpp:64 uncited
+src/Apps/Vince/init.cpp:66 uncited
+src/Apps/Vince/init.cpp:72 uncited
+src/Apps/Vince/init.cpp:86 uncited
+src/Apps/Vince/init.cpp:100 uncited
+src/Apps/Vince/init.cpp:126 uncited
+src/Apps/Vince/init.cpp:140 uncited
+src/Apps/Vince/init.cpp:154 uncited
+src/Apps/Vince/init.cpp:168 uncited
+src/Apps/Vince/init.cpp:172 uncited
+src/Apps/Vince/init.cpp:214 uncited
+src/Apps/Vince/init.cpp:215 uncited
+src/Apps/Vince/init.cpp:226 uncited
+src/Apps/Vince/init.cpp:229 uncited
+src/Apps/Vince/init.cpp:236 uncited
+src/Apps/Vince/init.cpp:241 uncited
+src/Apps/Vince/init.cpp:258 uncited
+src/Apps/Vince/init.cpp:371 uncited
+src/Apps/Vince/init.cpp:372 uncited
+src/Apps/Vince/init.cpp:373 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:160 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:167 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:223 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:331 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:338 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:340 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:342 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:344 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:426 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:427 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:615 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:634 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:640 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:650 uncited
+src/Apps/Vince/scripts/Bayou/BogWallow.cpp:658 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:45 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:46 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:47 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:48 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:50 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:52 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:55 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:77 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:80 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:84 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:363 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:379 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:387 uncited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:422 cited
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:657 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:3 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:48 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:65 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:69 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:126 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:128 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:130 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:132 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:171 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:222 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:224 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:226 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:269 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:270 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:274 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:281 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:321 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:323 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:350 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:367 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:369 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:370 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:371 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:373 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:375 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:384 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:386 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:406 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:415 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:432 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:438 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:447 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:458 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:462 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:505 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:547 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:549 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:553 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:555 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:620 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:622 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:641 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:642 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:644 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:701 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:702 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:703 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:791 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:861 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:865 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:866 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:891 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:892 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:909 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:910 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:937 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:938 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:939 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:941 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:943 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:947 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:957 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:958 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:960 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:962 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:964 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:965 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:967 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:969 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:971 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:976 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:978 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:987 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:988 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:993 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1008 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1015 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1031 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1032 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1033 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1038 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1059 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1065 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1070 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1071 uncited
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1100 uncited
+src/Apps/Vince/scripts/Bayou/FanHurricane.h:15 uncited
+src/Apps/Vince/scripts/Bayou/FanHurricane.h:16 uncited
+src/Apps/Vince/scripts/Bayou/FanHurricane.h:17 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:61 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:71 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:77 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:81 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:86 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:87 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:122 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:124 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:136 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:140 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:146 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:148 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:162 uncited
+src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:179 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:3 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:27 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:57 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:81 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:85 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:455 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:567 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:594 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:595 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:596 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:597 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:637 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:638 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:639 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:640 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:641 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:642 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:643 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:644 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:645 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:646 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:647 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:648 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:649 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:650 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:651 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:652 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:653 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:654 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:655 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:656 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:657 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:658 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:659 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:660 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:661 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:662 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:663 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:664 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:665 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:666 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:667 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:668 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:669 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:670 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:671 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:673 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:674 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:675 cited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:926 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:929 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:947 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:964 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:989 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:995 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:996 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:997 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:998 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:999 uncited
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:1025 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:10 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:34 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:338 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:461 uncited
+src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:487 cited
+src/Apps/Vince/scripts/Bayou/JimmysFanboatCutscenes.cpp:194 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:6 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:7 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:36 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:37 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:63 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:111 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:117 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:131 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:145 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:161 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:211 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:248 cited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:366 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:367 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:406 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:543 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:557 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:620 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:670 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:689 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:690 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:748 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:933 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:953 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1294 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1382 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1424 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1435 uncited
+src/Apps/Vince/scripts/Bayou/Onion.cpp:1477 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:256 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:268 uncited
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:272 uncited
+src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:175 cited
+src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:200 cited
+src/Apps/Vince/scripts/Bayou/VinceInWind.cpp:170 uncited
+src/Apps/Vince/scripts/Bayou/VinceInWind.cpp:211 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:270 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:272 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:384 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:388 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:389 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:425 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:541 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:572 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:579 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:600 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:606 uncited
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:620 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:141 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:147 uncited
+src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:265 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:223 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:258 uncited
+src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:366 uncited
+src/Apps/Vince/scripts/Carnival/Carnival.cpp:87 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:53 cited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:54 cited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:102 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:104 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:116 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:120 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:126 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:153 uncited
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:161 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:31 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:155 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:181 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:182 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:196 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:222 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:239 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:252 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:265 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:286 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:293 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:297 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:306 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:322 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:323 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:324 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:325 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:335 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:349 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:353 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:355 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:361 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:438 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:442 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:447 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:449 cited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:560 uncited
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:580 uncited
+src/Apps/Vince/scripts/Carnival/Generator.cpp:229 uncited
+src/Apps/Vince/scripts/Carnival/Generator.cpp:243 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:60 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:62 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:74 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:103 cited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:117 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:119 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:151 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:191 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:232 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:242 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:311 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:319 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:331 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:354 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:359 uncited
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:379 uncited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:176 cited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:198 uncited
+src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:246 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:94 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:246 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:323 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:324 cited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:367 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:368 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:423 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:431 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:475 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:481 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:482 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:552 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:660 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:672 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:698 uncited
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:859 uncited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:61 cited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:455 uncited
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:468 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:279 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:280 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:283 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:293 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:422 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:424 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:442 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:446 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:453 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:636 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:669 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:680 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:682 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:698 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:758 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:759 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:772 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:916 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:963 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:964 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:978 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:980 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1018 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1022 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1026 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1032 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1035 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1036 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1089 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1162 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1179 uncited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1302 cited
+src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:1311 cited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:51 cited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:247 uncited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:254 uncited
+src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:261 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:36 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:103 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:104 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:168 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:169 uncited
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:308 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:149 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:265 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:365 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:396 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:502 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:509 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:524 cited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:533 uncited
+src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:537 cited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:147 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:149 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:162 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:166 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:170 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:171 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:172 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:223 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:224 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:279 cited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:326 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:334 uncited
+src/Apps/Vince/scripts/Crypt_city/Bell.cpp:407 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:184 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:318 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:319 uncited
+src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:368 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:4 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:70 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:172 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:173 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:174 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:270 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:314 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:334 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:335 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:336 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:337 cited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:349 uncited
+src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:384 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:130 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:231 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:232 uncited
+src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:240 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:3 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:7 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:19 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:26 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:146 cited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:169 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:241 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:244 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:246 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:259 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:263 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:307 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:335 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:341 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:348 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:351 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:435 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:441 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:578 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:585 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:656 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:657 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:658 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:793 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:795 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:796 uncited
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:813 uncited
+src/Apps/Vince/scripts/Crypt_city/Net.cpp:196 cited
+src/Apps/Vince/scripts/Crypt_city/Net.cpp:210 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:27 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:407 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:514 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:521 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:733 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:950 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:976 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:986 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:992 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:993 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:994 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:995 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:996 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1115 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1131 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1189 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1310 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1311 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1402 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp:147 uncited
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp:153 uncited
+src/Apps/Vince/scripts/Crypt_city/SarcophagusHustle.cpp:104 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:57 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:59 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:71 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:75 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:79 uncited
+src/Apps/Vince/scripts/Crypt_city/Spring.cpp:93 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:2 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:27 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:28 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:29 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:135 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:283 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:304 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:362 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:364 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:376 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:380 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:384 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:388 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:392 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:442 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:448 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:450 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:492 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:544 uncited
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:545 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:14 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:178 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:189 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:199 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:203 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:244 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:248 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:252 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:266 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:316 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:324 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:346 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:360 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:366 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:381 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:409 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:417 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:561 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:602 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:609 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:610 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:612 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:617 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:618 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1050 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1056 uncited
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1057 uncited
+src/Apps/Vince/scripts/Crypt_city/gwistlethorpe.cpp:92 uncited
+src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:246 cited
+src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:397 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:163 cited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:173 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:179 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:197 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:260 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:408 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:489 cited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:519 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:520 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:521 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:522 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:627 uncited
+src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:709 uncited
+src/Apps/Vince/scripts/ManorHouse/TumblerRoomCutscenes.cpp:169 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:268 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1003 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1020 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1021 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1039 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1102 uncited
+src/Apps/Vince/scripts/Sewers/BasketCase.cpp:1104 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:103 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:109 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:201 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:300 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:333 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:491 uncited
+src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:503 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:109 cited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:331 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:535 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:536 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:773 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:815 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:878 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:932 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:1074 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:1088 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:105 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:151 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:153 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:172 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:242 uncited
+src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:281 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:274 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:278 uncited
+src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:440 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:159 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:306 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:340 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:479 cited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:576 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:619 uncited
+src/Apps/Vince/scripts/Sewers/RocketLab.cpp:707 uncited
+src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:160 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:11 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:12 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:13 uncited
+src/Apps/Vince/scripts/Sewers/SearchlightBeam.h:14 uncited
+src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:245 uncited
+src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:368 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:4 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:277 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:346 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:568 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:569 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:813 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:896 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1043 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1055 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1107 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1108 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1114 uncited
+src/Apps/Vince/scripts/french_quarter/Blender.cpp:1182 uncited
+src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:420 uncited
+src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:422 uncited
+src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:164 uncited
+src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:272 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:31 cited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:358 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:359 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:360 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:362 uncited
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:370 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:24 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:25 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:300 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:438 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:440 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:455 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:459 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:559 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:592 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:593 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:594 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:723 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:732 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:749 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:750 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:751 uncited
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:916 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:194 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:195 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:285 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:287 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:315 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:317 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:320 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:324 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:328 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:332 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:338 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:339 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:341 uncited
+src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:558 uncited
+src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:63 cited
+src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:232 uncited
+src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:450 uncited
+src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:642 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:25 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:28 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:83 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:182 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:188 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:189 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:230 uncited
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:282 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:86 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:201 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:202 uncited
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:203 uncited
+src/Apps/Vince/scripts/french_quarter/Rocket.cpp:223 uncited
+src/Apps/Vince/scripts/french_quarter/Rocket.cpp:239 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:386 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:487 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:490 uncited
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:491 uncited
+src/Apps/Vince/scripts/french_quarter/Scale.cpp:210 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:135 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:167 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:186 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:187 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:189 uncited
+src/Apps/Vince/scripts/french_quarter/Switch.cpp:190 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:188 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:253 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:262 uncited
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:296 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:68 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:70 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:83 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:87 uncited
+src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:143 cited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:351 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:352 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:361 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:362 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:363 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:364 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:365 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:371 uncited
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:372 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:167 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:168 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:179 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:180 uncited
+src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:186 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:139 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:182 uncited
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:218 cited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:81 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:109 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:151 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:153 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:161 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:163 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:179 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:181 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:205 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:214 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:224 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:247 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:248 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:250 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:257 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:266 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:275 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:291 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:293 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:338 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:340 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:358 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:362 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:366 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:370 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:561 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:594 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:600 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:601 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:602 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:603 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:604 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:605 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:655 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:695 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:768 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:787 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:897 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:898 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:927 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:947 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1040 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1160 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1198 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1296 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1297 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1312 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1313 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1328 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1329 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1473 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1485 uncited
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1497 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:12 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:18 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:23 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:26 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:85 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:87 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:91 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:93 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:95 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:96 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:100 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:106 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:108 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:123 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:129 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:181 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:308 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:309 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:357 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:502 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:521 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:522 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:523 uncited
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:565 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:3 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:4 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:30 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:32 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:57 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:93 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:151 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:318 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:325 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:331 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:336 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:343 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:349 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:350 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:351 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:355 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:363 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:394 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:395 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:396 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:505 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:506 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:680 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:688 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp:749 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:74 uncited
+src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:179 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepAlloc.cpp:159 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:8 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepDebug.cpp:18 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:17 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:26 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:27 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:29 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:46 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:60 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:85 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:86 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:87 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:88 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:89 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:90 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:91 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:199 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp:218 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:249 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:251 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp:252 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:12 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:13 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:14 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:15 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:16 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:20 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:21 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:22 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:26 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:31 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:42 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:56 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:57 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:60 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:61 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:75 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:76 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:80 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:81 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:82 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:83 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:84 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:95 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:96 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:110 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:111 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:112 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:127 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:142 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:151 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:152 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:153 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:154 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:157 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:167 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:174 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:215 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:216 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:261 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:263 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:361 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:8 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:13 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:17 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:21 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:25 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:48 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:52 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:56 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:63 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:89 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:108 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:117 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:130 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:139 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:144 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:149 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:155 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:161 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:166 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:171 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:176 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:180 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:184 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:194 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:198 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:203 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:208 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:214 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:221 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:227 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:233 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:239 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:244 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:250 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:266 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:277 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:281 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:288 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:293 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:300 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:306 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:318 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:323 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:332 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:336 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:341 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:347 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:352 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:359 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:370 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:377 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:383 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:391 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:395 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:402 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:409 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:415 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:419 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:424 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:429 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:437 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:447 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:449 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:461 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:462 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:480 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:499 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:506 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:518 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:521 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:523 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:525 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:532 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:537 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:541 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:546 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:631 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:680 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:686 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:808 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:809 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:810 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp:825 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:10 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:29 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:30 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:35 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:36 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:39 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:57 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:69 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:80 cited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:483 uncited
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:484 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:14 uncited
+src/Libs/BeepLib/Xbox/Official_Release/adler32.c:16 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:27 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:31 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:42 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:43 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:54 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:60 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:61 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:63 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:64 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:65 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:66 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:82 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:85 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:88 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:105 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:106 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:110 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:116 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:117 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:118 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:119 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:120 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:121 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:122 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infblock.c:123 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:21 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:22 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:23 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:25 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:27 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:38 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:47 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:53 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:54 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:56 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:57 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:58 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:62 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:66 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:67 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:68 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:71 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:82 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:85 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:89 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:92 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infcodes.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:24 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:25 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:26 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:35 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:48 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:54 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:55 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:57 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:58 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:60 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:71 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:89 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:104 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:106 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:107 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:108 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:109 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:110 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:113 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:119 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:122 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:134 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:141 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:142 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:143 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:144 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:152 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:156 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:157 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:158 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:159 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:160 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:161 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:162 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:163 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:164 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:165 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:166 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:167 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:168 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:170 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:173 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:177 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:178 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:179 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:180 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:192 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:197 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:198 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:204 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:206 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:210 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:212 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:213 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:215 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:216 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:218 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:220 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:221 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:222 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:224 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:228 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:231 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inffast.c:278 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:20 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:43 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:44 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:45 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:67 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:68 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:69 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:70 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:71 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:72 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:74 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:86 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:89 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:94 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:96 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:103 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:153 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:168 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:176 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:184 uncited
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:193 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:4 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:28 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:29 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:30 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:32 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:33 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:34 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:36 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:37 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:39 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:40 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:41 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:43 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:44 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:45 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:52 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:58 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:59 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:61 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:62 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:63 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:64 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:73 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:75 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:76 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:77 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:78 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:79 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:80 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:81 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:82 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:83 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:84 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:87 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:90 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:91 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:93 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:95 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:97 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:98 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:99 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:100 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:101 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:102 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:106 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:107 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:108 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:110 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:111 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:112 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:113 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:114 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:115 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:116 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:117 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:118 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:119 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:124 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:137 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:141 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:146 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:150 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:154 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:159 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:162 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:167 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:172 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:176 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:180 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:186 uncited
+src/Libs/BeepLib/Xbox/Official_Release/infutil.c:190 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:1 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:2 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:3 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:8 uncited
+src/Libs/BeepLib/Xbox/Official_Release/unzip.c:138 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:60 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:150 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:159 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:171 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:209 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:310 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:311 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:514 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:664 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:706 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:19 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:275 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:276 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:277 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:278 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:363 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:364 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:365 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:366 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyForce.cpp:152 uncited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyManager.cpp:5 cited
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyManager.cpp:7 cited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:190 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:193 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:196 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:219 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:234 uncited
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:235 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:144 uncited
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:164 uncited
+src/Libs/Swamp/Xbox/Official_Release/HeatShimmer.cpp:64 uncited
+src/Libs/Swamp/Xbox/Official_Release/HeatShimmer.cpp:73 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:39 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:78 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:207 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:245 uncited
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:246 uncited
+src/Libs/Swamp/Xbox/Official_Release/Localize.cpp:20 cited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:68 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:195 cited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:268 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:387 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:388 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:404 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:430 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:431 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:445 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:450 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:457 uncited
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:472 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:9 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:10 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:20 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:59 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:75 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:110 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:111 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:123 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:124 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:125 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:181 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:289 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:290 uncited
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:299 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:38 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:39 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:40 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:44 uncited
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:45 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:2 cited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:116 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:117 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:123 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:163 cited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:200 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:201 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:433 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:538 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:561 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:819 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:820 uncited
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:821 uncited
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:146 uncited
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:147 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:51 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:108 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:109 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:110 cited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:138 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:337 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:497 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:568 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:587 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:588 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:629 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:25 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:26 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:57 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:59 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:68 uncited
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:125 uncited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:181 cited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:183 cited
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:184 cited
+src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:142 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:182 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:259 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:260 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:275 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:317 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:374 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:375 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:4 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:44 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:199 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:258 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:302 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:303 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:2 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:10 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:89 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:132 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:133 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:200 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:201 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:321 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:419 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:470 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:501 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:515 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:595 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:699 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:23 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:188 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:303 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:7 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:18 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:22 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:75 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:88 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:106 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:302 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:315 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:322 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:335 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:355 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:461 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:464 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:506 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:509 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:540 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:548 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:878 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:879 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:919 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:920 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1054 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1093 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1094 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1150 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1152 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1153 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1206 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1214 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1224 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1256 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1263 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp:20 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp:589 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:2 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:6 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:16 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:18 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:35 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:65 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:135 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:148 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:175 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:183 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:210 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:292 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:337 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:383 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:397 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:456 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:546 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:631 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:701 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:702 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:832 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:882 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:883 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:999 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1023 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1061 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1066 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:110 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:111 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:182 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:6 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:42 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:138 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:223 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:380 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:402 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:445 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:446 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:481 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:492 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:498 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:599 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:606 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:613 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:678 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:679 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:721 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:722 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:38 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:39 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:243 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:323 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:324 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:361 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:390 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:416 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:532 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:700 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:772 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:793 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:826 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:833 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:834 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:879 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:885 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:948 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:949 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:95 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:97 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:98 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:99 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:221 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:255 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:339 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:341 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:343 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:360 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:362 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:5 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:20 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:31 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:46 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:47 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:48 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:62 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:78 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:80 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:177 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:178 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:184 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:796 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:803 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:806 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:807 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:914 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:922 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:938 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:939 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1128 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1129 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1137 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1138 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1139 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:193 cited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:421 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:428 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:447 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:992 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:1067 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShaderResource.cpp:120 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:3 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:76 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:118 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:195 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:235 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:18 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:36 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:108 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:299 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:322 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:323 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:373 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:374 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:376 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:377 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:378 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:379 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:380 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:431 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:475 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:627 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:227 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:278 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:323 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:7 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:8 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:37 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:41 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:45 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:49 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:57 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:61 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:72 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:76 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:80 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:86 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:92 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:97 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:104 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:117 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:126 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:131 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:136 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:142 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:148 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:153 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:158 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:163 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:167 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:171 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:181 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:185 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:190 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:196 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:203 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:209 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:215 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:221 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:226 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:232 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:294 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:302 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:313 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:318 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:326 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:330 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:388 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:390 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:397 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:401 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:406 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:408 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:415 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:420 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:427 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:439 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:447 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:454 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:458 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:464 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:467 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:476 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:481 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:485 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:489 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:493 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:497 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:502 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:507 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:516 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:527 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:529 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:543 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:562 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:581 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:588 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:601 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:604 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:607 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:609 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:616 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:621 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:626 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:778 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:824 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:826 unresolved
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:861 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:862 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:931 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:933 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1030 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1032 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1150 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1152 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1451 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1518 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1682 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2051 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2092 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2093 uncited
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2094 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:140 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:141 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:174 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:175 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:176 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp:186 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:136 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:139 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:142 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:145 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:148 uncited
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:151 uncited
+src/Libs/Swamp/include/FogZone.h:21 uncited
+src/Libs/Swamp/include/SoundNode.h:21 uncited
+src/Libs/Swamp/include/SoundNode.h:23 uncited
+src/Libs/Swamp/include/SoundStreamer.h:14 uncited
+src/Libs/Swamp/include/SoundStreamer.h:15 uncited
+src/Libs/Swamp/include/Swamp.h:23 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:39 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:41 uncited
+src/Libs/Swamp/include/SwampGatorNode.h:43 uncited
+src/Libs/Swamp/include/SwampInput.h:3 uncited
+src/Libs/Swamp/include/SwampInput.h:14 uncited
+src/Libs/Swamp/include/SwampScript.h:3 uncited
+src/Libs/Swamp/include/SwampScript.h:56 uncited
+src/Libs/Swamp/include/SwampScript.h:59 uncited
+src/Libs/SwampShared/SwampVector.h:34 uncited
+src/Libs/SwampShared/SwampVector.h:35 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP.cpp:360 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP.cpp:411 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:82 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:173 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:248 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:271 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampBog.cpp:94 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:5 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:8 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:18 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:42 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:56 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:77 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:113 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:189 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp:515 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:172 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:232 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp:66 uncited
+src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp:63 uncited
+src/include/xdk/dsound.h:10 cited
+
+<!-- /readability:6.2-AFTER -->

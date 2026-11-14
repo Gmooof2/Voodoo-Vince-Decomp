@@ -274,9 +274,24 @@ def _objects_blobs(revargs, cwd, env):
     return sorted((oid, p) for oid in blobs for p in paths[oid])
 
 
-def iter_scope(scope, cwd, env, arg=None, cached=None):
+def _history_plan(scope, cwd, env, arg, cached):
+    """({oid: [paths]} in oid order, {oid cached clean under every path}) for the history / range scope (6.3 T15.c4:
+    split out of iter_scope so audit sizes the scan before it reads)."""
+    if scope == "history" and _git(["rev-parse", "--is-shallow-repository"], cwd, env).strip() != b"false":
+        # 4.5 T16.2 G11: every history scope, not only --public-ci; was: no check here
+        _refuse("history scope refused: shallow clone, the history would be partial (fetch the full history)")
+    blobs = _objects_blobs(["--all"] if scope == "history" else [arg], cwd, env)
+    paths = {}
+    for oid, path in blobs:
+        paths.setdefault(oid, []).append(path)
+    skip = {o for o, ps in paths.items() if all((o, p) in cached for p in ps)} if cached else set()
+    return paths, skip
+
+
+def iter_scope(scope, cwd, env, arg=None, cached=None, plan=None):
     """Yield (path, oid or None, data) for a scope. cached (history only, 5.4 T5.c5): {(oid, path)} cached clean; an oid
-    whose every path is in it is not read and yields data None under each path, after the read ones."""
+    whose every path is in it is not read and yields data None under each path, after the read ones. plan (history /
+    range, 6.3 T15.c4): _history_plan's result, not recomputed."""
     if scope == "worktree":
         names = _git(["ls-files", "-z"], cwd, env).decode("utf-8", "replace").split("\0")
         for n in sorted(set(filter(None, names))):
@@ -300,14 +315,7 @@ def iter_scope(scope, cwd, env, arg=None, cached=None):
         for path, oid in ents:
             yield path, oid, data[oid]
     else:  # history / range
-        if scope == "history" and _git(["rev-parse", "--is-shallow-repository"], cwd, env).strip() != b"false":
-            # 4.5 T16.2 G11: every history scope, not only --public-ci; was: no check here
-            _refuse("history scope refused: shallow clone, the history would be partial (fetch the full history)")
-        blobs = _objects_blobs(["--all"] if scope == "history" else [arg], cwd, env)
-        paths = {}
-        for oid, path in blobs:
-            paths.setdefault(oid, []).append(path)
-        skip = {o for o, ps in paths.items() if all((o, p) in cached for p in ps)} if cached else set()
+        paths, skip = plan or _history_plan(scope, cwd, env, arg, cached)  # 6.3 T15.c4: plan as audit computed it
         for oid, data in _cat_blobs([o for o in paths if o not in skip], cwd, env):  # each blob read once, yielded
             for path in paths[oid]:  # under every path
                 yield path, oid, data
@@ -426,6 +434,91 @@ def value_rule(rx, literals, fold, accept_path, cwd, env):
     return rx, frozenset(ids), frozenset(lines), unlinked, literals, fold
 
 
+def _verdict(scope, path, data, cwd, forbidden, rules):
+    """(set of classes hit, is_text) for one read blob under path (audit's per-blob body; 6.3 T15.c4: split out so the
+    serial scan and the pool workers run the same code)."""
+    rel = path
+    if scope == "paths":  # git scopes are repo-relative already; --paths may be absolute
+        try:
+            rel = Path(path).resolve().relative_to(Path(cwd).resolve()).as_posix()
+        except ValueError:
+            pass
+    raw, gz = data, data[:2] == GZ_MAGIC
+    codec = None if gz else _bom(raw)
+    if gz:  # 4.5 T16.1 G8: every class below sees the decompressed bytes; was: the raw blob
+        data, gz_ok = _gunzip(raw)
+    elif codec:  # 5.5 T14.c1: every class below sees the UTF-8 transcoding, as text; was: the raw blob
+        data = raw.decode(codec, errors="replace").encode("utf-8")
+    found, is_text = classify(rel, data, forbidden, True if codec else None)
+    if gz or codec:
+        if hashlib.sha1(raw).hexdigest() in forbidden:  # forbidden-hash on raw and decompressed/transcoded
+            found.add("forbidden-hash")
+        if gz and not gz_ok:
+            found.add("oversize")
+        if codec and len(raw) > OVERSIZE and not rel.replace("\\", "/").startswith(OVERSIZE_EXEMPT):
+            found.add("oversize")  # 5.5 T14.c1: transcoding can halve the size; the raw size counts too
+    for c in VALUE_KEYS:
+        if rules.get(c) is not None and address_hit(data, rules[c], rel):
+            found.add(c)
+    if rules.get("user-path") is not None and is_text and rules["user-path"].search(data):  # = "user-path" in counts
+        found.add("user-path")
+    return found, is_text
+
+
+POOL_MAX = 8  # 6.3 T15.c4: history / range scan workers, min(this, cpu count)
+POOL_MIN = 2048  # blobs to read below which the scan stays serial (scratch repos; ~55k in this history)
+POOL_CHUNKS = 4  # chunks per worker, contiguous runs of the oid-ordered blobs
+_POOL = None  # a pool worker's (scope, cwd, env, forbidden, rules), set once by _pool_init
+
+
+def _pool_init(*state):
+    global _POOL
+    _POOL = state
+
+
+def _scan_chunk(chunk):
+    """Pool worker (6.3 T15.c4): [[verdict per path] per (oid, paths) of chunk], in chunk order; the worker reads its
+    blobs with its own cat-file, so no blob bytes cross the pipe. _LINE_MEMO and _LOWERED are this worker's own."""
+    scope, cwd, env, forbidden, rules = _POOL
+    out = []
+    for (oid, ps), (got, data) in zip(chunk, _cat_blobs([o for o, _ in chunk], cwd, env)):
+        if got != oid:
+            raise RuntimeError(f"cat-file order: {got} for {oid}")
+        out.append([_verdict(scope, p, data, cwd, forbidden, rules) for p in ps])
+    return out
+
+
+def _pool_verdicts(scope, plan, cwd, env, forbidden, rules, workers):
+    """Yield (path, oid, verdict or None) in iter_scope's order: the read blobs scanned by a spawn pool in contiguous
+    chunks, merged back chunk by chunk in submit order, then the cached pairs (None). Fail closed: a worker that raises
+    or dies, or a short result, exits 2 before anything is yielded; never a partial scan (6.3 T15.c4)."""
+    import multiprocessing  # here, not at the top: only the large scans pay for it
+    from concurrent.futures import ProcessPoolExecutor
+    paths, skip = plan
+    read = [(o, ps) for o, ps in paths.items() if o not in skip]
+    n = -(-len(read) // (workers * POOL_CHUNKS))
+    chunks = [read[i:i + n] for i in range(0, len(read), n)]
+    ex = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"), initializer=_pool_init,
+                             initargs=(scope, cwd, env, forbidden, rules))
+    try:
+        results = [f.result() for f in [ex.submit(_scan_chunk, c) for c in chunks]]
+        for c, r in zip(chunks, results):
+            if len(r) != len(c) or any(len(v) != len(ps) for (_o, ps), v in zip(c, r)):
+                raise RuntimeError("short result from a worker")
+    except (Exception, SystemExit) as e:  # BrokenProcessPool (a dead worker), a raise or exit in one, a short result
+        print(f"audit_public: {scope} scan worker failed: {type(e).__name__}: {e}", file=sys.stderr)
+        sys.exit(2)
+    finally:
+        ex.shutdown(wait=True, cancel_futures=True)
+    for c, r in zip(chunks, results):
+        for (oid, ps), vs in zip(c, r):
+            for path, v in zip(ps, vs):
+                yield path, oid, v
+    for oid in sorted(skip):
+        for path in paths[oid]:
+            yield path, oid, None
+
+
 def audit(scope, cwd, env, forbidden, arg=None, rules=None, cache=None):
     """Return (counts {class: [hits, scanned]}, hits [(class, path, oid, commit)]); rules {value class: rule};
     a value class absent from rules or None there is unchecked. cache: a HistoryCache, used by the history scope only."""
@@ -435,36 +528,20 @@ def audit(scope, cwd, env, forbidden, arg=None, rules=None, cache=None):
     hc = cache if scope == "history" else None
     if hc:  # 5.5 T12.c3 (I73 F3): tips recorded, pairs under newer commits dropped, before iter_scope takes hc.clean
         hc.begin(cwd, env)
-    for path, oid, data in iter_scope(scope, cwd, env, arg, hc.clean if hc else None):
-        if data is None:  # 5.4 T5.c5: a cached clean pair (same key): no class, text as recorded
+    cached = hc.clean if hc else None
+    plan = _history_plan(scope, cwd, env, arg, cached) if scope in ("history", "range") else None
+    workers = min(POOL_MAX, os.cpu_count() or 1)
+    if plan and workers > 1 and len(plan[0]) - len(plan[1]) >= POOL_MIN:  # 6.3 T15.c4: was always the serial scan
+        scanned = _pool_verdicts(scope, plan, cwd, env, forbidden, rules, workers)
+    else:
+        scanned = ((p, o, None if d is None else _verdict(scope, p, d, cwd, forbidden, rules))
+                   for p, o, d in iter_scope(scope, cwd, env, arg, cached, plan))
+    for path, oid, verdict in scanned:
+        if verdict is None:  # 5.4 T5.c5: a cached clean pair (same key): no class, text as recorded
             found, is_text = set(), oid not in hc.binary
             hc.hits += 1
         else:
-            rel = path
-            if scope == "paths":  # git scopes are repo-relative already; --paths may be absolute
-                try:
-                    rel = Path(path).resolve().relative_to(Path(cwd).resolve()).as_posix()
-                except ValueError:
-                    pass
-            raw, gz = data, data[:2] == GZ_MAGIC
-            codec = None if gz else _bom(raw)
-            if gz:  # 4.5 T16.1 G8: every class below sees the decompressed bytes; was: the raw blob
-                data, gz_ok = _gunzip(raw)
-            elif codec:  # 5.5 T14.c1: every class below sees the UTF-8 transcoding, as text; was: the raw blob
-                data = raw.decode(codec, errors="replace").encode("utf-8")
-            found, is_text = classify(rel, data, forbidden, True if codec else None)
-            if gz or codec:
-                if hashlib.sha1(raw).hexdigest() in forbidden:  # forbidden-hash on raw and decompressed/transcoded
-                    found.add("forbidden-hash")
-                if gz and not gz_ok:
-                    found.add("oversize")
-                if codec and len(raw) > OVERSIZE and not rel.replace("\\", "/").startswith(OVERSIZE_EXEMPT):
-                    found.add("oversize")  # 5.5 T14.c1: transcoding can halve the size; the raw size counts too
-            for c in VALUE_KEYS:
-                if rules.get(c) is not None and address_hit(data, rules[c], rel):
-                    found.add(c)
-            if "user-path" in counts and is_text and rules["user-path"].search(data):
-                found.add("user-path")
+            found, is_text = verdict
         if hc:
             hc.note(oid, path, found, is_text)
         for c in CLASSES:

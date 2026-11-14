@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp OBJ: Xbox\OfficialRelease\LightBeam.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <stdlib.h>
 #include <string.h>

@@ -710,13 +710,22 @@ def _weak_tag(o, e):
 
 
 def _obj_name(o, name8):
+    # 6.3 T15: memo per object {name8: name}, sound as strtab is append-only (_obj_name8; :752/:1066 copy it), so a
+    # decoded offset never changes; lives in the object dict (one load, one call). Was: decoded on every call (30M).
+    try:
+        return o["_names"][name8]
+    except KeyError:
+        pass
     if name8[:4] == b"\0\0\0\0":
         off = struct.unpack_from("<I", name8, 4)[0]
-        return bytes(o["strtab"][off:o["strtab"].index(b"\0", off)]).decode("latin-1")
-    if name8[:1] == b"/" and name8[1:2].isdigit():  # section header long name
+        nm = bytes(o["strtab"][off:o["strtab"].index(b"\0", off)]).decode("latin-1")
+    elif name8[:1] == b"/" and name8[1:2].isdigit():  # section header long name
         off = int(name8[1:].rstrip(b"\0"))
-        return bytes(o["strtab"][off:o["strtab"].index(b"\0", off)]).decode("latin-1")
-    return name8.rstrip(b"\0").decode("latin-1")
+        nm = bytes(o["strtab"][off:o["strtab"].index(b"\0", off)]).decode("latin-1")
+    else:
+        nm = name8.rstrip(b"\0").decode("latin-1")
+    o.setdefault("_names", {})[name8] = nm
+    return nm
 
 
 def _obj_name8(o, name):

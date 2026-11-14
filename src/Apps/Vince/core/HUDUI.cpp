@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/HUDUI.cpp OBJ: core\XBox\OfficialRelease\HUDUI.obj OPT: /O1 /Oy
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsin in PagesUIMain::FrameTick under /O1 /Oy (C0181);
 // the CRT sin declared first so the pragma precedes <math.h> (its sin(float) inline then gets fsin, else call _sin)
 extern "C" double __cdecl sin(double);
@@ -223,12 +222,11 @@ public:
 
     const Vector3& SetLocation(const Vector3& location);
     const Vector3& GetLocation() const { return _Location; }
-    // !FAKE: inliner; hand form of SetScale(float); inlined in retail and the prototype (z, y, x chained store)
-    void SetScale(float f)
-    {
-        _Scale.x = _Scale.y = _Scale.z = f;
-        InvalidateCachedWorldPos();
-    }
+    // SetScale(float) is inlined in retail and the prototype (z, y, x chained store); bare decl, no COMDAT: Onion.obj
+    // defines it out of line (LNK2005, C0410); UIClusterMain's ctor writes the body by hand
+    void SetScale(float f);
+    // !FAKE: access; friend; the hand form of the inlined SetScale in UIClusterMain's ctor calls protected InvalidateCachedWorldPos
+    friend class UIClusterMain;
     void SetOption(unsigned int option, bool value, bool recursive);
     SwampScript* GetScript() const;
     virtual ~SwampSceneNode();                                     // vtable+0x00
@@ -822,8 +820,8 @@ protected:
         }
         return (true);
     }
-    // !FAKE: c2 noreturn; retail _Xlen 0x00139A45 (named fold alias) is called out of line; the VC 7.1 body
-    // (throw length_error) emits unnamed throw-info data (C0236, C0237)
+    // !FAKE: c2 noreturn; retail _Xlen 0x00139A45 (named fold alias) is called out of line; without: _Buy differs (1 of 187 functions) -> with: all matched (V6.3-N1)
+    // the VC 7.1 body (throw length_error) emits unnamed throw-info data (C0236, C0237)
     __declspec(noreturn) void _Xlen() const;
 private:
     _Ax _Alval;                        // 0x00
@@ -1939,13 +1937,12 @@ UIBonusBagMain::UIBonusBagMain(SwampSceneNode* node) : CritterMain(node)
 // FUNCTION: USA 0x000E3D01
 // PROTOTYPE: PREVIEW 0x004CF051 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0) (4.4 T4.c5; vtable now pinned); wall: relink LINK exit 1169,
-// Onion.obj LNK2005 ?SetScale@SwampSceneNode@@QAEXM@Z already defined in HUDUI.obj: the inlined SetScale(float) hand
-// form leaves a COMDAT referenced only from .debug$F (__forceinline too) beside Onion's out-of-line matched row 0x00018092
 UIClusterMain::UIClusterMain(SwampSceneNode* node) : SwampScript(node)
 {
-    node->SetScale(0.5f);
+    // !FAKE: inliner; hand form of the inlined SetScale; Onion.obj defines it out of line, an in-class body is LNK2005
+    // Stands in for: node->SetScale(0.5f);
+    node->_Scale.x = node->_Scale.y = node->_Scale.z = 0.5f;
+    node->InvalidateCachedWorldPos();
     ((GatorNode*)node)->StartAnimation(g_swamp->GetAnimationManager().Load("dustBag_idle"), true, false);
     _start = node->GetLocation();
     _moveTime = 0.0f;
@@ -1953,7 +1950,6 @@ UIClusterMain::UIClusterMain(SwampSceneNode* node) : SwampScript(node)
     _destTime = gSettings._uiZoomonTime;
     RegisterFrameTick();
 }
-#endif
 
 // FUNCTION: USA 0x000E3E3B
 // NAME: proto-pdb:default.pdb

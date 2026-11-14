@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepRand.cpp OBJ: Xbox\Official_Release\BeepRand.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 class QuickRand { // NAME: proto-pdb:default.pdb

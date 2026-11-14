@@ -1,30 +1,11 @@
 <!-- Cookbook index. One line per entry, appended by tools/cookbook_add.sh. Grep this file by tag or title; never read it whole; never read an entry you did not find here. -->
 <!-- C<nnnn> | <title> | <tags> | <date> | <phase>/<task> | origin: <source section or report id> -->
-C0001 | Identify and extract an Xbox disc image (XDVDFS, redump offset) | xbox,xdvdfs,iso,extraction,inputs | 2026-10-25 | 1.1/T12 | T12 probe + extraction
 C0002 | XBE section digest is SHA1 of u32le(rawSize)+data | xbe,digest,sha1,pristine | 2026-10-25 | 1.1/T7 | T7.c1 retail check
 C0003 | Self-test a git audit in a scratch repo (hook-safe, history-only proof) | git,audit,self-test,hooks,firewall | 2026-10-25 | 1.1/T8 | T8.c1 audit_public.py
-C0004 | Detect disassembly/hex-dump-shaped text runs without false positives | audit,firewall,regex,disassembly,calibration | 2026-10-25 | 1.1/T8 | T8.c1 calibration
-C0005 | pre-push hook: audit pushed blobs per ref, empty tree as OLD for new refs | git,hooks,pre-push,audit,firewall | 2026-10-25 | 1.1/T9 | T9 githooks/pre-push
 C0006 | Scratch clones on Windows: core.autocrlf=false when tools hash tracked files | git,windows,crlf,scratch,hooks | 2026-10-25 | 1.1/T9 | T9 rehearsal
-C0007 | Rich header decode; /GL records C and C++ under one LTCG_C prodid | rich,pe,msvc,ltcg,toolchain | 2026-10-25 | 1.2/T5 | T5 fixtures cl 19.51.36260; R1.2-005
-C0008 | Read PDB 7.00 (MSF/info/DBI/modules) in Python; check vs llvm-pdbutil | pdb,msf,dbi,codeview,ltcg,llvm-pdbutil | 2026-10-25 | 1.2/T6 | T6.c1 pdb_info.py
-C0009 | Tie an XBE to its source PE (peTimeDate) and order builds by stamps | xbe,pe,pdb,timestamp,timeline,rsds | 2026-10-25 | 1.2/T7 | T7 timeline
 C0010 | Map PE procs into an XBE by masked bytes (iced-x86 offsets; imagebld rebases) | x86,decoder,iced,mask,xbe,pe,imagebld,proto_map | 2026-10-25 | 1.2/T8 | T8.c1 proto_map.py
-C0011 | Classify proto procs in a later build: LIS anchors, gap windows, token difflib, decoy | proto_map,similarity,difflib,lis,anchor,decoy,reloc,jump-table | 2026-10-25 | 1.2/T9 | T9.c1 proto_map.py
-C0012 | MSVC 7.1 toolchain from Rich counts vs PDB compile records; /GL signals | rich,pdb,msvc,ltcg,toolchain,llvm-pdbutil | 2026-10-25 | 1.2/T11 | T11 prototype default/Vince_qa; R1.2-006
-C0013 | Ghidra analyzeHeadless on Windows: loader class name, no dot paths, pause hang | ghidra,headless,windows,toolchain | 2026-10-25 | 1.3/T4 | T4 headless probe
-C0014 | ghidra-xbe XbSymbolDatabase/XTLID labels: mechanism and flag rule | ghidra,xbe,xbsymdb,xtlid,symbols | 2026-10-25 | 1.3/T5 | T5.c1 xbsymdb flag
-C0015 | Ghidra export determinism: sort rows, primary label unstable at shared switch addresses | ghidra,determinism,export,switch | 2026-10-25 | 1.3/T5 | T5.c1 rerun diff
-C0016 | Delink one function headless; prove x86 COFF relocs vs XBE (reloc identity) | delink,ghidra,coff,reloc,objdiff,x86 | 2026-10-25 | 1.3/T6 | T6.c1 delink one + coff_info
-C0017 | Byte-compare obj function vs XBE: resolve relocs, mask unknowns, negative controls | byte-compare,reloc,coff,verifier,negative-control,x86 | 2026-10-25 | 1.3/T7 | T7.c1 byte_compare.py
-C0018 | Read DBI section contributions; procs vs contributions under ICF; llvm-pdbutil traps | pdb,dbi,section-contributions,icf,llvm-pdbutil | 2026-10-25 | 1.3/T8 | T8.c1 pdb_info.py
-C0019 | Classify retail XBE code: game / XDK / unidentified (module rule, byte denominator) | xdk,xbe,pdb,sections,coverage | 2026-10-25 | 1.3/T9 | T9.c1 xdk_report
-C0020 | Unit extents in an MSVC 7.1 /Gy image: SC runs, main run, grouped tail sub-sections | units,pdb,section-contributions,link-order,anchor,delink | 2026-10-25 | 1.3/T10 | T10.c1 units_seed.py
-C0021 | Delink many units headless byte-exact: thunk redirect off, dup names, rc/cmd traps | delink,ghidra,coff,thunk,headless,windows,determinism | 2026-10-25 | 1.3/T11 | T11.c1 delink --fresh/--repro
 C0022 | One output per pipeline stage; route readers by artifact provenance | pipeline,export,ghidra,derived,ordering | 2026-10-25 | 1.3/T12.1 | delink --fresh overwrote T5 export
 C0023 | Read VC 7.1 PDB types (TPI 19990903) when llvm-pdbutil refuses | pdb,tpi,types,llvm-pdbutil,vc71,_ST | 2026-10-25 | 1.4/T4 | T4.c1 scratch tpi.py
-C0024 | Extract old MSVC without setup: InstallShield stream decode, IS-scripted MSI admin, VS2003 discs | msvc,toolchain,installshield,msi,msiexec,install | 2026-10-25 | 1.4/T11 | T11 VCToolkitSetup.exe + VS .NET 2003 Pro ISOs
-C0025 | cl 13.10 /GL marks: S_COMPILE2 flags 0x400 fLTCG 1, Rich 0x64 for C and C++ | msvc,ltcg,pdb,rich,toolchain | 2026-10-25 | 1.4/T7 | T7 fixtures cl 13.10.3077 + LINK 7.10.3077
 C0026 | cl 13.10 exits 0 on unknown options; catch D4002 by code | msvc,cl,d4002,negative-control,flags | 2026-10-25 | 1.4/T8 | T8.c1 compiler_pin --self-test
 C0027 | Git Bash turns cl /X flags into paths; MSYS_NO_PATHCONV=1 | msvc,cl,git-bash,msys,windows | 2026-10-25 | 1.4/T8 | T8.c1 hand cl runs
 C0028 | cl 13.10 /O1 lays blocks in source order; shape source to retail branch order | msvc,cl,codegen,matching,branch-order,gs | 2026-10-25 | 1.4/T9 | T9.c1 LocString_GetStringID
@@ -35,31 +16,14 @@ C0032 | cl 13.10 COMDAT Selection tells inline copies (2) from real functions (1
 C0033 | objdiff 0% on a matched switch fn: delinked target exports Ghidra caseD labels | objdiff,delink,ghidra,switch,coff | 2026-10-25 | 1.5/T4 | T4.c1 self-test SetState
 C0034 | objdiff 99.99% on a byte-matched fn: delinked target has no code relocs in it | objdiff,delink,ghidra,relocation,switch,coff | 2026-10-25 | 1.5/T4.1 | T4.1 self-test SetState
 C0036 | Gate negative controls: re-run the real gate core on scratch inputs | gate,negative-control,verifier,self-test,d51 | 2026-10-25 | 1.5/T5 | T5.c1 gate.py --self-test
-C0037 | Verifier lock: fingerprint the gate's files and its loaded tools/ imports | gate,verifier,fingerprint,lock,d76,self-test | 2026-10-25 | 1.5/T6 | T6.c1 verifier_lock.py
-C0038 | Progress denominators: applied population, entry-byte class, doubtful buckets follow section | progress,denominator,xdk,coverage,applied | 2026-10-25 | 1.5/T7 | T7.c1 progress.py
-C0039 | VC 7.1 PDB proc signature: TPI type index, leaf 0x1008/0x1009 (not 16t) | pdb,tpi,signature,vc71,procedure | 2026-10-25 | 1.6/T2 | T2.c1 candidates.py sig
-C0040 | units.toml VA-to-unit lookup: 163 units have no text_start; skip them | units,units.toml,lookup,xdk | 2026-10-25 | 1.6/T2 | T2.c1 candidates.py pool
-C0041 | Name-only MSVC undecoration via pinned undname.exe 0x1000 | msvc,symbols,demangle,tools | 2026-10-25 | 1.6/T3 | T3.c1 match_one symbol resolve
 C0042 | cl 13.10 size assert: negative-array typedef, C2118, zero symbols | msvc,cl,static-assert,struct,pdb,coff,decomp.h | 2026-10-25 | 1.6/T4 | T4.c1 decomp.h control
-C0043 | VC 7.1 TPI proc signature decode: LF_PROCEDURE/LF_MFUNCTION/LF_ARGLIST layouts | pdb,tpi,signature,vc71,procedure,arglist,calltype | 2026-10-25 | 1.6/T5 | T5 scratch sig.py
-C0044 | default.pdb class/member TPI records are non-_ST forms (C0023 fix) | pdb,tpi,types,vc71,class,member,layout | 2026-10-25 | 1.6/T6 | T6.c1
 C0045 | Dump obj code bytes with pinned link -dump -rawdata; no -disasm | msvc,link,dumpbin,bytes,disasm,git-bash | 2026-10-25 | 1.6/T6 | T6.c1
 C0046 | /O1 whole-struct assignment = push N/pop ecx/rep movsd | msvc,cl,o1,struct,copy,rep-movsd,idiom | 2026-10-25 | 1.6/T6 | T6.c1
-C0047 | git rev-list --objects names each blob once (first path); history fixtures need distinct bytes | git,history,audit,self-test | 2026-10-26 | 1.7/T7 | audit_public journal exemption
 C0048 | Bash tool heredoc collapses a doubled backslash; build escapes from bytes | harness,bash,heredoc,escape | 2026-10-26 | 1.7/T7 | audit_public fixture edit
-C0049 | Read-only XBDM client: guarded send path, candidate identify, loopback mock | xbox,xbdm,runtime,read-only,mock | 2026-10-26 | 1.7/T4 | T4 xbdm_probe
-C0050 | XBDM wire on the box: default.exe module, base/size not header, known-true not build-proof | xbox,xbdm,runtime,wire,modules | 2026-10-26 | 1.7/T5 | T5 live readback
-C0051 | Live XBE build identity: TimeDate + cert titleId/version via getmem | xbox,xbdm,runtime,build-identity,xbe | 2026-10-26 | 1.8/T2 | T2 xbdm_probe identity
-C0052 | Hash pins taken in an autocrlf=true working copy fail on LF clones | git,windows,crlf,verifier,lock,pin | 2026-10-26 | 1.8/T5 | T5 clone gate FAIL lock
-C0053 | Ghidra fresh analysis nondeterministic at low rate: extern callee names | ghidra,delink,determinism,fid,repro | 2026-10-26 | 1.8/T5 | T5 clone vs WC hashes.txt
-C0054 | Ghidra FID names vary between fresh runs: reset them to DEFAULT before applying symbols | ghidra,delink,determinism,fid,repro,headless | 2026-10-26 | 1.8/T11 | T11 34 fresh runs, fix B g1-g3 + repro
+C0052 | Hash pins taken in an autocrlf=true working copy fail on LF clones | git,windows,crlf,verifier,lock,pin,checkout,restore,dnf | 2026-10-26 | 1.8/T5 | T5 clone gate FAIL lock
 C0055 | Scratch object compare: .debug$S size follows source name length; use equal-length names | coff,compile,debug,scratch,controls | 2026-10-26 | 1.8/T6 | T6.c1 C1.6-3 .debug$S 0x79 vs 0x78
 C0056 | Hook plant controls: non-ignored plant name, assert staged before the hook | hooks,audit,plant,controls,gitignore | 2026-10-26 | 1.8/T6 | T6.c2 C1.1-4 .bin plant ignored
-C0057 | Completeness marker: delete first, write last over a digest; readers refuse | delink,cut,marker,refusal,generated | 2026-10-26 | 2.1/T1 | T1 2.1 cut.complete
-C0058 | delinker trims intra-unit rel32 relocs (Trim superfluous PC-relative); trim off over-relocates | delink,relocation,objdiff,coff,rel32,ghidra | 2026-10-26 | 2.1/T3 | T3.c1 trim-off trial
 C0059 | Name an unmapped retail callee: near_identical row + caller rel32 xref | symbols,pdb,proto_map,pin,xref,d78 | 2026-10-26 | 2.1/T4 | T4 GameOptions::Set pin
-C0060 | Static check reads delinked target relocs; refuse stale cut; one-reloc-removed control | candidates,c0035,delink,relocation,rel32,negative-control | 2026-10-26 | 2.1/T5 | T5.c1 c0035 reads cut
-C0061 | Accept a leaked value in history: blob-id list plus line carry for growing files | git,audit,firewall,allowlist,history,journal | 2026-10-26 | 2.1/T7 | T7.c1 audit_public address class
 C0062 | A /Oy- control cannot discriminate a frameless leaf function | msvc,opt,control,oy,leaf,match_one | 2026-10-26 | 2.2/T2 | T2.c1 BackupState control
 C0063 | Read retail body + reloc targets with llvm-objdump on the delinked cut | llvm-objdump,delink,disassembly,relocation,tail-jmp,callee,opt,leaf | 2026-10-26 | 2.2/T3 | T3.c1 RestorePreviousState Set callee
 C0064 | cl 13.10 /O1 x87 idioms: fldz/fld1 literals, fst+fstp chain, double fstp | msvc,cl,x87,float,fpu,fld1,fldz,fstp,codegen,matching | 2026-10-26 | 2.2/T4 | T4.c1 four float rows
@@ -72,16 +36,7 @@ C0070 | Switch class: jump table past Ghidra bodyMax; bodymax passes a reloc-fie
 C0071 | Ghidra body holes: data-reached code (SEH filter/handler) gets no cut relocs; ApplySymbols hole fill | ghidra,delink,relocation,objdiff,seh,eh,body,hole,applysymbols | 2026-10-26 | 2.2/T9 | T9.c1 main hole fill
 C0072 | cl 13.10 EH class in retail: SEH prolog/scope table, __ehhandler$ stub + FuncInfo, __EH_prolog; pins and controls | msvc,cl,eh,seh,ehprolog,scope-table,funcinfo,reloc,pin,control,matching | 2026-10-26 | 2.2/T9 | T9.c1 main SEH match
 C0073 | Embedded zlib 1.1.x (BeepLib) matches verbatim at /O1 /Oy; /O2 is the control | zlib,beeplib,library-source,c,opt,o2,control | 2026-10-26 | 2.2/T10 | T10.c1 _adler32
-C0074 | Write an XBE from a LINK 7.10 PE like imagebld (layout, rebase, TLS, thunk) | xbe,pe,imagebld,writer,tls,rebase,relink | 2026-10-26 | 2.3/T2 | T2.c1 xbe_write.py
-C0075 | Link a lone retail section: filler objects not absolute stubs; /SUBSYSTEM:XBOX ignores /BASE /ALIGN | link,relink,coff,filler,stub,subsystem,xbe,pe,reloc | 2026-10-26 | 2.3/T3 | T3.c1 relink XGRPH
-C0076 | Relink a section from range-cut originals as ordered COMDATs: /ORDER underscore, REF+INCLUDE, dup-name export | link,relink,order,comdat,opt-ref,include,delink,thunk,ghidra | 2026-10-26 | 2.3/T4 | T4.c1 .text+.rdata ordered link
-C0077 | Substitute our objects into a relinked section: split at matched VA, /ORDER slot, data split, REF, .sxdata pin | relink,substitution,order,comdat,data,rdata,opt-ref,sxdata,seh,link | 2026-10-26 | 2.3/T4 | T4.c2 + expert: check --units Globals,Main
-C0078 | Whole-image relink from originals: bss cover, REL32-outside LNK2016, pinned header region | link,relink,xbe,rel32,lnk2016,bss,absolute,header,coff | 2026-10-26 | 2.3/T5 | T5.c1 check --originals
-C0079 | Whole-image substitution: skip unreferenced data COMDATs, rename unreachable inline dups, pin CRT names | relink,substitution,comdat,inline,opt-ref,crt,fltused,verifier | 2026-10-26 | 2.3/T6 | T6.c1 check whole image
-C0080 | Relink a C++-EH function: stub + .xdata$x VA by reloc site, $-group sorts last, rename next piece <group>~ | relink,eh,funcinfo,ehhandler,xdata,comdat,link,group,substitution,reloc | 2026-10-26 | 2.3/T7 | T7.c2 fixture _Uninit_fill_n
-C0081 | Attended XBDM write client: exact-form guard, pinned path, binary mock | xbox,xbdm,runtime,write,mock,guard | 2026-10-27 | 2.4/T2 | T2 xbdm_deploy
 C0082 | XBDM on Cerbios: file verbs need the dashboard; running title in device form | xbox,xbdm,runtime,cerbios,paths | 2026-10-27 | 2.4/T4 | T4 live control boot
-C0083 | XBDM file write: delete then sendfile (204, payload, final 200), prove by change time | xbox,xbdm,runtime,write,wire | 2026-10-27 | 2.4/T6 | T5.1/T6 live deploy and restore
 C0084 | __asm-only retail body (rdtsc) is a D45 wall; pin unnamed callees for masked bytes | msvc,asm,d45,wall,symbols_pin,callee,masked,matching | 2026-10-27 | 2.5/T4 | T4.c1 GetTSC, ~BeepState
 C0085 | objdiff fails with bytes equal: cut symbol spans an unsymboled tail-jump target | delink,cut,objdiff,bodymax,candidates,dtor,llvm-objdump,matching | 2026-10-27 | 2.5/T4 | T4.c1 ~LaundryCarMain
 C0086 | Multi-function unit: add all its rows, then gate once; C names keep the underscore | gate,matched_set,unit,d41,match_one,control,msys | 2026-10-27 | 2.5/T5 | T5.c1 inflate.obj
@@ -93,30 +48,17 @@ C0091 | cl 13.10 /O1: delete on virtual-dtor member = vecDelDtor(1); single-case
 C0092 | cl 13.10 /O1 Ptr<T>/SubRef dtor and opaque basic_string ~ via external _Tidy; pdb_types LF_ARRAY gap | msvc,cl,o1,dtor,refcount,smartptr,basic_string,stl,pdb,tpi,array,matching | 2026-10-27 | 2.5/T7 | T7.c2 ~Bundle, KillRope
 C0093 | Screen pool rows for the C0085 cut-extent tell before drafting | candidates,delink,cut,objdiff,c0085,screening,matching | 2026-10-27 | 2.5/T10.1 | T10.1.c1 GetBounds, SetToLoading
 C0094 | C2118 size assert on a char-array-only class: alignment from a PDB vfptr or pointer | msvc,cl,static-assert,struct,pdb,alignment,decomp.h | 2026-10-27 | 2.5/T10.1 | T10.1.c1 VinceGiblets
-C0095 | Probe a candidate's relink on a scratch matched list (gate._core), C++ EH case | relink,eh,probe,matched-set,c0080,gate | 2026-10-27 | 2.5/T10.1 | T10.1.c2 _Uninit_fill_n<Vector3>
 C0096 | Declaration from mangled name: access letter, explicit template instantiation, D3D wrappers | msvc,mangling,access,template,instantiation,d3d,match_one,matching | 2026-10-27 | 2.5/T12 | T12.c1 DinoBoss, SwampRenderer
 C0097 | Pick batch input from pool_buckets.md; library filter splits into stl and stdsig | candidates,pool,buckets,d29,screening,c0093,library,std,matching | 2026-10-27 | 2.5/T14 | T14 pool_buckets
 C0098 | Patch a tool's module attribute via a private namespace, not the shared module | python,controls,monkeypatch | 2026-10-27 | 2.6/T6 | T6.c1 C2.1-1 driver
-C0099 | Clone commands through a config-value redacting wrapper (D46) | clone,d46,redact,audit,scratch,xbdm | 2026-10-27 | 2.6/T7 | T7.c1 inclone.py
-C0100 | Slow gate self-test: time each layer, scope costly globals to their own control | gate,self-test,wall-time,audit,relink,negative-control | 2026-10-27 | 2.6/T11 | T11 gate.py --self-test
 gen2 | Generation 2 entries | see cookbook/gen2/INDEX.md
 C0035 | VC 7.1 TPI LF_ARRAY element count; same-name forward refs of different sizes | pdb,tpi,array,lf_array,forward-ref,vc71,types | 2026-10-27 | 3.1/T3 | pdb_types tsize
 C0101 | Name pool reloc targets by prototype site correspondence (name_sites.py); status = byte check | naming,pin,symbols,pdb,publics,proto_map,reloc,correspondence,xbe,constants | 2026-10-27 | 3.1/T5 | T5.c1 name_sites.py
-C0102 | Constant vs address at abs sites via proto .reloc; caller-xref second pass limits | naming,constants,reloc,proto_map,pool_buckets,site-corr,xref | 2026-10-27 | 3.1/T6 | T6.c1 name_sites constant rule
 C0103 | Fix a cut-extent wall with a func pin at row end: naming, FUN_ trap, folded targets | delink,cut,c0085,c0093,applysymbols,ghidra,pins,d78,folded | 2026-10-27 | 3.1/T7 | T7.c1 45 cut boundary pins
 C0104 | match_finish.sh: one unguarded row per finish; cleanup after a failed finish | match_finish,matched_set,gate,non_matching,ledger,matching | 2026-10-27 | 3.1/T7 | T7.c2 four former cut walls
-C0105 | Grow a short Ghidra body to the pin size at ingest; refuse on overlap | ghidra,applysymbols,bodymax,body,delink,pins,candidates,d78 | 2026-10-27 | 3.1/T8 | T8.c1 grow pass
-C0106 | Unit edges by byte chain (chain, chain-neighbour); outside procs as moved COMDATs | units,units.toml,delink,edge,chain,comdat,anchor,lis,proto_map,inconsistent | 2026-10-27 | 3.2/T1 | T1.c1 Init#7, Switch#331
-C0107 | Split a merged Ghidra body at a pinned func; absorb a FUN_ fragment on grow | ghidra,applysymbols,split,body,grow,absorb,delink,pins,c0105,c0103 | 2026-10-27 | 3.2/T2 | T2.c1 split+absorb
-C0108 | Ghidra no ref for pointer imm32/disp32: add USER_DEFINED DATA refs so the delinker relocates | ghidra,delink,relocation,applysymbols | 2026-10-27 | 3.2/T4 | T4.c1 9b742cd9
 C0109 | Ghidra folds a tail-jmp target below the jumper's entry: splitBelow pin | ghidra,applysymbols,delink,tail-jmp,split,pins,c0085 | 2026-10-28 | 3.2/T4 | T4.c3 62cf63a0
-C0110 | Re-make a past delink state from a git archive to diff targets per unit | delink,review,before-after,coff,reloc,repro | 2026-10-28 | 3.2/T5 | T5 target before/after review
 C0111 | run.sh prints exit= first; a piped tail hides the exit code | harness,run.sh,gate,exit-code,d26 | 2026-10-28 | 3.2/T6 | T6.c1 gate runs
-C0112 | MSVC typedef names are S_UDT records, not TPI names | pdb,tpi,s_udt,typedef,codeview,lint | 2026-10-28 | 3.2/T6 | T6.c1 cast census
-C0113 | Function locals from our own /Z7 obj CodeView (C13), coverage limits | codeview,c13,z7,locals,pdb,lint,s_register,secrel | 2026-10-28 | 3.2/T6 | T6.c2 locals check
-C0114 | Route a seeded hand-edited TOML by in-place per-block edits | units,toml,seed,route,generated-doc | 2026-10-28 | 3.2/T8 | T8.c1 units_seed --route
 C0115 | Range a no-anchor unit from disasm-verified pins; release moves the block into ranged order | units,units.toml,route,no-range,pins,anchor,chain,c0106 | 2026-10-28 | 3.2/T9 | T9.c1 Particle#451
-C0116 | Body holes in created/split fns: fillHoles after createFn and splitAt | ghidra,delink,relocation,applysymbols,hole,body,name_sites | 2026-10-28 | 3.2/T10 | T10.c1 94b2eb11
 C0117 | PDB compiler-generated member with no user in its unit stays explicit under !FAKE | fake,copy-ctor,implicit,compiler-generated,__that,d78,pdb | 2026-10-28 | 3.3/T2 | Bundle copy ctor
 C0118 | Proto symbol inside another's retail body: second entry into a shared tail | inside,applysymbols,pins,shared-tail,llvm-objdump,size | 2026-10-28 | 3.3/T2 | OptionsMenuGuts/PropellerMain dtors
 C0119 | cl 13.10 /O1 small-body tells: ternary vs if, setne bool, esi local copy, mutable | msvc,cl,codegen,matching,o1,setne,sbb,mutable | 2026-10-28 | 3.3/T3 | T3.c1 32 ready rows
@@ -131,10 +73,8 @@ C0127 | /O1 bool sete ternary; call-first reference local; std::list shell; copy
 C0128 | Relink-wall .rdata screen per unit; PDB vs retail layout field_<off>; same-TU edx wall | relink,rdata,screening,c0126,pdb,layout,field,register,o1,matching | 2026-10-28 | 3.3/T6 | T6.c1 31 rows
 C0129 | Promote site-corr data pins by retail bytes; PDB data records are undecorated | naming,pin,site-corr,data,pdb,s_gdata32,tpi,reloc,vtable,bss | 2026-10-28 | 3.3/T8 | T8.c1 name_sites --promote-data
 C0130 | Name a folded multi-public callee VA with alias pins (one line per public) | pins,folded,d44,alias,relink,name_sites,objdiff | 2026-10-28 | 3.3/T9 | T9.c1 probe 0x1819A
-C0131 | Pin-only func rows need intra-unit REL32: delink _func_rows reads sized pins | delink,rel32,c0035,pins,check-cut,relocation | 2026-10-28 | 3.3/T9 | T9.c3 fold-alias pins
 C0132 | STL rows by member explicit instantiation from VC 7.1 bodies; implicit-callee relink FAIL | msvc,stl,template,instantiation,vector,relink,pin,fold,matching | 2026-10-28 | 3.3/T10 | T10.c1 EvilVince, Blender
 C0133 | std-sig rows: opaque basic_string VC7.1 layout, adjacent-literal relink wall, bool/return tells | msvc,cl,o1,stl,basic_string,opaque,rdata,relink,literal,strings,bool,ternary,provenance,typedef,matching | 2026-10-28 | 3.3/T11 | T11.c1 21 rows
-C0134 | Relink: .rdata contributions placed by retail VA via .rdata$<va8> names; rdata-unsorted control | relink,rdata,link,order,section-name,literal,c0126,c0133,control | 2026-10-28 | 3.3/T12 | T12.c1 3 lifted rows
 C0135 | creationFunc rows in bulk by generator; /O2 87.69 control; duplicate literal COMDAT relink wall | msvc,cl,o1,creationfunc,generator,opt,control,o2,relink,comdat,literal,ledger,match_one,matching | 2026-10-29 | 3.3/T13 | T13.c1 66+9 rows
 C0136 | Folded ResourceHandle members: relink PE-entry wall, null-temp dtor elision, pin-only finish wall | relink,comdat,folded,alias,pins,resourcehandle,match_finish,matched_set,msvc,cl,o1,dtor,codegen | 2026-10-29 | 3.3/T14 | T14.c1 rows 1,25,27
 C0137 | Unit opt from a one-flag --control; re-ledger rows plainly after | msvc,cl,opt,control,ob1,oi,units,ledger,match_one,matching | 2026-10-29 | 3.3/T19 | T19.c1 BeepAlloc/BeepFile/SwampInput
@@ -159,49 +99,28 @@ C0156 | /O1 tells: accessor-as-arg, bool cmp, float <= vs >, eax by-value temp; 
 C0157 | x87 fild+faddp via (double) cast; RELEASE<T> folded copy via explicit-specialization decl; neutral locals | msvc,cl,o1,x87,fiadd,template,specialization,fold,provenance,locals,match_finish,wall,matching | 2026-10-30 | 3.4/T12 | T12.c3 8 rows
 C0158 | A source-hash lock does not cover the bytecode Python runs (planted pyc) | python,pyc,pycache,verifier,lock,d76,gate | 2026-10-30 | 3.5/T3 | R3.5-008 F1, probed on 3.15
 C0159 | Scratch git repos on Windows: rmtree(ignore_errors) leaves read-only objects | windows,git,rmtree,scratch,self-test | 2026-10-30 | 3.5/T4 | T4.c4 prov-fake-head
-C0160 | Clone vs WC delink hash diff: stale WC cut after a pin commit, not nondeterminism | delink,determinism,repro,clone,stale,pins | 2026-10-30 | 3.5/T7 | T7.c1 SoundStreamer.obj diff
-C0161 | A history scan on a CI host must refuse a shallow clone | git,audit,ci,history,self-test | 2026-10-30 | 3.6/T3 | audit_public --public-ci
 C0162 | Testing git hooks from Python on Windows: bytes stdin, keep git on PATH | git,windows,hooks,crlf,scratch,control | 2026-10-30 | 3.6/T4 | T4 hook control false pass
-C0163 | Reuse a verifier-locked tool's internals: repoint its scratch constant at import, never edit | verifier_lock,provenance_lint,scratch,tools | 2026-10-30 | 3.6/T5 | T5.c1 readability census
-C0165 | Prove a source-wide comment edit is comment-only; git archive applies autocrlf | comments,verify,git,archive,autocrlf,crlf,baseline | 2026-10-30 | 3.6/T6 | T6.c1 unit_header
-C0166 | Sweep comments across a tree: decisions as a frozen table, code-part proof, dry run on a copy | comments,sweep,verify,readability,provenance,batches | 2026-10-30 | 3.6/T7 | T7 expert, c1 batches
-C0167 | Trial removals by rounds: one construct per file per gate; a green row is signal only if a matched body depends on it | fake,trial,gate,rounds,non_matching,readability,driver | 2026-10-30 | 3.6/T8 | -
+C0163 | Reuse a verifier-locked tool's internals: repoint its scratch constant at import, never edit | verifier_lock,provenance_lint,scratch,tools,constant,repoint,proof,pin_rows | 2026-10-30 | 3.6/T5 | T5.c1 readability census
 C0168 | Cast removal by compile trial: obj same means no code from the line; rerun under /DNON_MATCHING | cast,trial,compile,non_matching,readability,msvc,census | 2026-10-30 | 3.6/T9 | T9 scratch trial
 C0169 | Comment-only source edits the provenance lint still refuses | provenance,fake-diff,annotations,gate | 2026-10-31 | 3.6/T10.1 | T10.1 gate red on comments
 C0170 | Python subprocess bash on Windows can start WSL, not Git bash | windows,bash,wsl,subprocess,scratch | 2026-10-31 | 3.6/T12 | T12.c1 controls
-C0171 | A redacting wrapper over short config values also rewrites repo paths | d46,redact,audit,scratch | 2026-10-31 | 3.6/T12 | T12.c1 audit
 C0172 | A private value repeated in an agent's reasoning blocks the next commit | audit,journal,private-values,thinking | 2026-10-31 | 3.6/T12 | partner, plan_edit commit refused
 C0173 | Null audit values turn two gate self-test controls into false alarms | gate,audit,self-test,public,config | 2026-10-31 | 3.6/T14 | T14 public clone walk
 gen3 | Generation 3 entries | see cookbook/gen3/INDEX.md
 C0139 | Time gate layers from outside the lock with checkpoint marks | gate,timing,verifier_lock,monkeypatch,scaling | 2026-10-31 | 4.1/T1 | T1.c1 gate_timed
-C0164 | Speed a per-line regex history scan without stored state: line memo, literal prefilter | audit,git,history,regex,timing,scratch | 2026-10-31 | 4.1/T1 | T1.c2 routes
 C0174 | Reordering function bodies in a matched unit: what keeps the bytes | msvc,mangling,access,order,annotations,scratch,gate,matching | 2026-10-31 | 4.1/T2 | T2.c1 62 body moves
-C0175 | Land a speed route in a locked scanner: pin its assumptions from code objects, re-prove on the landed file | audit,verifier,lock,regex,python,plant,crlf,control | 2026-11-01 | 4.1/T3.1 | T3.1.c1 audit_public route
 C0176 | PROTOTYPE lines come from the proto map, never from an earlier plant | annotations,prototype,proto-map,verify,controls | 2026-11-01 | 4.1/T4 | T4.c1 wrong protoVA in T2 plant
 C0177 | Scratch repo under the project root: repoint the harness tools, or they act on the real repo | git,hooks,scratch,control,commit_task,plan_edit | 2026-11-01 | 4.1/T5 | T5 control committed ddad41a3 in the real repo
-C0178 | Concurrent JSONL append on Windows: open('a') tears rows; byte lock past EOF; race control staggers | windows,python,append,jsonl,ledger,lock,msvcrt,concurrency,match_one,parallel,workdir,control | 2026-11-01 | 4.1/T6 | T6 ledger stress
 C0179 | A row leaving a batch needs its source guarded; wrong bytes also fail relink | match_finish,batch,gate,matched_set,non_matching,control | 2026-11-01 | 4.1/T7 | T7 clone controls
 C0180 | Array loop: index form gives retail's strength-reduced induction variable under /O1 | msvc,o1,loop,induction,regalloc,matching | 2026-11-01 | 4.1/T8 | T8.c1 LowLevelRender
 C0181 | Per-file pragma intrinsic for one row; opaque class alignment shifts its stack temp | msvc,o1,intrinsic,strlen,basic_string,alignment,stack,matching | 2026-11-01 | 4.1/T8 | T8.c2 NotifyMatchingRegions, Activate
-C0182 | Tell a call from a jump at a rel site: the opcode byte before the field | rel,call,jmp,opcode,sites,census,candidates | 2026-11-01 | 4.1/T9 | T9.c1 family census
-C0183 | Retail VA low nibble refutes /O2 /Ot: /Ot section align 16, /Os align 1 | msvc,opt,control,o2,os,ot,coff,section-align | 2026-11-01 | 4.1/T10 | T10 opt controls
 C0184 | Before a public cut: refresh the name scan and the overlay figures a batch left stale | public,export,name_scan,readme,re-cut | 2026-11-01 | 4.1/T12 | public_walk rehearsal cut
-C0185 | Test what a wrong symbol name does: plant one pin, re-derive in a clone, source both ways | naming,pin,scratch,control,gate,provenance,name_scan | 2026-11-01 | 4.2/T1 | T1.c1 plants a, b1, b2, c
-C0186 | Comparing reloc symbols with table names: decoration reads as a mismatch | naming,symbols,decoration,control,xref | 2026-11-01 | 4.2/T1 | T1 near-callee-planted first draft
 C0187 | git status overstates change under autocrlf when a tool writes LF: use git diff --name-only | git,autocrlf,crlf,windows,generated,candidates | 2026-11-01 | 4.2/T1 | T1.c1 Check 1
-C0188 | Measure what a naming ruling frees: class blocker sites, rows that empty out | naming,blockers,census,pool_buckets,promote_route,hypothetical,control | 2026-11-01 | 4.2/T2 | T2.c1,c2 levers
-C0189 | Test a pin with no bytes: a pin-independent (proto dest, retail dest) site index | naming,pin,site-corr,bss,control,proto_map,check | 2026-11-01 | 4.2/T3 | T3.c2 pin-row check prototype
 C0190 | /O1 eax-reached returned temp: only an inlined reference parameter gave it; check PDB locals first | msvc,cl,o1,inline,eax,temp,d78,pdb_types,matching | 2026-11-01 | 4.2/T3 | T3.c1 inline helper levers
 C0191 | /O1 eax read of a returned struct: a pointer local to the call keeps it, no helper | msvc,cl,o1,inline,eax,temp,d78,matching | 2026-11-01 | 4.2/T4 | T4.c1 pointer-local forms
 C0192 | Undecorated library names vs decorated publics: _F@N is F, ?M@C@ is C_M | naming,pin,symbols,library,xdk,check,decorated | 2026-11-02 | 4.2/T5 | T5.c2 pin_rows dispositions
-C0193 | Promote pins with the locked checker as decider: pin_rows replant of a retagged copy | naming,pin,corr-verified,pin_rows,replant,d113,control,symbols_pin | 2026-11-02 | 4.2/T7 | T7.c1 name_sites --promote-corr
-C0194 | Promote on evidence the locked checker lacks: writer filters, pin_rows replant decides | naming,pin,near-corr,pin_rows,replant,d115,symbols_pin | 2026-11-02 | 4.2/T9 | T9.c1 name_sites --promote-corr near route
-C0195 | Caller-xref second pass --min-rows 1: pins free near rows; dry pass before --check-cut | naming,name_sites,caller-xref,proto-mismatch,residue,near-lane,pin,check-cut | 2026-11-02 | 4.2/T10 | T10.c1 f8e52a05
-C0196 | Account for every row of a frozen set: generated doc, independent --check, drop/false-claim controls | naming,name_sites,provisional,residue,check,control,accounting | 2026-11-02 | 4.2/T11 | T11.c1 ede1913e
 C0197 | Cross-check refuses after a shared rule moved: call the shared predicate | naming_levers,family_census,d115,accepted,consistency,drift,refusal | 2026-11-02 | 4.3/T1 | T1 naming_levers blockers_of
-C0198 | Fold-VA relink: several template copies at one folded address, by bytes and resolved relocs | relink,comdat,folded,fold-va,template,weak,resourcehandle,control | 2026-11-02 | 4.3/T2 | T2.c1 scratch prototype
 C0199 | Free a pin-only-alias row: reorder fold-VA pins so an instantiable alias is last | pins,fold-alias,cut-name,applysymbols,objdiff,delink,d78,folded | 2026-11-02 | 4.3/T2 | T2.c2 pin reorder
-C0200 | Control for an accept path with no real instance yet: synthetic 1-byte COMDAT pair | relink,control,negative-control,self-test,comdat,fold | 2026-11-02 | 4.3/T3 | T3.c1 relink-fold control
 C0201 | match_finish_batch in the foreground only; draft parameter names from pdb_types locals | match_finish,batch,gate,background,memory,harness,provenance,locals,pdb_types,matching | 2026-11-02 | 4.3/T4 | T4 B1 finish killed; provenance locals
 C0202 | Message override: base tail-call first via != test; gen_creationfunc wants Name.obj | msvc,cl,o1,message,virtual,tail-call,block-order,creationfunc,generator,matching | 2026-11-02 | 4.3/T4 | T4.c3 CannonMain::Message
 C0203 | SwampScript-derived ctors: vtable relink wall, unnamed ??_G and folded default slots | relink,vtable,vptr,swampscript,ctor,dtor,pins,fold,wall,matching | 2026-11-02 | 4.3/T4 | T4.c6 BasketStopperMain, CameraHelperRegionMain
@@ -254,9 +173,6 @@ C0249 | Callers of a same-unit static callee with a register convention need the
 C0250 | Fold-VA rows: matched row never folds with a COMDAT copy; gate_check isolation | relink,fold-va,comdat,overlap,gate,match_finish,batch,isolation | 2026-11-04 | 4.3/T16 | T16 W1 finish
 C0251 | T16 forms: inline callee lifts C0128; typed PDB members lift C0231; fsincos/SSE asm walls | msvc,cl,o1,x87,inline,register,operator=,asm,d116,matching | 2026-11-04 | 4.3/T16 | T16 W1-W2 coders
 C0252 | Profile a locked tool: scratch driver, cProfile plus timeline markers, a plain run to calibrate | profiling,cprofile,relink,gate,wall-time,performance,locked | 2026-11-04 | 4.4/T2 | T2 relink.gate_check at 1398 rows
-C0254 | Relink: same-name COMDAT rides a matched row; weak externals followed to default (C0215/C0217 lifted) | relink,comdat,weak,class105,tagindex,resourcehandle,vtable,control,wall | 2026-11-04 | 4.4/T3 | T3.c2
-C0255 | Throw-info data names by a retail chain walk __TI->__CTA->__CT->??_R0; std::exception scope trap | rtti,throw,throw-info,pins,length_error,xlen,relink,pin_rows,stl | 2026-11-04 | 4.4/T4 | T4.c2
-C0256 | Vtable slot pin pass: retail slot k vs our vtable slot k; remaining walls are access spelling, missing overrides, slot count | vtable,pins,relink,??_G,fold,swampscript,pin_rows,access,d78,audit | 2026-11-04 | 4.4/T4 | T4.c1
 C0257 | Dry route re-check after new pins; folded pin fakes a unit edge | units,units.toml,route,delink,edge,pin,fold,icf,delink_reason,dry-run | 2026-11-04 | 4.4/T5 | T5 dry route, 7 classes
 C0258 | New unit after a cut: check gate globals before the batch finish; creationFunc inner label; base Message decl | units,cut,new-unit,gate,provenance,annotations,relink,comdat,creationfunc,gen_creationfunc,emitter,matching | 2026-11-04 | 4.4/T6.1 | T6.1.c1 ScareHouse 19/22, finish red on globals
 C0259 | name_sites --apply after a unit cut: re-check-cut, disable regressing pins, re-cut | units,cut,name_sites,pin,symbols_pin,check-cut,recut,delink,hashes | 2026-11-04 | 4.4/T6.1 | T6.1 three re-cuts, Puddle _Tidy pin
@@ -286,41 +202,20 @@ C0282 | match_one PASS can hide a call to a no-retail-VA symbol: va_dis obj ?-> 
 C0283 | x87: float stand-in for a double param, float loop temp; emit uncalled template<> by explicit instantiation; fill_n trap | msvc,cl,o1,x87,float,double,stand-in,template,specialization,instantiation,deque,growmap,fill_n,gen_stl,matching | 2026-11-05 | 4.4/T13 | T13.c5 FFlyController, ZombieGuidanceCounselor
 C0284 | Large /O1 render loops: shared tail via continue; stand-in root pointer; address-as-pointer tell | msvc,cl,o1,loop,continue,tail,stand-in,pointer,lnk2005,stl,headers,matching | 2026-11-05 | 4.4/T13 | T13.c1 SwampWorld
 C0285 | A verifier-locked file must also ship, or the public export's re-pin refuses | public,export,verifier_lock,allowlist,re-cut | 2026-11-05 | 4.4/T15 | T15.c1 export test on HEAD
-C0286 | Account for known check failures by exact site, with a stale check | check,accept-list,stale,name_sites,walk,public | 2026-11-05 | 4.4/T18 | T18.c2 name_sites check_cut
-C0287 | Find which output lines one input feeds: re-run main with that reader cut, diff | python,monkeypatch,ledger,naming_levers,trace,generated | 2026-11-05 | 4.5/T2 | T2 naming_levers ledger scratch
 C0288 | recut_cmp plant: update the copy's hashes.txt line or nothing is compared | recut_cmp,recut,control,plant,hashes,D121,negative-control | 2026-11-05 | 4.5/T5 | T5.c2 stale-hash plant passed rc 0
 C0289 | Audit plants in a private clone need the PUBLIC_TREE marker and a marker-only baseline | audit,plant,public-ci,PUBLIC_TREE,user-path,control,clone | 2026-11-05 | 4.5/T5 | T5.c1 F1-F2
-C0290 | Cast census diff by content; class rows by PDB base chain; pun dependence by trial | cast,census,pdb_types,base,hierarchy,pun,d117,trial | 2026-11-05 | 4.5/T14 | T14 + T14.c1
-C0291 | Grade many reviewer citations against the code: dump the cited ranges into chunked scratch files, Read each whole | review,citations,outline,m24,gate-review,scratch | 2026-11-05 | 4.5/T15 | T15 merged D107 review
-C0292 | Control a git stream reader's short read (fake Popen) and audit gzip blobs decompressed with a cap | audit,control,negative-control,gzip,git,cat-file,d46,self-test | 2026-11-05 | 4.5/T16.1 | T16.1.c1 G7/G8
 C0293 | Size an unsized data pin from the PDB: S_GDATA32/S_LDATA32 by address, tpi tsize; min with next public | pin,pdb,data,size,pin_rows,route,extent,control | 2026-11-05 | 4.5/T16.1 | T16.1.c3 G3
 C0294 | Every path of a history blob: rev-list --objects lists one; add git log --raw paths | git,history,audit,rev-list,control | 2026-11-05 | 4.5/T16.2 | T16.2.c1 G10 audit-renamed-blob
-C0295 | bodies() extents run past the closing brace: test in-body by brace depth | provenance,lint,pragma,d116,body | 2026-11-05 | 4.5/T16.2 | T16.2.c2 G9 prov-pragma
 C0296 | A relink control must plant before _ours, or it skips what _ours computes | relink,control,weak,self-test,negative-control | 2026-11-06 | 4.5/T16.2 | T16.2.c4 relink-weak
-C0297 | Wrapper checks compare each rc with its want; prove by injected rcs on the old copy | walk,public,control,monkeypatch,rc,wrapper | 2026-11-06 | 4.5/T18.1 | T18.1.c1 public_walk G1
 gen4 | Generation 4 entries | see cookbook/gen4/INDEX.md
 C0253 | A lint plant adding a missing #include breaks the locals /Z7 compile: guard it with #if 0 | provenance,lint,include,negative-control,locals,self-test | 2026-11-06 | 5.1/T1 | T1.c1 prov-include-dotdot
-C0298 | Teeth for a parallel map and a process run lock in gate controls | gate,self-test,control,parallel,thread,lock,msvcrt,teeth,c0036 | 2026-11-06 | 5.1/T2 | T2.c1 gate-lock, ms-parallel
 C0299 | Diagnose a no-site pin row: callers, then their membership in site_index's input | pin,site-corr,near,vtable,pin_rows,diagnose | 2026-11-06 | 5.1/T3 | T3.c2 evidence.py
-C0300 | Relink: .xdata$x VA-sorted as .rdata$<va8>; same() follows weak ??_E relocs (C0255 lifted) | relink,xdata,eh,weak,class105,vtable,comdat,throw-info,control | 2026-11-06 | 5.1/T4 | T4.c1
 C0301 | Build objects per source path: find them by build.obj_rels() or b[obj], never basename | build,objname,switch,relink,matched_set,pin_rows,control | 2026-11-06 | 5.1/T4 | T4.c2
-C0302 | Throw rows past C0255 lifts: _Xlen literal pins; walls ??_G both-define and .data ??_R0 VA order | throw-info,rtti,relink,pins,literal,xlen,stl,data,vtable,wall | 2026-11-06 | 5.1/T4 | T4.c3
-C0303 | Relink: .data VA-sorted as .data$<va8> (C0302 wall 2); synthetic data plants plain, not COMDAT | relink,data,rtti,throw-info,control,opt-ref,wall | 2026-11-06 | 5.1/T13 | T13.c1
-C0304 | Relink keys matched-set units by basename stem: two Switch.obj units refuse; BeepDebug erase emits | relink,objname,stem,switch,locked,wall,stl,decl-only,matching | 2026-11-06 | 5.1/T5 | T5.c3
-C0305 | Relink $L static code labels absent from LINK map: match owner row with caller; fold-alias _Xlen needs locked lift | relink,static,label,map,ehhandler,xlen,fold,throw-info,wall,locked,matching | 2026-11-06 | 5.1/T5 | T5.c1
-C0306 | Throw wall 1 lifted at source: a !FAKE _Xlen emitter dragged length_error into Init.obj; retail VA layout picks the owner | relink,throw-info,rtti,emitter,fake,length_error,logic_error,stl,wall,matching | 2026-11-06 | 5.1/T5 | T5.c2
 C0307 | Stacked FUNCTION/NAME annotations: NAME tag needs a code line within 7 lines (provenance_lint) | annotations,provenance_lint,name,proto-pdb,stack,inline,emitted,match_finish,matching | 2026-11-06 | 5.1/T5 | T5 expert, first batch finish
-C0308 | Relink control adding a second unit: move a whole one-row unit, never split rows (associative .xdata$x) | relink,control,unit,stem,xdata,teeth,locked | 2026-11-06 | 5.1/T14 | T14.c1
-C0309 | Relink stages rewritten objects of ours by basename: same-name objects overwrite in obj/ours/ | relink,objname,stem,switch,staging,locked,wall | 2026-11-06 | 5.1/T14 | T14.c2
-C0310 | Size a lane by evidence-class predicates, with in-memory plants refused before any count | sizing,naming,near-lane,ambiguous,plants,pool_buckets,name_sites,d113,d115 | 2026-11-06 | 5.1/T9 | T9.c1 pool_buckets lane_sizing
-C0311 | recut_cmp: key relocation targets by VA, one-to-one name map for unresolved names | recut_cmp,recut,relocation,rename,coff,D121,negative-control | 2026-11-06 | 5.2/T1 | T1.c1 reloc-rebound control
 C0312 | Route-tool controls in memory: one Route, copy.copy per control, teeth by running them before the fix | units_seed,route,negative-control,controls,c0036,in-memory | 2026-11-06 | 5.2/T2 | T2.c1 --controls
 C0313 | New-unit matching: site-corr callee refused by pin_rows; setcc bool, memcmp int local, @@0 statics | matching,pin_rows,site-corr,callee,memcmp,oi,setcc,bool,static,mangle,vector,iterator,new-unit | 2026-11-06 | 5.2/T3 | T3.c3 LevelLoader/BasicDoor 27 rows
 C0314 | Guarded STL rows in a new unit: decl-only self under !NON_MATCHING, hand guard of explicit instantiations, _Xlen not _Buy | stl,gen_stl,decl-only,non_matching,guard,match_finish_batch,xlen,buy,fold,relink,ehhandler,matching | 2026-11-06 | 5.2/T3 | T3.c4 LevelLoader 41/53 STL rows
-C0315 | recut_cmp on the relink cut folder: per section; expected .text and .rdata defsym class lines | recut_cmp,recut,relink,cut,D125,R8,data-pin | 2026-11-07 | 5.2/T4 | T4.c1 B1 FanBoat+BogWallow
-C0316 | Status-only pin promotions: split size-setting lines, prove with repro hash vs lock | naming,pin,promote-corr,promote-data,repro,delink,symbols_pin | 2026-11-07 | 5.2/T6 | T6.c2 24 promotions
 C0317 | Vtable slot pins free no pool row: slot-bytes/vtable-slots compare bytes, not names | vtable,pins,pin_rows,slot-bytes,naming_levers,relink,d113 | 2026-11-07 | 5.2/T6 | T6.c1 437 slot pins
-C0318 | One attempt definition for every ledger reader: match_one.is_attempt; --listing rows are attempts | ledger,match_one,pool_buckets,attempts,listing,curve,censoring | 2026-11-07 | 5.2/T7 | T7.c1 --table exit 1
 C0319 | Re-check a guarded row: flip its #ifdef NON_MATCHING for one match_one run; lift site-corr guards after promotion | match_one,non_matching,guard,re-check,cut-extent,site-corr,creationfunc,ledger,matching | 2026-11-07 | 5.2/T8 | T8.c1 5 re-checks, 2 lifted guards
 C0320 | Virtual ??_G rows: ??1 inlining by emitter, ctor companion, vtable slot and fold-name walls | msvc,cl,o1,dtor,??_G,emitter,vtable,relink,fold,wall,matching | 2026-11-07 | 5.2/T9 | T9.c2 TeslaCoilPartMain, c3 Boomerang, c6 MoleTomb/SkeletonJazzGuy
 C0321 | Opaque STL mismatch: bisect callee bodies on the real header; SSE asm tell; switch order; accessor codegen | msvc,stl,deque,opaque,bisect,asm,d45,switch,matching | 2026-11-07 | 5.2/T9 | T9.c4 deque resize, c3 FastReciprocalSquareRoot, c5, c6
@@ -366,14 +261,10 @@ C0360 | Loop base field via element stand-in reference; NAME tag 7-line window |
 C0361 | Global load placement via pointer stand-in in call object expression; operator x87 limit | msvc,cl,o1,global,load,placement,stand-in,pointer,call,x87,operator,objdiff,matching | 2026-11-07 | 5.2/T12 | T12.c28 ScareHouse, VinceSwing, swampfireflyresource
 C0362 | Fold-VA caller lift second ring: callee fold rows inline too; visible _Inc fixes regs; real-header units | fold-va,relink,replaced-range,inline,tree,deque,erase,growmap,register-allocation,matching | 2026-11-07 | 5.2/T13 | T13.c1 CameraManager, Critter, ParticleManager, ZGC
 C0363 | Stand-in kind by compile trial: substitute, diff per function, name the register or pass | fake,stand-in,trial,compile,register,readability,non_matching,msvc | 2026-11-07 | 5.2/T14 | T14.c1 14 trials
-C0364 | Recount a tool's internal figures by reading its locals at return (sys.setprofile) | scratch,sizing,pool_buckets,close | 2026-11-07 | 5.2/T15 | T15.c1 delinked.py
 C0365 | Free Vector3 operators with no PDB record: 3-float ctor, member-store local, comma pointer locals | msvc,cl,o1,vector,operator,inline,d78,d117,matching | 2026-11-07 | 5.2/T20 | T20.c1 six rows
 C0366 | Recount capped hit lists inside the tool, self-checked on the uncapped rows | sizing,ambiguous,proto_map,pool_buckets,hit-cap,recount | 2026-11-07 | 5.3/T1 | T1.c1 pool_buckets lane_sizing
-C0367 | XBE .data and .rdata carry the exec flag: pick data sections by name; scan every section to find a VA's references | xbe,sections,scan,data-pointer,creationFunc,pool_buckets | 2026-11-07 | 5.3/T1 | T1.c2 data-pointer scan; expert cf_reach check
-C0368 | Tool-written re-cut proof bound to staged blobs; hook re-runs recut_cmp; relocs-added verdict | recut_cmp,recut_proof,hook,commit-msg,lock,m32,relocation,crlf,autocrlf,control | 2026-11-07 | 5.3/T2 | T2.c2 recut_proof
 C0369 | Nested-class operator NAME rows pass provenance_lint (QUAL::operator); relink reloc field past its piece | provenance,provenance_lint,operator,nested,stl,relink,split,reloc,struct.error,control | 2026-11-07 | 5.3/T2 | T2.c1
 C0370 | pin_rows slot-name vtable route (M30) and unit-bracket route: rules, 57-row yield, bracket refusals on named rows | pin_rows,vtable,slot-names,m30,bracket,unit-bracket,pins,candidates,control | 2026-11-07 | 5.3/T2 | T2.c4
-C0371 | Ambiguous-row class writers (bracket, fold-alias, fold-k1) and the ambiguous candidate lane | ambiguous,bracket,fold-alias,fold-k1,name_sites,candidates,pool_buckets,pin_rows,control,hit-cap,lane | 2026-11-07 | 5.3/T3 | T3.c1, T3.c2
 C0372 | name_sites --apply re-proposes DISABLED pins; sized fold pin swallows a library DAT_ label | name_sites,pin,disabled,recut,recut_cmp,m32,check-cut,symbols_pin,fold | 2026-11-07 | 5.3/T4 | T4.c1/c2 re-cut not clean
 C0373 | Bracket rows: codegen exact, walls are unnamed vtables/literals/funclets; siblings confirm by own-class callee | bracket,pin,vtable,literal,ehhandler,dtor,??_G,sibling,relink,match_one,provenance,stl,matching | 2026-11-07 | 5.3/T12.1 | T12.1.c2-c6
 C0374 | Bracket callee check one level down: unnamed by bytes, near-corr as names, own ??1 | bracket,callee,near-corr,dtor,??_G,name_sites,recheck,pins | 2026-11-08 | 5.3/T13.2 | T13.2.c1 + expert fix
@@ -384,29 +275,17 @@ C0378 | Amb-lane batch W2: near-corr amb add refusal, gap VA, pin_emit annotatio
 C0379 | SwitchMain ctors: virtual ~SwitchMain, slot list; stale provisional guards | creationfunc,ctor,vtable,switch,relink,provisional,guard,matching | 2026-11-08 | 5.3/T7 | T7.c1-c3
 C0380 | SwampSceneNode ctors over 128 B: vtable access, one-load locals, visible operator=, Identity wall | msvc,cl,o1,ctor,vtable,relink,access,resourcehandle,inline,matching | 2026-11-08 | 5.3/T8 | T8.c1-c5 15 rows
 C0381 | Defined-callee add esp vs pop ecx; Identity hand form; ??_G of a fold row | msvc,cl,o1,cleanup,pop-ecx,add-esp,inline,identity,d117,dtor,relink,fold,probe_form,matching | 2026-11-08 | 5.3/T9 | T9.c1 UIBeadMain, VinceGiblets
-C0382 | Public clone lacks private history and docs/ops; checks must skip those parts there, and figures come from the clone | public,walk,check-cut,PUBLIC_TREE,figures,clone | 2026-11-08 | 5.3/T17 | T17.c1 walk check_cut rc 1
-C0383 | Pipeline control with --stop-before; stale clone local_paths after a drive move | public_walk,walk,control,negative-control,c0036,clone,local_paths,drive | 2026-11-08 | 5.4/T1 | T1.c1 walk-ctl
 C0384 | Filter plus backstop controls; mutation copies via --tool; git-blob replay of an apply | name_sites,recut_cmp,control,negative-control,mutation,c0036,disabled,replay,m33 | 2026-11-08 | 5.4/T1 | T1.c2
-C0385 | Diff table loaders: real loader per table, normalize, pair diff, planted malformed lines | loader,tables,symbols_pin,symbols,diff,fetch,control,candidates,name_sites | 2026-11-08 | 5.4/T2 | T2.c2 loader diff
 C0386 | Relink fold-alias external at a matched row start: weak resolve; mutation needs lock re-pin | relink,fold-va,fold-alias,replaced-range,weak,control,mutation,verifier_lock | 2026-11-08 | 5.4/T3 | T3.c1
-C0387 | Many DelinkProgram ranges in one Ghidra launch: args-file wrapper via runScript; Ghidra memory guard | ghidra,delink,relink,cut,headless,analyzeheadless,runscript,memory,guard,speed | 2026-11-08 | 5.4/T3 | T3.c2
-C0388 | Ghidra ingest analyzer trim: Decompiler Parameter ID, Call Convention ID, Stack off; byte-equal outputs | ghidra,ingest,analyzer,prescript,determinism,speed,delink | 2026-11-09 | 5.4/T3 | T3.c4
 C0389 | Byte golden of a verifier's stdout: mask values, not lines | gate,golden,self-test,verifier_lock,diff | 2026-11-09 | 5.4/T4 | T4.c1 gate_golden
-C0390 | Per-step usage record with PDH counters via ctypes, stdlib only | timing,usage-record,pdh,ctypes,windows,counters | 2026-11-09 | 5.4/T4 | T4.c2 timing.py
-C0391 | Split code out of a __main__ script: pass sys.modules[__name__], patch vars(G) | python,module,split,__main__,monkeypatch,gate,self-test,control,verifier_lock | 2026-11-09 | 5.4/T5 | T5.c1 gate_controls.py
-C0392 | Byte-identical parallel self-test: worker processes, framed blocks, per-worker scratch | gate,self-test,control,parallel,process,stdout,golden,scratch,memory,sizing | 2026-11-09 | 5.4/T5 | T5.c2 parallel runner
-C0393 | Parallel cl 13.10 build: zero the COFF stamp, same out dir, per-job scratch | msvc,cl,build,parallel,pool,obj,timestamp,coff,determinism,control | 2026-11-09 | 5.4/T5 | T5.c4 build pool
-C0394 | Cross-project overlap marker on the timing step; controls in a scratch folder | gate,marker,timing,overlap,control,golden,cross-project | 2026-11-09 | 5.4/T20 | T20.c1 gate marker
+C0391 | Split code out of a __main__ script: pass sys.modules[__name__], patch vars(G) | python,module,split,__main__,monkeypatch,gate,self-test,control,verifier_lock,sys.modules,import | 2026-11-09 | 5.4/T5 | T5.c1 gate_controls.py
 C0395 | Row-end pin on a LAB_ inside a cut object: defsyms OTHER, review re-cut only | pin,cut-extent,recut,recut_cmp,m33,defsyms,c0103,boundary | 2026-11-09 | 5.4/T6 | T6.c1 re-cut OTHER Init/MainTunnel
 C0396 | Virtual stub named for another unit's class: out-of-class inline where the vtable is emitted | vtable,inline,stub,fold-name,comdat,access,smartbase,decal,matching | 2026-11-09 | 5.4/T6 | T6.c3 DoesJorgeRepelMe, Decal, SmartBase
 C0397 | Listing a multi-module COMDAT row breaks another unit's pin_rows bracket; isolate by single-row bracket() | pin_rows,bracket,unit-bracket,comdat,fold-alias,precheck,batch-finish,gate | 2026-11-09 | 5.4/T19 | T19.c2
-C0398 | One marker per run: inherited env note so children of a marked step write none | timing,marker,env,subprocess,control,crlf,autocrlf,lock,golden | 2026-11-09 | 5.4/T21 | T21.c1 marker holder
-C0399 | Near no-admit sizing: split boundary_ pins from named lines before counting supply | sizing,near-lane,pins,boundary,pool_buckets,name_sites | 2026-11-09 | 5.4/T7 | T7.c1 pool_buckets near sizing
 C0400 | Jump threading through two known bools: block-layout wall; probe_form normdiff blind to branch targets | msvc,cl,o1,jump-threading,block-order,branch,bool,near-lane,probe_form,normdiff,wall,matching | 2026-11-09 | 5.4/T8 | T8.c1 CanJorgeCollideWithMe
 C0401 | Classify near-row unresolved reloc targets before drafting: vtable, __real, ??_C, local static, callee | near-lane,reloc,unresolved,va_dis,sym,vt,real,literal,local-static,vtable,pin,route,wall,matching | 2026-11-09 | 5.4/T8 | T8.c2 Critter 9 reloc rows
 C0402 | Chain in-memory candidate classes: a settled class feeds the next class's caller index; cache per-body evidence | sizing,pool_buckets,ambiguous,abs-site,registerme,creationfunc,chain,plants | 2026-11-09 | 5.4/T9 | T9.c1 pool_buckets lane_sizing
 C0403 | Stamped stubs defeat a callee-bytes pin tag; discriminate by the pushed literal | pin_rows,pin,registerme,literal,stub,masked-equal,plants,controls | 2026-11-09 | 5.4/T23 | T23.c1 pin_rows registerme route
-C0404 | Chained naming writers: pass 2 reads pass 1 pins from the pin file; push-start plants need them | name_sites,ambiguous,registerme,abs-site,chain,controls,push,gap | 2026-11-09 | 5.4/T11.1 | T11.1.c1 registerme/abs-site writers
 C0405 | Hand pin lines need a compiler_pin evidence bullet; promote-data vtables refused by pin_rows | pins,pin_rows,name_sites,promote-data,vtable,evidence,check-cut,accepted_sites | 2026-11-09 | 5.4/T11.1 | T11.1.c2 merged pin pass
 C0406 | RegisterMe ctor rows by generator: asserts, merge rule, implicit SwampString prelude trap | registerme,generator,ambiguous,lane,literal,swampstring,creationfunc,matching | 2026-11-09 | 5.4/T12.1 | T12.1.c1 VinceWalkOut
 C0407 | Small amb-lane rows after a re-cut: emitter rows, fold-name probe, both-define definer | precheck,emitter,matched_set,fold,alias,cut-extent,relink,both-define,ambiguous,lane,matching | 2026-11-09 | 5.4/T12.1 | T12.1 wave 1 c2-c5
@@ -421,22 +300,14 @@ C0415 | Re-cut-freed rows: one passing match_one row before the batch finish, or
 C0416 | Bulk ??_C class-name literal pins for RegisterMe rows: proto twin push, replant pre-check | registerme,literal,pin,pin_rows,replant,recut,generator,??_C | 2026-11-10 | 5.4/T27 | T27.c1 386 literal pins
 C0417 | Generated RegisterMe waves: merge traps (missing class, SwampScriptManager Add, guard), per-coder match_one workdir | registerme,generator,wave,match_one,workdir,resubmission,merge,swampstring | 2026-11-10 | 5.4/T27 | T27 wave A c2-c7
 C0418 | RegisterMe wave traps: node-class rows via SwampNodeManager, no-typedef units, LAB_ extent walls, Git Bash traps | registerme,generator,wave,swampnodemanager,objdiff,extent,msys,crlf,opt | 2026-11-10 | 5.4/T27 | T27 wave B c8-c13
-C0419 | RegisterMe class-chain census: creationFunc -> ctor -> vtable as independent class evidence | registerme,creationfunc,vtable,chain,census,pins,naming,m30,name_sites,plant | 2026-11-10 | 5.5/T2 | T2.c3 chain census
-C0420 | Source-vs-PDB name census: six heuristic-parse false positives to fix first | census,pdb,provenance_lint,d78,members,parse,false-positive,lint | 2026-11-10 | 5.5/T3 | T3.c1 S4 census
 C0421 | Pin route that leans on another row: test that row's bytes, not its fails; in-memory retag control | pin_rows,pin,registerme,twin,creationfunc,control,circular,pin_hand,c0414 | 2026-11-10 | 5.5/T4 | T4.c1 twin route
-C0422 | symbols_pin.txt mixed line endings: bytewise edits; D136 in-unit anchors, callee-down scope, writer-vs-gate fold dests | pin_rows,symbols_pin,crlf,line-endings,bracket,anchors,d136,callee-down,name_sites,recheck | 2026-11-10 | 5.5/T4 | T4.c2 bracket predicates
 C0423 | Admitted-first control for a self-replacing check: binding-off switch, not HEAD's copy | controls,negative-control,c0036,recut_proof,admitted-first | 2026-11-10 | 5.5/T5 | T5.c1 recut_proof controls
 C0424 | A re-cut in flight turns gate/self-test red: serialize re-cuts with gate runs across coders | recut,gate,self-test,cut.complete,parallel-coders | 2026-11-10 | 5.5/T5 | T5.c3 self-test vs T5.c1 noop recut
 C0425 | Parallel coders: one scratch folder per coder; cleanup never removes a shared parent | parallel,coder,scratch,run,cleanup,brief,rm | 2026-11-10 | 5.5/T6 | T6.c3 removed c1's clone
 C0426 | Vtable slot pins on proto-mismatch slot bodies: hand rows by slot position; slot-not-independent refusals | vtable,pins,pin_rows,slot-names,m30,hand,pin_hand,proto-mismatch,commit-msg,crlf | 2026-11-10 | 5.5/T7 | T7.c1/c2 I79 vtables
-C0427 | Rename matched rows named wrong by a seeded symbols.txt shift: symbols.txt fix, chain pins, src + matched_set re-add | registerme,creationfunc,symbols.txt,shift,chain,pins,matched_set,check-cut,recut,twin | 2026-11-10 | 5.5/T7 | T7.c3/c4 shift families
 C0428 | Naming re-cut with unsized pins: proof OTHER by design; refresh candidates before check-cut; new sites cascade | recut,recut_cmp,recut_proof,m37,unsized,pins,check-cut,candidates,residue,name_sites,cascade | 2026-11-10 | 5.5/T7 | T7.c6 re-cut t7
-C0429 | Self-test controls picking pin rows: select from current state; 2nd naming pass converges | controls,self-test,pin_rows,pin_hand,twin,verifier_lock,recut,check-cut,cascade | 2026-11-10 | 5.5/T26 | T26 control fix + T26.c1 re-cut t26
 C0430 | Vptr ctor rows: precheck each after match_one; relink walls by kind; Play@SoundNode error block | ctor,vtable,relink,overlap,fold-alias,precheck,match_one,registerme,wave,eh,soundnode,matching | 2026-11-10 | 5.5/T8 | T8 wave c1-c6
-C0431 | Redaction table: separator-less forms match whole identifiers only, leak check shares the patterns | d46,redact,audit,clone,leakcheck | 2026-11-10 | 5.5/T9 | T9 inclone.py
 C0432 | Run one gate control in-process; control_only.py stale; State plant via _STATE copy | control,self-test,gate_controls,mutation,matched_set,pin_rows,crlf | 2026-11-10 | 5.5/T27 | T27.c1 matched-twin-rowok
-C0433 | Sizing existing unsized pins: recut_cmp sees them as not new; sized bodies open check-cut sites; next_candidates oversize | recut,recut_cmp,pins,sizes,check-cut,cascade,candidates,audit_public,oversize,applied | 2026-11-10 | 5.5/T27 | T27.c2 re-cut t27
-C0434 | Census a generator per row before a wave; check-cut misses Ghidra s_ string labels | census,gen_creationfunc,check-cut,literal,pins,wave,audit_public,privacy | 2026-11-10 | 5.5/T27 | T27.c3 re-cut t27b
 C0435 | Twin creationFunc literal/ctor pins via own-name proto public; delink=false units unmatchable; next_candidates trimmed | pins,literal,ctor,site-corr,proto_map,iced-x86,candidates,next_candidates,oversize,delink | 2026-11-10 | 5.5/T27 | T27.c4 re-cut t27c
 C0436 | creationFunc wave into RegisterMe units: grow the bare class; inline-ctor node classes need ??_7 pins | wave,creationfunc,registerme,merge,vtable,ctor,size-differs,node-class,matching | 2026-11-10 | 5.5/T27 | T27.c5-c8 wave
 C0437 | Direct controls for correct-tree properties; only bytes catch a same-site name retarget | gate,self-test,control,negative-control,relink,objdiff,golden | 2026-11-10 | 5.5/T12 | T12.c1 relink-tag-sentinel
@@ -444,10 +315,50 @@ C0438 | Golden masks: anchor a lookbehind on its leading separator | gate,golden
 C0439 | Locked gate work: re-pin before demo runs, no unmasked values in control output | gate,self-test,control,verifier_lock,golden,d51,lanes | 2026-11-10 | 5.5/T12 | T12.c3 lane controls
 C0440 | DNF by in-module exec mutation of pin_rows; dispatch controls go through replant | pin_rows,control,mutation,gate_controls,replant,dnf,verifier_lock | 2026-11-10 | 5.5/T28 | T28.c1
 C0441 | DNF of a new control on a locked tool: HEAD copy plus verifier_lock write, or the lock fails first | control,dnf,verifier_lock,self-test,gate_controls,provenance_lint | 2026-11-10 | 5.5/T13 | T13.c1 t13c1-dnf vs dnf2
-C0442 | Pre-push whole-history check: walk only commits no remote holds (--not --remotes) | git,hooks,pre-push,fake-diff,provenance | 2026-11-10 | 5.5/T14 | T14.c2/c3 pre-push
-C0443 | Audit classes: transcode UTF-16/32 on a BOM before classing; archive magics fail closed | audit,utf-16,bom,archive,firewall,d46 | 2026-11-10 | 5.5/T14 | T14.c1 audit_public
 C0444 | Folder's own git HEAD: require its .git, or git answers for the enclosing repo | git,guard,controls,public | 2026-11-11 | 5.5/T15 | T15.c1 guard_dest
 C0445 | Original header paths and line numbers from the PDB's C11 line info | pdb,c11,lines,headers,readability,provenance | 2026-11-11 | 5.5/T17 | T17 SearchlightBeam pilot
 C0446 | Disk name case drift vs git index (core.ignorecase): check ls-files vs listdir, two-step mv | windows,git,case,ignorecase,provenance,clone,public,baseline | 2026-11-11 | 5.5/T31 | T18 walk red; T31 fix
 C0447 | Hook controls copying the running tree's config fail in a public clone | gate,self-test,public,hooks,config,clone | 2026-11-11 | 5.5/T18 | T18 t18r_walk selftest 227/232
 C0448 | Test a LISTED tool change in a public clone: patch only its line in the clone's lock | public,clone,verifier,lock,self-test,controls | 2026-11-11 | 5.5/T32 | T32.c1 clone self-test 114/231
+C0450 | Windows venv python is a launcher: kill() returns before the child's locks free | windows,venv,subprocess,lock,controls | 2026-11-11 | 5.5/T23 | venv walk self-test gate-lock
+C0451 | Out-of-gate controls rot on live tree data: did-not-run is a failure; check WC at HEAD | negative-control,control,self-test,name_sites,provenance_lint,clone,rot | 2026-11-11 | 5.5/T24 | T24.c1 clone controls
+C0452 | Plant controls on a consumed pool: re-open a settled pair in memory | negative-control,control,name_sites,plants,registerme,abs-site,rot | 2026-11-11 | 5.5/T34 | T34.c1 amb_t11_control reopened
+gen5 | Generation 5 entries | see cookbook/gen5/INDEX.md
+C0304 | Guard path lists as labels resolved at run time; local deny rules in settings.local.json | hooks,peer_guard,audit,private-values,settings,deny,fail-closed | 2026-11-12 | 6.1/T3 | T3.c1 commit refused by original-install audit
+C0309 | Hook matcher and //j/ deny rules applied mid-session; prove with owned probe roots | hooks,settings,deny,windows,subagent,probe,live | 2026-11-12 | 6.1/T3 | T3 expert live Reads in probe roots
+C0453 | Edit a live fail-closed hook via a scratch root; Edit tool only on the live file | harness,hooks,peer_guard,fail-closed,heredoc,canary | 2026-11-12 | 6.1/T4 | T4.c1 lockout
+C0454 | Session-start canary: id subset of the full case list; controls mutate scratch settings | hooks,canary,peer_guard,controls,settings,session-start | 2026-11-12 | 6.1/T5 | T5.c1 quick canary
+C0455 | Marker liveness via writer creation FILETIME (pid reuse); splice-HEAD DNF for a tool's own self-test | timing,marker,pid,filetime,getprocesstimes,windows,control,dnf,mutation,m3 | 2026-11-12 | 6.1/T6 | T6.c1 marker-v5 controls
+C0456 | Hook shim with last-known-good fallback: a broken guard never locks out | hooks,peer_guard,shim,fail-closed,lockout,settings | 2026-11-12 | 6.1/T13 | T13.c1 peer_guard_shim.py
+C0457 | Deny edits to settings.json: one Edit, last; stage and canary first | settings,deny,permissions,peer_guard,hooks | 2026-11-12 | 6.1/T13 | T13.c1 settings deny
+C0458 | Guard-file install from a subagent is denied: stage, canary, developer installs | peer_guard,deny,permissions,subagent,install | 2026-11-12 | 6.1/T13.1 | T13.1 cp denied
+C0459 | Shared text with stated hashes: retriever copy, recompute hashes, local notes in unhashed header | peer,protocol,hash,retriever,copy,docs | 2026-11-12 | 6.1/T7 | T7 peer_protocol v5
+gen1 | Generation 1 entries | see cookbook/gen1/INDEX.md
+C0460 | Per-object memo for a hot decode in a locked tool; prove the store append-only | relink,profiling,cprofile,memo,speed,locked,gate,listed_dirty | 2026-11-13 | 6.3/T15 | T15.c3 _obj_name
+C0461 | Process pool for a locked scan: ordered merge, fail closed, two controls with teeth | audit,audit_public,parallel,process,spawn,pool,control,teeth,gate,speed | 2026-11-13 | 6.3/T15 | T15.c4 audit pool
+C0462 | Live Edit-tool probe: tool validation runs before hooks and permission rules | claude-code,hook,pretooluse,permission,edit,probe,self-test | 2026-11-13 | 6.1/T10 | T10 summary :22
+C0463 | Name check merging overloads: drop procs with fewer names than the call's named params | provenance_lint,params,names,overload,pdb,false-fail | 2026-11-13 | 6.2/T7 | T7 summary :30
+C0464 | Comparing objs from two src roots: equal-length roots (.file aux shifts reloc indices); ignore .debug$S | coff,obj,file-symbol,aux,reloc,debug-s,compare,src-root | 2026-11-13 | 6.2/T8 | T8 summary :29
+C0465 | Timing runs: wait for idle CPU (<=25% over 8 s); time lanes alone in fresh processes (GIL) | timing,cpu,load,threads,gil,process,lane,speed,baseline | 2026-11-13 | 6.3/T1 | T1 summary :47-51
+C0466 | Timing match_one repeatedly on a matched row: scratch src copy with unique comment plus scratch --ledger | match_one,timing,ledger,resubmission,scratch,profiling | 2026-11-13 | 6.3/T2 | T2 summary :29
+C0467 | Two hashlib digests over one file: one chunked read, second digest on a thread | python,hashlib,digest,thread,gil,speed,io | 2026-11-13 | 6.3/T2 | T2 summary :30
+C0468 | Prove a refactored writer equal in scratch (HEAD vs new, repointed paths), never by --write in place | scratch,byte-equality,write,regenerate,restore,refactor,c0312 | 2026-11-13 | 6.3/T6 | T6 summary :33-34
+C0469 | Headless Ghidra: reuse an analysed project copy with -process -noanalysis; check for re-analysis | ghidra,headless,noanalysis,postscript,cache,delink,speed | 2026-11-13 | 6.3/T7 | T7 summary :29-30
+C0470 | Control a commit-path tool: load it from git show REV:path into a stubbed scratch tree | control,negative-control,dnf,git-show,stub,scratch,commit | 2026-11-13 | 6.3/T8 | T8 summary :22
+C0471 | Verbatim-move check: diff against the pre-move commit, not HEAD | move,verbatim,check,git-show,docs,trivial-pass | 2026-11-13 | 6.3/T9 | T9 summary :23
+C0472 | Plant into a child process via scratch sitecustomize.py on PYTHONPATH; no sibling imports at load | python,sitecustomize,pythonpath,plant,child,lane,subprocess,control | 2026-11-13 | 6.3/T10 | T10 summary :34; T19 summary :30 (R833)
+C0473 | Marker control: poll the marker folder during the run, redirect TIMING_DIR | timing,marker,control,finally,poll,TIMING_DIR | 2026-11-13 | 6.3/T10 | T10 summary :36
+C0474 | Prove a declaration-only lever (noreturn) by twin compile at one path, .text bytes+relocs, stamp zeroed | msvc,noreturn,declspec,lever,coff,compare,proof | 2026-11-13 | 6.3/T11 | T11 summary :38
+C0475 | Per-name memo over a stream scan still rescans: build one index in one walk | pdb,pdb_types,memo,index,speed,scan | 2026-11-13 | 6.3/T11 | T11 summary :42
+C0476 | Plant a fault on one headless-Ghidra route: key on sun.java.command | ghidra,headless,plant,control,route,java | 2026-11-13 | 6.3/T18 | T18 summary :23
+C0477 | A stamp stored inside a content-digested cache dir must be excluded from the digest | cache,digest,stamp,proof,stale,delink | 2026-11-13 | 6.3/T18 | T18 summary :24
+C0478 | Unit-cut re-cut order: route, re-cut, then candidates/check-cut; list cascade sites | recut,units,route,candidates,check-cut,name_sites,accepted_sites,units_text | 2026-11-14 | 6.4/T6 | T6 re-cut t64a
+C0001 | RegisterMe ctor in an /EHa unit without retail EH frame: explicit local + hand _Tidy(true) | registerme,eh,ehprolog,eha,swampstring,fake,matching | 2026-11-14 | 6.4/T8 | T8.c2 EvilVince
+C0004 | Small-row batch after cuts: re-test old guards, row-end LAB_ walls, operator== order, two PDB records | batch,guard,recut,cut-extent,lab,operator==,string,pdb_types,opt,match_one,msys,??_G,matching | 2026-11-14 | 6.4/T10 | T10 wave 1 c1-c6
+C0005 | Batch 33-128: vptr-ctor vtable completeness (va_dis vt, MAE access, base dtor), by-value hand forms, NAMES lint traps | msvc,cl,o1,ctor,vtable,relink,access,dtor,comdat,hand-form,inline,provenance,lint,emitter,pool_notes,matching | 2026-11-14 | 6.4/T11 | T11.c1-c5
+C0007 | Batch 129+: slot packing by first definition, pointer-read inline results, hoisted cvttss2si, x87 scale wall | msvc,cl,o1,x87,slot,stack,stand-in,sse,cvttss2si,rsqrtss,d116,probe_form,provenance,lint,matching | 2026-11-14 | 6.4/T12 | T12.c1-c4
+C0008 | Pin pass: last line at a fold VA names the cut; imm8/imm32 twins; import thunk near route | pins,symbols_pin,fold,alias,applysymbols,twin,creationfunc,imports,near,boundary,parallel-coders | 2026-11-14 | 6.4/T14 | T14.c1/c2 pin pass
+C0009 | Import-time temp dir leaks from killed spawn workers; one owner per tree, lock-guarded sweep | python,multiprocessing,spawn,atexit,pyc,pycache,leak,gate,control | 2026-11-14 | 6.4/T15 | T15.c1 pyc leak (I118)
+C0011 | ??_G rows on an unsized pin: precheck refuses after match_one passes; screen pin size first | ??_G,pin,precheck,match_finish,unsized,emitter,dtor,matching | 2026-11-14 | 6.4/T16 | T16.c3 ??_GVinceCeilingFan
+C0012 | Re-cut-freed rows: try a plain unguard first; ctor fold-copy overlap 0x000E2D89 via unnamed ??1 callee | recut,unguard,pin,relink,overlap,fold,ctor,??_G,matching | 2026-11-14 | 6.4/T16 | T16.c2 ??0VinceDrinkjug
+C0013 | Generator wave after a pin re-cut: match_one hides cl diagnostics; access in the mangled name; units.toml sed trap | generator,registerme,creationfunc,wave,match_one,diagnostic,mangling,access,units.toml,sed,matching | 2026-11-14 | 6.4/T16 | T16.c1 196 rows

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/init.cpp OBJ: Xbox\OfficialRelease\Init.obj OPT: /O1 /Oy
 #include "../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as soundnode.cpp

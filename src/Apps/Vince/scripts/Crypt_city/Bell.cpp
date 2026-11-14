@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/Bell.cpp OBJ: Xbox\OfficialRelease\Bell.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -370,25 +369,29 @@ DoorExitMain::RegisterMe::RegisterMe()
     SwampScriptManager::Instance().Add("DoorExitMain", creationFunc);
 }
 
-class BellRingerLeftMain { // NAME: proto-pdb:default.pdb
+class BellRingerLeftMain : public BellRingerMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
+    BellRingerLeftMain(SwampSceneNode* node);
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(BellRingerLeftMain, 0xC4);
 
-class BellRingerRightMain { // NAME: proto-pdb:default.pdb
+class BellRingerRightMain : public BellRingerMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
+    BellRingerRightMain(SwampSceneNode* node);
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(BellRingerRightMain, 0xC4);
 
 // FUNCTION: USA 0x0006CB0B
 // NAME: proto-pdb:default.pdb
@@ -409,4 +412,21 @@ BellRingerRightMain::RegisterMe::RegisterMe()
 void pin_emit_BellMain_dtor(BellMain* p)
 {
     p->BellMain::~BellMain();
+}
+
+// FUNCTION: USA 0x0006CA03
+// NAME: proto-pdb:default.pdb
+SwampScript* BellRingerLeftMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("Gwistlethorpe\\Bell.cpp", 257) BellRingerLeftMain(node);
+}
+
+// FUNCTION: USA 0x0006CA2D
+// PROTOTYPE: PREVIEW 0x0044C0F3 identical
+// NAME: proto-pdb:default.pdb
+SwampScript* BellRingerRightMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("Gwistlethorpe\\Bell.cpp", 271) BellRingerRightMain(node);
 }

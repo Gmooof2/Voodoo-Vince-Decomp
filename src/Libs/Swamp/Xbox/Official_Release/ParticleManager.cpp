@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp OBJ: Xbox\Official_Release\ParticleManager.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 // !FAKE: c1xx front end; file-scope warning pragma; VC7.1 <string> without /EH warns C4530 and the build refuses it

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/FanCeiling.cpp OBJ: core\XBox\OfficialRelease\FanCeiling.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -477,10 +476,8 @@ public:
 // FUNCTION: USA 0x0013240F
 // PROTOTYPE: PREVIEW 0x0046B0DE identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match; wall: matched_set refuses the row (pin has no size in symbols_pin.txt)
+// unguarded 6.4 T16.c3: the pin's size 0x5 landed (6.4 T14.c2)
 void ClownMissileMain::HitBy(CollisionType type, SwampSceneNode* hitby, const Ptr<CollisionResultObject>& cr)
 {
     CollidedWith(type, hitby, cr);
 }
-#endif

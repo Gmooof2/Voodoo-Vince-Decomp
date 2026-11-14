@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/swampfireflyresource.cpp OBJ: Xbox\Official_Release\SwampFireFlyResource.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

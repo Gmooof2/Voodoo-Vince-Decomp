@@ -3,7 +3,7 @@
 #ifndef VINCE_H
 #define VINCE_H
 
-#include "Critter.h"
+#include "Apps/Vince/core/Critter.h"
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 };

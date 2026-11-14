@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/FanBoat.cpp OBJ: Xbox\OfficialRelease\FanBoat.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as Oven.cpp
@@ -447,6 +446,11 @@ public:
     float _speed;                      // 0x11C
     char field_120[0x1];               // 0x120 (not reached)
     bool _triggerEnabled;              // 0x121
+    char field_122[0x134 - 0x122];     // 0x122 (not reached)
+    bool _positionFixed;               // 0x134
+    char field_135[0x174 - 0x135];     // 0x135 (not reached)
+    float _adjustDelay;                // 0x174
+    float _adjustTimer;                // 0x178
 };
 
 class CameraManager { // NAME: proto-pdb:default.pdb
@@ -455,6 +459,17 @@ public:
 };
 
 extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0002DF36
+// NAME: proto-pdb:default.pdb
+void VinceCam::ClearPositionFixed()
+{
+    if (_positionFixed) {
+        _positionFixed = false;
+        _adjustTimer = 0.0f;
+        _adjustDelay = 0.0f;
+    }
+}
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 

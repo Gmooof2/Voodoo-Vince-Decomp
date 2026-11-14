@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp OBJ: Xbox\OfficialRelease\BumperCarCutscenes.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std {

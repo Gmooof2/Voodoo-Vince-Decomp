@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Main.cpp OBJ: core\XBox\OfficialRelease\Main.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 class SwampInput { // NAME: proto-pdb:default.pdb

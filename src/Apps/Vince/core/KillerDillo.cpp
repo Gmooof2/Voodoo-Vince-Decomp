@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/KillerDillo.cpp OBJ: core\XBox\OfficialRelease\KillerDillo.obj OPT: unknown
 #include "../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;

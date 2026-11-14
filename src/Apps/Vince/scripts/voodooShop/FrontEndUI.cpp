@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp OBJ: Xbox\OfficialRelease\FrontEndUI.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 struct AABox;                          // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceCam.cpp OBJ: core\XBox\OfficialRelease\VinceCam.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 #ifdef NON_MATCHING
 extern "C" double __cdecl fabs(double);

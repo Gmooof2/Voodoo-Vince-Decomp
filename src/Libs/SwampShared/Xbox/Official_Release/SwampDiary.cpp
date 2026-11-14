@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampDiary.cpp OBJ: Xbox\Official_Release\SwampDiary.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 void BeepFree(void* p); // NAME: proto-pdb:default.pdb

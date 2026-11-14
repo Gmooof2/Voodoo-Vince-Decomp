@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp OBJ: Xbox\Official_Release\SwampScript.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

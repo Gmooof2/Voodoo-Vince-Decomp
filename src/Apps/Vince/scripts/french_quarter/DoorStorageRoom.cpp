@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp OBJ: Xbox\OfficialRelease\DoorStorageRoom.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -96,14 +95,18 @@ DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class DoorStorageRoom : public Critter { // NAME: proto-pdb:default.pdb
 public:
+    DoorStorageRoom();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampSceneNode* creationFunc();
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x2D8); the PDB says 0x2C8, not reached
+    char field_2C8[0x2D8 - 0x2C8];     // 0x2C8 (not reached)
 };
-DECOMP_SIZE_ASSERT(DoorStorageRoom, 0x2C8);
+DECOMP_SIZE_ASSERT(DoorStorageRoom, 0x2D8); // was 0x2C8 (prototype PDB size)
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
@@ -268,15 +271,11 @@ public:
 
 // FUNCTION: USA 0x000795AC
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); gate pin_rows: ctor pin 0x000793AB is site-corr, relocated through by this row (D102); lift = a disasm-/corr-verified ctor pin (5.3 T5)
-// 5.4 wall (T6.c4): promote-corr refuses the 0x000793AB ctor pin `route-near:no-agreeing-site`, so D102 still applies
 SwampScript* DoorStorageRoomMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\bakery\\DoorStorageRoom.h", 22) DoorStorageRoomMain(node);
 }
-#endif
 
 // FUNCTION: USA 0x0007960F
 // NAME: proto-pdb:default.pdb
@@ -296,4 +295,12 @@ public:
 DoorStorageRoom::RegisterMe::RegisterMe()
 {
     SwampNodeManager::Instance().Add("DoorStorageRoom", creationFunc);
+}
+
+// FUNCTION: USA 0x000792E6
+// NAME: proto-pdb:default.pdb
+SwampSceneNode* DoorStorageRoom::creationFunc()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\bakery\\DoorStorageRoom.h", 11) DoorStorageRoom;
 }

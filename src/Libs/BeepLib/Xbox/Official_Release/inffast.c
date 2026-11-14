@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/inffast.c OBJ: Xbox\Official_Release\inffast.obj OPT: /O1 /Oy
 /* Public zlib 1.1.x source, altered: declarations in-file.
  * inffast.c -- process literals and length/distance pairs fast
  * Copyright (C) 1995-2002 Mark Adler

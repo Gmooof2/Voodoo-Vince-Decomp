@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp OBJ: Xbox\OfficialRelease\RatRaceRodeoCutscenes.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

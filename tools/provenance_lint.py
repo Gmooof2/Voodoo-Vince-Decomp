@@ -12,7 +12,15 @@ Scope: files under DIR (default src) holding a `// FUNCTION: USA 0x<VA>` whose V
 a function's body = its FUNCTION line to the next FUNCTION line or EOF. The hedge check scans comments in all of DIR.
 Checks (each failure `FAIL <id> <file>:<line>: <why>`):
   proto-pdb    each `NAME: proto-pdb` identifier resolves in default.pdb (publics, procs, TPI type or member names); an
-               own-line tag's definition by its declarator, as written or under its enclosing namespaces (4.1 T4)
+               own-line tag's definition by its declarator, as written or under its enclosing namespaces (4.1 T4).
+               6.2 T7: under a file-head `// NAMES: proto-pdb:default.pdb` line (line 1, or 2 under `// HEADER:`) the
+               same lookup runs on each untagged name site: a FUNCTION line's definition with no NAME line, and each
+               namespace-scope (extern "C" too) named class/struct/union/enum head, forward declaration, global datum
+               and function declaration/definition (FileParse.names; typedefs, enumerators, members: `members`); a
+               site with a NAME tag of any source on its line or the `//` block above, or a placeholder name, is
+               exempt; so is (6.2 T7.c6) a call of a function-like macro `#define NAME(` of any src file (e.g.
+               `DECOMP_SIZE_ASSERT`) and a marked scaffold (marked_scaffold, as `untagged`); another NAMES source
+               fails at its line. A file with no NAMES line: unchanged
   placeholder  `function_/struct_<VA>` = a func start in symbols.txt/pin or a FUNCTION VA of the file; `global_<VA>`
                = a data start; `field_<off>` declared on a line whose offset comment is `// 0x<off>`
   src-pdb      `// src proto-pdb:default.pdb <identifier>` resolves as proto-pdb does
@@ -40,8 +48,10 @@ Checks (each failure `FAIL <id> <file>:<line>: <why>`):
   noinline     (4.5 T16.2 G9) `noinline` in code in any file of DIR, with or without `// !FAKE:` (D116)
   pragma       (4.5 T16.2 G9) a `#pragma` line inside a function body (in a FUNCTION extent at a brace depth above the
                FUNCTION line's; comments and literals skipped) in any file of DIR, with or without `// !FAKE:` (D116)
-  include      (5.1 T1) a quoted `#include "<name>"` in any file of DIR whose (file dir / name).resolve() is not an
+  include      (5.1 T1) a quoted `#include "<name>"` in any file of DIR whose target (6.2 T8: build.resolve_include,
+               beside the file then under DIR, as cl with the src include root; was: beside the file only) is not an
                existing file inside DIR (escaping DIR or missing); every line, `#if` arms included; no allowlist
+  file-macro   (6.2 T8) the token `__FILE__` in code (comments and string/char literals skipped) in any file of DIR
   attr         (5.5 T13, D138) `__declspec(noreturn)` in code in any file of DIR, unless `// !FAKE:` on or above the line
                whose reason field records a before/after (holds `->`, not `no before/after recorded`)
   pragma-scope (5.5 T13, D138) `#pragma intrinsic` in any file of DIR after its first FUNCTION line or at a brace
@@ -53,7 +63,12 @@ Checks (each failure `FAIL <id> <file>:<line>: <why>`):
                nested typedef of a class/struct/union resolves as a member of its owner or of any base (LF_BCLASS,
                LF_VBCLASS, LF_IVBCLASS, transitively; operator names normalized), each namespace-scope typedef is an
                S_UDT, PDB type or name, each enumerator a PDB enumerator; `field_<off>` and `_pad*` data pass;
-               parameters are not checked (census-only). was: no member check (the 5.5 T3 census only)
+               parameters: `params`. was: no member check (the 5.5 T3 census only)
+  params       (6.2 T7.c3, D78) in any file of DIR, each named parameter (FileParse decls `param`: in-class and
+               namespace-scope declarations, extern "C" too, and definitions) of a function whose PDB proc exists (as
+               written, else without leading namespaces; overloads merged) is a name of that proc's locals (params and
+               locals together) or neutral; a proc without locals, or no proc: counted (CLI), never checked. was:
+               parameters not checked
   untagged     (5.5 T13.c3, I52) in each scoped file and its quoted headers, a free-function definition that is not a
                FUNCTION line's own definition fails without a NAME tag (on its line or the `//` block above) and with
                no PDB proc, public or symbols.txt/symbols_pin name; a marked `pin_emit_` scaffold (matched_set's test:
@@ -94,6 +109,7 @@ import sys
 import tempfile
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -124,14 +140,20 @@ FUNC = annotations.FUNC
 CHECKS = ("proto-pdb", "placeholder", "src-pdb", "src-retail", "hedge", "fake-diff", "name-retail", "d66", "locals",
           "accepted", "forceinline", "noinline", "pragma", "include",  # 5.1 T1: +include
           "neutral", "attr", "pragma-scope", "fake-fields",  # 5.5 T13
-          "members", "untagged")  # 5.5 T13.c3
-# 5.5 T13: checks an accepted baseline entry waives (5.5 T13.c3: +members, untagged; was: the first four only)
-BASELINE_CHECKS = ("neutral", "attr", "pragma-scope", "fake-fields", "members", "untagged")
+          "members", "untagged",  # 5.5 T13.c3
+          "params",  # 6.2 T7.c3
+          "file-macro")  # 6.2 T8
+# 5.5 T13: checks an accepted baseline entry waives (5.5 T13.c3: +members, untagged; 6.2 T7.c3: +params; was: the
+# first four only)
+BASELINE_CHECKS = ("neutral", "attr", "pragma-scope", "fake-fields", "members", "untagged", "params")
 FAKE_TAG = "// !FAKE:"
 
 ID = r"~?[A-Za-z_]\w*"
 QUAL = rf"{ID}(?:\s*<[^()]*?>)?(?:::{ID}(?:\s*<[^()]*?>)?)*"
 NAME_TAG = re.compile(r"//.*?\bNAME:\s*(proto-pdb|retail)\b")
+ANY_NAME_TAG = re.compile(r"//.*?\bNAME:")  # 6.2 T7: a NAME tag of any source (exempts a site from the NAMES lookup)
+NAMES_HEAD = re.compile(r"^\s*// NAMES:\s*(\S*)")  # 6.2 T7: the file-head NAMES line (annotations.NAMES checks its form)
+NAMES_DEFAULT = "proto-pdb:default.pdb"  # 6.2 T7: the one NAMES source the lint looks up
 SRC_PDB = re.compile(r"//\s*src proto-pdb:default\.pdb\s+(\S+)")
 SRC_RETAIL = re.compile(r'//\s*src retail 0x([0-9A-Fa-f]+) "((?:[^"\\]|\\.)*)"')
 PLACE = re.compile(r"\b(function|global|struct)_([0-9A-Fa-f]{8})\b|\bfield_([0-9A-Fa-f]+)\b")
@@ -143,6 +165,7 @@ FORCEINLINE = re.compile(r"\b__forceinline\b")  # D116, D117: refused, `!FAKE` o
 NOINLINE = re.compile(r"\bnoinline\b")  # 4.5 T16.2 G9, D116: refused, `!FAKE` or not; was: only `__forceinline`
 PRAGMA = re.compile(r"^\s*#\s*pragma\b")  # 4.5 T16.2 G9, D116: in a function body refused, `!FAKE` or not
 DEFINE = re.compile(r"^\s*#\s*define\b")  # 4.5 T16.2 G18: d66 on every file's `#define` lines
+FN_MACRO = re.compile(r"^\s*#\s*define\s+([A-Za-z_]\w*)\(")  # 6.2 T7.c6: a function-like macro's name
 KEYWORD_DECL = re.compile(rf"^(?:typedef\s+)?(?:class|struct|union|enum|namespace)\s+(?:__declspec\([^)]*\)\s+)?({QUAL})")
 ANON = re.compile(r"^\s*(?:typedef\s+)?enum\s*\{")
 CALL_NAME = re.compile(rf"({QUAL}|{QUAL}::operator\s*[^\s(]+|operator\s*[^\s(]+)\s*\(")  # 5.3 T2: outer classes kept
@@ -153,6 +176,7 @@ NOT_CAST_NEXT = re.compile(r"\s*(?:[;{,)\]=:]|const\b|throw\b|$)")
 PROTO_VA = re.compile(r"^\s*// PROTOTYPE: PREVIEW 0x([0-9A-Fa-f]{8})\b")
 NEUTRAL = re.compile(r"^(?:v\d+|tmp|i|p)$")
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"')
+FILE_MACRO = re.compile(r"\b__FILE__\b")  # 6.2 T8: refused in code (the include root puts build paths in it)
 NORETURN = re.compile(r"\b__declspec\s*\(\s*noreturn\s*\)")  # 5.5 T13 (D138): attr
 INTRINSIC = re.compile(r"^\s*#\s*pragma\s+intrinsic\b")  # 5.5 T13 (D138): pragma-scope
 HIT = re.compile(r"FAIL (\S+) (src/[^:]+):(\d+): ")  # 5.5 T13: a fail line's check, path and line (baseline)
@@ -260,6 +284,18 @@ def name_resolves(pdb, ls, j, ident):
         return True
     ns = enclosing_ns(ls, j)
     return any(pdb.resolves("::".join(ns[:k]) + "::" + d) for k in range(len(ns), 0, -1))
+
+
+def proto_resolves(pdb, ls, at, ident, va, row_name, emitters):
+    """6.2 T7: the proto-pdb lookup, shared by the tag path and the NAMES path: at (the definition's line index; None
+    for a trailing tag: ident as written) through name_resolves, else the row name of FUNCTION va (None: no row), used
+    only for [[emitter]] scaffolds or source name = row name."""
+    row = demangle_scope(row_name.get(va, "")) if va is not None else None
+    if row and ident and strip_templates(ident) not in emitters and strip_templates(ident) != row:
+        row = None  # row-name fallback only for [[emitter]] scaffolds or source name = row name
+    if name_resolves(pdb, ls, at, ident) if at is not None else pdb.resolves(ident):
+        return True
+    return bool(row and pdb.resolves(row))
 
 
 def enumerators(lines, i):
@@ -488,8 +524,12 @@ def opnorm(op):
 
 class FileParse:
     """Scope parse of one file (comments, literals, directives and dead `#if` arms blanked): decls [(kind, owner,
-    name, line idx)] with kind data|method|typedef|typedef-nested|enumerator (parameters not recorded: census-only),
-    free_defs [(qualified name, line idx)] of free-function definitions. Function bodies are not entered."""
+    name, line idx)] with kind data|method|typedef|typedef-nested|enumerator|param (6.2 T7.c3: param, owner = the
+    function's qualified name; was: parameters not recorded),
+    free_defs [(qualified name, line idx)] of free-function definitions. Function bodies are not entered.
+    6.2 T7: names [(line idx, qualified name)]: namespace-scope (in no class; extern "C" too) name sites, the NAMES
+    lookup's: named class/struct/union/enum heads, forward declarations, global data, function declarations and
+    definitions (namespace heads, typedef names, enumerators and members not)."""
 
     def __init__(self, ls):
         cl = clean_lines(ls)
@@ -499,6 +539,8 @@ class FileParse:
             self.starts.append(self.starts[-1] + len(line) + 1)
         self.decls = []
         self.free_defs = []
+        self.names = []  # 6.2 T7
+        self.fsites = []  # 6.2 T7.c3: functions with named params [(qualified name, is_def, [(name, line idx)])]
         self.namespaces = set()
         self.parse(0, len(self.t), {"ns": [], "cls": []})
 
@@ -507,6 +549,10 @@ class FileParse:
 
     def add(self, kind, ctx, name, off):
         self.decls.append((kind, "::".join(ctx["ns"] + ctx["cls"]), name, self.line(off)))
+
+    def site(self, ctx, name, off):  # 6.2 T7: a namespace-scope name site (none inside a class)
+        if not ctx["cls"]:
+            self.names.append((self.line(off), "::".join(ctx["ns"] + [name])))
 
     def parse(self, i, end, ctx):
         t, st, k = self.t, i, i
@@ -548,28 +594,37 @@ class FileParse:
         if EXTERN_C.match(hs):
             self.parse(k + 1, close, ctx)
             return close + 1
+        lead = hoff + len(h) - len(h.lstrip())  # 6.2 T7: offset of hs in t
         m = CLASS_HEAD.match(hs)
         if m and "(" not in hs and "=" not in hs:
+            if m.group(3):
+                self.site(ctx, m.group(3), lead + m.start(3))  # 6.2 T7
             self.parse(k + 1, close, dict(ctx, cls=ctx["cls"] + [m.group(3) or "__anon"]))
             return self.declarators(close, ctx, typedef=bool(m.group(1)))
         m = ENUM_HEAD.match(hs)
         if m:
+            if m.group(2):
+                self.site(ctx, m.group(2), lead + m.start(2))  # 6.2 T7
             for piece, off in split_top(t[k + 1:close]):
                 mm = re.match(r"\s*([A-Za-z_]\w*)", piece)
                 if mm:
                     self.add("enumerator", ctx, mm.group(1), k + 1 + off + mm.start(1))
             return self.declarators(close, ctx, typedef=bool(m.group(1)))
         if hs.endswith("=") or not hs:
+            for name, off in data_declarators(h) if hs else []:  # 6.2 T7: global data with a brace initializer
+                self.site(ctx, name, hoff + off)
             e = t.find(";", close)
             return (e + 1) if e >= 0 else close + 1
         fp = first_paren(h)
         if fp:
             name, noff, _p, qual = fp
+            self.params(h, hoff, fp, ctx, True)  # 6.2 T7.c3
             if ctx["cls"]:
                 self.add("method", ctx, name, hoff + noff)
             else:
                 q = qual.rstrip(":")
                 q = strip_templates(q) if q else ""
+                self.site(ctx, "::".join(([q] if q else []) + [name]), hoff + noff)  # 6.2 T7
                 if not q or q.split("::")[0] in self.namespaces:
                     self.free_defs.append(("::".join(ctx["ns"] + ([q] if q else []) + [name]), self.line(hoff + noff)))
         return close + 1
@@ -588,10 +643,79 @@ class FileParse:
                 self.add("typedef-nested" if ctx["cls"] else "typedef", ctx, name, o)
             elif ctx["cls"]:
                 self.add("data", ctx, name, o)
+            else:
+                self.site(ctx, name, o)  # 6.2 T7: `struct X {...} g;` at namespace scope
         return e + 1
+
+    def params(self, h, hoff, fp, ctx, is_def):
+        """6.2 T7.c3: named parameters of the function whose call paren is h[fp[2]] -> decls ("param", qualified
+        function name, name, line); unnamed, `void`, `...` record nothing. Also fsites [(qualified name, is_def,
+        [(name, line idx)])]."""
+        p, d = fp[2], 0
+        for e in range(p, len(h)):
+            d += h[e] == "("
+            d -= h[e] == ")"
+            if d == 0:
+                break
+        else:
+            return
+        q = strip_templates(fp[3].rstrip(":")) if fp[3] else ""
+        own = "::".join(ctx["ns"] + ctx["cls"] + ([q] if q else []) + [fp[0]])
+        got = []
+        for piece, off in split_top(h[p + 1:e]):
+            piece = split_top(piece, "=")[0][0]
+            fm = FP_DECL.search(piece)
+            if fm:
+                name, o = fm.group(1), fm.start(1)
+            else:
+                piece = re.sub(r"(\s*\[[^\]]*\])+\s*$", "", piece.rstrip())
+                mm = re.search(r"([A-Za-z_]\w*)\s*$", piece)
+                if not mm or mm.group(1) in BUILTIN or CVKW.fullmatch(mm.group(1)):
+                    continue
+                before = piece[:mm.start(1)].rstrip()
+                if before.endswith("::") or not CVKW.sub(" ", before).strip():
+                    continue  # `Foo`, `const Foo`, `A::B` alone: a type, unnamed
+                name, o = mm.group(1), mm.start(1)
+            li = self.line(hoff + p + 1 + off + o)
+            self.decls.append(("param", own, name, li))
+            got.append((name, li))
+        if got:
+            self.fsites.append((own, is_def, got))
+
+    def ns_stmt(self, h, hoff, ctx):
+        """6.2 T7: name sites of a namespace-scope statement (`extern "C"` stripped): a forward declaration, a
+        function declaration, global data; none for friend, using, template, static_assert, typedef, namespace."""
+        xc = re.match(r'\s*extern\s*"\s*"', h)
+        if xc:
+            h = " " * xc.end() + h[xc.end():]
+        hs = h.strip()
+        if not hs or re.match(r"(friend|using|template|static_assert|typedef|namespace)\b", hs):
+            return
+        lead = hoff + len(h) - len(h.lstrip())
+        m = re.match(r"(class|struct|union|enum)\s+([\w:]+)\s*$", hs)
+        if m:
+            self.site(ctx, m.group(2), lead + m.start(2))
+            return
+        eq, fm, fp = h.find("="), FP_DECL.search(h), first_paren(h)
+        if fp and fp[0] == "sizeof":
+            fp = None
+        if fp is not None and (eq < 0 or eq > fp[2] or fp[0].startswith("operator")) \
+                and not (fm and fm.start() <= fp[2]):
+            q = strip_templates(fp[3].rstrip(":")) if fp[3] else ""
+            self.site(ctx, "::".join(([q] if q else []) + [fp[0]]), hoff + fp[1])
+        elif fm:
+            self.site(ctx, fm.group(1), hoff + fm.start(1))
+        else:
+            for name, off in data_declarators(h):
+                self.site(ctx, name, hoff + off)
 
     def stmt(self, st, k, ctx):
         h, hoff = self.head(st, k)
+        if not ctx["cls"]:
+            self.ns_stmt(h, hoff, ctx)  # 6.2 T7
+            xc = re.match(r'\s*extern\s*"\s*"', h)  # 6.2 T7.c3: `extern "C"` declarations get their params
+            if xc:
+                h = " " * xc.end() + h[xc.end():]
         hs = h.strip()
         if not hs or re.match(r"(friend|using|template|static_assert|extern\s*\")\b", hs):
             return
@@ -618,7 +742,8 @@ class FileParse:
         if is_func:
             if ctx["cls"]:
                 self.add("method", ctx, fp[0], hoff + fp[1])
-            return  # census: parameters recorded here; not checked (census-only)
+            self.params(h, hoff, fp, ctx, False)  # 6.2 T7.c3 (was: census-only, not recorded)
+            return
         if ctx["cls"]:
             if fm:
                 self.add("data", ctx, fm.group(1), hoff + fm.start(1))
@@ -706,6 +831,7 @@ class Pdb:
                     if pdb_types.recs.get(ti, (None,))[0] in (0x1504, 0x1505, 0x1506):
                         self.typedefs.add(pdb_types.cstr(rec, 4)[0])
         self._locals = {}
+        self._proc_index = None  # 6.3 T11.c2: locals_of's {name bytes: [(stream, record pos, record len)]}
         self.full = set()
         for t in types:
             self._add(strip_templates(t))
@@ -768,9 +894,31 @@ class Pdb:
         return False
 
     def locals_of(self, name):
-        """pdb_types.locals records of the procs named exactly `name` (cached)."""
+        """pdb_types.locals records of the procs named exactly `name` (cached). 6.3 T11.c2: from one walk of every
+        stream (pdb_types.locals' walk, every proc record indexed by its name bytes to the NUL), locals read per name
+        on first use; was: pdb_types.locals(self.streams, name), a scan of each stream holding the name per name
+        (4,254 names, 15.5 s profiled)."""
         if name not in self._locals:
-            self._locals[name] = pdb_types.locals(self.streams, name)
+            if self._proc_index is None:
+                idx = {}
+                for si, st in enumerate(self.streams):
+                    pos = 4  # as pdb_types.locals: module streams start with a 4-byte signature
+                    while st and pos + 4 <= len(st):
+                        ln, kind = struct.unpack_from("<HH", st, pos)
+                        if ln < 2:
+                            break
+                        if kind in pdb_types.PROC_KINDS and ln > 37:  # len(rec) > 35
+                            z = st.find(b"\0", pos + 39, pos + 2 + ln)  # rec[35:] to its NUL inside rec
+                            if z >= 0:
+                                idx.setdefault(st[pos + 39:z], []).append((si, pos, ln))
+                        pos += 2 + ln
+                self._proc_index = idx
+            out = []
+            for si, pos, ln in self._proc_index.get(name.encode(), ()):
+                st = self.streams[si]
+                off, seg = struct.unpack_from("<IH", st, pos + 32)
+                out.append({"stream": si, "seg": seg, "off": off, "locals": pdb_types.scope_locals(st, pos + 2 + ln)})
+            self._locals[name] = out
         return self._locals[name]
 
     def _add(self, q):
@@ -1077,13 +1225,26 @@ def fake_diff_step(top, srel, old_rev, new_rev, fails):
                          f" ({old_rev} line)")
 
 
-def check_members(src, files, pdb, fails):
+def parse_of(parses, p, ls=None):
+    """6.3 T11.c2: FileParse of file p, built once per run in parses {resolved path: FileParse} (None: unshared);
+    was: members, params, untagged and names each built their own (760 parses for 251 files)."""
+    if parses is None:
+        return FileParse(lines_of(p) if ls is None else ls)
+    k = Path(p).resolve()
+    if k not in parses:
+        parses[k] = FileParse(lines_of(p) if ls is None else ls)
+    return parses[k]
+
+
+def check_members(src, files, pdb, fails, parses=None):
     """5.5 T13.c3 (S4, D78): each data member, method, typedef and enumerator FileParse finds in any file resolves in
-    default.pdb (a member as a member of its owner or of any base, transitively)."""
+    default.pdb (a member as a member of its owner or of any base, transitively). parses: parse_of's (6.3 T11.c2)."""
     for p in files:
         rel = "src/" + p.relative_to(src).as_posix()
-        for kind, owner, name, li in FileParse(lines_of(p)).decls:
+        for kind, owner, name, li in parse_of(parses, p).decls:  # was: FileParse(lines_of(p))
             own = strip_templates(owner)
+            if kind == "param":
+                continue  # 6.2 T7.c3: `params`
             if kind == "enumerator":
                 ok = name in pdb.enumerators
             elif kind == "typedef":
@@ -1100,6 +1261,40 @@ def check_members(src, files, pdb, fails):
                              f"default.pdb (as a member of its owner or a base) (D78)")
 
 
+def check_params(src, files, pdb, fails, parses=None):
+    """6.2 T7.c3 (D78): each named parameter FileParse records in any file, of a function whose PDB proc exists (named
+    as written, else without its leading namespaces; overloads merged), is a name of that proc's locals or neutral.
+    T7.c4: an overload proc counts only if its locals hold at least as many distinct non-`this` names as the
+    function's distinct named params (fewer: a different overload, e.g. `Vector3::Vector3` whose proc holds only
+    `this`); no qualifying proc counts as no proc.
+    -> {checked, noproc, nolocals} function sites (a proc with no locals at all, or no proc: counted, not checked)."""
+    cov = {"checked": 0, "noproc": 0, "nolocals": 0}
+    for p in files:
+        rel = "src/" + p.relative_to(src).as_posix()
+        fp = parse_of(parses, p)  # 6.3 T11.c2; was: FileParse(lines_of(p))
+        for own, _is_def, got in fp.fsites:
+            parts = strip_templates(own).split("::")
+            procs = pdb.locals_of("::".join(parts))
+            while not procs and len(parts) > 1 and parts[0] in fp.namespaces:
+                parts = parts[1:]
+                procs = pdb.locals_of("::".join(parts))
+            need = len({name for name, _li in got})  # T7.c4: overload filter
+            procs = [r for r in procs if len({x["name"] for x in r["locals"]} - {"this"}) >= need]
+            if not procs:
+                cov["noproc"] += 1
+                continue
+            have = {x["name"] for r in procs for x in r["locals"]}
+            if not have:
+                cov["nolocals"] += 1
+                continue
+            cov["checked"] += 1
+            for name, li in got:
+                if name not in have and not NEUTRAL.match(name):
+                    fails.append(f"FAIL params {rel}:{li + 1}: parameter `{name}` of `{own}` is not a name of its "
+                                 f"PDB proc nor neutral")
+    return cov
+
+
 def symbol_names():
     """Names of every symbols.txt / symbols_pin row, as written and demangle_scope'd (5.5 T13.c3)."""
     out = set()
@@ -1112,10 +1307,10 @@ def symbol_names():
     return out
 
 
-def name_tagged(ls, i):  # a NAME tag on line i or in the `//` block directly above it
+def name_tagged(ls, i, pat=NAME_TAG):  # a NAME tag on line i or in the `//` block directly above it (6.2 T7: +pat)
     j = i
     while j >= 0 and (j == i or ls[j].strip().startswith("//")):
-        if NAME_TAG.search(ls[j]):
+        if pat.search(ls[j]):
             return True
         j -= 1
     return False
@@ -1130,12 +1325,12 @@ def marked_scaffold(ls, i, name, depth):  # matched_set's marked test: depth 0, 
     return depth == 0 and name.startswith(matched_set.SCAFFOLD_PREFIX) and "!FAKE:" in note and "scaffold" in note
 
 
-def check_untagged(src, scoped, pdb, fails):
+def check_untagged(src, scoped, pdb, fails, parses=None):
     """5.5 T13.c3 (I52): a free-function definition in a scoped file or its quoted headers, other than a FUNCTION
     line's own definition, has a NAME tag, a PDB proc/public name or a symbols name, or is a marked scaffold."""
     syms, seen = symbol_names(), set()
     for p, _ls in scoped:
-        for f in [p] + quoted_headers(p):
+        for f in [p] + quoted_headers(p, src):
             f = f.resolve()
             if f in seen or not f.is_relative_to(src):
                 continue
@@ -1143,7 +1338,7 @@ def check_untagged(src, scoped, pdb, fails):
             ls = lines_of(f)
             annotated = {func_ident(ls, s)[1] for _va, s, _e in bodies(ls)}
             cd = None
-            for q, li in FileParse(ls).free_defs:
+            for q, li in parse_of(parses, f, ls).free_defs:  # 6.3 T11.c2; was: FileParse(ls)
                 q = strip_templates(q)
                 if li in annotated or name_tagged(ls, li):
                     continue
@@ -1154,6 +1349,41 @@ def check_untagged(src, scoped, pdb, fails):
                     continue
                 fails.append(f"FAIL untagged src/{f.relative_to(src).as_posix()}:{li + 1}: free function `{q}` has "
                              f"no NAME tag and no PDB or symbols name (I52)")
+
+
+def check_names(pdb, ls, rel, bs, row_name, emitters, fails, macros=frozenset(), fp=None):
+    """6.2 T7: a file-head `// NAMES: <src>` line (line 1, or 2 under a line-1 `// HEADER:`): src other than
+    proto-pdb:default.pdb fails `proto-pdb` there; else each untagged name site (a FUNCTION line's definition with no
+    NAME tag, FileParse.names) takes the tag path's lookup (proto_resolves); 6.2 T7.c6: a (2) site naming one of
+    macros (function-like `#define NAME(` of any src file) or a marked scaffold is skipped. No NAMES line: nothing."""
+    h = 1 if ls and ls[0].startswith("// HEADER:") else 0
+    m = NAMES_HEAD.match(ls[h]) if h < len(ls) else None
+    if not m:
+        return
+    if m.group(1) != NAMES_DEFAULT:
+        fails.append(f"FAIL proto-pdb {rel}:{h + 1}: NAMES source `{m.group(1)}` is not {NAMES_DEFAULT} (no lookup)")
+        return
+    why = "not in default.pdb names (under the file's NAMES line)"
+    defs = set()
+    for va, s, _e in bs:  # (1) FUNCTION lines: the definition after FUNCTION [PROTOTYPE] lines
+        ident, at = func_ident(ls, s)
+        defs.add(at)
+        if name_tagged(ls, at, ANY_NAME_TAG) or (ident and PLACE.search(ident)):
+            continue
+        if ident is None:
+            fails.append(f"FAIL proto-pdb {rel}:{s + 1}: no identifier found for the FUNCTION line (under the file's "
+                         f"NAMES line)")
+        elif not proto_resolves(pdb, ls, at, ident, va, row_name, emitters):
+            fails.append(f"FAIL proto-pdb {rel}:{at + 1}: `{ident}` {why}")
+    cd = None
+    for li, q in (FileParse(ls) if fp is None else fp).names:  # 6.3 T11.c2: fp, the run's shared parse; (2) namespace-scope heads, forward declarations, globals, functions
+        if li in defs or name_tagged(ls, li, ANY_NAME_TAG) or PLACE.search(q) or q in macros:
+            continue
+        cd = cd or code_depths(ls)
+        if marked_scaffold(ls, li, q.split("::")[-1], cd[li][0]):  # 6.2 T7.c6: as check_untagged
+            continue
+        if not proto_resolves(pdb, ls, li, q, None, row_name, emitters):
+            fails.append(f"FAIL proto-pdb {rel}:{li + 1}: `{q}` {why}")
 
 
 def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED, base=None, config=None,
@@ -1183,6 +1413,8 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
             if NOINLINE.search(code_part(line)):  # 4.5 T16.2 G9: every file, `// !FAKE:` or not (D116)
                 fails.append(f"FAIL noinline src/{rel}:{i + 1}: `noinline` is refused, `// !FAKE:` or not (D116)")
     in_scope = {p for p, _ls in scoped}
+    parses = {}  # 6.3 T11.c2: one FileParse per file this run (parse_of), shared by names, members, untagged, params
+    macros = {m.group(1) for p in files for line in lines_of(p) for m in [FN_MACRO.match(line)] if m}  # 6.2 T7.c6
     # 4.5 T16.2 G18: NAME, placeholder, d66 `#define` lines and (G9) in-body `#pragma` on every file; src-pdb,
     # src-retail and d66 bodies stay on scoped files. was: `for p, ls in scoped:` (all of them scoped only)
     for p in files:
@@ -1206,14 +1438,18 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
             if NORETURN.search(code) and not noreturn_proved(ls, i):  # 5.5 T13 (D138)
                 fails.append(f"FAIL attr {rel}:{i + 1}: `__declspec(noreturn)` without a `// !FAKE:` whose reason "
                              f"records a before/after (D138)")
+            if FILE_MACRO.search(code):  # 6.2 T8: comments and literals blanked (code_depths)
+                fails.append(f"FAIL file-macro {rel}:{i + 1}: `__FILE__` in code is refused (its expansion is the "
+                             f"build path, not a retail string)")
         for i, line in enumerate(ls):  # 5.5 T13 (I43, D33): three non-empty fields on the `!FAKE` line
             if FAKE_TAG in line and not all(x.strip() for x in fake_fields(line)):
                 fails.append(f"FAIL fake-fields {rel}:{i + 1}: `// !FAKE:` needs three non-empty `;`-separated fields "
                              f"on its line (kind; instrument; reason)")
         for i, line in enumerate(ls):  # 5.1 T1: a quoted include resolves to an existing file inside src
             inc = INCLUDE.match(line)
-            if inc:
-                t = (p.parent / inc.group(1)).resolve()
+            if inc:  # 6.2 T8: resolved as cl does (build.resolve_include); was: (p.parent / name).resolve() only
+                t = build.resolve_include(p, inc.group(1), src)
+                t = t.resolve() if t is not None else (p.parent / inc.group(1)).resolve()
                 if not (t.is_file() and t.is_relative_to(src)):
                     fails.append(f"FAIL include {rel}:{i + 1}: quoted `#include \"{inc.group(1)}\"` is "
                                  f"{'outside the src root' if t.is_file() else 'no existing file'}")
@@ -1230,13 +1466,10 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
         for i, line in enumerate(ls):
             tag = NAME_TAG.search(line)
             if tag:
-                row = at = None
+                fva = at = None
                 if line.strip().startswith("//"):
                     ident, at = func_ident(ls, i)
-                    va = func_at(bs, i)
-                    row = demangle_scope(row_name.get(va, "")) if va is not None else None
-                    if row and ident and strip_templates(ident) not in emitters and strip_templates(ident) != row:
-                        row = None  # row-name fallback only for [[emitter]] scaffolds or source name = row name
+                    fva = func_at(bs, i)  # 6.2 T7: the row-name fallback moved into proto_resolves
                 else:
                     ident = decl_ident(code_part(line))
                     if ANON.match(strip_template_head(code_part(line))):
@@ -1249,8 +1482,7 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
                     fails.append(f"FAIL {'proto-pdb' if tag.group(1) == 'proto-pdb' else 'name-retail'} {rel}:{i + 1}:"
                                  f" no identifier found for the NAME tag")
                 elif (tag.group(1) == "proto-pdb"  # 4.1 T4: own-line tags through name_resolves; was: pdb.resolves(ident)
-                      and not (name_resolves(pdb, ls, at, ident) if at is not None else pdb.resolves(ident))
-                      and not (row and pdb.resolves(row))):
+                      and not proto_resolves(pdb, ls, at, ident, fva, row_name, emitters)):  # 6.2 T7: one helper
                     fails.append(f"FAIL proto-pdb {rel}:{i + 1}: `{ident}` not in default.pdb names")
                 elif tag.group(1) == "retail" and not xbe.names(ident):
                     fails.append(f"FAIL name-retail {rel}:{i + 1}: `{ident}` has no retail string naming it")
@@ -1278,6 +1510,8 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
                 if got != want:
                     fails.append(f"FAIL src-retail {rel}:{i + 1}: text does not equal the retail bytes at "
                                  f"0x{int(m.group(1), 16):08X}")
+        check_names(pdb, ls, rel, bs, row_name, emitters, fails, macros,  # 6.2 T7: the NAMES head line, every file
+                    parse_of(parses, p, ls))  # 6.3 T11.c2: the shared parse (members parses every file anyway)
         for va, s, e in bs:
             if va not in matched:
                 continue
@@ -1287,9 +1521,11 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
                     fails.append(f"FAIL d66 {rel}:{i + 1}: `{w.group(0)}` without `// !FAKE:` on or above the line")
     if rev or base is not None:
         check_fake_diff(src, rev, fails, base)
-    check_members(src, files, pdb, fails)  # 5.5 T13.c3
-    check_untagged(src, scoped, pdb, fails)
+    check_members(src, files, pdb, fails, parses)  # 5.5 T13.c3; 6.3 T11.c2: + parses
+    check_untagged(src, scoped, pdb, fails, parses)
+    pcov = check_params(src, files, pdb, fails, parses)  # 6.2 T7.c3
     cov = check_locals(src, scoped, pdb, matched, fails, config, cache)
+    cov["params"] = pcov
     return apply_baseline(src, fails, baseline), len(scoped), len(files), cov
 
 
@@ -1323,47 +1559,50 @@ def noreturn_proved(ls, i):
     return "->" in r and "no before/after recorded" not in r.lower()
 
 
-def quoted_headers(path, seen=None):
-    """Files reachable from path through `#include "..."` (resolved beside the including file), sorted."""
+def quoted_headers(path, src_root, seen=None):
+    """Files reachable from path through `#include "..."` (build.resolve_include: beside the including file, then
+    src_root; 6.2 T8, was: beside the including file only), sorted."""
     seen = set() if seen is None else seen
     for line in lines_of(path):
         m = INCLUDE.match(line)
         if m:
-            h = (path.parent / m.group(1)).resolve()
-            if h.is_file() and h not in seen:
+            h = build.resolve_include(path, m.group(1), src_root)
+            h = h.resolve() if h is not None else None
+            if h is not None and h not in seen:
                 seen.add(h)
-                quoted_headers(h, seen)
+                quoted_headers(h, src_root, seen)
     return sorted(seen)
 
 
-def locals_key(src_file, flags):
-    """Cache key: sha1(source, flags, quoted headers) hex."""
+def locals_key(src_file, flags, src_root):
+    """Cache key: sha1(source, flags, quoted headers) hex (src_root: the include root, 6.2 T8; not in the key)."""
     h = hashlib.sha1(src_file.read_bytes())
     h.update(("\0" + " ".join(flags) + "\0").encode())
-    for hd in quoted_headers(src_file):
+    for hd in quoted_headers(src_file, src_root):
         h.update(hd.read_bytes() + b"\0")
     return h.hexdigest()
 
 
-def locals_obj(src_file, flags, bindir, cache=True, scratch=None):
+def locals_obj(src_file, flags, bindir, src_root, cache=True, scratch=None):
     """/Z7 obj of src_file under flags, from the cache keyed by sha1(source, flags, quoted headers); compiled on a miss.
     cache=False (the gate, 3.5 T4 F5): always compiled into the scratch dir, the cache neither read nor written (a cold
     pass at 607 measured 2.6-2.8 s, 8.0 s disk-cold; the key holds no compiler identity and a hit is not re-validated).
-    scratch: the compile dir (5.5 T13 G5: check_locals' per-run dir; default LOCALS_SCRATCH)."""
+    scratch: the compile dir (5.5 T13 G5: check_locals' per-run dir; default LOCALS_SCRATCH). src_root: the src include
+    root (6.2 T8: build.src_include after the flags; was: none)."""
     scratch = LOCALS_SCRATCH if scratch is None else Path(scratch)
-    obj = LOCALS_CACHE / f"{locals_key(src_file, flags)}.obj"
+    obj = LOCALS_CACHE / f"{locals_key(src_file, flags, src_root)}.obj"
     if cache and obj.is_file():  # was: `if obj.is_file()` for every caller (a planted obj trusted by the gate)
         return obj
     scratch.mkdir(parents=True, exist_ok=True)
     tmp = scratch / obj.name
     tmp.unlink(missing_ok=True)
     if not cache:
-        ok, codes, _text = msvc71.compile_one(bindir, src_file, flags + ["/Z7"], tmp, scratch=scratch)
+        ok, codes, _text = msvc71.compile_one(bindir, src_file, flags + ["/Z7"] + build.src_include(src_root), tmp, scratch=scratch)
         if not ok:
             raise Refuse(f"locals: /Z7 compile of {src_file.name} failed (codes {' '.join(codes) or '-'})")
         return tmp
     LOCALS_CACHE.mkdir(parents=True, exist_ok=True)
-    ok, codes, _text = msvc71.compile_one(bindir, src_file, flags + ["/Z7"], tmp, scratch=scratch)
+    ok, codes, _text = msvc71.compile_one(bindir, src_file, flags + ["/Z7"] + build.src_include(src_root), tmp, scratch=scratch)
     if not ok:
         raise Refuse(f"locals: /Z7 compile of {src_file.name} failed (codes {' '.join(codes) or '-'})")
     tmp.replace(obj)
@@ -1430,22 +1669,66 @@ def check_locals(src, scoped, pdb, matched, fails, config=None, cache=True):
     except build.Refuse as e:
         raise Refuse(f"locals: {e}")
     cov = {"with": 0, "without": 0, "noproc": 0}
+    unit_src = {u.get("name"): r for r, us in umap.items() for u in us}  # 6.2 T7.c2: unit name -> its source rel
+    unit_procs = {}  # unit source rel -> obj_procs of its /Z7 obj (memoized within the run)
     LOCALS_SCRATCH.parent.mkdir(parents=True, exist_ok=True)  # 5.5 T13 G5: a fresh dir per run, only it removed
     scratch = Path(tempfile.mkdtemp(prefix=LOCALS_SCRATCH.name + ".", dir=LOCALS_SCRATCH.parent))
-    try:
-        for p, ls in scoped:
-            rel = p.relative_to(src).as_posix()
-            us = umap.get(rel.lower(), [])
-            if len(us) != 1:
-                raise Refuse(f"locals: {rel} maps to {len(us)} units")
+    jobs = {}  # 6.3 T11.c2: unit source rel -> (path, future of one()), submitted before the loop (C0393, C0298)
+
+    def one(k, path, flags):  # 6.3 T11.c2: one /Z7 compile and its procs in its own scratch (cwd, TMP/TEMP), removed after
+        js = scratch / f"j{k}"
+        try:
+            return obj_procs(locals_obj(path, flags, Path(bindir), src, cache, js))
+        finally:
+            shutil.rmtree(js, ignore_errors=True)
+
+    def procs_of(urel, path):
+        if urel not in unit_procs:
             try:
-                flags = build.flags_of(us[0])
+                flags = build.flags_of(umap[urel][0])
             except build.Refuse as e:
                 raise Refuse(f"locals: {e}")
-            procs = obj_procs(locals_obj(p, flags, Path(bindir), cache, scratch))
+            j = jobs.get(urel)  # 6.3 T11.c2: the pooled result, read here so fails and the first Refuse keep the serial
+            # order; a different path (case) compiles here as before. was: obj_procs(locals_obj(..., scratch)) always
+            unit_procs[urel] = (j[1].result() if j is not None and str(j[0]) == str(path)
+                                else one(f"s{len(unit_procs)}", path, flags))
+        return unit_procs[urel]
+    ex = ThreadPoolExecutor(max_workers=build.pool_size())  # 6.3 T11.c2; was: every compile serial in procs_of
+    try:
+        for p, ls in scoped:  # 6.3 T11.c2: the units the loop below compiles, first path per unit, in its order
+            rel = p.relative_to(src).as_posix()
+            if p.suffix.lower() not in (".h", ".hpp"):
+                need = [(rel.lower(), p)] if len(umap.get(rel.lower(), [])) == 1 else []
+            else:
+                need = [(u, src / u) for va, _s, _e in bodies(ls) if va in matched
+                        for u in [unit_src.get(matched[va]["unit"])] if u is not None and len(umap[u]) == 1]
+            for urel, path in need:
+                if urel not in jobs:
+                    try:
+                        flags = build.flags_of(umap[urel][0])
+                    except build.Refuse:
+                        continue  # raised by procs_of where the serial loop reaches it
+                    jobs[urel] = (path, ex.submit(one, len(jobs), path, flags))
+        for p, ls in scoped:
+            rel = p.relative_to(src).as_posix()
+            # 6.2 T7.c2: a header's matched bodies compile through their row's unit source (which must include the
+            # header); was: every scoped file needed one unit of its own (a header: Refuse "maps to 0 units")
+            header = p.suffix.lower() in (".h", ".hpp")
+            if not header:
+                us = umap.get(rel.lower(), [])
+                if len(us) != 1:
+                    raise Refuse(f"locals: {rel} maps to {len(us)} units")
+                procs = procs_of(rel.lower(), p)
             for va, s, e in bodies(ls):
                 if va not in matched:
                     continue
+                if header:
+                    urel = unit_src.get(matched[va]["unit"])
+                    if urel is None or len(umap[urel]) != 1 or rel.lower() not in annotations.includes(src, urel):
+                        fails.append(f"FAIL locals src/{rel}:{s + 1}: header FUNCTION 0x{va:08X}: no unit source of "
+                                     f"its row includes it")
+                        continue
+                    procs = procs_of(urel, src / urel)
                 pr = procs.get(matched[va]["symbol"])
                 if pr is None:
                     cov["noproc"] += 1  # 5.5 T13 G4: and a fail; was: counted only
@@ -1462,6 +1745,7 @@ def check_locals(src, scoped, pdb, matched, fails, config=None, cache=True):
                         fails.append(f"FAIL neutral src/{rel}:{u + 1}: neutral local `{x['name']}` is not a PDB local "
                                      f"of its proc and has no `// !FAKE:` on or above its first use")  # 5.5 T13 (S5)
     finally:
+        ex.shutdown(wait=True, cancel_futures=True)  # 6.3 T11.c2: no worker writes into scratch after its removal
         shutil.rmtree(scratch, ignore_errors=True)  # was: rmtree(LOCALS_SCRATCH) (another run's scratch too)
     return cov
 
@@ -1576,13 +1860,19 @@ def self_test(src, pdb, xbe, matched, list_path=MATCHED, accepted=ACCEPTED):
                "__forceinline int zz_selftest_forceinline() { return 0; }",
                "__declspec(noinline) int zz_selftest_noinline();",  # 4.5 T16.2 (noinline control)
                "__declspec(noreturn) void zz_selftest_attr();",  # 5.5 T13 (attr control)
-               "#pragma intrinsic(memcpy)",  # 5.5 T13 (pragma-scope control: after the first FUNCTION line)
                "// !FAKE: inliner; planted",  # 5.5 T13 (fake-fields control: two fields)
                "struct ZzSelftestMembers { int zz_selftest_member; };",  # 5.5 T13.c3 (members control)
                "int zz_selftest_helper() { return 0; }",  # 5.5 T13.c3 (untagged control)
-               "#if 0", '#include "../zz_selftest_missing.h"', "#endif"]  # 5.1 T1 (include control: a missing
-        # target; under `#if 0` so the locals /Z7 compile still succeeds, the lint reads every arm)
+               "static const char* zz_selftest_file_macro = __FILE__;",  # 6.2 T8 (file-macro control)
+               "#if 0", '#include "../zz_selftest_missing.h"',  # 5.1 T1 (include control: a missing target)
+               "#pragma intrinsic(memcpy)",  # 5.5 T13 (pragma-scope control: after the first FUNCTION line)
+               "#endif"]  # both under `#if 0` so the locals /Z7 compile still succeeds (T34.c2: the pragma outside
+        # it raised C4164 in a unit with no memcpy declaration); the lint reads every arm
         p.write_text("\n".join(ls) + "\n", encoding="utf-8", newline="\n")
+        # 6.2 T7.c3 (params control): a bogus param name on a proc with PDB locals, in a header nothing includes
+        (dst / "zz_selftest_params.h").write_text(
+            'extern "C" int LocString_GetStringID(void* hblob, unsigned int zz_selftest_param);\n',
+            encoding="utf-8", newline="\n")
         acc = SCRATCH / "accepted.txt"  # accepted control: a real line widened by a hedge word
         acc.write_text((Path(accepted).read_text(encoding="utf-8") if Path(accepted).is_file() else "")
                        + f"src/{p.relative_to(dst).as_posix()}\t{ls[s].strip()} probably\tplanted\n",
@@ -1634,7 +1924,9 @@ def main(argv):
     print(f"provenance_lint: {'FAIL' if fails else 'PASS'} {len(fails)} failure(s) "
           f"({', '.join(f'{k} {v}' for k, v in c.items())}); {nscoped} matched file(s), {nfiles} source file(s); "
           f"locals coverage: {cov['with']} function(s) with obj locals, {cov['without']} without, "
-          f"{cov['noproc']} no obj proc; {time.time() - t0:.1f}s")
+          f"{cov['noproc']} no obj proc; params: {cov['params']['checked']} function(s) checked, "
+          f"{cov['params']['noproc']} no PDB proc, {cov['params']['nolocals']} PDB proc without locals; "
+          f"{time.time() - t0:.1f}s")
     return 1 if fails else 0
 
 

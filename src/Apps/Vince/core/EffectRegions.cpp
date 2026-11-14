@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/EffectRegions.cpp OBJ: core\XBox\OfficialRelease\EffectRegions.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

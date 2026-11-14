@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/FontManager.cpp OBJ: core\XBox\OfficialRelease\FontManager.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 class exception { // NAME: proto-pdb:default.pdb

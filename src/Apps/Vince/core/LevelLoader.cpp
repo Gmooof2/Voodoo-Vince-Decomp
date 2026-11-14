@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/LevelLoader.cpp OBJ: core\XBox\OfficialRelease\LevelLoader.obj OPT: /O1 /Oy /Oi
 #include "../../../include/decomp.h"
 #include <string.h>
 #include <stdio.h>
@@ -1151,8 +1150,8 @@ void pin_emit_LevelStats_assign(LevelStats* p, const LevelStats& v)
 // FUNCTION: USA 0x001048B0
 // PROTOTYPE: PREVIEW 0x004EF2AC identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): the pair<string,string> dtor is folded at 0x00018696
+// unguarded 6.4 T16.c3: fold pin ??1?$pair<string,string> (0x00018696) present in symbols_pin.txt
+// was: bytes provisional (masked 1): the pair<string,string> dtor is folded at 0x00018696
 // under other names (as DeclareChapterFinished) (5.2 T3.c5)
 void LevelLoader::Slot::Load(const BeepTDF& tdf, const _XGAME_FIND_DATA& gameData)
 {
@@ -1170,7 +1169,6 @@ void LevelLoader::Slot::Load(const BeepTDF& tdf, const _XGAME_FIND_DATA& gameDat
     }
     _savePath = gameData.szSaveGameDirectory;
 }
-#endif
 
 // FUNCTION: USA 0x00104B0C
 // PROTOTYPE: PREVIEW 0x004EF508 identical

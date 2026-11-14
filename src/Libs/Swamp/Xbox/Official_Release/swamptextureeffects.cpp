@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/swamptextureeffects.cpp OBJ: Xbox\Official_Release\SwampTextureEffects.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 struct D3DResource { // NAME: proto-pdb:default.pdb

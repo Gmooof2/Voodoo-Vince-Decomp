@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp OBJ: Xbox\Official_Release\SwampLoader.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 extern "C" void* __cdecl memset(void*, int, unsigned int); // NAME: proto-pdb:default.pdb
 #pragma intrinsic(memset)
@@ -220,8 +219,9 @@ public:
     void pop_front();
 
 protected:
-    // !FAKE: c2 noreturn; declaration-only __declspec(noreturn) _Xlen; retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload
-    // eax after it; the VC 7.1 body (throw length_error) gives that but emits unnamed throw-info data (C0236)
+    // !FAKE: c2 noreturn; declaration-only __declspec(noreturn) _Xlen; without: both _Growmap differ (2 of 129 functions) -> with: all matched (V6.3-N3)
+    // retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload eax after it; the VC 7.1
+    // body (throw length_error) gives that but emits unnamed throw-info data (C0236)
     __declspec(noreturn) void _Xlen() const;
     void _Growmap(size_type _Count)
     {

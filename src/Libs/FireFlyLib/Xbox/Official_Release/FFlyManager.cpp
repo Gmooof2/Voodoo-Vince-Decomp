@@ -1,4 +1,3 @@
-// UNIT: src/Libs/FireFlyLib/Xbox/Official_Release/FFlyManager.cpp OBJ: Xbox\Official_Release\FFlyManager.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 struct FFlyParticle; // NAME: proto-pdb:default.pdb

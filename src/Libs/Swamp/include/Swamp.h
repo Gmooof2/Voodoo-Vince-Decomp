@@ -3,8 +3,10 @@
 #ifndef SWAMP_H
 #define SWAMP_H
 
-#include "../../SwampShared/SwampResource.h"
-#include "SwampInput.h"
+#include "Libs/SwampShared/SwampResource.h"
+#include "Libs/Swamp/include/SwampInput.h"
+
+class SoundManager; // NAME: proto-pdb:default.pdb
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
@@ -18,6 +20,8 @@ public:
     AnimationManager* _animationManager; // 0x18
     char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
+    char field_2C[0x34 - 0x2C];        // 0x2C (_pixelShaderManager, _regionManager; not reached)
+    SoundManager* _soundManager;       // 0x34
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampBog.cpp OBJ: Xbox\Official_Release\SwampBog.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <string.h>
 // !FAKE: preprocessor; #pragma intrinsic(memset) compiler directive; retail has the inline stosd memset form

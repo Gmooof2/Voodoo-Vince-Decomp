@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp OBJ: Xbox\Official_Release\ProfileBar.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as WalkSounds.cpp

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/TrainingSign.cpp OBJ: core\XBox\OfficialRelease\TrainingSign.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Sewers/BasketCase.cpp OBJ: Xbox\OfficialRelease\BasketCase.obj OPT: /O1 /Oy
 #include <math.h>
 #include "../../../../include/decomp.h"
 

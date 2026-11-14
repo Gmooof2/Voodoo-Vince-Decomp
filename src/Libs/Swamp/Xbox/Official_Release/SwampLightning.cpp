@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp OBJ: Xbox\Official_Release\SwampLightning.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 

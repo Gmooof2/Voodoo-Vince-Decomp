@@ -9,6 +9,8 @@ iced_x86: the imported module is a file of the iced-x86 ICED_X86 distribution; o
 == config/objdiff_cli.sha256 (`objdiff_cli: sha mismatch` / `pin missing`).
 --pin: hash the PIN_NAMES present directly in the msvc dir, write the pins file (sha256sum format,
 sorted by path, LF), then run every check.
+6.3 T14 (O14): the pins also cover every file under `<msvc dir>/../include` (msvc71.cl_env's INCLUDE), lines
+`<sha256>  ../include/<posix rel>`; check_pins also FAILs a file there with no pin (`<rel>: not pinned`).
 Exit: 0 every check passed; 1 any check failed.
 """
 import argparse
@@ -26,6 +28,7 @@ REPO = Path(__file__).resolve().parent.parent
 PINS = REPO / "config" / "toolchain.sha256"
 PIN_NAMES = ("cl.exe", "c1.dll", "c1xx.dll", "c2.dll", "link.exe", "mspdb71.dll", "msobj71.dll",
              "msvcr71.dll", "msvcp71.dll")
+INCLUDE = "../include"  # 6.3 T14 (O14): the header tree cl reads (msvc71.cl_env INCLUDE = msvc dir's parent/include)
 PIN_LINE = re.compile(r"^([0-9a-f]{64})  (\S.*)$")
 OBJDIFF_PIN = REPO / "config" / "objdiff_cli.sha256"  # 4.5 T16.1 G4: `<sha256>  <basename>` of the objdiff-cli binary
 ICED_X86 = "1.21.0"  # 4.5 T16.1 O15: the iced-x86 distribution requirements.txt pins
@@ -39,14 +42,22 @@ def sha256(p):
     return h.hexdigest()
 
 
+def headers(msvc):
+    """6.3 T14 (O14): every file under msvc/../include as its pin path `../include/<posix rel>`, sorted."""
+    inc = msvc / INCLUDE
+    return sorted(f"{INCLUDE}/{p.relative_to(inc).as_posix()}" for p in inc.rglob("*") if p.is_file()) \
+        if inc.is_dir() else []
+
+
 def write_pins(msvc, pins):
-    """Write the pins file from the PIN_NAMES present in msvc; return a FAIL cause or None."""
+    """Write the pins file from the PIN_NAMES present in msvc and its include tree; return a FAIL cause or None."""
     if msvc is None or not msvc.is_dir():
         return f"msvc dir not set or not a directory: {msvc}"
     present = sorted(n for n in PIN_NAMES if (msvc / n).is_file())
     if not present:
         return f"none of {', '.join(PIN_NAMES)} in {msvc}"
     pins.parent.mkdir(parents=True, exist_ok=True)
+    present = sorted(present + headers(msvc))  # 6.3 T14: + the include tree; was: the binaries only
     pins.write_bytes("".join(f"{sha256(msvc / n)}  {n}\n" for n in present).encode("ascii"))
     return None
 
@@ -60,17 +71,19 @@ def check_pins(msvc, pins):
         return [f"pins file empty: {pins}"]
     if msvc is None or not msvc.is_dir():
         return [f"cannot verify {pins}: msvc dir not set or not a directory: {msvc}"]
-    out = []
+    out, named = [], set()
     for i, line in enumerate(lines, 1):
         m = PIN_LINE.match(line)
         if not m:
             out.append(f"{pins}:{i}: not `<sha256>  <relpath>`: {line!r}")
             continue
+        named.add(m.group(2))
         f = msvc / m.group(2)
         if not f.is_file():
             out.append(f"{m.group(2)}: missing ({f})")
         elif sha256(f) != m.group(1):
             out.append(f"{m.group(2)}: sha mismatch ({f})")
+    out += [f"{h}: not pinned" for h in headers(msvc) if h not in named]  # 6.3 T14 (O14): an added header
     return out
 
 

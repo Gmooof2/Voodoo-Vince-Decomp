@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp OBJ: Xbox\Official_Release\SwampSoundResource.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -479,8 +478,7 @@ template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStream
 // FUNCTION: USA 0x000B9277
 // PROTOTYPE: PREVIEW 0x004A4005 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 5): _IDirectSoundBuffer_SetBufferData@12, _SetFormat@8, _SetVolume@8, _SetFrequency@8, _SetMixBins@8 have only ghidra names in symbols.txt
+// unguarded 6.4 T16.c3: callee pins _IDirectSoundBuffer_SetFormat/SetFrequency/SetMixBins@8 landed
 bool SoundManager::BufferMgr::ResetBuffer(bool is3D, IDirectSoundBuffer* buffer, const tWAVEFORMATEX* fmt, bool isVoice)
 {
     IDirectSoundBuffer_SetBufferData(buffer, 0, 0);
@@ -498,25 +496,20 @@ bool SoundManager::BufferMgr::ResetBuffer(bool is3D, IDirectSoundBuffer* buffer,
     // !FAKE: c2 register allocation; cast; without it xor ecx/setge cl/mov al,cl (match_one 96.94 -> 100.0)
     return (bool)(IDirectSoundBuffer_SetMixBins(buffer, &dsmb) >= 0);
 }
-#endif
 
 // FUNCTION: USA 0x000B940F
 // PROTOTYPE: PREVIEW 0x004A4174 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): _IDirectSoundBuffer_StopEx@16 0x00179A58 has only the ghidra name IDirectSoundBuffer_StopEx in symbols.txt
+// unguarded 6.4 T16.c3: callee pin _IDirectSoundBuffer_StopEx@16 (0x00179A58) landed
 void SoundManager::BufferMgr::StopFreeList()
 {
     for (FreeBufferList::iterator it = _freeList.begin(); it != _freeList.end(); ++it)
         IDirectSoundBuffer_StopEx(*it, 0, 0);
 }
-#endif
 
 // FUNCTION: USA 0x000B9434
 // PROTOTYPE: PREVIEW 0x004A4199 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): _IDirectSoundBuffer_SetBufferData@12 0x0017A89C has only the ghidra name IDirectSoundBuffer_SetBufferData in symbols.txt
 void SoundManager::BufferMgr::Clean()
 {
     bool v0;
@@ -532,7 +525,6 @@ void SoundManager::BufferMgr::Clean()
         }
     } while (!v0);
 }
-#endif
 
 // FUNCTION: USA 0x000B94CB
 // PROTOTYPE: PREVIEW 0x004A4230 near-identical

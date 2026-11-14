@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp OBJ: Xbox\Official_Release\SwampWorld.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 struct FloodChunk; // NAME: proto-pdb:default.pdb
@@ -2050,6 +2049,9 @@ bool DrawLevel::DrawPendingStuff(std::vector<ZoneRenderInfo>& zr)
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.87, bytes mismatch first diff +0x6D (T12.c2: portal-offset/bit slot at -8 and child at -4; retail (PDB) bit -4, front/back -8; if-decl front/back keeps frame 0x28;
 // T12.c2c: function-scope `child` before the bit loop, same 99.87 +0x6D)
+// 6.4 T14.c4 (M17 lever, 0 runs): PDB front/back (both bprel -8) in sibling blocks, if-decls or body scope, root
+// push bare / in a block / via a named local: 16 free probes; bit lands at -4 as retail but the root push temp
+// takes its own slot (frame 0x28/0x2c vs 0x24); merged child keeps 0x24 with bit at -8
 void ZoneNode::Init()
 {
     std::map<unsigned int, unsigned int> materialMap;

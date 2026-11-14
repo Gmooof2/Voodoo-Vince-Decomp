@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepState.cpp OBJ: Xbox\Official_Release\BeepState.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

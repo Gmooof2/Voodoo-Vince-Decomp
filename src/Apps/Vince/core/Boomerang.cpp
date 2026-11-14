@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Boomerang.cpp OBJ: core\XBox\OfficialRelease\Boomerang.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -90,4 +89,47 @@ DECOMP_SIZE_ASSERT(PotionOfKnowledgeMain, 0xF8);
 void pin_emit_PotionOfKnowledgeMain_dtor(PotionOfKnowledgeMain* p)
 {
     p->PotionOfKnowledgeMain::~PotionOfKnowledgeMain();
+}
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+
+    T* _Resource;                      // 0x00
+};
+
+class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~CarriedObjectMain();
+
+    char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
+};
+DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
+
+// FUNCTION: USA 0x001228EC
+// NAME: proto-pdb:default.pdb
+class BoomerangMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationResource> _spin; // 0xF8
+    char field_FC[0x11C - 0xFC];       // 0xFC (_destDist .. _swingCount; not reached)
+};
+DECOMP_SIZE_ASSERT(BoomerangMain, 0x11C);
+
+// !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1BoomerangMain@@UAE@XZ in this unit (no vptr
+// store, so no declared dtor; no matched function odr-uses it); this qualified call odr-uses it instead (matched_set
+// [[emitter]] row)
+void pin_emit_BoomerangMain_dtor(BoomerangMain* p)
+{
+    p->BoomerangMain::~BoomerangMain();
 }

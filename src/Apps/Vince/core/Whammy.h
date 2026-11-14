@@ -1,19 +1,20 @@
 // HEADER: proto-pdb:default.pdb file apps\vince\core\whammy.h
+// NAMES: proto-pdb:default.pdb
 // Partial: declares only what matched units use so far.
 #ifndef WHAMMY_H
 #define WHAMMY_H
 
-#include "../../../include/decomp.h"
-#include "../../../Libs/SwampShared/SwampString.h"
-#include "../../../Libs/SwampShared/SwampResource.h"
-#include "../../../Libs/Swamp/include/SwampSceneNode.h"
-#include "../../../Libs/Swamp/include/SwampScript.h"
-#include "Critter.h"
-#include "CritterMain.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Libs/SwampShared/SwampResource.h"
+#include "Libs/Swamp/include/SwampSceneNode.h"
+#include "Libs/Swamp/include/SwampScript.h"
+#include "Apps/Vince/core/Critter.h"
+#include "Apps/Vince/core/CritterMain.h"
 
 // Base of the WhammyResult*Main scripts. KillMonsterNow puts _modelRestore back on the node when it is valid,
 // sends message 0x14 to _parent, clears the node's edge glow and kills the critter (MakeDead).
-class WhammyResultScript : public SwampScript { // NAME: proto-pdb:default.pdb
+class WhammyResultScript : public SwampScript {
 public:
     WhammyResultScript(SwampSceneNode* node);
     virtual void KillMonsterNow();                                // vtable+0x64
@@ -22,32 +23,32 @@ public:
 };
 DECOMP_SIZE_ASSERT(WhammyResultScript, 0x50);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultFlattenMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animFlatten.
+class WhammyResultFlattenMain : public WhammyResultScript {
 public:
     WhammyResultFlattenMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x54 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animFlatten; // 0x50
 };
 DECOMP_SIZE_ASSERT(WhammyResultFlattenMain, 0x54);
 
 // Holds _animFrozen, _animRecover and _finished. On TIMER_FINISH it clears the edge glow and plays _animRecover
 // (with none, it finishes at once); AnimationFinished invalidates the script and sends message 10 to _parent.
-class WhammyResultFrozenMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+class WhammyResultFrozenMain : public WhammyResultScript {
 public:
-    enum Timers { // NAME: proto-pdb:default.pdb
+    enum Timers {
         TIMER_FINISH = 0x0
     };
     WhammyResultFrozenMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
@@ -60,137 +61,143 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultFrozenMain, 0x5C);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultCutHorizontalMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animCutHorizontal and _modelCutHorizontal.
+class WhammyResultCutHorizontalMain : public WhammyResultScript {
 public:
     WhammyResultCutHorizontalMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x58 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animCutHorizontal; // 0x50
+    ResourceHandle<ModelResource> _modelCutHorizontal;    // 0x54
 };
 DECOMP_SIZE_ASSERT(WhammyResultCutHorizontalMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultCutVerticalMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animCutVertical and _modelCutVertical.
+class WhammyResultCutVerticalMain : public WhammyResultScript {
 public:
     WhammyResultCutVerticalMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x58 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animCutVertical; // 0x50
+    ResourceHandle<ModelResource> _modelCutVertical;    // 0x54
 };
 DECOMP_SIZE_ASSERT(WhammyResultCutVerticalMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultCutMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animCut and _modelCut.
+class WhammyResultCutMain : public WhammyResultScript {
 public:
     WhammyResultCutMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x58 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animCut; // 0x50
+    ResourceHandle<ModelResource> _modelCut;    // 0x54
 };
 DECOMP_SIZE_ASSERT(WhammyResultCutMain, 0x58);
 
 // Adds the timers TIMER_STARTANIM and TIMER_FINISH; its TimerEvent acts on TIMER_FINISH only (AnimationFinished).
-class WhammyResultDisintegrateMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// Holds _animDisintegrate and _modelDisintegrate.
+class WhammyResultDisintegrateMain : public WhammyResultScript {
 public:
-    enum Timers { // NAME: proto-pdb:default.pdb
+    enum Timers {
         TIMER_STARTANIM = 0x0,
         TIMER_FINISH = 0x1
     };
     WhammyResultDisintegrateMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x58 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animDisintegrate; // 0x50
+    ResourceHandle<ModelResource> _modelDisintegrate;    // 0x54
 };
 DECOMP_SIZE_ASSERT(WhammyResultDisintegrateMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultPokeMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animPoke.
+class WhammyResultPokeMain : public WhammyResultScript {
 public:
     WhammyResultPokeMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x54 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animPoke; // 0x50
 };
 DECOMP_SIZE_ASSERT(WhammyResultPokeMain, 0x54);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultJackhammerMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animJackhammer.
+class WhammyResultJackhammerMain : public WhammyResultScript {
 public:
     WhammyResultJackhammerMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x54 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animJackhammer; // 0x50
 };
 DECOMP_SIZE_ASSERT(WhammyResultJackhammerMain, 0x54);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultToxicMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animToxic.
+class WhammyResultToxicMain : public WhammyResultScript {
 public:
     WhammyResultToxicMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x54 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animToxic; // 0x50
 };
 DECOMP_SIZE_ASSERT(WhammyResultToxicMain, 0x54);
 
-// No override of its own; beyond WhammyResultScript it holds only unmodelled bytes (field_50).
-class WhammyResultBurstMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+// No override of its own; beyond WhammyResultScript it holds _animBurst and _modelGiblets.
+class WhammyResultBurstMain : public WhammyResultScript {
 public:
     WhammyResultBurstMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_50[0x58 - 0x50];        // 0x50 (not reached)
+    ResourceHandle<AnimationResource> _animBurst; // 0x50
+    ResourceHandle<ModelResource> _modelGiblets;  // 0x54
 };
 DECOMP_SIZE_ASSERT(WhammyResultBurstMain, 0x58);
 
 // Holds _animTwister; AnimationFinished kills the critter (KillMonsterNow) and invalidates the script.
-class WhammyResultTwisterMain : public WhammyResultScript { // NAME: proto-pdb:default.pdb
+class WhammyResultTwisterMain : public WhammyResultScript {
 public:
     WhammyResultTwisterMain(SwampSceneNode* node);
     virtual void AnimationFinished();
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
@@ -204,13 +211,13 @@ DECOMP_SIZE_ASSERT(WhammyResultTwisterMain, 0x54);
 
 // A CritterMain: MESSAGE_SET_WHAMMY_NAME builds a prop critter from the name after "whammy" (CreateProp) as a
 // child of the node, MESSAGE_KILL_WHAMMY invalidates the prop and the script; STATE_WHAMMY_ANIM plays _animPowerUp.
-class VinceWhammyMain : public CritterMain { // NAME: proto-pdb:default.pdb
+class VinceWhammyMain : public CritterMain {
 public:
-    enum Messages { // NAME: proto-pdb:default.pdb
+    enum Messages {
         MESSAGE_SET_WHAMMY_NAME = 0x14,
         MESSAGE_KILL_WHAMMY = 0x15
     };
-    enum States { // NAME: proto-pdb:default.pdb
+    enum States {
         STATE_WHAMMY_ANIM = 0x0,
         STATE_WHAMMY_REACT_ANIM = 0x1
     };
@@ -219,7 +226,7 @@ public:
     virtual void SetState(int state);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void CreateProp();                                     // vtable+0x70
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
@@ -235,11 +242,11 @@ DECOMP_SIZE_ASSERT(VinceWhammyMain, 0xE0);
 // Script of the prop CreateProp makes ("WhammyProp"). AnimationFinished sets DontDraw on the node and _finished,
 // invalidates Vince's script, puts _modelVince back on Vince when _restoreVinceModel is set and sends his script
 // MESSAGE_WHAMMY_CLEANUP; with a negative _cameraShake it first sets camera _cameraName's shake to 0.
-class WhammyPropMain : public SwampScript { // NAME: proto-pdb:default.pdb
+class WhammyPropMain : public SwampScript {
 public:
     WhammyPropMain(SwampSceneNode* node);
     virtual void AnimationFinished();
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
@@ -251,7 +258,7 @@ private:
     float _cameraShake;                // 0x54
     SwampString _cameraName;           // 0x58
     float _radius;                     // 0x74
-    char field_78[0x7C - 0x78];        // 0x78 (_effect; not reached)
+    char field_78[0x7C - 0x78];        // 0x78 (_effect; not reached) // src proto-pdb:default.pdb WhammyPropMain::_effect
     SwampString _scriptName;           // 0x7C
     bool _finished;                    // 0x98
 };

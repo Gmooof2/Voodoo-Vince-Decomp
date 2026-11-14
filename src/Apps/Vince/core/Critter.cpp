@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Critter.cpp OBJ: core\XBox\OfficialRelease\Critter.obj OPT: /O1 /Oy
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fpatan/fcos/fsin/fsqrt in Critter::GetVelocityToTarget
 // under /O1 /Oy (C0181); the CRT functions declared first so the pragma precedes <math.h>'s float inlines
 extern "C" double __cdecl atan(double);

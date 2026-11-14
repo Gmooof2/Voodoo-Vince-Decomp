@@ -3975,7 +3975,6 @@
 0x001649E1 func 0x275 ?HalGrControlLoad@CMiniport@D3D@@AAEXXZ proto-pdb:default.pdb unverified
 0x001672D0 data - D3D__NullHardware ghidra unverified
 0x001672E0 data - D3D_g_DeferredTextureState xbsymdb unverified
-0x001674E0 data - D3D_g_RenderState xbsymdb unverified
 0x00167650 data - D3DRS_FogEnable xbsymdb unverified
 0x00167700 data - D3DRS_PSTextureModes xbsymdb unverified
 0x0016770C data - D3DRS_FillMode xbsymdb unverified
@@ -4624,9 +4623,7 @@
 0x0019FE1A func 0x2E3 ?DecodeXINTRA8IFrame@XMV@@YGXPAU_Decoder@1@K@Z proto-pdb:default.pdb unverified
 0x001BF9E4 data - g_DeviceTypeInfoTableBegin xbsymdb unverified
 0x001BF9EC data - g_DeviceTypeInfoTableEnd xbsymdb unverified
-0x001BFA10 data - g_DeviceType_Gamepad xbsymdb unverified
 0x001BFA74 data - g_DeviceType_IRDongle xbsymdb unverified
-0x001BFAC0 data - g_DeviceType_MU xbsymdb unverified
 0x001BFB9C func 0x10C _MU_Init@4 proto-pdb:default.pdb unverified
 0x001BFCA8 func 0x20B _XID_Init@4 proto-pdb:default.pdb unverified
 0x001BFEB3 func 0x79 _USBD_Init@8 proto-pdb:default.pdb unverified

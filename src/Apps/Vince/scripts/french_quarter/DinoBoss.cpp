@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp OBJ: Xbox\OfficialRelease\DinoBoss.obj OPT: /O1 /Oy /Ob1 /Oi
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -325,8 +324,13 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    DinoBossMain(SwampSceneNode* node);
+private:
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x134); the PDB says 0x120, not reached
+    char field_120[0x134 - 0x120];     // 0x120 (not reached)
 };
-DECOMP_SIZE_ASSERT(DinoBossMain, 0x120);
+DECOMP_SIZE_ASSERT(DinoBossMain, 0x134); // was 0x120 (prototype PDB size)
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
@@ -648,6 +652,19 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
 };
+
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+// FUNCTION: USA 0x00088B66
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// i10: site-corr pin 0x00087C32 ??0DinoBossMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+SwampScript* DinoBossMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\museum\\DinoBoss.h", 6) DinoBossMain(node);
+}
+#endif
 
 // FUNCTION: USA 0x00088B8D
 // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceWalkIn.cpp OBJ: core\XBox\OfficialRelease\VinceWalkIn.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;

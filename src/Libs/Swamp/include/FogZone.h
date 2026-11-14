@@ -11,6 +11,8 @@
 class FogZone : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     FogZone(const ResourceHandle<ModelResource>& volume, const Vector3& color, float visibilityDistance);
+    // FUNCTION: USA 0x000AB4C7
+    // NAME: proto-pdb:default.pdb
     virtual ~FogZone() {}                                          // vtable+0x00
     virtual void Render(const Matrix&) const;                      // vtable+0x20
 

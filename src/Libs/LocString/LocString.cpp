@@ -1,4 +1,3 @@
-// UNIT: src/Libs/LocString/LocString.cpp OBJ: Xbox\OfficialRelease\LocString.obj OPT: /O1 /Oy
 #include "../../include/decomp.h"
 #pragma warning(disable: 4530)
 #include <memory>

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/PipeGas.cpp OBJ: Xbox\OfficialRelease\PipeGas.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

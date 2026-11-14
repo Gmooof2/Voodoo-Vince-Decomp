@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp OBJ: Xbox\OfficialRelease\WheelOfMystery.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -392,14 +391,12 @@ public:
 
 // FUNCTION: USA 0x0003B64F
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 20.0, bytes match (masked 0); wall: cut extent: the delink cut runs 72 B to the next external symbol, over the unnamed 57 B function at 0x0003B65E (LAB_0003b65e)
+// unguarded 6.4 T16.c3: boundary pin 0x0003B65E landed (6.4 T14), cut extent re-cut; was: objdiff 20.0, bytes match
 // re-screened 5.4 T12.1 (cut retail-2953b782): extent still 72 vs row 15; lift = a pin at 0x0003B65E + re-cut
-void WheelOfMysteryMain::TimerEvent(unsigned int)
+void WheelOfMysteryMain::TimerEvent(unsigned int id)
 {
     AnimCam::Return(0.0f);
 }
-#endif
 
 // FUNCTION: USA 0x0003B697
 // PROTOTYPE: PREVIEW 0x00429D56 identical

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp OBJ: Xbox\OfficialRelease\SwitchBoat.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -139,8 +138,11 @@ private:
 };
 DECOMP_SIZE_ASSERT(SwitchBoatMain, 0x140);
 
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
 class BoatgateRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    BoatgateRegionMain(SwampSceneNode* node);
     virtual void LeavingRegion(SwampSceneNode* node);
 
     SwampString _target;               // 0x4C
@@ -212,6 +214,14 @@ void SwitchBoatMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, con
         if (GetState() == 0)
             Activate();
     }
+}
+
+// FUNCTION: USA 0x00022610
+// NAME: proto-pdb:default.pdb
+SwampScript* BoatgateRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("EarthWoodandWater\\SwitchBoat.cpp", 210) BoatgateRegionMain(node);
 }
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb

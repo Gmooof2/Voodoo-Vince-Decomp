@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampShaderResource.cpp OBJ: Xbox\Official_Release\SwampShaderResource.obj OPT: /O1 /Oy /Oi
 #include "../../../../include/decomp.h"
 #include <string.h>
 #pragma warning(disable: 4530)

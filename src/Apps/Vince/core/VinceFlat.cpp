@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceFlat.cpp OBJ: core\XBox\OfficialRelease\VinceFlat.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -202,7 +201,7 @@ public:
     virtual void AnimationFinished();
     virtual void TimerEvent(unsigned int id);
     Vince* GetVince() { return (Vince*)_node; }
-    virtual ~VinceFlat();
+    // ~VinceFlat is implicit: retail 0x00121879 stores no vptr (C0377); was declared `virtual ~VinceFlat();`
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -258,6 +257,18 @@ VinceFlat::VinceFlat(SwampSceneNode* node) : SwampScript(node), _playQuip(false)
     GetVince()->StartAnimation(_flatten, false, false);
     _state = STATE_FLAT;
     GetVince()->InvalidateAllSubScripts();
+}
+
+// FUNCTION: USA 0x00121879
+// NAME: proto-pdb:default.pdb
+// ??1VinceFlat: compiler-generated (implicit, no vptr store); emitted by pin_emit_VinceFlat_dtor
+class VinceFlat;
+
+// !FAKE: c1xx front end; scaffold call; retail's ~VinceFlat is implicit (no vptr store, 6.4 T16.c3 va_dis) and
+// emitted out of line here; this qualified call odr-uses it (matched_set [[emitter]] row)
+void pin_emit_VinceFlat_dtor(VinceFlat* p)
+{
+    p->VinceFlat::~VinceFlat();
 }
 
 // FUNCTION: USA 0x00121947

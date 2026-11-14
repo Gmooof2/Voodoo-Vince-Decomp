@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp OBJ: Xbox\Official_Release\SwampDebugGeometry.obj OPT: /O1 /Oy
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsin/fcos in SwampDebugGeometry::AddSphere under /O1 /Oy;
 // the CRT sin/cos declared first so the pragma precedes <math.h> (its sin(float) inline then gets fsin, else call _sin)
 extern "C" double __cdecl sin(double);

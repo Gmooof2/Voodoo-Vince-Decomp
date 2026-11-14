@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/CarriedObject.cpp OBJ: core\XBox\OfficialRelease\CarriedObject.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 class AnimationResource; // NAME: proto-pdb:default.pdb

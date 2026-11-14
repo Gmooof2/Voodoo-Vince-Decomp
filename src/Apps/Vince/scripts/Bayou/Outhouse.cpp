@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/Outhouse.cpp OBJ: Xbox\OfficialRelease\Outhouse.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -283,23 +282,23 @@ private:
 };
 DECOMP_SIZE_ASSERT(DoorOuthouseMain, 0x110);
 
-// FUNCTION: USA 0x00022CB5
-// NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes provisional (masked 1; wall: ctor ??0DoorOuthouseMain@@QAE@PAVSwampSceneNode@@@Z call target 0x00022C0F has no retail VA row: needs a ctor pin + re-cut) (5.5 T27.c7)
-SwampScript* DoorOuthouseMain::creationFunc(SwampSceneNode* node)
-{
-    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
-    return new("EarthWoodandWater\\Outhouse.cpp", 19) DoorOuthouseMain(node);
-}
-#endif
-
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
 };
+
+// FUNCTION: USA 0x00022CB5
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// i10: site-corr pin 0x00022C0F ??0DoorOuthouseMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+SwampScript* DoorOuthouseMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("EarthWoodandWater\\Outhouse.cpp", 19) DoorOuthouseMain(node);
+}
+#endif
 
 // FUNCTION: USA 0x00022CDC
 // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/xbutil.cpp OBJ: core\XBox\OfficialRelease\xbutil.obj OPT: /O1 /Oy /Oi
 #include "../../../include/decomp.h"
 #include <string.h>
 

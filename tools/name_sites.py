@@ -2,10 +2,9 @@
 
 Usage: PY tools/name_sites.py [--unit U] [--apply] [--doc] [--rows P] [--control positive|planted] | --check-cut
        | --near [--apply] | --control near-positive|near-planted --unit U | --control near-callee-planted
-       | --provisional [--check] | --control prov-drop|prov-false-unblocked
        | --ambiguous bracket|fold-alias|fold-k1|k1|D115|D113|caller-xref|registerme|abs-site [--max N] [--apply]
        | --control bracket-positive|bracket-planted|bracket-ambiguous|fold-alias-planted|fold-k1-planted
-       | --control bracket-own-dtor | --recheck bracket | --control disabled-apply|t4-replay
+       | --control bracket-own-dtor | --control disabled-apply
        | --control registerme-planted|abs-site-planted|push-start-planted
 Rows: pool rows (derived/candidates/candidates.jsonl minus config/matched_set.toml), all or one unit.
 Per row: identity re-verified (prototype default.exe bytes at protoVA vs retail XBE bytes at va, `size` bytes,
@@ -35,8 +34,11 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   is no longer read: set, every run is refused (2).
   5.4 T1 (I65.2, C0372): --apply (also --near/--ambiguous --apply) first drops every line at a DISABLED VA (a commented
   `# 0x<hex> <kind> ...` line in the run right after a `# DISABLED:` line), printing `dropped DISABLED VA(s): ...`;
-  --apply refuses (2, nothing written) while one remains at the write. --control disabled-apply|t4-replay (run alone):
-  see run_disabled_control.
+  --apply refuses (2, nothing written) while one remains at the write. --control disabled-apply (run alone):
+  see name_sites_controls.run_disabled_control.
+6.3 T5: every --control body lives in tools/name_sites_controls.py, loaded on --control only (CLI and text unchanged).
+  Retired 6.3 T5: --provisional [--check], --control prov-drop|prov-false-unblocked, --control t4-replay,
+  --recheck bracket (docs/ops/tools.md "## name_sites").
 --control positive: derived name == the proto-pdb* name already at the retail target, for every site; planted: one
   row's protoVA moved +0x10 in memory must be refused proto-mismatch with nothing derived from it. No outputs written.
   5.5 T5 (S6): a target whose table has a `+real-bytes` __real@<hex> name of another name, its hex equal to the retail
@@ -70,7 +72,7 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   symbol), no-caller (no-xref, abstain), wrong (else); exit 0 iff wrong 0 and named >= 10 (judgeable rows only); near-planted --unit U: swapped-name pair of U's first two passing near rows and the first decoy-window
   pair (proto_map DECOY_SHIFT gap, best_candidate >= THRESHOLD) must both fail.
 --control near-callee-planted (4.2 T1): wrong names on called functions (look-alike, sibling, forged, moved), all near
-  rows; see run_near_callee_planted. Writes nothing.
+  rows; see name_sites_controls.run_near_callee_planted. Writes nothing.
 --promote-corr [--bss] [--apply] (4.2 T7, D113): the pin file's site-corr rows retagged in a copy under .run/<phase>/promote_corr/
   (data ??_7 -> +site-corr+slot-bytes corr-verified; __TI and other non-literal data with raw retail bytes ->
   +site-corr+site-bundle corr-verified; bss data only with --bss; ??_C@/__real@ never; func -> +site-corr+callee-bytes
@@ -82,15 +84,6 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   from the plan heading as .run/<phase>, task from the required --task T<n>; was the literal `# 4.2 T7`). --doc
   adds "Pins not promoted (4.2 T7, for T11)" when corr.jsonl exists. --control planted-corr: names swapped between
   two passing slots, bundle, func and near rows (where 2 exist), replanted: every planted row must be refused. Writes nothing.
---provisional [--check] (4.2 T11): docs/matching/provisional_residue.md from the frozen start set
-  docs/matching/provisional_start.md (484 rows): each row once, Unblocked (every start target accepted now:
-  candidates.accepted over the pin tables, func VA or the data line at target - member offset) or Blocked under its
-  primary blocking target with the evidence searched (corr.jsonl, near.jsonl, residue.jsonl, apply.jsonl); buckets by
-  pool_buckets.assign; figures vs T2 (484 start, 585 name-only supply, 719 census rows blocked). Reads residue.jsonl as
-  the last run left it (run `--min-rows 1` dry first). --check parses the doc back: exit 1 when a start row is in
-  neither/both sections, an Unblocked row has a target not accepted, or a Blocked row has none blocking.
-  --control prov-drop (one parsed row dropped) / prov-false-unblocked (one Blocked row moved): exit 0 only when the
-  check fails. Pin tables only; no cut.
 --ambiguous CLS [--max N] [--apply] (5.3 T3, D128-D130): the recounted ambiguous rows (pool_buckets.ruled_state, C0366)
   settled by pool_buckets' bracket / fold_alias / fold_k1 predicate, in order unit of the body then VA; each pair through
   the writer's chain (fold-k1: at an already-named body; the publics not yet at the body; callee bytes, D114), then one
@@ -103,8 +96,6 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   proto dest at the same mask is unsized or not masked-equal). --ambiguous bracket also writes
   .run/<phase>/t3/ambiguous_bracket_siblings.txt (kept bodies with masked-identical proto rows of the same module).
   --control bracket-own-dtor: ??_GPropellerMain at 0x000A3EC9, its pin lines removed in memory; exit 0 when refused.
-  --recheck bracket: the pin file's `# 5.3 T3 name_sites --ambiguous bracket` block, each body re-run through the
-  chain with its own lines removed; prints the newly refused bodies (VA, name, reason) and a count; exit 0.
   T11.1.c1 (D133-D135): --ambiguous registerme (pool_buckets.cls_registerme: the one pushed literal equal to the
   prototype's and reading X; +literal+callee-bytes disasm-verified, pin_rows route registerme); --ambiguous abs-site
   (pool_buckets.cls_abs_site over the accepted callers of the pin file read at run time, so run it after the registerme
@@ -119,12 +110,9 @@ Exit: 0 ok; 1 control or --check-cut failed; 2 refusal (missing input, retail sh
 """
 import argparse
 import bisect
-import contextlib
-import io
 import json
 import os
 import re
-import shutil
 import struct
 import subprocess
 import sys
@@ -138,9 +126,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import byte_compare  # noqa: E402
 import pdb_info  # noqa: E402
 import pe_info  # noqa: E402
+import pin_rows  # noqa: E402  6.3 T5 (I77): Images base, target, safe
 import proto_map  # noqa: E402
 import vv_inputs  # noqa: E402
-import xbe_info  # noqa: E402
 
 CAND = REPO / "derived" / "candidates" / "candidates.jsonl"
 FUNCS = REPO / "derived" / "proto_map" / "retail-xbe" / "functions.jsonl"
@@ -156,7 +144,6 @@ REASONS = ("proto-mismatch", "constant", "no-public", "multi-public", "inside-sy
            "va-two-names", "name-two-vas", "named-differently")
 KINDS = ("func", "vtable", "string", "float", "data")
 SRC_CHECK = {"func": "callee-bytes", "vtable": "vtable-slots", "string": "literal-bytes", "float": "real-bytes"}
-PE_EXEC = 0x20000000 | 0x20  # IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE
 VT_CAP, STR_CAP = 64, 0x10000
 
 
@@ -193,54 +180,11 @@ def load_table():
     return out
 
 
-class Images:
-    """Prototype PE and retail XBE byte access, sections, exec flags, mask-equal primitive."""
-
-    def __init__(self, exe, pe, xb, x):
-        self.exe, self.xb, self.x = exe, xb, x
-        self.base = pe["imageBase"]
-        e = struct.unpack_from("<I", exe, 0x3C)[0]
-        sh = e + 24 + struct.unpack_from("<H", exe, e + 20)[0]
-        self.psecs = [dict(s, exec=bool(struct.unpack_from("<I", exe, sh + 40 * i + 36)[0] & PE_EXEC))
-                      for i, s in enumerate(pe["sections"])]
-        size_img, rel_rva, rel_sz = proto_map._pe_extra(exe)
-        self.plo, self.phi = self.base, self.base + size_img
-        ro = proto_map._rva_off(pe, rel_rva) if rel_rva and rel_sz else None
-        self.prelocs = proto_map.parse_reloc_blocks(exe[ro:ro + rel_sz], self.base) if ro is not None else set()
-        self.rlo = x["header"]["baseAddr"]
-        self.rhi = self.rlo + x["header"]["sizeOfImage"]
-
-    def psec(self, va):
-        for s in self.psecs:
-            if self.base + s["va"] <= va < self.base + s["va"] + max(s["vsize"], s["rawsize"]):
-                return s
-        return None
-
-    def rsec(self, va):
-        for s in self.x["sections"]:
-            if s["virtualAddr"] <= va < s["virtualAddr"] + max(s["virtualSize"], s["rawSize"]):
-                return s
-        return None
-
-    def pexec(self, va):
-        s = self.psec(va)
-        return bool(s and s["exec"])
-
-    def pbytes(self, va, n):
-        s = self.psec(va)
-        if s is None:
-            return None
-        o = va - self.base - s["va"]
-        if o + n > s["rawsize"]:
-            return None
-        return self.exe[s["rawptr"] + o:s["rawptr"] + o + n]
-
-    def rbytes(self, va, n):
-        s = self.rsec(va)
-        if s is None or va - s["virtualAddr"] + n > s["rawSize"]:
-            return None
-        o = xbe_info.va_to_off(self.x, va)
-        return self.xb[o:o + n]
+class Images(pin_rows.Images):
+    """Prototype PE and retail XBE byte access, sections, exec flags, mask-equal primitive. 6.3 T5 (I77): __init__,
+    psec, rsec, pexec, pbytes, rbytes are pin_rows.Images' (the same rules; was a copy here: proto_map._pe_extra,
+    _rva_off, parse_reloc_blocks for plo/phi/prelocs); match/masked_equal stay name_sites' own (proto_map.mask_proc,
+    constants list, need_bytes)."""
 
     def match(self, pva, rva, n, allow_const=True, need_bytes=True):
         """-> None, or (constant offsets, proto masks). A retail abs mask where the prototype has no mask and no
@@ -268,10 +212,7 @@ class Images:
         return self.match(pva, rva, n, allow_const=False) is not None
 
 
-def target(buf, va, off, kind):
-    if kind == "rel":
-        return (va + off + 4 + struct.unpack_from("<i", buf, off)[0]) & 0xFFFFFFFF
-    return struct.unpack_from("<I", buf, off)[0]
+target = pin_rows.target  # 6.3 T5 (I77): the same code (rel: va+off+4+rel32; abs: the dword); was a copy here
 
 
 def load():
@@ -695,13 +636,7 @@ def second_pass(img, pubs, procs, pub_vas, table, cands, residue, named):
     return len(ts), sum(1 for t in ts if t in named)
 
 
-def safe(n):
-    """D46: decorated string-literal names and Ghidra string labels carry string text: masked in the doc."""
-    if n.startswith("??_C@"):
-        return "??_C@ (string literal)"
-    if n.startswith(("s_", "u_")):
-        return "string label"
-    return n
+safe = pin_rows.mask  # 6.3 T5 (I77), the same code; D46: ??_C@ names and Ghidra string labels (s_/u_) masked in the doc
 
 
 def names_txt(ns):
@@ -818,10 +753,8 @@ ACCEPTED_REASONS = {
     # puddle commit was 6bdf5e1c (the ScareHouse cut commit before it); b5437fdd1 added the DISABLED note (R70, R4.5-013)
     "puddle": ("Puddle _Tidy pin disabled (4.4 T6.1)", "b5437fdd1", "config/retail/symbols_pin.txt",
                "# DISABLED: Puddle _Tidy pin"),
-    "whammy": ("Whammy _Tree::insert pin disabled (4.4 T7.1 B1)", "22237cf8f", "config/retail/symbols_pin.txt",
-               "# DISABLED: Whammy _Tree::insert pin"),
-    "union": ("SwampFireFlyNode AABox::Union pin disabled (4.4 T7.1 B1)", "22237cf8f",
-              "config/retail/symbols_pin.txt", "# DISABLED: SwampFireFlyNode AABox::Union pin"),
+    # 4.4 T7.1 B1 whammy and union (commit 22237cf8f) removed at 6.4 T6.c2: every site STALE after the 6.4 T6 re-cut
+    # t64a (DISABLED notes stay in symbols_pin.txt)
     "font": ("FontManager nested-map insert pin disabled, name over Ghidra's 2000-char limit (4.4 T7.1 B3)", "53ba2d16a",
              "config/retail/symbols_pin.txt", "# DISABLED: FontManager nested-map insert pin"),
     "sethealth": ("?SetHealth@Critter@@QAEXH@Z second-pass site-only name dropped at the T7.1 B1 replant, not pinned"
@@ -847,14 +780,22 @@ ACCEPTED_REASONS = {
     "t26pending": ("new site opened by the 5.5 T26 pins in a newly named body; pin proposal in"
                    " derived/name_sites/pins.txt, needs a further re-cut (5.5 T26)", "f67588dd9",
                    "config/retail/symbols_pin.txt", "# 5.5 T26.c1 pins for the 63 targets"),
-    # 5.5 T27.c3: three proposed `??_C` literals hold an absolute `d:\beep\...` source path; not pinned by the T27.c3
-    # brief (no drive letter / absolute path pins), listed in the T27.c3 block comment of symbols_pin.txt.
-    "t27path": ("target `??_C` literal holds an absolute d:\\ source path; not pinned, listed (5.5 T27.c3)", "df4b03afb",
-                "config/retail/symbols_pin.txt", "# 5.5 T27.c3 pins for the 12 targets"),
+    # 5.5 T27.c3 t27path (commit df4b03afb; 3 `??_C` literals holding an absolute d:\ source path) removed at
+    # 6.4 T6.c2: every site STALE, the literals now pinned by the 6.4 T6 pin pass
     # 5.5 T27: the retag of 66 ctor pins to +callee-bytes put their bodies in the pool; their open sites need pins and
     # a re-cut T27 may not run (third re-cut was the last): listed for gen 6.
     "t27ctorbody": ("site in a ctor body accepted by the 5.5 T27 ctor-pin retag; target unpinned, needs a pin and a"
                     " re-cut (gen 6)", "641b39eba", "config/retail/symbols_pin.txt", "# 5.5 T27.c4"),
+    # 6.4 T6.c3: sites opened by re-cut t64a in the bodies the T6.c1 pins and route cut (29 new units, 9 others); T6
+    # allows no further re-cut but a corrective one, so they are listed, as t26pending was (pins.txt has each proposal).
+    "t64pending": ("new site opened by the 6.4 T6 cut and pins in a newly cut or named body; pin proposal in"
+                   " derived/name_sites/pins.txt, needs a further pin pass and re-cut (6.4 T6)", "ede2db546",
+                   "config/retail/symbols_pin.txt", "# 6.4 T6.c1 pins from T2's list"),
+    # 6.4 T14.c3: sites opened by re-cut t64b in the bodies the T14 pins named or sized; T14 runs one re-cut, so they
+    # are listed, as t64pending was (pins.txt has each proposal).
+    "t64bpending": ("new site opened by the 6.4 T14 pins in a newly named or sized body; pin proposal in"
+                    " derived/name_sites/pins.txt, needs a further pin pass and re-cut (6.4 T14)", "74f8887de",
+                    "config/retail/symbols_pin.txt", "# 6.4 T14.c1 pins for T8's creationFunc/RegisterMe"),
     # 5.2 T3 (R8) onion, hudui, music, signtrolley, critter (commit 320e85770) removed at 5.2 T6.c4: every site STALE,
     # its target now pinned by the T6 pin pass (DISABLED notes stay in symbols_pin.txt)
 }
@@ -884,52 +825,34 @@ def _pointer_fails(key):
 ACCEPTED_SITES = {
     (0x0012BC8C, 0x7, 0x0012B64E): "puddle",
     (0x000D3ABA, 0x15, 0x001672D4): "indexdata",
-    (0x000C86FF, 0x14F, 0x000DDEF3): "union",
     (0x000FF37C, 0xF0, 0x000FEF28): "font",
     (0x000DAC88, 0x4, 0x000DAA98): "bbl",
     (0x000C2038, 0x4, 0x000C1C27): "buynode",  # 5.3 T13.2.c5; was 22 accepted sites, now 23
     (0x000C7FA1, 0x6E, 0x000C7B97): "vecsize",  # 5.3 T13.2; was 23 accepted sites, now 24 (pinned-target branch)
-    **{(0x00135939, o, 0x000380F3): "whammy" for o in (0x90, 0xF0, 0x14D, 0x1AA, 0x207, 0x264, 0x2C1, 0x31E, 0x37B,
-                                                       0x3D8, 0x435, 0x492, 0x4EF, 0x54C)},
     (0x000196CA, 0x156, 0x00018110): "sethealth",
     (0x000F151C, 0x19E, 0x00018110): "sethealth",
     (0x000F1933, 0x1A1, 0x00018110): "sethealth",
     (0x000F45BA, 0x204, 0x00018110): "sethealth",  # 5.5 T7.c6: pool rows grown by T7.c2-c5 pins
     (0x000F45BA, 0x3B5, 0x00018110): "sethealth",
-    (0x000F4CF0, 0x50, 0x000380F3): "whammy",  # 5.5 T7.c6; was 24 accepted sites, now 27
     # 5.5 T26.c1: the 67 T7.c7 pinpending keys removed (targets pinned); was 94 accepted sites, now 31
     (0x0013EB42, 0x24, 0x0013E895): "t26samebody",
     (0x0013EB42, 0x36, 0x0013EAD3): "t26samebody",
     (0x0005DFB9, 0xDB, 0x0005DBE0): "t26samebody",
     (0x0013E895, 0xE, 0x0013E846): "t26pending",
-    # 5.5 T27.c3: 21 sites of the 3 refused d:\ path literals; was 31 accepted sites, now 52
-    **{(va, o, 0x001D0DA0): "t27path" for va, o in ((0x000430D3, 0x3), (0x00043D29, 0x3), (0x00043D4D, 0x6),
-                                                     (0x00043F5B, 0x6))},
-    **{(va, 0x3, 0x001D28F4): "t27path" for va in (0x0004BA43, 0x0004CA5E, 0x0004D8F9)},
-    (0x00138876, 0x3, 0x001FA75C): "t27path",
-    **{(va, 0x6, 0x001FA75C): "t27path" for va in (0x0013889A, 0x001388E8, 0x0013890F, 0x00138936, 0x0013895D,
-                                                    0x00138984, 0x001389AB, 0x001389D2, 0x001389F9, 0x00138A20,
-                                                    0x00138A47, 0x00138A6E, 0x00138A95)},
     # 5.5 T27: sites the T27 ctor-pin retag opened (66 ctor rows site-corr -> +callee-bytes, commit 641b39eba, put
     # them in the pool); targets (base ctors, data) need pins and a re-cut: gen 6 (INBOX). was 52 accepted sites, now 150
-    (0x000285BA, 0x12, 0x001CC4D4): "t27ctorbody",
+    # 6.4 T6.c2: 20 t27ctorbody, 21 t27path, 15 whammy, 1 union sites removed (STALE after re-cut t64a, targets pinned
+    # by the 6.4 T6 pin pass); was 149 accepted sites, now 92
     (0x000285BA, 0x1B, 0x001CC460): "t27ctorbody",
     (0x0002D00E, 0x1B, 0x001CD0E0): "t27ctorbody",
     (0x0002D061, 0x1B, 0x001CD150): "t27ctorbody",
     (0x0002D0B4, 0x1B, 0x001CD1C0): "t27ctorbody",
-    (0x0002D5BE, 0x12, 0x001CD334): "t27ctorbody",
     (0x0002D5BE, 0x1B, 0x001CD2C0): "t27ctorbody",
-    (0x0002D68E, 0x12, 0x001CD3CC): "t27ctorbody",
     (0x0002D68E, 0x1B, 0x001CD358): "t27ctorbody",
-    (0x00041F2C, 0x12, 0x001D07DC): "t27ctorbody",
     (0x00041F2C, 0x1B, 0x001D0768): "t27ctorbody",
-    (0x00041F8E, 0x12, 0x001D085C): "t27ctorbody",
     (0x00041F8E, 0x1B, 0x001D07E8): "t27ctorbody",
-    (0x00041FF0, 0x12, 0x001D08DC): "t27ctorbody",
     (0x00041FF0, 0x1B, 0x001D0868): "t27ctorbody",
-    (0x00042052, 0x12, 0x001D095C): "t27ctorbody",
     (0x00042052, 0x1B, 0x001D08E8): "t27ctorbody",
-    (0x000420B4, 0x12, 0x001D09DC): "t27ctorbody",
     (0x000420B4, 0x1B, 0x001D0968): "t27ctorbody",
     (0x00044466, 0x8, 0x00044444): "t27ctorbody",
     (0x00044466, 0xE, 0x001D14D8): "t27ctorbody",
@@ -947,7 +870,6 @@ ACCEPTED_SITES = {
     (0x0004DDEB, 0xE, 0x001D2E98): "t27ctorbody",
     (0x0004DE03, 0xE, 0x001D2F00): "t27ctorbody",
     (0x0004DF0F, 0xE, 0x001D2FF8): "t27ctorbody",
-    (0x0004E7E2, 0x12, 0x001D32C4): "t27ctorbody",
     (0x0004E7E2, 0x1B, 0x001D3250): "t27ctorbody",
     (0x0004FE69, 0xE, 0x001D3BC0): "t27ctorbody",
     (0x0004FE81, 0xE, 0x001D3C30): "t27ctorbody",
@@ -972,13 +894,10 @@ ACCEPTED_SITES = {
     (0x00073C44, 0xE, 0x001DCA48): "t27ctorbody",
     (0x00073C5C, 0xE, 0x001DCAB8): "t27ctorbody",
     (0x000793AB, 0x14, 0x001DE238): "t27ctorbody",
-    (0x000793AB, 0x26, 0x001DE21C): "t27ctorbody",
-    (0x0008F707, 0x12, 0x001E3BEC): "t27ctorbody",
     (0x0008F707, 0x1B, 0x001E3B78): "t27ctorbody",
     (0x000A010B, 0x1B, 0x001E7CA8): "t27ctorbody",
     (0x000A01FF, 0x1B, 0x001E7D48): "t27ctorbody",
     (0x000A02F3, 0x1B, 0x001E7DE8): "t27ctorbody",
-    (0x000A09B3, 0x12, 0x001E805C): "t27ctorbody",
     (0x000A09B3, 0x1B, 0x001E7FE8): "t27ctorbody",
     (0x000A3B8B, 0x8, 0x000A3B5F): "t27ctorbody",
     (0x000A3B8B, 0xE, 0x001E8A10): "t27ctorbody",
@@ -988,7 +907,6 @@ ACCEPTED_SITES = {
     (0x000A3BBB, 0xE, 0x001E8AF0): "t27ctorbody",
     (0x000A3BD3, 0x8, 0x000A3B5F): "t27ctorbody",
     (0x000A3BD3, 0xE, 0x001E8B60): "t27ctorbody",
-    (0x000A4155, 0x1C, 0x001E8D90): "t27ctorbody",
     (0x000A4155, 0x25, 0x001E8D20): "t27ctorbody",
     # (0x000A4155, 0x87, 0x000A3ADC) removed 5.5 T18: STALE at HEAD; the target is now a fold-alias multi-public
     # residue (SetState of ElevatorEWWMain/ElevatorPropellorRoomMain), no longer the unpinned-target failure.
@@ -996,21 +914,546 @@ ACCEPTED_SITES = {
     (0x000A83B8, 0x19, 0x000A82C5): "t27ctorbody",
     (0x000AA499, 0x12, 0x001EA830): "t27ctorbody",
     (0x000AA499, 0x23, 0x000A9A43): "t27ctorbody",
-    (0x000AA66E, 0x8, 0x000AA656): "t27ctorbody",
     (0x000AA66E, 0xE, 0x001EA928): "t27ctorbody",
-    (0x000AA686, 0x8, 0x000AA656): "t27ctorbody",
     (0x000AA686, 0xE, 0x001EA990): "t27ctorbody",
     (0x000E4114, 0x17, 0x001ECD70): "t27ctorbody",
     (0x000E41E9, 0x17, 0x001ECE00): "t27ctorbody",
-    (0x000E41E9, 0x1C, 0x001ECDE0): "t27ctorbody",
-    (0x00138E36, 0x8, 0x00138E1E): "t27ctorbody",
     (0x00138E36, 0xE, 0x001FA840): "t27ctorbody",
-    (0x00138E51, 0x8, 0x00138E1E): "t27ctorbody",
     (0x00138E51, 0xE, 0x001FA8B8): "t27ctorbody",
-    (0x00138E6D, 0x8, 0x00138E1E): "t27ctorbody",
     (0x00138E6D, 0xE, 0x001FA930): "t27ctorbody",
-    (0x00138E85, 0x8, 0x00138E1E): "t27ctorbody",
     (0x00138E85, 0xE, 0x001FA9A8): "t27ctorbody",
+    # 6.4 T6.c3: 598 keys (600 check-cut sites; 0x0004FE2D has two pool rows) opened by re-cut t64a, 497 targets;
+    # 562 in the 29 units T6.c1 cut, 36 in 9 others. was 92 accepted sites, now 690
+    # 6.4 T14.c3: 153 t64pending keys removed (STALE after re-cut t64b, targets pinned by the T14 pin pass); was 598
+    # keys, now 445; was 690 accepted sites, now 618 (81 t64bpending keys added at the end)
+    (0x0001BAD9, 0x2D, 0x001C8B5C): "t64pending",
+    (0x0001BAD9, 0x6B, 0x001C8B4C): "t64pending",
+    (0x0001BAD9, 0x8B, 0x001C8B3C): "t64pending",
+    (0x0001BAD9, 0xAE, 0x001C8B28): "t64pending",
+    (0x0001BAD9, 0xEA, 0x001C8B18): "t64pending",
+    (0x0001BAD9, 0x10D, 0x001C8AFC): "t64pending",
+    (0x0001BF88, 0x2B, 0x001C8BB0): "t64pending",
+    (0x0001C669, 0x18, 0x001C8DD8): "t64pending",
+    (0x0001C669, 0x1D, 0x0001B16E): "t64pending",
+    (0x00022358, 0x19, 0x001CAEF8): "t64pending",
+    (0x0003E0FC, 0x1D, 0x001CF368): "t64pending",
+    (0x0003E0FC, 0x46, 0x001CF358): "t64pending",
+    (0x0003E1A5, 0x19, 0x001CF8F4): "t64pending",
+    (0x0003E1A5, 0x22, 0x001CF890): "t64pending",
+    (0x0003E1F9, 0x29, 0x001CF924): "t64pending",
+    (0x0003E1F9, 0x51, 0x001CF914): "t64pending",
+    (0x0003E1F9, 0x92, 0x001CF900): "t64pending",
+    (0x0003E2CD, 0x30, 0x001CF914): "t64pending",
+    (0x0003E2CD, 0x70, 0x001CF934): "t64pending",
+    (0x0003E2CD, 0xAD, 0x001CF934): "t64pending",
+    (0x0003E2CD, 0xED, 0x001CF914): "t64pending",
+    (0x0003E400, 0x1B, 0x001CF940): "t64pending",
+    (0x0003E400, 0x5F, 0x001CF940): "t64pending",
+    (0x0003E400, 0xAF, 0x0010FC88): "t64pending",
+    (0x0003E543, 0x38, 0x001CF94C): "t64pending",
+    (0x0003E5EB, 0x19, 0x0010FC88): "t64pending",
+    (0x0003E5EB, 0x21, 0x001CF960): "t64pending",
+    (0x0003E5EB, 0x68, 0x0010FC88): "t64pending",
+    (0x0003E65D, 0x3, 0x001CF970): "t64pending",
+    (0x0003E681, 0x12, 0x001CFA14): "t64pending",
+    (0x0003E681, 0x1B, 0x001CF9A0): "t64pending",
+    (0x0003E681, 0x5C, 0x001CF984): "t64pending",
+    (0x0003E6F3, 0x16, 0x001CFA48): "t64pending",
+    (0x0003E6F3, 0x1B, 0x001CFA2C): "t64pending",
+    (0x0003E75F, 0x12, 0x001CFB34): "t64pending",
+    (0x0003E75F, 0x1B, 0x001CFAC0): "t64pending",
+    (0x0003E7C1, 0x6, 0x001CF970): "t64pending",
+    (0x0003E7EB, 0x6, 0x001CF970): "t64pending",
+    (0x0003E815, 0x10, 0x001CFB50): "t64pending",
+    (0x0003E82F, 0x6, 0x001CF970): "t64pending",
+    (0x0003E859, 0x3, 0x001CF970): "t64pending",
+    (0x0003EAAB, 0x6, 0x001CF970): "t64pending",
+    (0x0003EAD5, 0x6, 0x001CF970): "t64pending",
+    (0x0003F8EE, 0x12, 0x001CFF58): "t64pending",
+    (0x0003F8EE, 0x2F, 0x0003F480): "t64pending",
+    (0x0003F927, 0x3, 0x001CFFD0): "t64pending",
+    (0x0004FE2D, 0x8, 0x0004FD96): "t64pending",
+    (0x0004FE2D, 0xE, 0x001D3AE0): "t64pending",
+    (0x00050007, 0x8, 0x0004FD96): "t64pending",
+    (0x00050007, 0xD, 0x001D3E60): "t64pending",
+    (0x00050007, 0x19, 0x001D3DF0): "t64pending",
+    (0x0005002F, 0x8, 0x0004FD96): "t64pending",
+    (0x0005002F, 0xD, 0x001D3EE0): "t64pending",
+    (0x0005002F, 0x19, 0x001D3E70): "t64pending",
+    (0x00050057, 0x8, 0x0004FD96): "t64pending",
+    (0x00050057, 0xD, 0x001D3EE0): "t64pending",
+    (0x00050057, 0x19, 0x001D3EF0): "t64pending",
+    (0x0005007F, 0x8, 0x0004FD96): "t64pending",
+    (0x0005007F, 0xD, 0x001D3EE0): "t64pending",
+    (0x0005007F, 0x19, 0x001D3F60): "t64pending",
+    (0x000500CF, 0x8, 0x0004FD96): "t64pending",
+    (0x000500CF, 0xD, 0x001D40C0): "t64pending",
+    (0x000500CF, 0x19, 0x001D4050): "t64pending",
+    (0x000500F7, 0x8, 0x0004FD96): "t64pending",
+    (0x000500F7, 0xD, 0x001D4140): "t64pending",
+    (0x000500F7, 0x19, 0x001D40D0): "t64pending",
+    (0x000514B5, 0x51, 0x001D4544): "t64pending",
+    (0x000514B5, 0xAB, 0x001D452C): "t64pending",
+    (0x000514B5, 0x11E, 0x001D4508): "t64pending",
+    (0x00051621, 0x20, 0x001D4548): "t64pending",
+    (0x0005171A, 0x2F, 0x001D45CC): "t64pending",
+    (0x00051934, 0x10, 0x001C8978): "t64pending",
+    (0x000519D8, 0x26, 0x001D4634): "t64pending",
+    (0x000519D8, 0x46, 0x001D4624): "t64pending",
+    (0x000519D8, 0x66, 0x001D4614): "t64pending",
+    (0x000519D8, 0x89, 0x001D45FC): "t64pending",
+    (0x000519D8, 0xCB, 0x001D45E4): "t64pending",
+    (0x00051AF1, 0x6, 0x001D4644): "t64pending",
+    (0x00051B18, 0x18, 0x001D4668): "t64pending",
+    (0x00051B18, 0x1D, 0x00051812): "t64pending",
+    (0x00051B3F, 0x6, 0x001D4644): "t64pending",
+    (0x00051E68, 0x12, 0x001D46F8): "t64pending",
+    (0x00051E68, 0x23, 0x00051B69): "t64pending",
+    (0x00051EB1, 0x3, 0x001D4644): "t64pending",
+    (0x00060615, 0x12, 0x001D8A18): "t64pending",
+    (0x000606CB, 0x6, 0x001D8A7C): "t64pending",
+    (0x0006088A, 0x3F, 0x001D8A9C): "t64pending",
+    (0x00060918, 0x17, 0x001D8AA0): "t64pending",
+    (0x00060957, 0x18, 0x001D8AA8): "t64pending",
+    (0x00060C24, 0x58, 0x001D8AE4): "t64pending",
+    (0x00060CD6, 0x20, 0x001D8B0C): "t64pending",
+    (0x00060CD6, 0xB0, 0x001D8AF4): "t64pending",
+    (0x00060E03, 0x56, 0x001D8AA0): "t64pending",
+    (0x00061041, 0x46, 0x001D79AC): "t64pending",
+    (0x00061041, 0x13D, 0x001D8B94): "t64pending",
+    (0x00061041, 0x17C, 0x001D8B80): "t64pending",
+    (0x00061041, 0x1E6, 0x001D8B7C): "t64pending",
+    (0x00061041, 0x23E, 0x001D8B7C): "t64pending",
+    (0x00061041, 0x2A3, 0x001D8B7C): "t64pending",
+    (0x00061379, 0x2F, 0x001D8B80): "t64pending",
+    (0x00061379, 0x8F, 0x001D8BA0): "t64pending",
+    (0x00061379, 0x9F, 0x001D8B94): "t64pending",
+    (0x000614F6, 0x88, 0x001D8BB4): "t64pending",
+    (0x000615D3, 0x16, 0x001D8BF8): "t64pending",
+    (0x000615D3, 0x64, 0x001D8BEC): "t64pending",
+    (0x000615D3, 0x164, 0x001D8BDC): "t64pending",
+    (0x000615D3, 0x1C3, 0x001D8BCC): "t64pending",
+    (0x00061953, 0x14, 0x001D8C78): "t64pending",
+    (0x00061953, 0x22, 0x001D8C68): "t64pending",
+    (0x000619C5, 0x45, 0x001D8AA0): "t64pending",
+    (0x000619C5, 0xA4, 0x001D8AA0): "t64pending",
+    (0x00061AE6, 0x17, 0x001D8CF8): "t64pending",
+    (0x00061AE6, 0x2A, 0x001D8CE8): "t64pending",
+    (0x00061B65, 0x6, 0x001D8D68): "t64pending",
+    (0x00061B8F, 0x6, 0x001D8D68): "t64pending",
+    (0x00061BB9, 0x6, 0x001D8D68): "t64pending",
+    (0x00061BE3, 0x1C, 0x001D8E48): "t64pending",
+    (0x00061BE3, 0x62, 0x001D8E30): "t64pending",
+    (0x00061BE3, 0x91, 0x001D8E18): "t64pending",
+    (0x00061BE3, 0xC1, 0x001D8E00): "t64pending",
+    (0x00061BE3, 0xF1, 0x001D8DE8): "t64pending",
+    (0x00061BE3, 0x121, 0x001D8DD0): "t64pending",
+    (0x00061BE3, 0x151, 0x001D8DB8): "t64pending",
+    (0x00061BE3, 0x1C7, 0x001D8DAC): "t64pending",
+    (0x0006203D, 0x3, 0x001D8D68): "t64pending",
+    (0x00062170, 0xB5, 0x001D8B94): "t64pending",
+    (0x00062170, 0xEB, 0x001D8EDC): "t64pending",
+    (0x00062170, 0x131, 0x001D8ECC): "t64pending",
+    (0x00062170, 0x138, 0x001D8EB8): "t64pending",
+    (0x000622D3, 0xAF, 0x001D8F64): "t64pending",
+    (0x0006256F, 0x3, 0x001D8D68): "t64pending",
+    (0x00062596, 0x10, 0x001D8FF0): "t64pending",
+    (0x000625B0, 0x3, 0x001D8D68): "t64pending",
+    (0x0006C550, 0x12, 0x001DAE80): "t64pending",
+    (0x0006C550, 0x1B, 0x001DAE10): "t64pending",
+    (0x0006C5B2, 0x12, 0x001DAE80): "t64pending",
+    (0x0006C5B2, 0x1B, 0x001DAE98): "t64pending",
+    (0x00074151, 0x55, 0x001D8F64): "t64pending",
+    (0x00075089, 0xE, 0x001DD180): "t64pending",
+    (0x000750B4, 0x34, 0x001DD1E4): "t64pending",
+    (0x0007511E, 0x3, 0x001DD1E8): "t64pending",
+    (0x0007527C, 0x20, 0x001DD200): "t64pending",
+    (0x000752B4, 0x54, 0x001DD228): "t64pending",
+    (0x000752B4, 0xB2, 0x001DD21C): "t64pending",
+    (0x000752B4, 0xD9, 0x001DD204): "t64pending",
+    (0x000753BD, 0x1A, 0x001DD244): "t64pending",
+    (0x0007540D, 0x20, 0x001DD27C): "t64pending",
+    (0x0007548C, 0x18, 0x001DD2A8): "t64pending",
+    (0x0007548C, 0x27, 0x001DD1E8): "t64pending",
+    (0x0007548C, 0x4A, 0x001DD294): "t64pending",
+    (0x000755D8, 0x3F, 0x001DD294): "t64pending",
+    (0x0007575E, 0x6, 0x001DD1E8): "t64pending",
+    (0x00075785, 0x1E, 0x001DD350): "t64pending",
+    (0x00075785, 0x31, 0x001DD33C): "t64pending",
+    (0x00075785, 0x81, 0x001DD328): "t64pending",
+    (0x00075785, 0xA8, 0x001DD318): "t64pending",
+    (0x00075785, 0xD3, 0x00236684): "t64pending",
+    (0x0007586A, 0x3, 0x001DD3B8): "t64pending",
+    (0x000759DC, 0x1F, 0x0023668C): "t64pending",
+    (0x000759DC, 0x27, 0x001DD440): "t64pending",
+    (0x000759DC, 0x74, 0x0023668C): "t64pending",
+    (0x000759DC, 0x80, 0x00075945): "t64pending",
+    (0x00075C79, 0x19, 0x001DD480): "t64pending",
+    (0x00075F79, 0x1F, 0x00075F34): "t64pending",
+    (0x00075FA0, 0x1F, 0x00075F53): "t64pending",
+    (0x0007615F, 0x10, 0x001DD898): "t64pending",
+    (0x000761CC, 0x68, 0x001DD8AC): "t64pending",
+    (0x000763C0, 0x12, 0x001DD8F8): "t64pending",
+    (0x000763C0, 0x35, 0x001DD8E0): "t64pending",
+    (0x000773A4, 0x15, 0x001DDC14): "t64pending",
+    (0x000773A4, 0x21, 0x001DDBB0): "t64pending",
+    (0x000773A4, 0x71, 0x001D54EC): "t64pending",
+    (0x0007742E, 0x18, 0x001DDC28): "t64pending",
+    (0x000792C9, 0xA, 0x001DE190): "t64pending",
+    (0x0007C814, 0xE, 0x001DEDA0): "t64pending",
+    (0x0007D53E, 0x165, 0x001DEED0): "t64pending",
+    (0x0007D53E, 0x16C, 0x001DEEC0): "t64pending",
+    (0x0007D53E, 0x173, 0x001DEEB0): "t64pending",
+    (0x0007DC26, 0x3, 0x001DF08C): "t64pending",
+    (0x0007DE6D, 0x5E, 0x001DEE24): "t64pending",
+    (0x0007DE6D, 0xDC, 0x001CD08C): "t64pending",
+    (0x0007DFD0, 0xD, 0x001DF178): "t64pending",
+    (0x0007E02E, 0x1D, 0x001DF18C): "t64pending",
+    (0x00081F90, 0xE, 0x001DFFA8): "t64pending",
+    (0x00081FCF, 0xE, 0x001E0040): "t64pending",
+    (0x0008200E, 0x33, 0x001C8A70): "t64pending",
+    (0x0008200E, 0x6D, 0x001E0170): "t64pending",
+    (0x0008200E, 0xED, 0x001E0150): "t64pending",
+    (0x0008200E, 0x151, 0x001E013C): "t64pending",
+    (0x0008200E, 0x19B, 0x001E0130): "t64pending",
+    (0x0008200E, 0x206, 0x001E0114): "t64pending",
+    (0x0008200E, 0x24A, 0x001E0100): "t64pending",
+    (0x0008200E, 0x2B0, 0x001E00EC): "t64pending",
+    (0x0008200E, 0x2F1, 0x001E00D8): "t64pending",
+    (0x0008200E, 0x33E, 0x001E00BC): "t64pending",
+    (0x0008200E, 0x370, 0x001E00B0): "t64pending",
+    (0x0008200E, 0x380, 0x001E00B0): "t64pending",
+    (0x00082419, 0x4F, 0x001E00BC): "t64pending",
+    (0x00082419, 0x79, 0x001E018C): "t64pending",
+    (0x00082419, 0xF2, 0x001E0188): "t64pending",
+    (0x00083C1F, 0x12, 0x001E0520): "t64pending",
+    (0x00083C1F, 0x41, 0x00082FB7): "t64pending",
+    (0x00083D5C, 0x1F, 0x00083CFA): "t64pending",
+    (0x00083DBF, 0x2D, 0x001E06AC): "t64pending",
+    (0x00083F38, 0xE, 0x001E0740): "t64pending",
+    (0x00083F7A, 0x19, 0x001E0858): "t64pending",
+    (0x0008431F, 0x29, 0x001E09F0): "t64pending",
+    (0x00084388, 0xC, 0x001E09F4): "t64pending",
+    (0x000843AB, 0xE, 0x001E0A08): "t64pending",
+    (0x000843CB, 0x3, 0x001E0A78): "t64pending",
+    (0x000843F2, 0xE3, 0x001E0A94): "t64pending",
+    (0x000844FF, 0x4F, 0x001E0A98): "t64pending",
+    (0x00084624, 0x28, 0x001E0B20): "t64pending",
+    (0x00084624, 0x55, 0x001E0A78): "t64pending",
+    (0x00084624, 0x8B, 0x001E0B10): "t64pending",
+    (0x000846E1, 0xB, 0x001E0BA0): "t64pending",
+    (0x000846E1, 0x48, 0x001E0B90): "t64pending",
+    (0x00084769, 0xB, 0x001E0BA0): "t64pending",
+    (0x00084769, 0x48, 0x001E0B90): "t64pending",
+    (0x000847F1, 0x18, 0x001E0BF4): "t64pending",
+    (0x000847F1, 0x5C, 0x001E0BE0): "t64pending",
+    (0x000847F1, 0x9E, 0x001E0BD0): "t64pending",
+    (0x000847F1, 0xE0, 0x001E0BC0): "t64pending",
+    (0x000847F1, 0x122, 0x001E0BB0): "t64pending",
+    (0x00084A92, 0x2C, 0x001E0C28): "t64pending",
+    (0x00084B28, 0xA, 0x001E0C34): "t64pending",
+    (0x00084BD6, 0xB9, 0x001E0C4C): "t64pending",
+    (0x00084BD6, 0xD2, 0x001E0C40): "t64pending",
+    (0x00084D05, 0x2B, 0x001E0C50): "t64pending",
+    (0x000851E4, 0xA1, 0x001E0A94): "t64pending",
+    (0x000854F9, 0x2D, 0x001E0CD8): "t64pending",
+    (0x000854F9, 0x8E, 0x001D8B7C): "t64pending",
+    (0x000857AD, 0x13, 0x001E0CE8): "t64pending",
+    (0x0008580A, 0x12, 0x001E0DB4): "t64pending",
+    (0x0008580A, 0x1B, 0x001E0D50): "t64pending",
+    (0x00085869, 0x12, 0x001E0E34): "t64pending",
+    (0x00085869, 0x1B, 0x001E0DD0): "t64pending",
+    (0x000858DF, 0x53, 0x001E0E54): "t64pending",
+    (0x000859BE, 0xB2, 0x001E0A98): "t64pending",
+    (0x00085BC4, 0x12, 0x001E0EDC): "t64pending",
+    (0x00085BC4, 0x1B, 0x001E0E68): "t64pending",
+    (0x00085F61, 0x1A, 0x001E0FA8): "t64pending",
+    (0x00086091, 0x14, 0x001E10E8): "t64pending",
+    (0x00086091, 0x1D, 0x001E1078): "t64pending",
+    (0x0008639E, 0x2B, 0x001E1158): "t64pending",
+    (0x0008639E, 0x66, 0x001E1120): "t64pending",
+    (0x0008639E, 0x94, 0x001E1144): "t64pending",
+    (0x00086624, 0x14, 0x001E1144): "t64pending",
+    (0x00086845, 0x3, 0x001E1244): "t64pending",
+    (0x00086D97, 0x31, 0x001E1434): "t64pending",
+    (0x00086D97, 0x61, 0x001E1410): "t64pending",
+    (0x00086D97, 0xA0, 0x001E13FC): "t64pending",
+    (0x00086D97, 0xCF, 0x001E13E4): "t64pending",
+    (0x00086D97, 0x10E, 0x001E13D0): "t64pending",
+    (0x00086D97, 0x13E, 0x001E13AC): "t64pending",
+    (0x00086D97, 0x17D, 0x001E1398): "t64pending",
+    (0x00086D97, 0x1A0, 0x001E1380): "t64pending",
+    (0x00086D97, 0x1E2, 0x001D8F64): "t64pending",
+    (0x00087244, 0x2C, 0x001E14D0): "t64pending",
+    (0x00087244, 0x5D, 0x001E14B8): "t64pending",
+    (0x00087244, 0xEA, 0x001E14A8): "t64pending",
+    (0x00087244, 0x11B, 0x001E1484): "t64pending",
+    (0x00087244, 0x15C, 0x001DC724): "t64pending",
+    (0x00087244, 0x18D, 0x001E1474): "t64pending",
+    (0x00087244, 0x1F3, 0x001E1458): "t64pending",
+    (0x00087490, 0x18, 0x001E14E0): "t64pending",
+    (0x00087490, 0x1D, 0x00086AE4): "t64pending",
+    (0x0008774D, 0x190, 0x00236684): "t64pending",
+    (0x00088DB1, 0x1B, 0x001DDA38): "t64pending",
+    (0x00088DB1, 0xA9, 0x001E1860): "t64pending",
+    (0x00088DB1, 0x18B, 0x001E184C): "t64pending",
+    (0x00088DB1, 0x1C9, 0x001DD204): "t64pending",
+    (0x00088DB1, 0x1F9, 0x001E1838): "t64pending",
+    (0x00089EE2, 0x33, 0x001DDA58): "t64pending",
+    (0x00089EE2, 0x58, 0x001E1820): "t64pending",
+    (0x00089EE2, 0x81, 0x001E1AEC): "t64pending",
+    (0x00089EE2, 0xE8, 0x001DDA7C): "t64pending",
+    (0x00089EE2, 0x16F, 0x001E1ADC): "t64pending",
+    (0x00089EE2, 0x1BA, 0x001E1A88): "t64pending",
+    (0x00089EE2, 0x1C9, 0x001DDAA4): "t64pending",
+    (0x00089EE2, 0x1EE, 0x001E1ACC): "t64pending",
+    (0x00089EE2, 0x22F, 0x001E1AB4): "t64pending",
+    (0x00089EE2, 0x278, 0x001DDACC): "t64pending",
+    (0x00089EE2, 0x2F0, 0x001E1A90): "t64pending",
+    (0x0008A8AD, 0x12, 0x001E1DEC): "t64pending",
+    (0x0008A8AD, 0x1B, 0x001E1D78): "t64pending",
+    (0x0008A90F, 0x3, 0x001E1D40): "t64pending",
+    (0x0008AB28, 0x3, 0x001E1E74): "t64pending",
+    (0x0008AB4C, 0x21, 0x001E1EA8): "t64pending",
+    (0x0008AB4C, 0x2E, 0x001E1E9C): "t64pending",
+    (0x0008AB4C, 0x55, 0x001E1E90): "t64pending",
+    (0x0008AFFB, 0x39, 0x001E1F6C): "t64pending",
+    (0x0008AFFB, 0x4F, 0x001E1F0C): "t64pending",
+    (0x0008B0AE, 0x3, 0x001E1F88): "t64pending",
+    (0x0008B20D, 0x10, 0x001E208C): "t64pending",
+    (0x0008B20D, 0x157, 0x001E2080): "t64pending",
+    (0x0008B20D, 0x164, 0x001E207C): "t64pending",
+    (0x0008B3A8, 0x3, 0x001E209C): "t64pending",
+    (0x0008C6A8, 0x1F, 0x0008C5D2): "t64pending",
+    (0x0008FD62, 0x32, 0x001C73B8): "t64pending",
+    (0x0008FF1D, 0x10, 0x001E3E18): "t64pending",
+    (0x000948A6, 0x10, 0x001E4F98): "t64pending",
+    (0x000948A6, 0x3B, 0x0023693C): "t64pending",
+    (0x00094E79, 0x18, 0x0023693C): "t64pending",
+    (0x00094E79, 0xAA, 0x001E506C): "t64pending",
+    (0x00094E79, 0xE7, 0x001E50A8): "t64pending",
+    (0x00094E79, 0x124, 0x001E5154): "t64pending",
+    (0x00094E79, 0x1BB, 0x001E506C): "t64pending",
+    (0x00094E79, 0x1F8, 0x001E50A8): "t64pending",
+    (0x00094E79, 0x23E, 0x001E5154): "t64pending",
+    (0x00094E79, 0x2D5, 0x001E506C): "t64pending",
+    (0x00094E79, 0x312, 0x001E50A8): "t64pending",
+    (0x00094E79, 0x34F, 0x001E5154): "t64pending",
+    (0x00094E79, 0x3B2, 0x0023693C): "t64pending",
+    (0x00094E79, 0x3B8, 0x0023693C): "t64pending",
+    (0x00094E79, 0x3C4, 0x001E506C): "t64pending",
+    (0x00094E79, 0x40A, 0x001E50A8): "t64pending",
+    (0x00094E79, 0x450, 0x001E5154): "t64pending",
+    (0x000955CC, 0x16, 0x001E513C): "t64pending",
+    (0x000955CC, 0x5D, 0x001E5130): "t64pending",
+    (0x000955CC, 0x117, 0x001E5340): "t64pending",
+    (0x00095801, 0xB, 0x001E513C): "t64pending",
+    (0x00095801, 0x5B, 0x001E5130): "t64pending",
+    (0x0009589E, 0xB, 0x001E513C): "t64pending",
+    (0x0009589E, 0x5B, 0x001E5130): "t64pending",
+    (0x00095BA3, 0x10, 0x001E55F8): "t64pending",
+    (0x0009BD7D, 0xB, 0x001E678C): "t64pending",
+    (0x0009BF46, 0x8, 0x00236958): "t64pending",
+    (0x0009C0BE, 0x19, 0x001E69AC): "t64pending",
+    (0x0009C0BE, 0x22, 0x001E6938): "t64pending",
+    (0x0009C0BE, 0x63, 0x001E6920): "t64pending",
+    (0x0009C3EC, 0x14, 0x001E6B00): "t64pending",
+    (0x0009C480, 0xE, 0x001E6BB0): "t64pending",
+    (0x0009C9BE, 0x8, 0x001E6C78): "t64pending",
+    (0x0009C9F7, 0xF, 0x001E6C84): "t64pending",
+    (0x0009CA41, 0x1B, 0x001E6CA4): "t64pending",
+    (0x0009CA41, 0x28, 0x001E6C78): "t64pending",
+    (0x0009CA41, 0x77, 0x001E6CA0): "t64pending",
+    (0x0009CA41, 0xAF, 0x001E6C90): "t64pending",
+    (0x0009CB4A, 0x1B, 0x001E6C78): "t64pending",
+    (0x0009CBA1, 0x2F, 0x00236958): "t64pending",
+    (0x0009CBA1, 0x48, 0x001E6CC8): "t64pending",
+    (0x0009CBA1, 0x9F, 0x001E6CB4): "t64pending",
+    (0x0009CBA1, 0xD1, 0x001E6C78): "t64pending",
+    (0x0009CDB0, 0x8, 0x00236958): "t64pending",
+    (0x0009CDFF, 0x28, 0x001E6D58): "t64pending",
+    (0x0009CF32, 0xBC, 0x00236958): "t64pending",
+    (0x0009CF32, 0x148, 0x001E207C): "t64pending",
+    (0x0009D461, 0x10, 0x001E6F68): "t64pending",
+    (0x0009D47B, 0x3, 0x001E6FD0): "t64pending",
+    (0x000AA656, 0xE, 0x001EA8C0): "t64pending",
+    (0x000F2A01, 0x11, 0x001EDBF8): "t64pending",
+    (0x000F2A21, 0x3, 0x001EDC5C): "t64pending",
+    (0x000F2C67, 0x3, 0x001EDD2C): "t64pending",
+    (0x000F2C8E, 0x3, 0x001EDD58): "t64pending",
+    (0x000F2CB2, 0x3, 0x001EDD80): "t64pending",
+    (0x000F2CD6, 0x3, 0x001EDDA4): "t64pending",
+    (0x000F2CD6, 0x1C, 0x001286EF): "t64pending",
+    (0x000F2CFA, 0x3, 0x001EDDCC): "t64pending",
+    (0x000F2CFA, 0x1C, 0x00128802): "t64pending",
+    (0x000F2D1E, 0x3, 0x001EDDF4): "t64pending",
+    (0x000F2D42, 0x3, 0x001EDE1C): "t64pending",
+    (0x000F2D42, 0x1C, 0x00128930): "t64pending",
+    (0x000F2D66, 0x3, 0x001EDE44): "t64pending",
+    (0x000F2D8D, 0x3, 0x001EDE6C): "t64pending",
+    (0x000F2DB4, 0x3, 0x001EDE94): "t64pending",
+    (0x000F2DDB, 0x3, 0x001EDEB8): "t64pending",
+    (0x000F2E02, 0x3, 0x001EDEDC): "t64pending",
+    (0x000F2E26, 0x3, 0x001EDF00): "t64pending",
+    (0x000F2E4A, 0x3, 0x001EDF28): "t64pending",
+    (0x000F2E6E, 0x3, 0x001EDF28): "t64pending",
+    (0x000F2E92, 0x3, 0x001EDF50): "t64pending",
+    (0x000F2EDD, 0x3, 0x001EDF9C): "t64pending",
+    (0x000F2F04, 0x3, 0x001EDFC0): "t64pending",
+    (0x000F2F04, 0x1F, 0x0012C0E8): "t64pending",
+    (0x000F2FAC, 0x3, 0x001EE030): "t64pending",
+    (0x000F2FD3, 0x3, 0x001EE030): "t64pending",
+    (0x000F5735, 0xD, 0x001DA760): "t64pending",
+    (0x000F5FD4, 0xC, 0x001EE6D4): "t64pending",
+    (0x000F5FD4, 0x53, 0x001EE6C4): "t64pending",
+    (0x000F5FD4, 0x95, 0x001EE6B8): "t64pending",
+    (0x000F5FD4, 0xD7, 0x001EE6AC): "t64pending",
+    (0x000F5FD4, 0x119, 0x001EE69C): "t64pending",
+    (0x000F5FD4, 0x15B, 0x001EE68C): "t64pending",
+    (0x000F5FD4, 0x19D, 0x001EE678): "t64pending",
+    (0x000F5FD4, 0x1DF, 0x001EE664): "t64pending",
+    (0x000F5FD4, 0x2A5, 0x001C9CA0): "t64pending",
+    (0x000F5FD4, 0x2E7, 0x001EE63C): "t64pending",
+    (0x000F5FD4, 0x329, 0x001EE620): "t64pending",
+    (0x000F5FD4, 0x36B, 0x001EE60C): "t64pending",
+    (0x000F5FD4, 0x3AD, 0x001EE5F4): "t64pending",
+    (0x000F5FD4, 0x3EF, 0x001EE5E0): "t64pending",
+    (0x000F5FD4, 0x431, 0x001EE5C4): "t64pending",
+    (0x000F5FD4, 0x4B5, 0x001EE5AC): "t64pending",
+    (0x000F64E9, 0x14, 0x001EE6EC): "t64pending",
+    (0x000F64E9, 0x6B, 0x001EE6E4): "t64pending",
+    (0x000F6913, 0xA, 0x001EE790): "t64pending",
+    (0x000F6913, 0x4E, 0x001EE77C): "t64pending",
+    (0x000F6A36, 0xB, 0x001EE7CC): "t64pending",
+    (0x000F6A36, 0x33, 0x001EE7C4): "t64pending",
+    (0x000F6A36, 0x58, 0x001EE7BC): "t64pending",
+    (0x000F6A36, 0x7D, 0x001EE7B4): "t64pending",
+    (0x000F7552, 0x17, 0x001EE800): "t64pending",
+    (0x000F7552, 0x87, 0x001EE7EC): "t64pending",
+    (0x000F7782, 0x39, 0x001EE818): "t64pending",
+    (0x000F88BB, 0x16, 0x001EEA70): "t64pending",
+    (0x00126052, 0x2, 0x00239B70): "t64pending",
+    (0x00126052, 0x9, 0x000F0B6E): "t64pending",
+    (0x00126052, 0xF, 0x001F7178): "t64pending",
+    (0x0012608B, 0x2, 0x00239B6C): "t64pending",
+    (0x0012608B, 0x9, 0x000F0B6E): "t64pending",
+    (0x0012608B, 0xF, 0x001F71C0): "t64pending",
+    (0x00132797, 0x31, 0x001F8CE0): "t64pending",
+    (0x00132811, 0x19, 0x001F8D00): "t64pending",
+    (0x00132811, 0x76, 0x001F8CEC): "t64pending",
+    (0x001328C1, 0x2D, 0x001F8D28): "t64pending",
+    (0x001328C1, 0x92, 0x001F8D18): "t64pending",
+    (0x001328C1, 0xB9, 0x001F8D0C): "t64pending",
+    (0x00132A5D, 0x26, 0x001F8D38): "t64pending",
+    (0x00132A5D, 0x91, 0x001F8D38): "t64pending",
+    (0x00132C94, 0x22, 0x001F8D6C): "t64pending",
+    (0x001331EC, 0x174, 0x001F8E48): "t64pending",
+    (0x001333B2, 0x15, 0x001F9018): "t64pending",
+    (0x001333B2, 0x41, 0x001F9000): "t64pending",
+    (0x001333B2, 0x7E, 0x001F8FF0): "t64pending",
+    (0x001333B2, 0xA7, 0x001F8FD8): "t64pending",
+    (0x001333B2, 0xD0, 0x001F8FD8): "t64pending",
+    (0x001333B2, 0xF9, 0x001F8FC0): "t64pending",
+    (0x001333B2, 0x122, 0x001F8FAC): "t64pending",
+    (0x001333B2, 0x14B, 0x001F8F98): "t64pending",
+    (0x001333B2, 0x174, 0x001F8F7C): "t64pending",
+    (0x001333B2, 0x19D, 0x001F8F68): "t64pending",
+    (0x001333B2, 0x1C6, 0x001F8F54): "t64pending",
+    (0x001333B2, 0x1EF, 0x001F8F40): "t64pending",
+    (0x001333B2, 0x218, 0x001F8F28): "t64pending",
+    (0x001333B2, 0x241, 0x001F8F10): "t64pending",
+    (0x001333B2, 0x284, 0x001F8EF4): "t64pending",
+    (0x001333B2, 0x2AD, 0x001F8ED8): "t64pending",
+    (0x001333B2, 0x2F0, 0x001F8EBC): "t64pending",
+    (0x001333B2, 0x319, 0x001F8EA4): "t64pending",
+    (0x001333B2, 0x35C, 0x001F8E8C): "t64pending",
+    (0x001333B2, 0x385, 0x001F8E7C): "t64pending",
+    (0x001333B2, 0x3B2, 0x001F8E6C): "t64pending",
+    (0x001333B2, 0x3DB, 0x001F8E54): "t64pending",
+    (0x00138E1E, 0xE, 0x001FA7C8): "t64pending",
+    # 6.4 T14.c3: 81 keys opened by re-cut t64b (T14 pins, commit 74f8887de) in newly named or sized bodies, 64 targets,
+    # each with a proposal in derived/name_sites/pins.txt; listed for a later pin pass (T14 runs one re-cut).
+    (0x00043EDF, 0x12, 0x001D1144): "t64bpending",
+    (0x00043EDF, 0x1B, 0x001D10D0): "t64bpending",
+    (0x00075CCD, 0x12, 0x001DD504): "t64bpending",
+    (0x00075CCD, 0x1B, 0x001DD490): "t64bpending",
+    (0x00075D56, 0x12, 0x001DD5D4): "t64bpending",
+    (0x00075D56, 0x1B, 0x001DD560): "t64bpending",
+    (0x0007603F, 0x8, 0x00075F53): "t64bpending",
+    (0x0007603F, 0xE, 0x001DD7F8): "t64bpending",
+    (0x0007DD2B, 0xE, 0x001DF100): "t64bpending",
+    (0x00083C6A, 0x12, 0x001E0598): "t64bpending",
+    (0x00083C6A, 0x35, 0x000838AB): "t64bpending",
+    (0x00083F50, 0xE, 0x001E07A8): "t64bpending",
+    (0x00083F68, 0xA, 0x001E0810): "t64bpending",
+    (0x000874B7, 0x18, 0x001E1558): "t64bpending",
+    (0x000874B7, 0x1D, 0x00086FD1): "t64bpending",
+    (0x000946C3, 0xE, 0x001E4EE8): "t64bpending",
+    (0x00095317, 0x12, 0x001E51F8): "t64bpending",
+    (0x00095317, 0x1B, 0x001E5188): "t64bpending",
+    (0x00095317, 0x5C, 0x001E5174): "t64bpending",
+    (0x00095317, 0xA0, 0x001E5164): "t64bpending",
+    (0x00095401, 0x12, 0x001E5298): "t64bpending",
+    (0x00095401, 0x1B, 0x001E5228): "t64bpending",
+    (0x00095401, 0x5C, 0x001E5218): "t64bpending",
+    (0x00095401, 0xA0, 0x001E5208): "t64bpending",
+    (0x00095989, 0x8, 0x000954EB): "t64bpending",
+    (0x00095989, 0xD, 0x001E53F8): "t64bpending",
+    (0x00095989, 0x19, 0x001E5380): "t64bpending",
+    (0x00095989, 0x23, 0x001E536C): "t64bpending",
+    (0x00095989, 0x33, 0x001E535C): "t64bpending",
+    (0x000959DB, 0x8, 0x000954EB): "t64bpending",
+    (0x000959DB, 0xD, 0x001E54A0): "t64bpending",
+    (0x000959DB, 0x19, 0x001E5428): "t64bpending",
+    (0x000959DB, 0x23, 0x001E5418): "t64bpending",
+    (0x000959DB, 0x33, 0x001E5408): "t64bpending",
+    (0x00095A2D, 0x8, 0x000954EB): "t64bpending",
+    (0x00095A2D, 0xD, 0x001E5548): "t64bpending",
+    (0x00095A2D, 0x19, 0x001E54D0): "t64bpending",
+    (0x00095A2D, 0x23, 0x001E54C0): "t64bpending",
+    (0x00095A2D, 0x33, 0x001E54B0): "t64bpending",
+    (0x00095AFD, 0x12, 0x001E55E4): "t64bpending",
+    (0x00095AFD, 0x1B, 0x001E5570): "t64bpending",
+    (0x00095AFD, 0x5C, 0x001E5558): "t64bpending",
+    (0x0009BDEC, 0xE, 0x001E6790): "t64bpending",
+    (0x0009C186, 0x10, 0x001E69C0): "t64bpending",
+    (0x0009C3D4, 0xE, 0x001E6A98): "t64bpending",
+    (0x0009D248, 0x10, 0x001E6E88): "t64bpending",
+    (0x000F5F04, 0xD, 0x001EE588): "t64bpending",
+    (0x000F5F04, 0x19, 0x001EE518): "t64bpending",
+    (0x000F5F04, 0x23, 0x001EE500): "t64bpending",
+    (0x00138658, 0x8, 0x00138628): "t64bpending",
+    (0x00138658, 0xE, 0x001FA078): "t64bpending",
+    (0x00138670, 0x8, 0x00138628): "t64bpending",
+    (0x00138670, 0xE, 0x001FA0E0): "t64bpending",
+    (0x00138688, 0x8, 0x00138628): "t64bpending",
+    (0x00138688, 0xE, 0x001FA148): "t64bpending",
+    (0x001386A0, 0x8, 0x00138628): "t64bpending",
+    (0x001386A0, 0xE, 0x001FA1B0): "t64bpending",
+    (0x001386B8, 0x8, 0x00138628): "t64bpending",
+    (0x001386B8, 0xE, 0x001FA218): "t64bpending",
+    (0x001386D0, 0x8, 0x00138628): "t64bpending",
+    (0x001386D0, 0xE, 0x001FA280): "t64bpending",
+    (0x001386E8, 0x8, 0x00138628): "t64bpending",
+    (0x001386E8, 0xE, 0x001FA2E8): "t64bpending",
+    (0x00138700, 0x8, 0x00138628): "t64bpending",
+    (0x00138700, 0xE, 0x001FA350): "t64bpending",
+    (0x00138718, 0x8, 0x00138628): "t64bpending",
+    (0x00138718, 0xE, 0x001FA3B8): "t64bpending",
+    (0x00138730, 0x8, 0x00138628): "t64bpending",
+    (0x00138730, 0xE, 0x001FA420): "t64bpending",
+    (0x00138748, 0x8, 0x00138628): "t64bpending",
+    (0x00138748, 0xE, 0x001FA488): "t64bpending",
+    (0x00138760, 0x8, 0x00138628): "t64bpending",
+    (0x00138760, 0xE, 0x001FA4F0): "t64bpending",
+    (0x00138778, 0x8, 0x00138628): "t64bpending",
+    (0x00138778, 0xE, 0x001FA558): "t64bpending",
+    (0x00138790, 0x8, 0x00138628): "t64bpending",
+    (0x00138790, 0xE, 0x001FA5C0): "t64bpending",
+    (0x001387A8, 0x8, 0x00138628): "t64bpending",
+    (0x001387A8, 0xE, 0x001FA628): "t64bpending",
+    (0x001387C0, 0x8, 0x00138628): "t64bpending",
+    (0x001387C0, 0xE, 0x001FA690): "t64bpending",
 }
 
 
@@ -1073,98 +1516,6 @@ def pool_rows(path):
     return [r for r in rows if (r["symbol"], r["va"]) not in matched]
 
 
-def real_ok(img, t, nm):
-    """5.5 T5 (S6): `__real@<hex>` names the constant at t: the retail bytes there equal <hex> little-endian."""
-    h = nm[len("__real@"):]
-    if not (nm.startswith("__real@") and re.fullmatch(r"[0-9a-f]{8}|[0-9a-f]{16}", h)):
-        return False
-    b = bytes.fromhex(h)[::-1]
-    return img.rbytes(t, len(b)) == b
-
-
-def run_positive(img, pubs, procs, table, rows, plant=False):
-    _c, _r, per_site, _p = derive(img, pubs, procs, table, rows, all_sites=True)
-    proto_names, other, real = defaultdict(set), defaultdict(set), defaultdict(set)
-    for va, _k, _sz, nm, src in table:
-        (proto_names if src.startswith("proto-pdb") else other)[va].add(nm)
-        if "+real-bytes" in src and nm.startswith("__real@"):
-            real[va].add(nm)
-    planted = None
-    if plant:  # 5.5 T5 (S6) positive-planted: a second __real@ VA whose sites all agree gets another VA's name, in memory
-        agree = defaultdict(set)
-        for _r2, _s2, t, n in per_site:
-            if t in real:
-                agree[t].add(n in real[t] and n in proto_names[t])
-        vas = [t for t in sorted(agree) if agree[t] == {True}]
-        if len(vas) < 2:
-            print("name_sites --control positive-planted: fewer than two agreeing __real@ VAs")
-            return 0
-        planted, wrong = vas[0], sorted(real[vas[1]])[0]
-        proto_names[planted], real[planted] = {wrong}, {wrong}
-    checked, bad, underived, others, others_agree = set(), [], 0, 0, 0
-    for r, s, t, n in per_site:
-        if t in proto_names:
-            if n is None:
-                underived += 1
-            elif n in proto_names[t]:
-                checked.add(t)
-            else:
-                pva = int(r["protoVA"], 16)
-                bad.append((t, n, sorted(proto_names[t]), r["symbol"], s["off"],
-                            target(img.pbytes(pva, r["size"]), pva, s["off"], s["kind"])))
-        elif t in other:
-            others += 1
-            others_agree += n in other[t]
-    # 3.4 T2: callee-moved: the proto site target pt is itself a proto_map identical row whose one target X != t
-    # (the retail site calls another function than the proto's callee counterpart) -> excluded, counted, printed.
-    ident = {}
-    for fr in load_jsonl(need(FUNCS)):
-        if fr["class"] == "identical" and len(fr["targetVAs"]) == 1:
-            ident[int(fr["protoVA"], 16)] = int(fr["targetVAs"][0], 16)
-    excluded, kept, constdiff = [], [], []
-    for t, n, want, sym, off, pt in bad:
-        x = ident.get(pt)
-        if any(real_ok(img, t, m) for m in real[t] if m != n):  # 5.5 T5 (S6): byte-verified +real-bytes pin, other name
-            constdiff.append((t, n, want, sym, off))
-            continue
-        (excluded if x is not None and x != t else kept).append((t, n, want, sym, off, pt, x))
-    print(f"name_sites --control {'positive-planted' if plant else 'positive'}: {len(checked)} retail VAs checked "
-          f"(proto-pdb names), {len(kept)} disagreement(s), {len(excluded)} excluded callee-moved, "
-          f"{len(constdiff)} constant-differs, {underived} site(s) with no single public")
-    print(f"  other sources (ghidra, xbsymdb, retail-disasm, ...): {others} site(s), {others_agree} agree (counted only)")
-    for t, n, want, sym, off in sorted(set((a, b, tuple(c), d, e) for a, b, c, d, e in constdiff)):
-        print(f"  CONSTANT-DIFFERS 0x{t:08X}: derived {n}, table +real-bytes pin {', '.join(want)} (site {sym} +0x{off:X})")
-    for t, _n, _w, sym, off, pt, x in sorted(set((a, b, tuple(c), d, e, f, g) for a, b, c, d, e, f, g in excluded)):
-        print(f"  EXCLUDED 0x{t:08X} callee-moved: proto 0x{pt:08X} -> identical 0x{x:08X} (site {sym} +0x{off:X})")
-    for t, n, want, sym, off, _pt, _x in sorted(set((a, b, tuple(c), d, e, f, g) for a, b, c, d, e, f, g in kept))[:20]:
-        print(f"  DISAGREE 0x{t:08X}: derived {n} != table {', '.join(want)} (site {sym} +0x{off:X})")
-    if plant:
-        hit = any(k[0] == planted for k in kept)
-        print(f"  planted 0x{planted:08X} name {', '.join(sorted(real[planted]))}: "
-              f"{'DISAGREE (caught)' if hit else 'NOT caught'}")
-        return 1 if hit else 0
-    return 1 if kept else 0
-
-
-def run_planted(img, pubs, procs, table, rows):
-    pick = next((r for r in sorted(rows, key=lambda r: r["va"]) if any(s["resolved"] is None for s in r["sites"])
-                 and img.masked_equal(int(r["protoVA"], 16), r["va"], r["size"])), None)
-    if pick is None:
-        print("name_sites --control planted: no identical pool row with an unresolved site")
-        return 1
-    planted = dict(pick, protoVA=f"0x{int(pick['protoVA'], 16) + 0x10:08X}")
-    rows = [planted if r is pick else r for r in rows]
-    cands, residue, _ps, _pv = derive(img, pubs, procs, table, rows)
-    mine = [x for x in residue if x["rowSymbol"] == pick["symbol"] and x["rowVA"] == f"0x{pick['va']:08X}"]
-    nsites = sum(s["resolved"] is None for s in pick["sites"])
-    derived = [c for c in cands if c[4] is planted]
-    ok = len(mine) == nsites and all(x["reason"] == "proto-mismatch" for x in mine) and not derived
-    print(f"name_sites --control planted: row {pick['symbol']} 0x{pick['va']:08X} protoVA {pick['protoVA']} -> "
-          f"{planted['protoVA']}: {len(mine)}/{nsites} site(s) proto-mismatch, {len(derived)} derived -> "
-          f"{'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
-
-
 DATA_RECS = {0x110D: False, 0x110C: False, 0x1008: True, 0x1007: True}  # S_GDATA32, S_LDATA32, _ST: pascal name
 PROMO_SRC = "proto-pdb-public+site-corr+data-bytes"
 PROMO_REASONS = ("proto-name", "literal-differs", "real-differs", "vtable-no-slots", "no-type", "type-size",
@@ -1209,9 +1560,9 @@ def promote_inputs(with_promoted=False):
     units_seed.STATUSES) and symbols_pin.txt (status in candidates.PIN_STATUSES). with_promoted (planted-data control):
     pins already promoted by this route (source PROMO_SRC) join the pin list, so the control runs after --apply."""
     import candidates
-    import units_seed
+    import symbol_statuses
     pins, acc = [], defaultdict(set)
-    for tab, ok in ((SYMS, units_seed.STATUSES), (SYMS_PIN, candidates.PIN_STATUSES)):
+    for tab, ok in ((SYMS, symbol_statuses.STATUSES), (SYMS_PIN, candidates.PIN_STATUSES)):
         for ln in need(tab).read_text(encoding="utf-8").splitlines():
             if not ln.strip() or ln.startswith("#"):
                 continue
@@ -1380,28 +1731,6 @@ def run_promote(img, pubs, rows, unit, apply):
         n = apply_promote(ents, unit)
         print(f"  promoted {n} line(s) in place in {SYMS_PIN}")
     return 0
-
-
-def run_planted_data(img, pubs):
-    pins, acc = promote_inputs(with_promoted=True)
-    ents, (byname, pub_vas, drecs) = promote_route(img, pubs, pins, acc)
-    ok_e = [e for e in ents if e["verdict"] == "pass"]
-    if not ok_e:
-        print("name_sites --control planted-data: no passing pin")
-        return 1
-    A = ok_e[0]
-    a = int(A["va"], 16)
-    B = next((b for b in ok_e[1:] if b["size"] and img.pbytes(int(b["protoVA"], 16), b["size"]) != img.rbytes(a, b["size"])),
-             None)
-    if B is None:
-        print("name_sites --control planted-data: no passing pin whose bytes differ at A")
-        return 1
-    e = route_one(img, pubs, byname, pub_vas, drecs, a, B["name"], acc)
-    n = apply_promote([e], None)
-    ok = e["verdict"] == "fail" and n == 0
-    print(f"name_sites --control planted-data: VA {A['va']} ({safe(A['name'])}) planted name {safe(B['name'])}: "
-          f"verdict {e['verdict']} {e['reason']}, {n} line(s) rewritten -> {'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
 
 
 CORR = OUT / "corr.jsonl"  # 4.2 T7 --promote-corr
@@ -1601,40 +1930,7 @@ def run_promote_corr(bss, apply, task=None):
     return 0
 
 
-def run_planted_corr(bss=False):
-    st, lines, cands = corr_state()
-    cands = [c for c in cands if bss or c["kind"] != "bss"]  # 4.2 T8: --bss plants the bss bundle route too
-    texts = {c["line"]: corr_text(c) for c in cands}
-    by = corr_replant(st, lines, texts, "planted-base")
-    good = [c for c in cands if not by[c["line"]]["fails"]]
-    plants = []
-    for route in CORR_ROUTES:
-        g = [c for c in good if c["route"] == route]
-        if len(g) < 2:
-            print(f"  {route}: {len(g)} passing row(s), no pair planted")
-            continue
-        a, b = g[0], g[1]
-        plants += [(a, b["name"]), (b, a["name"])]
-    if not plants:
-        print("name_sites --control planted-corr: no pair to plant -> FAIL")
-        return 1
-    for c, n in plants:
-        texts[c["line"]] = corr_text(c, n)
-    by = corr_replant(st, lines, texts, "planted", strict=False)
-    leaks = 0
-    for c, n in plants:
-        r = by[c["line"]]
-        leaks += not r["fails"]
-        print(f"  {c['route']}: VA 0x{c['va']:08X} ({safe(c['name'])}) planted {safe(n)}: "
-              + (";".join(r["fails"]) or "NOT REFUSED"))
-    ok = leaks == 0
-    print(f"name_sites --control planted-corr: {len(plants)} planted row(s), {leaks} not refused -> "
-          f"{'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
-
-
 NEAR_SRC ="proto-pdb-public+anchor-window+caller-xref"  # 3.4 T2 near-corr pin source
-NEAR_POS_FLOOR = 10  # 3.4 T2 ruling: near-positive needs >= 10 named (judged) rows
 NEAR_REASONS = ("new", "upgrade", "already", "no-public", "multi-public", "not-func", "outside-window", "similarity-below",
                 "similarity-drift", "no-xref", "xref-conflict", "fold", "va-two-rows", "named-differently",
                 "name-two-vas", "inside-symbol", "no-ghidra-function", "ghidra-noncontiguous", "extent-overlap")
@@ -1648,7 +1944,7 @@ def near_ctx(img, pubs, procs):
     never site-corr, boundary, near-corr) whose unique proto public counterpart img.match()es: per rel mask with proto
     dest outside the caller, (pd, rd, caller VA)."""
     import candidates
-    import units_seed
+    import symbol_statuses
     funcs = load_jsonl(need(FUNCS))
     anchors = proto_map.lis_anchors([(int(r["protoVA"], 16), int(r["targetVAs"][0], 16), r["length"])
                                      for r in funcs if r["class"] == "identical" and len(r["targetVAs"]) == 1])
@@ -1660,7 +1956,7 @@ def near_ctx(img, pubs, procs):
         for n in ns:
             pubname[n].add(v)
     by_pd, by_rd = defaultdict(list), defaultdict(list)
-    for tab, ok in ((SYMS, units_seed.STATUSES), (SYMS_PIN, candidates.PIN_STATUSES)):
+    for tab, ok in ((SYMS, symbol_statuses.STATUSES), (SYMS_PIN, candidates.PIN_STATUSES)):
         for ln in need(tab).read_text(encoding="utf-8").splitlines():
             if not ln.strip() or ln.startswith("#"):
                 continue
@@ -1867,540 +2163,6 @@ def run_near(img, pubs, procs, table, apply):
     return 0
 
 
-def run_near_positive(img, pubs, procs, unit, rows_path):
-    """3.4 T2 --control near-positive: every identical candidates.jsonl row of the unit (done included) passes
-    near_check(protoVA, va) with the row's symbol as N. 3.4 T2 ruling: tests judgeable rows only: named = pass with the
-    row's symbol; no-caller = refused no-xref (no accepted caller, abstain); wrong = anything else. Exit 0 iff wrong 0
-    and named >= NEAR_POS_FLOOR."""
-    ctx = near_ctx(img, pubs, procs)
-    rows = sorted((r for r in load_jsonl(need(rows_path)) if r["unit"] == unit and r.get("lane", "identical") ==
-                   "identical"), key=lambda r: r["va"])
-    k = Counter()
-    for r in rows:
-        c = near_check(ctx, int(r["protoVA"], 16), r["va"])
-        ok = c["verdict"] == "pass" and c["name"] == r["symbol"]
-        v = "named" if ok else "no-caller" if c["verdict"] == "fail" and c["reason"] == "no-xref" else "wrong"
-        k[v] += 1
-        why = c["reason"] if c["verdict"] == "fail" else "pass" if ok else "name-differs"
-        print(f"  {v.upper()} 0x{r['va']:08X} {r['symbol']}: {why}, sim {c['sim']}, agree {c['agree']}, "
-              f"conflicts {c['conflicts']}")
-    ok = k["wrong"] == 0 and k["named"] >= NEAR_POS_FLOOR
-    print(f"name_sites --control near-positive --unit {unit}: {len(rows)} identical row(s): named {k['named']}, "
-          f"no-caller {k['no-caller']}, wrong {k['wrong']} (judged {k['named'] + k['wrong']}, floor {NEAR_POS_FLOOR}) "
-          f"-> {'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
-
-
-def run_near_planted(img, pubs, procs, unit):
-    """3.4 T2 --control near-planted: (1) swapped name (R2.protoVA, R1.va) of the unit's first two passing near rows;
-    (2) decoy window: the first near row (VA order) whose proto_map decoy gap (gap + DECOY_SHIFT, wrap, first with
-    candidates) has best_candidate >= THRESHOLD/100 -> (protoVA, decoy VA). Exit 0 iff both near_check verdicts fail."""
-    ctx = near_ctx(img, pubs, procs)
-    uof, _units = unit_of_va()
-    rows = near_rows(ctx)
-    ps = []
-    for rva, pva, _r in rows:
-        if uof(rva) == unit and near_check(ctx, pva, rva)["verdict"] == "pass":
-            ps.append((rva, pva))
-            if len(ps) == 2:
-                break
-    planted = []
-    if len(ps) == 2:
-        planted.append(("swapped name", ps[1][1], ps[0][0], None))
-    else:
-        print(f"  swapped name: {len(ps)} passing near row(s) in the unit, need 2")
-    anchors, aprotos, ngaps, cache = ctx["anchors"], ctx["aprotos"], len(ctx["anchors"]) + 1, {}
-
-    def gap(g):  # as proto_map.py gap(): tokens of each gap range from its start, candidate starts
-        if g not in cache:
-            out = []
-            for a, b in proto_map.gap_ranges(anchors, g, ctx["secb"]):
-                t, st, term, pad, _e = proto_map.tokens(img.rbytes(a, b - a) or b"", a, img.rlo, img.rhi)
-                out.append((t, st, proto_map.candidate_starts(term, pad)))
-            cache[g] = out
-        return cache[g]
-
-    def has_cand(g):
-        return any(cands for _t, _s, cands in gap(g))
-    for _rva, pva, _r in rows:
-        g = bisect.bisect_left(aprotos, pva)
-        dg = next((h % ngaps for h in range(g + proto_map.DECOY_SHIFT, g + proto_map.DECOY_SHIFT + ngaps)
-                   if has_cand(h % ngaps)), None)
-        if dg is None:
-            continue
-        ptok = proto_map.tokens(img.pbytes(pva, procs[pva]), pva, img.plo, img.phi)[0]
-        dr, dva = proto_map.best_candidate(ptok, gap(dg))
-        if dr is not None and dr >= proto_map.THRESHOLD / 100:
-            planted.append(("decoy window", pva, dva, round(100.0 * dr, 2)))
-            break
-    else:
-        print("  decoy window: no near row with a decoy best_candidate >= THRESHOLD")
-    refused = 0
-    for kind, pva, rva, dsim in planted:
-        c = near_check(ctx, pva, rva)
-        refused += c["verdict"] == "fail"
-        print(f"  {kind}: proto 0x{pva:08X} ({c['name']}) -> retail 0x{rva:08X}: verdict {c['verdict']} {c['reason']}"
-              f", sim {c['sim']}" + (f", decoy similarity {dsim}" if dsim is not None else ""))
-    ok = len(planted) == 2 and refused == 2
-    print(f"name_sites --control near-planted --unit {unit}: {refused} refused as expected of {len(planted)} "
-          f"-> {'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
-
-
-def run_near_callee_planted(img, pubs, procs):
-    """4.2 T1 --control near-callee-planted (3.5 T7's missing control; near-planted never reaches the caller piece): wrong
-    names on called functions, all near rows. Truth = a near row near_check passes (accepted callers agree on it).
-    look-alike: another public of the row's proto gap at the row's VA; those that clear window and similarity must be
-    refused by the caller piece alone. sibling: a different callee of the same accepted caller at the row's VA. forged:
-    one conflicting caller injected in memory on each side. moved: every real site whose masked-equal caller's proto
-    target public differs from the accepted names at the retail target (not a fold; `_X@4` and `X` are one name: library
-    rows of symbols.txt are undecorated). forged agree: a caller claiming a look-alike at a VA that has a true caller.
-    Exit 0 iff look-alike, sibling and forged are non-empty and every case is refused (look-alike at no-xref or
-    xref-conflict; forged and forged agree at xref-conflict). Limit, by reading: a callee whose only accepted caller's
-    retail target moved has nothing left to conflict with; `moved` counts how often that shape exists in the tree."""
-    import candidates
-    import units_seed
-    ctx = near_ctx(img, pubs, procs)
-    folds = {int(e["retailVA"], 16) for e in load_jsonl(need(FOLDS))}
-    aprotos = ctx["aprotos"]
-    passing = [(rva, pva) for rva, pva, _r in near_rows(ctx) if near_check(ctx, pva, rva)["verdict"] == "pass"]
-    pvas = sorted(p for p in procs if len(pubs.get(p, ())) == 1)
-    by_caller = defaultdict(set)
-    for pd, sites in ctx["by_pd"].items():
-        for rd, cva in sites:
-            by_caller[cva].add((pd, rd))
-    k, leaks = Counter(), []
-
-    def plant(kind, pva, rva, want=None):
-        c = near_check(ctx, pva, rva)
-        k[f"{kind} {c['reason']}"] += 1
-        bad = c["verdict"] == "pass" or (want is not None and c["reason"] not in want)
-        if bad:
-            leaks.append(f"{kind}: proto 0x{pva:08X} ({safe(c['name'] or '-')}) -> retail 0x{rva:08X}: {c['verdict']} "
-                         f"{c['reason']}, sim {c['sim']}, agree {c['agree']}, conflicts {c['conflicts']}")
-        return c
-    XREF = ("no-xref", "xref-conflict")
-    n_look = n_sib = 0
-    forged_at = None
-    for rva, pva in passing:
-        g = bisect.bisect_left(aprotos, pva)
-        lo, hi = aprotos[g - 1] if g else 0, aprotos[g] if g < len(aprotos) else 1 << 32
-        n = procs[pva]
-        for w in pvas[bisect.bisect_right(pvas, lo):bisect.bisect_left(pvas, hi)]:
-            if w == pva or not 0.4 * n <= procs[w] <= 2.5 * n:
-                continue
-            c = near_check(ctx, w, rva)
-            if c["reason"] in ("similarity-below", "outside-window", "not-func"):
-                k["look-alike screened"] += 1
-                continue
-            n_look += 1
-            plant("look-alike", w, rva, XREF)
-            if forged_at is None:
-                forged_at = (w, rva, next(c for _pd, c in ctx["by_rd"][rva] if c != rva))
-        for _pd, cva in ctx["by_rd"].get(rva, ()):
-            for pd2, rd2 in sorted(by_caller[cva]):
-                if pd2 != pva and rd2 != rva and len(pubs.get(pd2, ())) == 1:
-                    n_sib += 1
-                    plant("sibling", pd2, rva)
-    forged = 0
-    if passing:
-        rva, pva = passing[0]
-        cva = next(c for _rd, c in ctx["by_pd"][pva] if c != rva)
-        for key, side, val in (("by_pd", pva, (rva + 0x10, cva)), ("by_rd", rva, (pva + 0x10, cva))):
-            by = dict(ctx[key])
-            by[side] = list(by.get(side, ())) + [val]
-            c = near_check(dict(ctx, **{key: by}), pva, rva)
-            forged += c["reason"] == "xref-conflict"
-            print(f"  forged conflict {key}: proto 0x{pva:08X} -> retail 0x{rva:08X}: {c['verdict']} {c['reason']}, "
-                  f"agree {c['agree']}, conflicts {c['conflicts']}")
-    if forged_at:
-        w, rva, cva = forged_at
-        by = dict(ctx["by_pd"])
-        by[w] = list(by.get(w, ())) + [(rva, cva)]
-        c = near_check(dict(ctx, by_pd=by), w, rva)
-        forged += c["reason"] == "xref-conflict"
-        print(f"  forged agree: proto 0x{w:08X} -> retail 0x{rva:08X}: {c['verdict']} {c['reason']}, agree {c['agree']}, "
-              f"conflicts {c['conflicts']}")
-
-    def bare(n):
-        return re.sub(r"@\d+$", "", n).lstrip("_")
-    names = defaultdict(set)
-    for tab, ok in ((SYMS, units_seed.STATUSES), (SYMS_PIN, candidates.PIN_STATUSES)):
-        for ln in need(tab).read_text(encoding="utf-8").splitlines():
-            if ln.strip() and not ln.startswith("#"):
-                f = ln.split()
-                if f[1] == "func" and f[-1] in ok:
-                    names[int(f[0], 16)].add(bare(" ".join(f[3:-2])))
-    agree, moved = 0, set()
-    for pd, sites in ctx["by_pd"].items():
-        ns = pubs.get(pd, set())
-        for rd, _c in sites:
-            if len(ns) != 1 or not names.get(rd):
-                continue
-            if bare(next(iter(ns))) in names[rd]:
-                agree += 1
-            elif rd in folds:
-                k["moved fold-excluded"] += 1
-            else:
-                moved.add((pd, rd))
-    for pd, rd in sorted(moved):
-        plant("moved", pd, rd)
-    for t in sorted(k):
-        print(f"  {t}: {k[t]}")
-    for ln in leaks[:40]:
-        print(f"  LEAK {ln}")
-    ok = n_look > 0 and n_sib > 0 and forged == 3 and not leaks
-    print(f"name_sites --control near-callee-planted: {len(passing)} passing callee row(s); caller sites naming the "
-          f"accepted name {agree}, moved {len(moved)}; planted look-alike {n_look}, sibling {n_sib}, forged {forged} of 3, "
-          f"moved {len(moved)}; {len(leaks)} not refused -> {'PASS' if ok else 'FAIL'}")
-    return 0 if ok else 1
-
-
-PROV_START = REPO / "docs" / "matching" / "provisional_start.md"  # 4.2 T2 frozen start set (484 rows)
-PROV_DOC = REPO / "docs" / "matching" / "provisional_residue.md"  # 4.2 T11 --provisional
-PROV_ROW = re.compile(r"^\s*- (\d+) (0x[0-9A-F]{8}) ")
-T2_SUPPLY = (585, 142473)  # 4.2 T2: reloc-provisional 484 + reloc-data 93 + reloc-code 8, bytes
-T2_BLOCKED = 719  # 4.2 T2: census "Rows blocked" pool
-NAME_ONLY = ("reloc-provisional", "reloc-data", "reloc-code")
-
-
-def prov_start():
-    """-> [(rank, va, name, [(target, owner, off, status, cls)])] from the frozen start set; owner as written there."""
-    out = []
-    for ln in need(PROV_START).read_text(encoding="utf-8").splitlines():
-        if not re.match(r"^- \d+ 0x", ln):
-            continue
-        head, _, rest = ln[2:].partition(" | ")
-        rk, va, name = head.split(" ", 2)
-        ts = []
-        for e in rest.split("; "):
-            p = e.split(" ")
-            owner = " ".join(p[1:-2])
-            m = re.search(r"\+0x([0-9A-F]+)$", owner)
-            ts.append((int(p[0], 16), owner, int(m.group(1), 16) if m else 0, p[-2], p[-1]))
-        out.append((int(rk), int(va, 16), name, ts))
-    if len(out) != 484 or len({(r[0], r[1]) for r in out}) != 484:
-        raise Refuse(f"{PROV_START.name}: {len(out)} rows, expected 484 distinct")
-    return out
-
-
-def prov_table():
-    """-> ({va: (kind, status, line)} symbols.txt then symbols_pin.txt (pin wins, as candidates.load_symbols), sorted VAs)."""
-    tab = {}
-    for p in (SYMS, SYMS_PIN):
-        for ln in need(p).read_text(encoding="utf-8").splitlines():
-            if ln.strip() and not ln.startswith("#"):
-                f = ln.split()
-                tab[int(f[0], 16)] = (f[1], f[-1], ln)
-    return tab, sorted(tab)
-
-
-def prov_target(t, off, tab, vas, funcs, accepted):
-    """-> (accepted bool, pin line | None, status | None): a func-table VA, else the data line at t - off with no pinned
-    VA in (t - off, t] (the start set's owner extent, 3.4 T16 members); status through candidates.accepted."""
-    if t in funcs:
-        k, st, ln = tab[t]
-        return accepted(st, t, funcs), ln, st
-    g = t - off
-    if g in tab and tab[g][0] != "func" and bisect.bisect_right(vas, t) - 1 == bisect.bisect_left(vas, g):
-        k, st, ln = tab[g]
-        return accepted(st, t, funcs), ln, st
-    return False, None, None
-
-
-def prov_accept():
-    import candidates
-    funcs = candidates.load_symbols()[0]
-    tab, vas = prov_table()
-    return lambda t, off: prov_target(t, off, tab, vas, funcs, candidates.accepted)
-
-
-def prov_parse(text):
-    """-> (unblocked [(rank, va)], blocked [(rank, va)]) from the doc's ## Unblocked and ## Blocked sections."""
-    sec, u, b = None, [], []
-    for ln in text.splitlines():
-        if ln.startswith("## "):
-            sec = ln[3:].strip()
-            continue
-        m = PROV_ROW.match(ln)
-        if m and sec in ("Unblocked", "Blocked"):
-            (u if sec == "Unblocked" else b).append((int(m.group(1)), int(m.group(2), 16)))
-    return u, b
-
-
-def prov_check(start, u, b, acc):
-    """-> FAIL lines: a start row in neither or both sections (or twice), a doc row outside the start set, an Unblocked
-    row with a target not accepted now, a Blocked row with every target accepted."""
-    fails = []
-    cu, cb = Counter(u), Counter(b)
-    keys = {(r[0], r[1]): r for r in start}
-    for k in sorted(set(cu) | set(cb)):
-        if k not in keys:
-            fails.append(f"rank {k[0]} 0x{k[1]:08X}: not a start row")
-    for k, r in sorted(keys.items()):
-        n = cu[k] + cb[k]
-        if n != 1:
-            fails.append(f"rank {k[0]} 0x{k[1]:08X}: in {n} places (Unblocked {cu[k]}, Blocked {cb[k]})")
-            continue
-        bad = [t for t, _o, off, _s, _c in r[3] if not acc(t, off)[0]]
-        if cu[k] and bad:
-            fails.append(f"rank {k[0]} 0x{k[1]:08X}: Unblocked with target(s) not accepted "
-                         + ", ".join(f"0x{t:08X}" for t in bad))
-        if cb[k] and not bad:
-            fails.append(f"rank {k[0]} 0x{k[1]:08X}: Blocked with every target accepted")
-    return fails
-
-
-def run_prov_check(control=None):
-    """--provisional --check, --control prov-drop|prov-false-unblocked (exit 0 only when the planted doc fails)."""
-    start = prov_start()
-    acc = prov_accept()
-    u, b = prov_parse(need(PROV_DOC).read_text(encoding="utf-8"))
-    if control == "prov-drop":
-        if not u and not b:
-            raise Refuse("prov-drop: no row to drop")
-        k = (u or b).pop(0)
-        print(f"name_sites --control prov-drop: dropped rank {k[0]} 0x{k[1]:08X}")
-    elif control == "prov-false-unblocked":
-        if not b:
-            raise Refuse("prov-false-unblocked: no Blocked row to move")
-        k = b.pop(0)
-        u.append(k)
-        print(f"name_sites --control prov-false-unblocked: moved rank {k[0]} 0x{k[1]:08X} to Unblocked")
-    fails = prov_check(start, u, b, acc)
-    for f in fails[:20]:
-        print(f"  FAIL {f}")
-    print(f"name_sites --provisional --check{' (' + control + ')' if control else ''}: start {len(start)}, "
-          f"Unblocked {len(u)}, Blocked {len(b)}, FAIL {len(fails)}")
-    if control:
-        ok = bool(fails)
-        print(f"  control {control}: {'PASS (check failed as planted)' if ok else 'FAIL (check passed a planted doc)'}")
-        return 0 if ok else 1
-    return 1 if fails else 0
-
-
-def prov_buckets():
-    """-> ({va: bucket | "matched"} identical lane, {va: size}, {bucket: [size]} identical lane) via pool_buckets.assign
-    with pool_buckets.main's inputs."""
-    import coff_info
-    import pool_buckets as pb
-    pin = coff_info.pinned_sha() or ""
-    cut = byte_compare.cut_dir(pin)
-    why = byte_compare.cut_check(cut)
-    if why:
-        raise Refuse(why)
-    rows = [r for r in load_jsonl(need(CAND)) if r.get("lane", "identical") == "identical"]
-    ms = tomllib.loads(need(MATCHED).read_text(encoding="utf-8"))
-    matched = {(f["symbol"], pb.as_int(f["va"])) for f in ms.get("function", [])}
-    maxsize = max((f["size"] for f in ms.get("function", [])), default=0)
-    opt = {u["name"]: u.get("opt", "unknown") for u in tomllib.loads(pb.UNITS.read_text(encoding="utf-8"))["unit"]}
-    led = defaultdict(list)
-    for x in pb.match_one.load_ledger([need(pb.LEDGER)] + pb.match_one.ledger_paths()[1:]):
-        if x.get("va") not in (None, "None"):
-            led[pb.as_int(x["va"])].append(x)
-        led[x["symbol"]].append(x)
-    _u, out, _e, _t = pb.assign(rows, matched, opt, pin, cut, led, maxsize, {}, set())
-    bk = {r["va"]: "matched" for r in rows}
-    for b, rs in out.items():
-        for r in rs:
-            bk[r["va"]] = b
-    return bk, {r["va"]: r["size"] for r in rows}, {b: [r["size"] for r in rs] for b, rs in out.items()}
-
-
-def prov_ev(x):
-    ev = x.get("evidence")
-    if ev:
-        xr = ev["xref"]
-        return (f"xref {xr['result'] or 'one public'} (sites {xr['sites']}, names {names_txt(xr['names'])}), cut-sym "
-                f"{names_txt(ev['cutSym'])}, strings {ev['strings']}")
-    if x["reason"] == "constant":
-        return "constant, not an address"
-    return "second pass did not examine it (target named or no unnamed residue)"
-
-
-def run_provisional():
-    """--provisional (4.2 T11): docs/matching/provisional_residue.md from the start set; see the doc's header."""
-    start = prov_start()
-    acc = prov_accept()
-    bk, size, bsz = prov_buckets()
-    residue = load_jsonl(need(OUT / "residue.jsonl"))
-    res_t, res_r = defaultdict(list), defaultdict(list)
-    for x in residue:
-        res_t[int(x["target"], 16)].append(x)
-        res_r[int(x["rowVA"], 16)].append(x)
-    corr = defaultdict(list)
-    for e in load_jsonl(CORR) if CORR.is_file() else []:
-        corr[int(e["va"], 16)].append(e)
-    near = defaultdict(list)
-    for e in load_jsonl(OUT / "near.jsonl") if (OUT / "near.jsonl").is_file() else []:
-        near[int(e["va"], 16)].append(e)
-    appl = defaultdict(list)
-    for e in load_jsonl(OUT / "apply.jsonl") if (OUT / "apply.jsonl").is_file() else []:
-        appl[int(e["line"].split()[0], 16)].append(e)
-    unexamined = sum(1 for x in residue if x["reason"] != "constant" and not x.get("evidence"))
-    # candidates.jsonl's own verdict per start target (cross-check of the pin-table re-derivation)
-    import candidates
-    funcs = candidates.load_symbols()[0]
-    cand = {r["va"]: r for r in load_jsonl(CAND) if r.get("lane", "identical") == "identical"}
-    disagree = []
-    verdict = {}
-    for rk, va, name, ts in start:
-        for t, _o, off, _s, _c in ts:
-            v = acc(t, off)
-            verdict[(va, t)] = v
-            cs = {s["resolved"] for s in cand.get(va, {}).get("sites", []) if s["target"] == t}
-            if cs and any(candidates.accepted(s, t, funcs) != v[0] for s in cs):
-                disagree.append(f"rank {rk} 0x{va:08X} target 0x{t:08X}: pin tables {v[0]}, candidates.jsonl {sorted(cs)}")
-
-    dry = {int(e["va"], 16): e for e in load_jsonl(OUT / "names.jsonl")} if (OUT / "names.jsonl").is_file() else {}
-
-    def other(va):  # this row's unresolved sites in candidates.jsonl (not start targets), with the evidence on file
-        ts = sorted({s["target"] for s in cand.get(va, {}).get("sites", []) if s["resolved"] is None})
-        out = []
-        for t in ts:
-            xs = [x for x in res_r.get(va, []) if int(x["target"], 16) == t]
-            if xs:
-                out.append(f"0x{t:08X} {xs[0]['reason']} ({prov_ev(xs[0])})")
-            elif t in dry:
-                ap = appl.get(t, [])
-                out.append(f"0x{t:08X} second pass names {safe(dry[t]['name'])} ({dry[t]['via']}, {dry[t]['evidence']}),"
-                           " not pinned: " + ("; ".join(f"T10 replant kept {e['kept']} {e['why'] or ''}".rstrip()
-                                                        for e in ap) or "no T10 apply line"))
-            else:
-                out.append(f"0x{t:08X} not in residue.jsonl or names.jsonl")
-        return ("; unresolved: " + "; ".join(out)) if out else ""
-
-    unb, blk = [], []
-    nblock = Counter()
-    for r in start:
-        bad = [t for t, *_ in r[3] if not verdict[(r[1], t)][0]]
-        (blk if bad else unb).append(r)
-        nblock.update(bad)
-    owners = {t: (o, off, s, c) for r in start for t, o, off, s, c in r[3]}
-    groups = defaultdict(list)
-    for r in blk:
-        bad = sorted((t for t, *_ in r[3] if not verdict[(r[1], t)][0]), key=lambda t: (-nblock[t], t))
-        groups[bad[0]].append((r, bad[1:]))
-
-    def mb(n):
-        return f"{n:,} B"
-
-    def sz(rs):
-        return sum(size.get(r[1], 0) for r in rs)
-
-    absent = [r for r in start if r[1] not in size]
-    left = [r for r in start if bk.get(r[1]) != "reloc-provisional"]
-    lb = Counter(bk.get(r[1], "not in candidates.jsonl") for r in left)
-    sup = sum(len(bsz.get(b, [])) for b in NAME_ONLY), sum(sum(bsz.get(b, [])) for b in NAME_ONLY)
-    cen = None
-    cdoc = REPO / "docs" / "matching" / "family_census.md"
-    if cdoc.is_file():
-        m = re.search(r"^Rows blocked: (\d+) of (\d+) pool", cdoc.read_text(encoding="utf-8"), re.M)
-        cen = (int(m.group(1)), int(m.group(2))) if m else None
-    L = ["# Provisional residue (generated)", "",
-         "Generated by `PY tools/name_sites.py --provisional` (4.2 T11) from the frozen start set"
-         " docs/matching/provisional_start.md, config/retail/symbols.txt + symbols_pin.txt (`candidates.accepted`),"
-         " derived/candidates/candidates.jsonl (`pool_buckets.assign`) and derived/name_sites/{residue,corr,near,apply}"
-         ".jsonl; never hand-edited. Addresses, names and counts only (D46): `??_C@` names masked. Checked by"
-         " `--provisional --check` (each start row in exactly one section; Unblocked targets all accepted).", "",
-         "Acceptance per target: a func-table VA's status, else the data line at target minus the start set's member"
-         " offset with no pinned VA in between; `candidates.accepted` (self, constant, units_seed.STATUSES,"
-         " PIN_STATUSES, near-corr for func-table VAs). Buckets: identical lane, `matched` when in matched_set.toml.", "",
-         "## Figures", "",
-         f"- Start set: {len(start)} rows, {mb(sz(start))} (start rows x candidates.jsonl sizes; T2 docs carry no start"
-         f" bytes){f'; {len(absent)} start rows not in candidates.jsonl' if absent else ''}.",
-         f"- Of the 484: unblocked {len(unb)} rows, {mb(sz(unb))}; still blocked {len(blk)} rows, {mb(sz(blk))},"
-         f" by {len(groups)} primary targets ({len(nblock)} blocking targets in all).",
-         f"- Of the 484: left `reloc-provisional` {len(left)} rows, {mb(sz(left))}: "
-         + ", ".join(f"{b} {n}" for b, n in sorted(lb.items(), key=lambda kv: (-kv[1], kv[0])))
-         + f"; still `reloc-provisional` {len(start) - len(left)} rows, {mb(sz(start) - sz(left))}.",
-         f"- Name-only supply (reloc-provisional + reloc-data + reloc-code, identical lane): T2 {T2_SUPPLY[0]} rows,"
-         f" {mb(T2_SUPPLY[1])}; now {sup[0]} rows, {mb(sup[1])}; freed {T2_SUPPLY[0] - sup[0]} rows,"
-         f" {mb(T2_SUPPLY[1] - sup[1])} (" + ", ".join(f"{b} {len(bsz.get(b, []))}" for b in NAME_ONLY) + ").",
-         (f"- Census \"Rows blocked\" pool: T2 {T2_BLOCKED}; now {cen[0]} of {cen[1]} pool"
-          f" (docs/matching/family_census.md); freed {T2_BLOCKED - cen[0]} rows (T2 recorded rows only, no bytes)."
-          if cen else "- Census \"Rows blocked\": docs/matching/family_census.md absent or without the line."),
-         f"- Cross-check: start targets where candidates.jsonl's verdict differs from the pin tables: {len(disagree)}.",
-         f"- Residue evidence: {len(residue)} residue sites, {unexamined} non-constant without second-pass evidence"
-         " (residue.jsonl of the last name_sites run; T11 runs it with `--min-rows 1`).", "",
-         "## Unblocked", "",
-         f"{len(unb)} rows. `rank VA name | bucket | target = pin line` per start target; `unresolved:` the row's"
-         " unresolved sites in candidates.jsonl (not start targets) with residue.jsonl's reason and second-pass"
-         " evidence, or the second pass's name (names.jsonl) and the T10 replant verdict (apply.jsonl).", ""]
-    for rk, va, name, ts in unb:
-        tl = "; ".join(f"0x{t:08X} = {safe_line(verdict[(va, t)][1])}" for t, *_x in ts)
-        L.append(f"- {rk} 0x{va:08X} {name} | {bk.get(va, 'not in candidates.jsonl')} | {tl}{other(va)}")
-    L += ["", "## Blocked", "",
-          f"{len(blk)} rows, {len(nblock)} blocking targets, one section each; a row is listed once, under its primary"
-          f" target (its blocking target that blocks most start rows, then VA; {len(groups)} targets are primary);"
-          " `also:` the row's other blocking targets. Per target: the pin line now, why it is not accepted,"
-          " and the evidence searched: corr.jsonl (--promote-corr verdict), near_check (near.jsonl, corr route near),"
-          " residue.jsonl (reason, second-pass evidence), apply.jsonl (T10 replant).", ""]
-    nctx = None
-    elsewhere = defaultdict(list)
-    for t0, rs in groups.items():
-        for r, also in rs:
-            for x in also:
-                elsewhere[x].append(r)
-    for t in sorted(nblock, key=lambda t: (-nblock[t], t)):
-        o, off, s, c = owners[t]
-        ok, ln, st = acc(t, off)
-        L += [f"### 0x{t:08X} {safe(o) if ' ' not in o else o} · blocks {nblock[t]} start rows, primary for"
-              f" {len(groups[t])} · start {s} {c}", ""]
-        L.append(f"- pin: {safe_line(ln)}")
-        if ln is None:
-            why = "no pin line covers the target now"
-        elif st in ("near-corr",) and t not in funcs:
-            why = f"status {st} is accepted for func-table VAs only (D115); this target is data"
-        else:
-            why = f"status {st} is not an accepted status"
-        cs = corr.get(t - off, [])
-        L.append("- corr.jsonl: " + ("; ".join(f"route {e['route']} {e['verdict']} {e['reason'] or ''}".rstrip()
-                                                for e in cs) if cs else "no candidate at this VA (not routed)"))
-        nc = near.get(t, []) + [e for e in cs if e["route"] == "near"]
-        if t in funcs:  # near_check now, at each proto VA of the pin's PDB public (T9's corr_near pair)
-            if nctx is None:
-                img, pubs, procs = load()
-                nctx = (near_ctx(img, pubs, procs), defaultdict(list))
-                for pv, ns in pubs.items():
-                    for n in ns:
-                        nctx[1][n].append(pv)
-            nm = funcs[t]["name"]
-            nc += [dict(near_check(nctx[0], pv, t), now=f"0x{pv:08X}") for pv in sorted(nctx[1].get(nm, ()))] or                 [{"verdict": "fail", "reason": "no PDB public of this name", "now": "-"}]
-        L.append("- near_check: " + ("; ".join(
-            (f"now proto {e['now']}: " if "now" in e else "near.jsonl: " if "sim" in e and e.get("route") is None
-             else f"corr route {e.get('route')}: ") + f"{e['verdict']} {e['reason'] or ''}".rstrip()
-            + (f" (sim {e['sim']})" if e.get("sim") is not None else "") for e in nc)
-            if nc else "not applicable (data target, not a near row)"))
-        xs = res_t.get(t, [])
-        L.append("- residue.jsonl: " + ("; ".join(f"{x['reason']} ({prov_ev(x)})" for x in xs[:3])
-                                         + (f"; +{len(xs) - 3} sites" if len(xs) > 3 else "")
-                                         if xs else "no site at this target (a pinned name, not residue)"))
-        ap = appl.get(t - off, [])
-        L.append("- apply.jsonl: " + ("; ".join(f"kept {e['kept']} {e['why'] or ''}".rstrip() for e in ap)
-                                       if ap else "no T10 line at this VA"))
-        L.append(f"- stays blocked: {why}" + (f"; corr {cs[0]['reason']}" if cs and cs[0]["verdict"] == "fail" else
-                                               "; --promote-corr never routes ??_C@/__real@ (T7)"
-                                               if not cs and ln and ln.split()[3].startswith(("??_C@", "__real@"))
-                                               else ""))
-        if elsewhere[t]:
-            L.append("- also blocks (listed under their primary): "
-                     + ", ".join(f"{r[0]} 0x{r[1]:08X}" for r in sorted(elsewhere[t])))
-        L.append("- rows:" if groups[t] else "- rows: none primary here")
-        for (rk, va, name, _ts), also in groups[t]:
-            al = (" | also: " + ", ".join(f"0x{x:08X}" for x in also)) if also else ""
-            L.append(f"  - {rk} 0x{va:08X} {name} | {bk.get(va, 'not in candidates.jsonl')}{al}{other(va)}")
-        L.append("")
-    PROV_DOC.write_bytes(("\n".join(L).rstrip("\n") + "\n").encode("utf-8"))
-    for d in disagree[:10]:
-        print(f"  WARN {d}")
-    print(f"name_sites --provisional: start {len(start)}; unblocked {len(unb)} ({sz(unb)} B), blocked {len(blk)} "
-          f"({sz(blk)} B), {len(nblock)} blocking targets, {sum(1 for v in groups.values() if v)} primary; left reloc-provisional {len(left)} ({sz(left)} B); "
-          f"name-only supply {sup[0]} ({sup[1]} B); census blocked {cen[0] if cen else '?'}; "
-          f"cross-check disagreements {len(disagree)}; wrote {PROV_DOC.relative_to(REPO).as_posix()}")
-    return 0
-
-
 AMB_CLS = ("bracket", "fold-alias", "fold-k1",  # 5.3 T3: the classes ruled at 5.3 T1 (D128, D129, D130)
            "k1", "D115", "D113", "caller-xref",  # T13.2.c3: the classes ruled at 5.1 T9
            "registerme", "abs-site")  # T11.1.c1: the classes ruled at 5.4 T10 (D133, D134 with D135 push starts)
@@ -2411,7 +2173,7 @@ AMB_VIA = {"bracket": "unit-bracket", "fold-alias": "fold-alias", "fold-k1": "fo
            "abs-site": "site-corr"}  # T11.1.c1: +callee-bytes disasm-verified when check() passes, else site-corr
 AMB_NEW_CTL = ("k1-planted", "D115-planted", "D113-planted", "caller-xref-planted")  # T13.2.c3 --control
 AMB_T11_CTL = ("registerme-planted", "abs-site-planted", "push-start-planted")  # T11.1.c1 --control (amb_t11_control)
-AMB_T3 = ("bracket", "fold-alias", "fold-k1")  # --apply header `# 5.3 T3 ...` (run_amb_recheck); others `# 5.3 T13.2 ...`
+AMB_T3 = ("bracket", "fold-alias", "fold-k1")  # --apply header `# 5.3 T3 ...`; others `# 5.3 T13.2 ...`
 AMB_OUT = byte_compare._phase_run_dir() / "t3"
 
 
@@ -2519,22 +2281,6 @@ def amb_bracket_down(S, procs, tab_va, tab_name, P, t, n):
         if not ln or not img.masked_equal(pd, rd, ln):
             return "callee-down"
     return None
-
-
-@contextlib.contextmanager
-def amb_unpinned(tab_va, tab_name, t):
-    """T13.2: tab_va/tab_name without body t's names (in memory), restored on exit."""
-    gone = set(tab_va.get(t, ()))
-    for n in gone:
-        tab_name[n].discard(t)
-    tab_va.pop(t, None)
-    try:
-        yield gone
-    finally:
-        if gone:
-            tab_va[t] = set(gone)
-        for n in gone:
-            tab_name[n].add(t)
 
 
 def amb_pairs(S, cls, uof):
@@ -2718,215 +2464,12 @@ def amb_siblings(S, procs, bodies):
     return out
 
 
-def run_amb_recheck(img, pubs, procs):
-    """T13.2 --recheck bracket: each body of the '# 5.3 T3 name_sites --ambiguous bracket' block of the pin file
-    re-run through amb_verdict with its own lines removed; prints the newly refused bodies; exit 0."""
-    S, tab_va, tab_name, pub_vas, _uof = amb_state(img, pubs, procs)
-    blk, on = defaultdict(set), False
-    for ln in SYMS_PIN.read_text(encoding="utf-8").splitlines():
-        if ln.startswith("#"):
-            on = ln.startswith("# 5.3 T3 name_sites --ambiguous bracket")
-            continue
-        if on and ln.strip():
-            f = ln.split()
-            blk[int(f[0], 16)].add(" ".join(f[3:-2]))
-    if not blk:
-        raise Refuse("--recheck bracket: no '# 5.3 T3 name_sites --ambiguous bracket' block in the pin file")
-    bad = []
-    for t in sorted(blk):
-        ps = [P for P, _r, es in S.A if t in es and blk[t] <= S.pubs.get(P, set())]
-        if len(ps) != 1:
-            bad.append((t, sorted(blk[t])[0], f"rows-{len(ps)}"))
-            continue
-        with amb_unpinned(tab_va, tab_name, t):
-            r, _es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, "bracket", ps[0], t)
-        if r:
-            bad.append((t, sorted(blk[t])[0], r))
-    for t, n, r in bad:
-        print(f"  0x{t:08X} {n} {r}")
-    print(f"name_sites --recheck bracket: bodies {len(blk)} (lines {sum(map(len, blk.values()))}); newly refused "
-          f"{len(bad)} (" + (", ".join(f"{k} {v}" for k, v in sorted(Counter(r for *_x, r in bad).items())) or "0")
-          + ")")
-    return 0
-
-
-def run_amb_control(img, pubs, procs, ctl):
-    """5.3 T3 controls over the writer's chain (amb_verdict; pin_rows only for the positive): bracket-positive (the
-    first bracket pair passing the chain, its lines kept by pin_rows), bracket-planted (a row body outside its bracket,
-    inside its unit), bracket-ambiguous (a row with two bodies inside its bracket), fold-alias-planted (a fold-alias row
-    at a sibling body its callers do not name; none: a body not among its hits), fold-k1-planted (a fold-k1 row at a
-    hit other than its named body). Planted: exit 0 when refused ("failed as expected"), else DID NOT FAIL exit 1.
-    T13.2.c3 k1-/D115-/D113-/caller-xref-planted: the class's first settled pair at a wrong body (one the rest of the
-    chain passes when there is one); exit 0 only when refused class-<cls>."""
-    S, tab_va, tab_name, pub_vas, uof = amb_state(img, pubs, procs)
-    if ctl in AMB_T11_CTL:
-        return amb_t11_control(S, procs, tab_va, tab_name, pub_vas, uof, ctl)
-    if ctl == "bracket-own-dtor":  # T13.2: ??_GPropellerMain at 0x000A3EC9 (its dtor call is not ??1PropellerMain)
-        t = 0x000A3EC9
-        P = next((p for p in sorted(S.pubs) if any(n.startswith("??_GPropellerMain@@") for n in S.pubs[p])), None)
-        if P is None:
-            print(f"name_sites --control {ctl}: no ??_GPropellerMain public -> FAIL")
-            return 1
-        with amb_unpinned(tab_va, tab_name, t):
-            r, _es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, "bracket", P, t)
-        print(f"name_sites --control {ctl}: 0x{P:08X} {sorted(S.pubs[P])[0][:60]} -> 0x{t:08X} (pin lines removed): "
-              + (f"refused {r}: failed as expected" if r else "DID NOT FAIL"))
-        return 0 if r else 1
-    ent = sorted({t for _P, _r, es in S.A for t in es})
-    plant = None
-    free = lambda P, x: not tab_va.get(x) and not any(tab_name[n] for n in S.pubs.get(P, ()))  # noqa: E731
-    # plants: P's publics not yet in the table and an unnamed plant body, so only the targeted check refuses
-    if ctl == "bracket-positive":
-        for P, t in amb_pairs(S, "bracket", uof):
-            r, es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, "bracket", P, t)
-            if r is None:
-                lines = [pin_line(e) for e in es]
-                kept, drop = amb_replant(lines)
-                ok = len(kept) == len(lines)
-                print(f"name_sites --control bracket-positive: 0x{P:08X} -> 0x{t:08X} {len(lines)} line(s); pin_rows "
-                      f"kept {len(kept)}{'' if ok else ' ' + str(sorted(set(drop.values())))} -> "
-                      f"{'PASS' if ok else 'FAIL'}")
-                return 0 if ok else 1
-        print("name_sites --control bracket-positive: no bracket pair passes the chain -> FAIL")
-        return 1
-    if ctl in ("bracket-planted", "bracket-ambiguous"):
-        cls = "bracket"
-        for P in sorted(S.brk):
-            b = S.brk[P]
-            inw = sorted(x for x in S.eset.get(P, ()) if b[0] <= x < b[1] and b[2] <= x < b[3])
-            if ctl == "bracket-planted" and len(inw) == 1 and S.pred[cls](S, P, inw[0]):
-                t2 = next((x for x in sorted(S.eset[P]) if not b[0] <= x < b[1] and b[2] <= x < b[3]
-                           and free(P, x)), None)
-                if t2 is not None:
-                    plant = (P, t2, f"body outside the bracket 0x{b[0]:08X}-0x{b[1]:08X}, inside the unit")
-                    break
-            if ctl == "bracket-ambiguous" and len(inw) >= 2 and free(P, inw[0]):
-                plant = (P, inw[0], f"{len(inw)} bodies inside the bracket 0x{b[0]:08X}-0x{b[1]:08X}")
-                break
-    elif ctl == "fold-alias-planted":
-        cls = "fold-alias"
-        for P, t in amb_pairs(S, cls, uof):
-            t2 = next((x for x in sorted(S.eset[P]) if x != t and free(P, x)), None)
-            if t2 is not None:
-                plant = (P, t2, f"sibling body of 0x{t:08X} its callers do not name")
-                break
-        if plant is None:
-            for P, t in amb_pairs(S, cls, uof):
-                t2 = next((x for x in ent if x not in S.rowt[P] and free(P, x)), None)
-                if t2 is not None:
-                    plant = (P, t2, f"body not among the row's hits (alias body 0x{t:08X})")
-                    break
-    elif ctl in AMB_NEW_CTL:  # T13.2.c3: the class's first settled pair fed a wrong body; only class-<cls> refuses
-        cls = ctl[:-len("-planted")]
-        with_rest = None  # prefer a wrong body the rest of the chain passes (class step skipped), else any free one
-        for P, t in amb_pairs(S, cls, uof):
-            pool = [x for x in sorted(S.rowt[P] | S.eset[P]) if x != t] + [x for x in ent if x not in S.rowt[P]]
-            fr = [x for x in pool if free(P, x)]
-            if not fr:
-                continue
-            sv = S.pred[cls]
-            S.pred[cls] = lambda *_a: True
-            try:
-                with_rest = next((x for x in fr[:64] if amb_verdict(S, procs, tab_va, tab_name, pub_vas, cls, P, x)[0]
-                                  is None), None)
-            finally:
-                S.pred[cls] = sv
-            t2 = with_rest if with_rest is not None else fr[0]
-            plant = (P, t2, f"wrong body for settled 0x{t:08X}"
-                     + ("; rest of the chain passes it" if with_rest is not None else "; rest of the chain refuses it"))
-            break
-        if plant is not None:
-            P, t2, what = plant
-            r, _es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, cls, P, t2)
-            ok = r == f"class-{cls}"
-            print(f"name_sites --control {ctl}: 0x{P:08X} {sorted(S.pubs.get(P, ('?',)))[0][:60]} -> 0x{t2:08X} "
-                  f"({what}): " + (f"refused {r}: failed as expected" if ok else f"DID NOT FAIL (verdict {r or 'pass'})"))
-            return 0 if ok else 1
-    else:
-        cls = "fold-k1"
-        for P, t in amb_pairs(S, cls, uof):
-            if not tab_va.get(t):
-                continue
-            sp = sorted(S.pubs.get(P, ()))  # a hit whose callee bytes pass: only the class check refuses it
-            t2 = next((x for x in sorted(S.rowt[P]) if x != t and free(P, x) and sp
-                       and check(S.img, procs, S.pubs, tab_va, pub_vas, x, sp[0], "func", P)[0]), None)
-            if t2 is not None:
-                plant = (P, t2, f"hit other than the named body 0x{t:08X}")
-                break
-    if plant is None:
-        print(f"name_sites --control {ctl}: no plant found -> FAIL")
-        return 1
-    P, t2, what = plant
-    r, _es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, cls, P, t2)
-    print(f"name_sites --control {ctl}: 0x{P:08X} {sorted(S.pubs.get(P, ()))[0][:60]} -> 0x{t2:08X} ({what}): "
-          + (f"refused {r}: failed as expected" if r else "DID NOT FAIL"))
-    return 0 if r else 1
-
-
-def amb_t11_control(S, procs, tab_va, tab_name, pub_vas, uof, ctl):
-    """T11.1.c1 controls over the writer's chain, exit 0 only when refused class-<cls>: registerme-planted (the first
-    registerme pair's row at another settled RegisterMe body, i.e. a body with another class's literal, one the rest of
-    the chain passes), abs-site-planted (the first abs-site pair's row, entry or D135, at another free hit of
-    the row, else its body under another free row hitting it), push-start-planted (a D135 candidate whose push sites hold but whose
-    pushed dest is no masked hit of the row)."""
-    cls = "registerme" if ctl == "registerme-planted" else "abs-site"
-    free = lambda P, x: not tab_va.get(x) and not any(tab_name[n] for n in S.pubs.get(P, ()))  # noqa: E731
-
-    def rest_ok(P, x):  # the chain with the class step skipped
-        sv = S.pred[cls]
-        S.pred[cls] = lambda *_a: True
-        try:
-            return free(P, x) and amb_verdict(S, procs, tab_va, tab_name, pub_vas, cls, P, x)[0] is None
-        finally:
-            S.pred[cls] = sv
-
-    plant, pairs = None, amb_pairs(S, cls, uof)
-    if ctl == "registerme-planted":
-        bodies = sorted({t for _P, t in S.rm_ok})
-        for P, t in pairs:
-            t2 = next((x for x in bodies if x != t and rest_ok(P, x)), None)
-            if t2 is not None:
-                plant = (P, t2, f"settled RegisterMe body of another class's literal; own body 0x{t:08X}")
-                break
-    elif ctl == "abs-site-planted":  # entry and D135 pairs: another hit of the row, else another row hitting t
-        for P, t in pairs:
-            t2 = next((x for x in sorted(S.eset.get(P, set()) | S.rowt.get(P, set())) if x != t and rest_ok(P, x)),
-                      None)
-            if t2 is not None:
-                plant = (P, t2, f"wrong body, another hit of the row; pushed 0x{t:08X}")
-                break
-        if plant is None:
-            for P, t in pairs:
-                P2 = next((q for q, _r, _es in S.A if q != P and t in S.rowt.get(q, ())
-                           and S.pubs.get(q) != S.pubs.get(P) and rest_ok(q, t)), None)
-                if P2 is not None:
-                    plant = (P2, t, f"wrong proto for body 0x{t:08X}; pushed by 0x{P:08X}'s site")
-                    break
-    else:
-        for P, _r, _es in S.A:
-            for t in sorted({rd for rd, _c in S.abs_pd.get(P, ())}):
-                if amb_push_site(S, P, t) and S.img.match(P, t, S.rlen[P]) is None and rest_ok(P, t):
-                    plant = (P, t, "pushed non-entry dest, no masked hit of the row")
-                    break
-            if plant is not None:
-                break
-    if plant is None:
-        print(f"name_sites --control {ctl}: no plant found -> FAIL")
-        return 1
-    P, t2, what = plant
-    r, _es = amb_verdict(S, procs, tab_va, tab_name, pub_vas, cls, P, t2)
-    ok = r == f"class-{cls}"
-    print(f"name_sites --control {ctl}: 0x{P:08X} {sorted(S.pubs.get(P, ('?',)))[0][:60]} -> 0x{t2:08X} ({what}): "
-          + (f"refused {r}: failed as expected" if ok else f"DID NOT FAIL (verdict {r or 'pass'})"))
-    return 0 if ok else 1
-
-
-def safe_line(ln):
-    """D46: a pin line with its name field masked (safe())."""
-    if ln is None:
-        return "no pin line"
-    f = ln.split()
-    return " ".join(f[:3] + [safe(" ".join(f[3:-2]))] + f[-2:])
+def controls():
+    """6.3 T5: name_sites_controls (the --control bodies), loaded on --control only. The running module registers as
+    sys.modules["name_sites"] first, so the controls see its live SYMS_PIN (--pins) and drop_disabled."""
+    sys.modules.setdefault("name_sites", sys.modules[__name__])
+    import name_sites_controls
+    return name_sites_controls
 
 
 def main(argv):
@@ -2937,19 +2480,15 @@ def main(argv):
     ap.add_argument("--rows", default=str(CAND), help="candidates jsonl (default derived/candidates/candidates.jsonl)")
     ap.add_argument("--control", choices=("positive", "positive-planted", "planted", "planted-data", "near-positive",
                                                  "near-planted",
-                                                 "near-callee-planted", "planted-corr", "prov-drop",
-                                                 "prov-false-unblocked", "bracket-positive", "bracket-planted",
-                                                 "bracket-ambiguous", "fold-alias-planted", "fold-k1-planted",
-                                                 "bracket-own-dtor", "disabled-apply", "t4-replay") + AMB_NEW_CTL
+                                                 "near-callee-planted", "planted-corr", "bracket-positive",
+                                                 "bracket-planted", "bracket-ambiguous", "fold-alias-planted",
+                                                 "fold-k1-planted", "bracket-own-dtor", "disabled-apply") + AMB_NEW_CTL
                                                  + AMB_T11_CTL)
     ap.add_argument("--ambiguous", choices=AMB_CLS,
                     help="5.3 T3: dry writer over the ambiguous rows of one ruled class (D128-D130; T13.2.c3: k1, "
                          "D115, D113, caller-xref; T11.1.c1: registerme, abs-site); lines to "
                          ".run/<phase>/t3/ambiguous_<class>.txt; --apply appends them to the pin file")
     ap.add_argument("--max", type=int, metavar="N", help="with --ambiguous: the first N bodies (unit, then VA)")
-    ap.add_argument("--recheck", choices=("bracket",),
-                    help="T13.2: re-run the pin file's 5.3 T3 bracket block through the writer's chain, each body's own "
-                         "lines removed; prints the newly refused bodies; exit 0")
     ap.add_argument("--near", action="store_true",
                     help="3.4 T2: name proto_map near-identical rows (near_check + gates); --apply appends near_pins.txt")
     ap.add_argument("--doc", action="store_true", help="also write docs/matching/naming_residue.md (all rows)")
@@ -2964,9 +2503,6 @@ def main(argv):
     ap.add_argument("--bss", action="store_true", help="--promote-corr, --control planted-corr: include bss data rows (off by default)")
     ap.add_argument("--min-rows", type=int, default=MIN_ROWS, metavar="N",
                     help=f"4.2 T10: second pass over residue targets blocking >= N pool rows (default {MIN_ROWS})")
-    ap.add_argument("--provisional", action="store_true",
-                    help="4.2 T11: write docs/matching/provisional_residue.md from the frozen start set")
-    ap.add_argument("--check", action="store_true", help="with --provisional: parse the doc back and re-derive; exit 0/1")
     ap.add_argument("--pins", metavar="FILE",
                     help="5.5 T5: read (and with --apply write) FILE, a path under .run/, instead of symbols_pin.txt")
     if "NAME_SITES_SYMS_PIN" in os.environ:
@@ -2986,44 +2522,29 @@ def main(argv):
         print("name_sites: REFUSED --min-rows takes N >= 1")
         return 2
     MIN_ROWS = a.min_rows
-    if a.control in ("disabled-apply", "t4-replay"):
+    C = controls() if a.control else None  # 6.3 T5: the control bodies live in name_sites_controls.py
+    if a.control == "disabled-apply":
         if len([x for x in argv if x.startswith("--")]) != 1:
             print(f"name_sites: REFUSED --control {a.control} runs alone")
             return 2
         try:
-            return run_disabled_control(a.control)
+            return C.run_disabled_control()
         except Refuse as e:
             print(f"name_sites: REFUSED {e}")
             return 2
     amb_ctl = a.control in ("bracket-positive", "bracket-planted", "bracket-ambiguous", "fold-alias-planted",
                             "fold-k1-planted", "bracket-own-dtor") + AMB_NEW_CTL + AMB_T11_CTL
     if a.max is not None and (not a.ambiguous or a.max < 1) or (a.ambiguous or amb_ctl) and (
-            a.unit or a.doc or a.near or a.check_cut or a.promote_data or a.promote_corr or a.bss or a.provisional
-            or a.check or a.ambiguous and a.control or amb_ctl and a.apply):
+            a.unit or a.doc or a.near or a.check_cut or a.promote_data or a.promote_corr or a.bss
+            or a.ambiguous and a.control or amb_ctl and a.apply):
         print("name_sites: REFUSED --ambiguous takes only --max N (N >= 1) and --apply; --control bracket-*/fold-* "
               "run alone")
         return 2
-    if a.recheck and (len([x for x in argv if x.startswith("--")]) != 1):
-        print("name_sites: REFUSED --recheck bracket runs alone")
-        return 2
-    if a.ambiguous or amb_ctl or a.recheck:
+    if a.ambiguous or amb_ctl:
         try:
             img, pubs, procs = load()
             return (run_ambiguous(img, pubs, procs, a.ambiguous, a.max, a.apply) if a.ambiguous
-                    else run_amb_recheck(img, pubs, procs) if a.recheck
-                    else run_amb_control(img, pubs, procs, a.control))
-        except Refuse as e:
-            print(f"name_sites: REFUSED {e}")
-            return 2
-    prov_ctl = a.control in ("prov-drop", "prov-false-unblocked")
-    if a.check and not a.provisional or (a.provisional or prov_ctl) and (
-            a.apply or a.unit or a.doc or a.near or a.check_cut or a.promote_data or a.promote_corr or a.bss
-            or a.control and not prov_ctl or prov_ctl and a.check):
-        print("name_sites: REFUSED --provisional takes only --check; --control prov-* runs alone (or with --provisional)")
-        return 2
-    if a.provisional or prov_ctl:
-        try:
-            return run_prov_check(a.control) if a.check or prov_ctl else run_provisional()
+                    else C.run_amb_control(img, pubs, procs, a.control))
         except Refuse as e:
             print(f"name_sites: REFUSED {e}")
             return 2
@@ -3067,21 +2588,21 @@ def main(argv):
         if a.promote_corr:
             return run_promote_corr(a.bss, a.apply, a.task)
         if a.control == "planted-corr":
-            return run_planted_corr(a.bss)
+            return C.run_planted_corr(a.bss)
         table = load_table()
         img, pubs, procs = load()
         if a.control in ("positive", "positive-planted"):
-            return run_positive(img, pubs, procs, table, rows, plant=a.control == "positive-planted")
+            return C.run_positive(img, pubs, procs, table, rows, plant=a.control == "positive-planted")
         if a.control == "planted":
-            return run_planted(img, pubs, procs, table, rows)
+            return C.run_planted(img, pubs, procs, table, rows)
         if a.control == "planted-data":
-            return run_planted_data(img, pubs)
+            return C.run_planted_data(img, pubs)
         if a.control == "near-positive":
-            return run_near_positive(img, pubs, procs, unit, Path(a.rows))
+            return C.run_near_positive(img, pubs, procs, unit, Path(a.rows))
         if a.control == "near-planted":
-            return run_near_planted(img, pubs, procs, unit)
+            return C.run_near_planted(img, pubs, procs, unit)
         if a.control == "near-callee-planted":
-            return run_near_callee_planted(img, pubs, procs)
+            return C.run_near_callee_planted(img, pubs, procs)
         if a.near:
             return run_near(img, pubs, procs, table, a.apply)
         if a.promote_data:
@@ -3146,7 +2667,7 @@ def main(argv):
 
 def apply_write(pins, lines, unit, replant=True):
     """--apply's filter and write (5.4 T1 factored out of main for the controls): the dup gate, the pin_rows replant
-    (replant=False: skipped, the T4 replay), the append to SYMS_PIN. 5.4 T1: proposals at a DISABLED VA are dropped
+    (replant=False: skipped, the disabled-apply control), the append to SYMS_PIN. 5.4 T1: proposals at a DISABLED VA are dropped
     first (drop_disabled), and the write refuses while one remains. -> exit code."""
     lines, pins = drop_disabled(lines, pins)
     have = {va for va, *_ in load_table()}
@@ -3200,89 +2721,6 @@ def disabled_pins(path=None):
         else:
             run = False
     return out
-
-
-def run_disabled_control(ctl):
-    """5.4 T1 --control disabled-apply|t4-replay over apply_write, on scratch copies under .run/<phase>/ (deleted at
-    the end; no replant). disabled-apply: a live line X cut from a copy of symbols_pin.txt and proposed back with the
-    DISABLED 0x000FEF28 line: X written, 0x000FEF28 dropped and reported; then with drop_disabled mutated off, refused
-    rc 2 and the file unchanged. t4-replay: 5.3 T4.c1 (b2d137071) replayed from git blobs: its `# 3.1 T6 name_sites:
-    96 lines` block cut from that file, the block's pin lines plus 0x000FEF28 re-applied; the result's non-comment
-    lines must equal b2d137071's minus the lines T4.c3 (63ce24c26) deleted outright. Exit 0 when all hold, else 1."""
-    global SYMS, SYMS_PIN
-    tmp = byte_compare._phase_run_dir() / "name_sites_disabled"
-    shutil.rmtree(tmp, ignore_errors=True)
-    tmp.mkdir(parents=True)
-    saved = SYMS, SYMS_PIN, globals()["drop_disabled"]
-    nc = lambda text: [ln for ln in text.splitlines() if ln.strip() and not ln.startswith("#")]  # noqa: E731
-    va = lambda ln: int(ln.split()[0], 16)  # noqa: E731
-    pins_of = lambda ls: [{"va": ln.split()[0]} for ln in ls]  # noqa: E731
-
-    def run(lines):
-        buf = io.StringIO()
-        with contextlib.redirect_stdout(buf):
-            rc = apply_write(pins_of(lines), lines, None, replant=False)
-        print("    | " + buf.getvalue().rstrip().replace("\n", "\n    | ") if buf.getvalue().strip() else "    | (no output)")
-        return rc, buf.getvalue()
-    try:
-        ok = True
-        if ctl == "disabled-apply":
-            dis = disabled_pins()
-            F = (dis.get(0x000FEF28) or next(iter(dis.values())))[0]
-            n_va = Counter(v for v, *_ in load_table())
-            text = SYMS_PIN.read_bytes().decode("utf-8")
-            X = next(ln for ln in reversed(nc(text)) if n_va[va(ln)] == 1 and va(ln) not in dis)
-            pre = "".join(ln + "\n" for ln in text.splitlines() if ln != X)
-            SYMS_PIN = tmp / "symbols_pin.txt"
-            SYMS_PIN.write_bytes(pre.encode("utf-8"))
-            rc, out = run([X, F])
-            got = nc(SYMS_PIN.read_bytes().decode("utf-8"))
-            good = rc == 0 and got == nc(pre) + [X] and f"dropped DISABLED VA(s): 0x{va(F):08X}" in out
-            print(f"name_sites --control {ctl}: 0x{va(X):08X} + DISABLED 0x{va(F):08X}: rc {rc}, "
-                  + ("X written, DISABLED dropped and reported: passed as expected" if good else
-                     f"DID NOT PASS (DISABLED written: {va(F) in {va(ln) for ln in got}})"))
-            ok &= good
-            SYMS_PIN.write_bytes(pre.encode("utf-8"))
-            globals()["drop_disabled"] = lambda lines, pins=None: (lines, pins)  # the mutation: no drop
-            rc, _out = run([X, F])
-            same = SYMS_PIN.read_bytes() == pre.encode("utf-8")
-            print(f"name_sites --control {ctl} (drop mutated off): rc {rc}, file "
-                  f"{'unchanged' if same else 'written'}: " + ("refused: failed as expected" if rc == 2 and same
-                                                                 else "DID NOT FAIL"))
-            ok &= rc == 2 and same
-        else:
-            def blob(rev, rel):
-                r = subprocess.run(["git", "show", f"{rev}:{rel}"], cwd=REPO, capture_output=True)
-                if r.returncode:
-                    raise Refuse(f"git show {rev}:{rel}: rc {r.returncode}")
-                return r.stdout.decode("utf-8")
-            b2d, c3 = blob("b2d137071", "config/retail/symbols_pin.txt"), blob("63ce24c26", "config/retail/symbols_pin.txt")
-            rows = b2d.splitlines()
-            h = next(i for i, ln in enumerate(rows) if ln.startswith("# 3.1 T6 name_sites: 96 lines"))
-            com = lambda t: Counter(ln[2:] for ln in t.splitlines() if ln.startswith("# 0x"))  # noqa: E731
-            gone = Counter(nc(b2d)) - Counter(nc(c3)) - (com(c3) - com(b2d))  # deleted, not commented out
-            gone = [ln for ln in nc(b2d) if ln in gone]
-            fef = next(ln for ln in nc(b2d.replace("\n# 0x000FEF28 ", "\n0x000FEF28 ")) if va(ln) == 0x000FEF28)
-            block = [fef if "re-proposed 0x000FEF28" in ln else ln for ln in rows[h + 1:]]
-            block = [ln for ln in block if ln.strip() and not ln.startswith("#")]
-            pre = "".join(ln + "\n" for ln in rows[:h])
-            SYMS, SYMS_PIN = tmp / "symbols.txt", tmp / "symbols_pin.txt"
-            SYMS.write_bytes(blob("b2d137071", "config/retail/symbols.txt").encode("utf-8"))
-            SYMS_PIN.write_bytes(pre.encode("utf-8"))
-            print(f"name_sites --control {ctl}: pre {len(nc(pre))} lines, proposals {len(block)} (block + 0x000FEF28), "
-                  f"T4.c3 deleted {len(gone)}: " + ", ".join(f"0x{va(ln):08X}" for ln in gone))
-            rc, _out = run(block)
-            got, want = nc(SYMS_PIN.read_bytes().decode("utf-8")), [ln for ln in nc(b2d) if ln not in gone]
-            extra = sorted({va(ln) for ln in got} - {va(ln) for ln in want})
-            good = rc == 0 and got == want
-            print(f"name_sites --control {ctl}: rc {rc}, result {len(got)} non-comment lines, want {len(want)}: "
-                  + ("equal: passed as expected" if good else "DID NOT PASS (re-added: "
-                     + (", ".join(f"0x{v:08X}" for v in extra) or "none") + ")"))
-            ok &= good
-        return 0 if ok else 1
-    finally:
-        SYMS, SYMS_PIN, globals()["drop_disabled"] = saved
-        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def drop_disabled(lines, pins=None):

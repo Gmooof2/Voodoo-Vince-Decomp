@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/Oven.cpp OBJ: Xbox\OfficialRelease\Oven.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530)

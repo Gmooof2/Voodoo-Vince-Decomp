@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp OBJ: Xbox\OfficialRelease\RocketLabCutscene.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std {

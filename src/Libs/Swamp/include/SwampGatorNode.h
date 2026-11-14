@@ -3,11 +3,11 @@
 #ifndef SWAMPGATORNODE_H
 #define SWAMPGATORNODE_H
 
-#include "../../../include/decomp.h"
-#include "../../SwampShared/SwampVector.h"
-#include "../../SwampShared/SwampResource.h"
-#include "SwampSceneNode.h"
-#include "SwampScript.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampVector.h"
+#include "Libs/SwampShared/SwampResource.h"
+#include "Libs/Swamp/include/SwampSceneNode.h"
+#include "Libs/Swamp/include/SwampScript.h"
 
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -32,6 +32,8 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void SetModel(const ResourceHandle<ModelResource>& mh); // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool looped, bool reverse);
+    ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>& anim, bool looped, bool reverse);
+    void SetAnimSpeed(float speed);
     void SetEdgeGlow(bool edgeGlow) { _edgeGlow = edgeGlow; }
     void GetBoneOrientation(int, Quaternion&, Vector3&) const;
 

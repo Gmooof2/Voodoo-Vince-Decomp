@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp OBJ: Xbox\Official_Release\BeepLib.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <stdlib.h>
 #include <string.h>
@@ -270,8 +269,7 @@ extern "C" int __cdecl _vsnprintf(char* buffer, size_t count, const char* format
 // FUNCTION: USA 0x000354F0
 // PROTOTYPE: PREVIEW 0x00423C5B identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): callee _GetTickCount@0 (0x0014A4D9) has no table name (symbols.txt holds ghidra `GetTickCount`); needs a pin
+// unguarded 6.4 T16.c3: callee pin _GetTickCount@0 (0x0014A4D9) landed in symbols_pin.txt
 double BeepLib::GetTime()
 {
     if (beepState.IsRDTSCAvailable()) {
@@ -281,7 +279,6 @@ double BeepLib::GetTime()
     }
     return GetTickCount() * 0.001;
 }
-#endif
 
 // FUNCTION: USA 0x00035542
 // PROTOTYPE: PREVIEW 0x00423CAD identical

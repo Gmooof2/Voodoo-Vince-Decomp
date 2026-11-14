@@ -28,8 +28,19 @@ CLI: delink.py --fresh [--config P]   (T11)
   REL32 post-pass (T3 2.1; every `delink = true` unit since T5 2.1): after label demotion, _add_rel32 adds REL32
   relocs to each unit's .text at its census sites without a reloc (function symbol at the target, field 0; else the
   .text section symbol, field = target offset); prints `rel32: added A in O objects (section-symbol S)`.
+  Snapshot (6.3 T7): --fresh copies <ghidra_project_dir>/snapshot-<sha8>/ (import + TrimAnalyzers + analysis, saved
+  before any postScript; rebuilt on a miss or a stale snapshot.key) to the project and runs ApplySymbols +
+  ExportProgram with -process -noanalysis; prints `snapshot: reused <fp12>` or `snapshot: <miss|stale> (<input>): ...`.
 CLI: delink.py --repro [--config P]   (T11)
-  Two --fresh runs; exit 0 only if both hashes.txt are byte-equal, else lists the differing objects.
+  6.3 T18: run 1 --fresh on the one-call full route, run 2 --fresh on the snapshot route (a snapshot hit; built
+  first if needed); exit 0 only if both hashes.txt are byte-equal (else lists the differing objects) and, when
+  config/retail/{symbols.txt,symbols_pin.txt,units.toml} equal their blobs at the last commit touching
+  config/delink_cut.sha256, both digests equal its digest (else `repro: pin check skipped: ...`). Unlinks
+  <snapshot dir>/scripts.stamp first (C0057) and writes it last on a pass (sha256 of ApplySymbols, DelinkRanges,
+  ExportProgram); recut.py refuses without a matching stamp. Was (T11-T7): two full-route runs.
+CLI: delink.py --snapshot-control [--config P]   (6.3 T7, stamp cases 6.3 T18)
+  No Ghidra: planted-stale snapshot keys refused by input name, a matching key accepted; no scripts stamp refused, a
+  matching one accepted, each stamped script planted changed refused by name; exit 0, else 1 (DID NOT FAIL).
 CLI: delink.py relocscan [--unit NAME] [--config P]   (T12, phase 1.5; C0034; census T3 2.1)
   cut_check first (refusal 2). Per object listed in derived/delink/retail-<sha8>/hashes.txt, function symbol >= 64 B (byte_compare extent), expected sites =
   proto_map.mask_proc on the retail bytes at its table VA ('abs', and 'rel' with a target outside the extent); code
@@ -148,9 +159,230 @@ def load_jsonl(p):
         return [json.loads(line) for line in f if line.strip()]
 
 
-def ingest(args, pre=(), logname="delink_ingest", sub=None):
+# 6.3 T7: --fresh reuses the project state after import + TrimAnalyzers (preScript) + auto-analysis, saved before any
+# postScript. ApplySymbols is a postScript, so symbols land after analysis: symbols.txt, symbols_pin.txt and
+# pin_hand.txt shape nothing saved and are not keyed. Home <ghidra_project_dir>/snapshot-<sha8>/ beside retail-<sha8>/;
+# snapshot.key is written last and removed first (C0057) and records a digest of the snapshot's own files.
+SNAPSHOT_FORMAT = "1"
+SNAPSHOT_KEY = "snapshot.key"
+SNAPSHOT_FIELDS = (("format", "format"), ("xbe_sha1", "XBE sha1"), ("ghidra", "Ghidra"), ("xbeloader", "XbeLoader"),
+                   ("delinker", "delinker extension"), ("trimanalyzers", "TrimAnalyzers.java"),
+                   ("import_argv", "import argv"))
+_SNAPSHOT_SEEN = {}  # verdict of the last _snapshot_ready call (6.3 T18)
+# 6.3 T18: <snapshot dir>/scripts.stamp, `<sha256>  <name>` per script that shapes the cut, written last by a passing
+# --repro (which unlinks it first, C0057); recut.py refuses unless it matches the scripts on disk.
+STAMP = "scripts.stamp"
+STAMP_SCRIPTS = ("ApplySymbols.java", "DelinkRanges.java", "ExportProgram.java")
+
+
+def _import_argv(bat, proj, tag, xbe, scripts):
+    """Head of the import launch (full route and snapshot build); its placeholder template is a snapshot key input."""
+    return [str(bat), str(proj), tag, "-import", str(xbe), "-loader", "XbeLoader",
+            "-scriptPath", str(scripts), "-preScript", "TrimAnalyzers.java"]  # 5.4 T3.c4: analyzer trim
+
+
+def _tree_sha256(root, files):
+    """sha256 over `<relative posix path> <sha256 of the file>` lines, path order."""
+    h = hashlib.sha256()
+    for p in sorted(files, key=lambda p: Path(p).relative_to(root).as_posix()):
+        h.update(f"{Path(p).relative_to(root).as_posix()} {hashlib.sha256(Path(p).read_bytes()).hexdigest()}\n"
+                 .encode("utf-8"))
+    return h.hexdigest()
+
+
+def _snapshot_skip(name):
+    """Not part of the saved state: the key itself, the scripts stamp (6.3 T18) and Ghidra lock files (never copied,
+    never digested)."""
+    return name in (SNAPSHOT_KEY, STAMP) or name.endswith((".lock", ".lock~"))
+
+
+def _snapshot_files(snap):
+    return [p for p in Path(snap).rglob("*") if p.is_file() and not _snapshot_skip(p.name)]
+
+
+def _snapshot_inputs(cfg, sha1):
+    """Every keyed input that shapes the saved state, {field: one-line value} for SNAPSHOT_FIELDS. The delinker
+    extension is keyed because its Relocation table synthesizer is an auto-analyzer. Not keyed: the JDK (pinned by
+    launch.properties JAVA_HOME_OVERRIDE), Ghidra user settings, launch.properties itself."""
+    gd = Path(cfg["ghidra_dir"])
+    props = {}
+    for line in (gd / "Ghidra" / "application.properties").read_text(encoding="utf-8").splitlines():
+        if "=" in line and not line.startswith("#"):
+            k, v = line.split("=", 1)
+            props[k.strip()] = v.strip()
+    ext = gd / "Ghidra" / "Extensions"
+    xbe_files = [ext / "ghidra-xbe" / "extension.properties", *(ext / "ghidra-xbe" / "lib").glob("*.jar"),
+                 *(ext / "ghidra-xbe" / "os" / "win_x86_64").glob("*.exe")]
+    dl_files = [ext / "ghidra-delinker-extension" / "extension.properties",
+                *(ext / "ghidra-delinker-extension" / "lib").glob("*.jar")]
+    return {"format": SNAPSHOT_FORMAT, "xbe_sha1": sha1,
+            "ghidra": " ".join(props.get(k, "-") for k in ("application.version", "application.build.date.short",
+                                                            "application.revision.ghidra")),
+            "xbeloader": _tree_sha256(ext, xbe_files), "delinker": _tree_sha256(ext, dl_files),
+            "trimanalyzers": hashlib.sha256((SCRIPTS / "TrimAnalyzers.java").read_bytes()).hexdigest(),
+            "import_argv": " ".join(_import_argv("<bat>", "<proj>", "<tag>", "<xbe>", "<scripts>"))}
+
+
+def _snapshot_fingerprint(inputs):
+    return hashlib.sha256("".join(f"{f} {inputs[f]}\n" for f, _ in SNAPSHOT_FIELDS).encode("utf-8")).hexdigest()
+
+
+def _snapshot_write_key(snap, inputs):
+    """Last step of a build: the key inputs, then `files <digest of the snapshot's files>`."""
+    body = ("snapshot-key v1\n" + "".join(f"{f} {inputs[f]}\n" for f, _ in SNAPSHOT_FIELDS) +
+            f"files {_tree_sha256(snap, _snapshot_files(snap))}\n")
+    (Path(snap) / SNAPSHOT_KEY).write_text(body, encoding="utf-8", newline="\n")
+
+
+def _snapshot_verdict(snap, inputs):
+    """('hit', fingerprint) | ('miss', 'no key') | ('stale', <label of the first changed input, or snapshot files>)."""
+    key = Path(snap) / SNAPSHOT_KEY
+    if not key.is_file():
+        return "miss", "no key"
+    got = {}
+    for line in key.read_text(encoding="utf-8").splitlines()[1:]:
+        k, _, v = line.partition(" ")
+        got[k] = v
+    for f, label in SNAPSHOT_FIELDS:
+        if got.get(f) != inputs[f]:
+            return "stale", label
+    if got.get("files") != _tree_sha256(snap, _snapshot_files(snap)):
+        return "stale", "snapshot files"
+    return "hit", _snapshot_fingerprint(inputs)
+
+
+def _snapshot_ready(cfg, root, tag, xbe, sha1):
+    """Reuse <root>/snapshot-<sha8>/ if its key matches, else rebuild it (import + TrimAnalyzers + analysis, no
+    postScript). Returns (0, snap) or (rc, None)."""
+    snap = root / f"snapshot-{sha1[:8]}"
+    if any(part.startswith(".") for part in snap.parts[1:]):
+        return refuse(f"snapshot path has an element starting with '.': {snap}"), None
+    inputs = _snapshot_inputs(cfg, sha1)
+    verdict, what = _snapshot_verdict(snap, inputs)
+    _SNAPSHOT_SEEN["verdict"] = verdict  # 6.3 T18: --repro requires its snapshot run to be a hit
+    if verdict == "hit":
+        print(f"snapshot: reused {what[:12]}")
+        return 0, snap
+    print(f"snapshot: {verdict} ({what}): {'building' if verdict == 'miss' else 'rebuilding'}")
+    if ghidra_mem_guard("snapshot"):  # before the old snapshot is removed
+        return 2, None
+    (snap / SNAPSHOT_KEY).unlink(missing_ok=True)  # C0057: the key goes first
+    if snap.exists():
+        if snap.parent != root or not snap.name.startswith("snapshot-"):
+            return refuse(f"refusing to delete {snap}: not a snapshot-* child of {root}"), None
+        shutil.rmtree(snap)
+    snap.mkdir(parents=True)
+    LOGS.mkdir(parents=True, exist_ok=True)
+    blog = LOGS / "delink_snapshot.log"
+    cmd = _import_argv(Path(cfg["ghidra_dir"]) / "support" / "analyzeHeadless.bat", snap, tag, xbe, SCRIPTS) + [
+        "-log", str(LOGS / "delink_snapshot.ghidra.log"), "-scriptlog", str(LOGS / "delink_snapshot.script.log")]
+    with open(blog, "w", encoding="utf-8") as log:
+        rc = subprocess.run(cmd, stdin=subprocess.DEVNULL, stdout=log, stderr=subprocess.STDOUT).returncode
+    text = blog.read_text(encoding="utf-8", errors="replace")
+    if rc != 0 or "REPORT SCRIPT ERROR" in text or "Import succeeded" not in text:
+        return fail(f"snapshot build: analyzeHeadless rc {rc} (see {blog})"), None
+    _snapshot_write_key(snap, inputs)  # last
+    verdict, what = _snapshot_verdict(snap, inputs)
+    if verdict != "hit":
+        return fail(f"snapshot: {verdict} ({what}) right after its build"), None
+    print(f"snapshot: built {what[:12]}")
+    return 0, snap
+
+
+def _stamp_body(scripts=SCRIPTS):
+    return "".join(f"{hashlib.sha256((Path(scripts) / n).read_bytes()).hexdigest()}  {n}\n"
+                   for n in sorted(STAMP_SCRIPTS))
+
+
+def _stamp_verdict_at(snap, scripts=SCRIPTS):
+    """(True, 'ok') | (False, 'no stamp') | (False, 'stale: <first changed script>')."""
+    p = Path(snap) / STAMP
+    if not p.is_file():
+        return False, "no stamp"
+    got = {}
+    for line in p.read_text(encoding="ascii").splitlines():
+        d, _, n = line.partition("  ")
+        got[n] = d
+    for n in sorted(STAMP_SCRIPTS):
+        if got.get(n) != hashlib.sha256((Path(scripts) / n).read_bytes()).hexdigest():
+            return False, f"stale: {n}"
+    return True, "ok"
+
+
+def stamp_verdict(cfg):
+    """(ok, reason) of <ghidra_project_dir>/snapshot-<sha8>/scripts.stamp against tools/ghidra_scripts (6.3 T18)."""
+    return _stamp_verdict_at(Path(cfg["ghidra_project_dir"]).resolve() / f"snapshot-{pinned_sha1()[:8]}")
+
+
+def snapshot_control(args):
+    """--snapshot-control (6.3 T7, no Ghidra): a scratch snapshot under .run/<phase>/; no key -> miss; matching key
+    -> hit (lock file ignored); each key input planted changed -> stale naming it; a changed snapshot file -> stale.
+    6.3 T18 stamp cases: no stamp refused; matching stamp ok; the stamp outside the key's files digest; each stamped
+    script planted changed refused by name. A planted case accepted prints DID NOT FAIL. Exit 0 all held, 1 any did not."""
+    cfg = vv_inputs.load_config(args.config)
+    sha1 = pinned_sha1()
+    base = _phase_run_dir() / "snapshot_control"
+    if base.exists():
+        shutil.rmtree(base)
+    snap = base / f"snapshot-{sha1[:8]}"
+    (snap / "p.rep").mkdir(parents=True)
+    (snap / "p.rep" / "state.bin").write_bytes(b"state\n")
+    inputs = _snapshot_inputs(cfg, sha1)
+    bad = cases = 0
+
+    def check(case, want, label=None):
+        nonlocal bad, cases
+        v, w = _snapshot_verdict(snap, inputs)
+        ok = v == want and (label is None or w == label)
+        print(f"snapshot-control: {case}: {v} ({w[:12] if v == 'hit' else w}) "
+              f"{'ok' if ok else 'DID NOT FAIL' if v == 'hit' else 'FAIL'}")
+        bad += not ok
+        cases += 1
+
+    def scheck(case, want_ok, label):  # 6.3 T18: scripts stamp
+        nonlocal bad, cases
+        v, w = _stamp_verdict_at(snap, scripts)
+        ok = v == want_ok and w == label
+        print(f"snapshot-control: {case}: stamp {w} {'ok' if ok else 'DID NOT FAIL' if v else 'FAIL'}")
+        bad += not ok
+        cases += 1
+
+    check("no key", "miss", "no key")
+    _snapshot_write_key(snap, inputs)
+    (snap / "p.lock").write_bytes(b"lock\n")
+    check("matching key, lock file present", "hit")
+    for f, label in SNAPSHOT_FIELDS:
+        _snapshot_write_key(snap, {**inputs, f: inputs[f] + "-planted"})
+        check(f"planted {f}", "stale", label)
+    _snapshot_write_key(snap, inputs)
+    (snap / "p.rep" / "state.bin").write_bytes(b"changed\n")
+    check("changed snapshot file", "stale", "snapshot files")
+    scripts = base / "scripts"  # 6.3 T18: stamp cases against scratch copies of the stamped scripts
+    scripts.mkdir()
+    for n in STAMP_SCRIPTS:
+        shutil.copyfile(SCRIPTS / n, scripts / n)
+    scheck("no stamp", False, "no stamp")
+    (snap / STAMP).write_text(_stamp_body(scripts), encoding="ascii", newline="\n")
+    scheck("matching stamp", True, "ok")
+    _snapshot_write_key(snap, inputs)
+    (snap / STAMP).write_text("changed\n", encoding="ascii", newline="\n")
+    check("matching key, stamp changed after the key", "hit")
+    (snap / STAMP).write_text(_stamp_body(scripts), encoding="ascii", newline="\n")
+    for n in STAMP_SCRIPTS:
+        orig = (scripts / n).read_bytes()
+        (scripts / n).write_bytes(orig + b"// planted\n")
+        scheck(f"planted {n}", False, f"stale: {n}")
+        (scripts / n).write_bytes(orig)
+    shutil.rmtree(base)
+    print(f"snapshot-control: {'FAIL' if bad else 'ok'} ({bad} of {cases} cases wrong)")
+    return 1 if bad else 0
+
+
+def ingest(args, pre=(), logname="delink_ingest", sub=None, snapshot=False):
     """pre: extra (script, *args) postScripts run before ExportProgram.java (--fresh adds ApplySymbols).
-    sub: export to derived/ghidra/retail-<sha8>/<sub>/ instead (--fresh: "applied"), leaving T5's files intact."""
+    sub: export to derived/ghidra/retail-<sha8>/<sub>/ instead (--fresh: "applied"), leaving T5's files intact.
+    snapshot (6.3 T7, --fresh only): copy the saved post-analysis state to the project and run the postScripts on it
+    with -process -noanalysis; else one -import call with auto-analysis (ingest, --repro)."""
     if ghidra_mem_guard("ingest"):  # 5.4 T3.c2: first, before the project or the export is removed
         return 2
     cfg = vv_inputs.load_config(args.config)
@@ -180,8 +412,16 @@ def ingest(args, pre=(), logname="delink_ingest", sub=None):
             return refuse(f"project exists: {proj} (use --fresh; projects are never reused)")
         if proj.parent != root or not proj.name.startswith("retail-"):
             return refuse(f"refusing to delete {proj}: not a retail-* child of {root}")
+    if snapshot:
+        rc, snap = _snapshot_ready(cfg, root, tag, xbe, want)
+        if rc:
+            return rc
+    if proj.exists():
         shutil.rmtree(proj)
-    proj.mkdir(parents=True)
+    if snapshot:
+        shutil.copytree(snap, proj, ignore=lambda d, names: [n for n in names if _snapshot_skip(n)])
+    else:
+        proj.mkdir(parents=True)
     out = REPO / "derived" / "ghidra" / tag
     if sub:
         out = out / sub
@@ -189,8 +429,10 @@ def ingest(args, pre=(), logname="delink_ingest", sub=None):
         shutil.rmtree(out)
     LOGS.mkdir(parents=True, exist_ok=True)
     bat = Path(cfg["ghidra_dir"]) / "support" / "analyzeHeadless.bat"
-    cmd = [str(bat), str(proj), tag, "-import", str(xbe), "-loader", "XbeLoader",
-           "-scriptPath", str(SCRIPTS), "-preScript", "TrimAnalyzers.java"]  # 5.4 T3.c4: analyzer trim
+    if snapshot:
+        cmd = [str(bat), str(proj), tag, "-process", xbe.name, "-noanalysis", "-scriptPath", str(SCRIPTS)]
+    else:
+        cmd = _import_argv(bat, proj, tag, xbe, SCRIPTS)
     for script in pre:
         cmd += ["-postScript", *script]
     cmd += ["-postScript", "ExportProgram.java", str(out),
@@ -555,8 +797,9 @@ def _add_rel32(outdir, units, xb, x):
     return added, objs, secsym
 
 
-def fresh(args):
-    """T5 ingest + ApplySymbols, then one COFF object per `delink = true` unit, hashes.txt and an objdiff report."""
+def fresh(args, snapshot=True):
+    """T5 ingest + ApplySymbols, then one COFF object per `delink = true` unit, hashes.txt and an objdiff report.
+    snapshot (6.3 T7): ingest from the saved post-analysis state (the --fresh default); False = one-call full route."""
     import tomllib
     import xbe_info
     t0 = time.monotonic()
@@ -568,7 +811,8 @@ def fresh(args):
     if isinstance(_pinned_inputs(vv_inputs.load_config(args.config)), int):  # T5 export must exist; it is never rewritten
         return 2
     rc = ingest(argparse.Namespace(fresh=True, config=args.config),
-                pre=[("ApplySymbols.java", str(SYMBOLS), str(SYMBOLS_PIN))], logname="delink_fresh_ingest", sub="applied")
+                pre=[("ApplySymbols.java", str(SYMBOLS), str(SYMBOLS_PIN))], logname="delink_fresh_ingest", sub="applied",
+                snapshot=snapshot)
     if rc != 0:
         return rc
     t1 = time.monotonic()
@@ -678,18 +922,80 @@ def fresh(args):
     return 0
 
 
+DC = "config/delink_cut.sha256"
+PIN_SET = ("config/retail/symbols.txt", "config/retail/symbols_pin.txt", "config/retail/units.toml")
+
+
+def _git(*a):
+    r = subprocess.run(["git", *a], cwd=REPO, capture_output=True, stdin=subprocess.DEVNULL)
+    return r.stdout if r.returncode == 0 else None
+
+
+def _pin_check(digests):
+    """6.3 T18: if the PIN_SET files (CRLF read as LF) equal their blobs at the last commit touching DC, every run's
+    hashes.txt digest must equal DC's digest; else the check is skipped, named."""
+    last = (_git("log", "-1", "--format=%H", "--", DC) or b"").decode().strip()
+    if not last:
+        return fail(f"repro: no commit touches {DC}")
+    changed = []
+    for f in PIN_SET:
+        blob = _git("show", f"{last}:{f}")
+        p = REPO / f
+        if blob is None or not p.is_file() or p.read_bytes().replace(b"\r\n", b"\n") != blob.replace(b"\r\n", b"\n"):
+            changed.append(f)
+    if changed:
+        print(f"repro: pin check skipped: {' '.join(changed)} changed since {last[:12]}")
+        return 0
+    t = (REPO / DC).read_bytes().split()
+    want = t[0].decode("ascii", "replace") if t else None
+    off = [d for d in digests if d != want]
+    if off:
+        return fail(f"repro: pin check: hashes.txt {off[0][:12]} != {DC} {str(want)[:12]} "
+                    f"(symbols/pins/units equal {last[:12]}'s)")
+    print(f"repro: pin check: both runs equal {DC} {want[:12]} (inputs as at {last[:12]})")
+    return 0
+
+
 def repro(args):
-    """Two full --fresh runs; exit 0 only if both hashes.txt are byte-equal."""
+    """6.3 T18: run 1 --fresh on the full route, run 2 --fresh on the snapshot route (a hit, built first if needed);
+    exit 0 only if both hashes.txt are byte-equal and _pin_check holds. scripts.stamp is unlinked first (C0057) and
+    written last on a pass. Was (T7): two full-route runs."""
+    cfg = vv_inputs.load_config(args.config)
+    got = _pinned_inputs(cfg)
+    if isinstance(got, int):
+        return got
+    sha1, _data, xbe, _t5 = got
+    root = Path(cfg["ghidra_project_dir"]).resolve()
+    snap = root / f"snapshot-{sha1[:8]}"
+    (snap / STAMP).unlink(missing_ok=True)  # C0057: first
+    t0 = time.monotonic()
     runs = []
-    for k in (1, 2):
-        print(f"--- repro run {k}")
-        rc = fresh(args)
+    for k, snapshot in ((1, False), (2, True)):
+        route = "snapshot" if snapshot else "full"
+        print(f"--- repro run {k} ({route} route)")
+        tk = time.monotonic()
+        if snapshot:
+            if _snapshot_verdict(snap, _snapshot_inputs(cfg, sha1))[0] != "hit":
+                rc, _ = _snapshot_ready(cfg, root, f"retail-{sha1[:8]}", xbe, sha1)
+                if rc:
+                    return rc
+            _SNAPSHOT_SEEN.clear()
+        rc = fresh(args, snapshot=snapshot)
         if rc != 0:
             return rc
-        h = REPO / "derived" / "delink" / f"retail-{pinned_sha1()[:8]}" / "hashes.txt"
+        if snapshot and _SNAPSHOT_SEEN.get("verdict") != "hit":
+            return fail(f"repro: run 2 snapshot verdict {_SNAPSHOT_SEEN.get('verdict')}, not hit")
+        h = REPO / "derived" / "delink" / f"retail-{sha1[:8]}" / "hashes.txt"
         runs.append(h.read_bytes())
-        print(f"run {k} hashes.txt sha256 {hashlib.sha256(runs[-1]).hexdigest()}")
-    return compare_hashes(*runs)
+        print(f"run {k} hashes.txt sha256 {hashlib.sha256(runs[-1]).hexdigest()}; "
+              f"repro run {k} ({route}) wall {time.monotonic() - tk:.1f}s")
+    print(f"repro: total wall {time.monotonic() - t0:.1f}s")
+    rc = compare_hashes(*runs) or _pin_check([hashlib.sha256(r).hexdigest() for r in runs])
+    if rc:
+        return rc
+    (snap / STAMP).write_text(_stamp_body(), encoding="ascii", newline="\n")  # last
+    print(f"repro: stamp written {snap / STAMP}")
+    return 0
 
 
 def compare_hashes(ra, rb):
@@ -845,7 +1151,11 @@ def main(argv):
     ap.add_argument("--fresh", action="store_true", help="(no subcommand) T5 ingest + ApplySymbols + delink every "
                     "delink=true unit to derived/delink/retail-<sha8>/, REL32 post-pass on every unit, hashes.txt, "
                     "objdiff report")
-    ap.add_argument("--repro", action="store_true", help="(no subcommand) two --fresh runs; exit 0 iff hashes equal")
+    ap.add_argument("--repro", action="store_true", help="(no subcommand) --fresh on the full route, then on the snapshot "
+                    "route (a hit); exit 0 iff hashes equal (and equal config/delink_cut.sha256 when symbols/pins/units "
+                    "are as at its commit); writes the scripts stamp on a pass (6.3 T18)")
+    ap.add_argument("--snapshot-control", action="store_true", help="(no subcommand) control of the --fresh snapshot "
+                    "key, no Ghidra: planted-stale inputs refused by name, a matching key accepted (6.3 T7)")
     ap.add_argument("--config", help="config path (default config/local_paths.json)")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("ingest", help="headless Ghidra ingest + export of the pinned retail XBE")
@@ -862,6 +1172,8 @@ def main(argv):
     p.add_argument("va", help="retail function entry VA (hex)")
     p.add_argument("--config", help="config path (default config/local_paths.json)")
     args = ap.parse_args(argv)
+    if args.snapshot_control and not args.cmd:
+        return snapshot_control(args)
     if args.cmd == "ingest" or (not args.cmd and not args.repro and args.fresh):
         # 5.4 T4: usage record only, stdout unchanged; lazy import (the gate's lock-imports control imports delink)
         import timing

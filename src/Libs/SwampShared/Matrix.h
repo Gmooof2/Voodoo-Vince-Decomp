@@ -3,14 +3,14 @@
 #ifndef MATRIX_H
 #define MATRIX_H
 
-#include "../../include/decomp.h"
-#include "SwampVector.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampVector.h"
 
 struct Matrix { // NAME: proto-pdb:default.pdb
     void Orient(const Vector3& dir, const Vector3& up);
     void Euler(float& xr, float& yr, float& zr) const;
 
-    char field_0[0x40];                // 0x00 (row; not reached)
+    Vector4 row[4];                    // 0x00
 };
 DECOMP_SIZE_ASSERT(Matrix, 0x40);
 

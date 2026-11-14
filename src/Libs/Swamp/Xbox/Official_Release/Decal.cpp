@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/Decal.cpp OBJ: Xbox\Official_Release\Decal.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 
@@ -232,8 +231,8 @@ void Decal::Render(const Matrix& m) const
 
 // FUNCTION: USA 0x0014FBC5
 // NAME: proto-pdb:default.pdb
-// ??_GDecal (alias ??_EDecal) unmatched, no draft; wall: a virtual ??_G is emitted only with the class vtable, i.e. with its ctor
-// ??0Decal 0x0014FA4E (candidates fail: unresolved target 0x2DE9D) (C0320); match_one: `not defined in Decal.obj` (5.3 T6)
+// ??_GDecal (alias ??_EDecal): compiler-generated in this unit beside ~Decal (6.4 T16 match_one PASS while
+// the ctor ??0Decal 0x0014FA4E is still a fail row); calls ??1 out of line
 // FUNCTION: USA 0x0014FBE1
 // NAME: proto-pdb:default.pdb
 Decal::~Decal()

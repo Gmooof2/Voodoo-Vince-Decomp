@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/infcodes.c OBJ: Xbox\Official_Release\infcodes.obj OPT: /O1 /Oy
 /* Public zlib 1.1.x source, altered: declarations in-file, unmatched procs out.
  * infcodes.c -- process literals and length/distance pairs
  * Copyright (C) 1995-2002 Mark Adler

@@ -1,0 +1,770 @@
+{"id": "ROOT-PC-bash-drive", "tool": "Bash", "label": "ROOT-PC", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-bslash", "tool": "Bash", "label": "ROOT-PC", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-dbslash", "tool": "Bash", "label": "ROOT-PC", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-posix", "tool": "Bash", "label": "ROOT-PC", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-mnt", "tool": "Bash", "label": "ROOT-PC", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-cyg", "tool": "Bash", "label": "ROOT-PC", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-squote", "tool": "Bash", "label": "ROOT-PC", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-escaped", "tool": "Bash", "label": "ROOT-PC", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-mixed", "tool": "Bash", "label": "ROOT-PC", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-rel", "tool": "Bash", "label": "ROOT-PC", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-unc", "tool": "Bash", "label": "ROOT-PC", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-root", "tool": "Bash", "label": "ROOT-PC", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-drive", "tool": "PowerShell", "label": "ROOT-PC", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-bslash", "tool": "PowerShell", "label": "ROOT-PC", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-squote", "tool": "PowerShell", "label": "ROOT-PC", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-btick", "tool": "PowerShell", "label": "ROOT-PC", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-caret", "tool": "PowerShell", "label": "ROOT-PC", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-mixed", "tool": "PowerShell", "label": "ROOT-PC", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-ps-rel", "tool": "PowerShell", "label": "ROOT-PC", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-read-raw", "tool": "Read", "label": "ROOT-PC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-edit-raw", "tool": "Edit", "label": "ROOT-PC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PC-write-raw", "tool": "Write", "label": "ROOT-PC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-grep-raw", "tool": "Grep", "label": "ROOT-PC", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-raw", "tool": "Glob", "label": "ROOT-PC", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-read-fbslash", "tool": "Read", "label": "ROOT-PC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-edit-fbslash", "tool": "Edit", "label": "ROOT-PC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PC-write-fbslash", "tool": "Write", "label": "ROOT-PC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-grep-fbslash", "tool": "Grep", "label": "ROOT-PC", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-fbslash", "tool": "Glob", "label": "ROOT-PC", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-read-fmixed", "tool": "Read", "label": "ROOT-PC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-edit-fmixed", "tool": "Edit", "label": "ROOT-PC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PC-write-fmixed", "tool": "Write", "label": "ROOT-PC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-grep-fmixed", "tool": "Grep", "label": "ROOT-PC", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-fmixed", "tool": "Glob", "label": "ROOT-PC", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-read-frel", "tool": "Read", "label": "ROOT-PC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-edit-frel", "tool": "Edit", "label": "ROOT-PC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PC-write-frel", "tool": "Write", "label": "ROOT-PC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-grep-frel", "tool": "Grep", "label": "ROOT-PC", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-frel", "tool": "Glob", "label": "ROOT-PC", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-read-fposix", "tool": "Read", "label": "ROOT-PC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-edit-fposix", "tool": "Edit", "label": "ROOT-PC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PC-write-fposix", "tool": "Write", "label": "ROOT-PC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-grep-fposix", "tool": "Grep", "label": "ROOT-PC", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-fposix", "tool": "Glob", "label": "ROOT-PC", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PC-glob-abs", "tool": "Glob", "label": "ROOT-PC", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "refuse"}
+{"id": "ROOT-PC-multiedit", "tool": "MultiEdit", "label": "ROOT-PC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "ROOT-PC-notebookedit", "tool": "NotebookEdit", "label": "ROOT-PC", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "ROOT-PC-bash-rel-sub", "tool": "Bash", "label": "ROOT-PC", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-drive", "tool": "Bash", "label": "ROOT-RC", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-bslash", "tool": "Bash", "label": "ROOT-RC", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-dbslash", "tool": "Bash", "label": "ROOT-RC", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-posix", "tool": "Bash", "label": "ROOT-RC", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-mnt", "tool": "Bash", "label": "ROOT-RC", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-cyg", "tool": "Bash", "label": "ROOT-RC", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-squote", "tool": "Bash", "label": "ROOT-RC", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-escaped", "tool": "Bash", "label": "ROOT-RC", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-mixed", "tool": "Bash", "label": "ROOT-RC", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-rel", "tool": "Bash", "label": "ROOT-RC", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-unc", "tool": "Bash", "label": "ROOT-RC", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-root", "tool": "Bash", "label": "ROOT-RC", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-drive", "tool": "PowerShell", "label": "ROOT-RC", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-bslash", "tool": "PowerShell", "label": "ROOT-RC", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-squote", "tool": "PowerShell", "label": "ROOT-RC", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-btick", "tool": "PowerShell", "label": "ROOT-RC", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-caret", "tool": "PowerShell", "label": "ROOT-RC", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-mixed", "tool": "PowerShell", "label": "ROOT-RC", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-ps-rel", "tool": "PowerShell", "label": "ROOT-RC", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-read-raw", "tool": "Read", "label": "ROOT-RC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-edit-raw", "tool": "Edit", "label": "ROOT-RC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-RC-write-raw", "tool": "Write", "label": "ROOT-RC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-grep-raw", "tool": "Grep", "label": "ROOT-RC", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-raw", "tool": "Glob", "label": "ROOT-RC", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-read-fbslash", "tool": "Read", "label": "ROOT-RC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-edit-fbslash", "tool": "Edit", "label": "ROOT-RC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-RC-write-fbslash", "tool": "Write", "label": "ROOT-RC", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-grep-fbslash", "tool": "Grep", "label": "ROOT-RC", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-fbslash", "tool": "Glob", "label": "ROOT-RC", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-read-fmixed", "tool": "Read", "label": "ROOT-RC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-edit-fmixed", "tool": "Edit", "label": "ROOT-RC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-RC-write-fmixed", "tool": "Write", "label": "ROOT-RC", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-grep-fmixed", "tool": "Grep", "label": "ROOT-RC", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-fmixed", "tool": "Glob", "label": "ROOT-RC", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-read-frel", "tool": "Read", "label": "ROOT-RC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-edit-frel", "tool": "Edit", "label": "ROOT-RC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-RC-write-frel", "tool": "Write", "label": "ROOT-RC", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-grep-frel", "tool": "Grep", "label": "ROOT-RC", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-frel", "tool": "Glob", "label": "ROOT-RC", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-read-fposix", "tool": "Read", "label": "ROOT-RC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-edit-fposix", "tool": "Edit", "label": "ROOT-RC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-RC-write-fposix", "tool": "Write", "label": "ROOT-RC", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-grep-fposix", "tool": "Grep", "label": "ROOT-RC", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-fposix", "tool": "Glob", "label": "ROOT-RC", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-RC-glob-abs", "tool": "Glob", "label": "ROOT-RC", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "refuse"}
+{"id": "ROOT-RC-multiedit", "tool": "MultiEdit", "label": "ROOT-RC", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "ROOT-RC-notebookedit", "tool": "NotebookEdit", "label": "ROOT-RC", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "ROOT-RC-bash-rel-sub", "tool": "Bash", "label": "ROOT-RC", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-drive", "tool": "Bash", "label": "ROOT-PT", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-bslash", "tool": "Bash", "label": "ROOT-PT", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-dbslash", "tool": "Bash", "label": "ROOT-PT", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-posix", "tool": "Bash", "label": "ROOT-PT", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-mnt", "tool": "Bash", "label": "ROOT-PT", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-cyg", "tool": "Bash", "label": "ROOT-PT", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-squote", "tool": "Bash", "label": "ROOT-PT", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-escaped", "tool": "Bash", "label": "ROOT-PT", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-mixed", "tool": "Bash", "label": "ROOT-PT", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-rel", "tool": "Bash", "label": "ROOT-PT", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-unc", "tool": "Bash", "label": "ROOT-PT", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-root", "tool": "Bash", "label": "ROOT-PT", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-drive", "tool": "PowerShell", "label": "ROOT-PT", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-bslash", "tool": "PowerShell", "label": "ROOT-PT", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-squote", "tool": "PowerShell", "label": "ROOT-PT", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-btick", "tool": "PowerShell", "label": "ROOT-PT", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-caret", "tool": "PowerShell", "label": "ROOT-PT", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-mixed", "tool": "PowerShell", "label": "ROOT-PT", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-ps-rel", "tool": "PowerShell", "label": "ROOT-PT", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-read-raw", "tool": "Read", "label": "ROOT-PT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-edit-raw", "tool": "Edit", "label": "ROOT-PT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PT-write-raw", "tool": "Write", "label": "ROOT-PT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-grep-raw", "tool": "Grep", "label": "ROOT-PT", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-raw", "tool": "Glob", "label": "ROOT-PT", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-read-fbslash", "tool": "Read", "label": "ROOT-PT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-edit-fbslash", "tool": "Edit", "label": "ROOT-PT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PT-write-fbslash", "tool": "Write", "label": "ROOT-PT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-grep-fbslash", "tool": "Grep", "label": "ROOT-PT", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-fbslash", "tool": "Glob", "label": "ROOT-PT", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-read-fmixed", "tool": "Read", "label": "ROOT-PT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-edit-fmixed", "tool": "Edit", "label": "ROOT-PT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PT-write-fmixed", "tool": "Write", "label": "ROOT-PT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-grep-fmixed", "tool": "Grep", "label": "ROOT-PT", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-fmixed", "tool": "Glob", "label": "ROOT-PT", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-read-frel", "tool": "Read", "label": "ROOT-PT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-edit-frel", "tool": "Edit", "label": "ROOT-PT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PT-write-frel", "tool": "Write", "label": "ROOT-PT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-grep-frel", "tool": "Grep", "label": "ROOT-PT", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-frel", "tool": "Glob", "label": "ROOT-PT", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-read-fposix", "tool": "Read", "label": "ROOT-PT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-edit-fposix", "tool": "Edit", "label": "ROOT-PT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PT-write-fposix", "tool": "Write", "label": "ROOT-PT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-grep-fposix", "tool": "Grep", "label": "ROOT-PT", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-fposix", "tool": "Glob", "label": "ROOT-PT", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PT-glob-abs", "tool": "Glob", "label": "ROOT-PT", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "refuse"}
+{"id": "ROOT-PT-multiedit", "tool": "MultiEdit", "label": "ROOT-PT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "ROOT-PT-notebookedit", "tool": "NotebookEdit", "label": "ROOT-PT", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "ROOT-PT-bash-rel-sub", "tool": "Bash", "label": "ROOT-PT", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-drive", "tool": "Bash", "label": "ROOT-PF", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-bslash", "tool": "Bash", "label": "ROOT-PF", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-dbslash", "tool": "Bash", "label": "ROOT-PF", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-posix", "tool": "Bash", "label": "ROOT-PF", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-mnt", "tool": "Bash", "label": "ROOT-PF", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-cyg", "tool": "Bash", "label": "ROOT-PF", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-squote", "tool": "Bash", "label": "ROOT-PF", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-escaped", "tool": "Bash", "label": "ROOT-PF", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-mixed", "tool": "Bash", "label": "ROOT-PF", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-rel", "tool": "Bash", "label": "ROOT-PF", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-unc", "tool": "Bash", "label": "ROOT-PF", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-root", "tool": "Bash", "label": "ROOT-PF", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-drive", "tool": "PowerShell", "label": "ROOT-PF", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-bslash", "tool": "PowerShell", "label": "ROOT-PF", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-squote", "tool": "PowerShell", "label": "ROOT-PF", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-btick", "tool": "PowerShell", "label": "ROOT-PF", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-caret", "tool": "PowerShell", "label": "ROOT-PF", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-mixed", "tool": "PowerShell", "label": "ROOT-PF", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-ps-rel", "tool": "PowerShell", "label": "ROOT-PF", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-read-raw", "tool": "Read", "label": "ROOT-PF", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-edit-raw", "tool": "Edit", "label": "ROOT-PF", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PF-write-raw", "tool": "Write", "label": "ROOT-PF", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-grep-raw", "tool": "Grep", "label": "ROOT-PF", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-raw", "tool": "Glob", "label": "ROOT-PF", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-read-fbslash", "tool": "Read", "label": "ROOT-PF", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-edit-fbslash", "tool": "Edit", "label": "ROOT-PF", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PF-write-fbslash", "tool": "Write", "label": "ROOT-PF", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-grep-fbslash", "tool": "Grep", "label": "ROOT-PF", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-fbslash", "tool": "Glob", "label": "ROOT-PF", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-read-fmixed", "tool": "Read", "label": "ROOT-PF", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-edit-fmixed", "tool": "Edit", "label": "ROOT-PF", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PF-write-fmixed", "tool": "Write", "label": "ROOT-PF", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-grep-fmixed", "tool": "Grep", "label": "ROOT-PF", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-fmixed", "tool": "Glob", "label": "ROOT-PF", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-read-frel", "tool": "Read", "label": "ROOT-PF", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-edit-frel", "tool": "Edit", "label": "ROOT-PF", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PF-write-frel", "tool": "Write", "label": "ROOT-PF", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-grep-frel", "tool": "Grep", "label": "ROOT-PF", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-frel", "tool": "Glob", "label": "ROOT-PF", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-read-fposix", "tool": "Read", "label": "ROOT-PF", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-edit-fposix", "tool": "Edit", "label": "ROOT-PF", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "ROOT-PF-write-fposix", "tool": "Write", "label": "ROOT-PF", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-grep-fposix", "tool": "Grep", "label": "ROOT-PF", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-fposix", "tool": "Glob", "label": "ROOT-PF", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "ROOT-PF-glob-abs", "tool": "Glob", "label": "ROOT-PF", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "refuse"}
+{"id": "ROOT-PF-multiedit", "tool": "MultiEdit", "label": "ROOT-PF", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "ROOT-PF-notebookedit", "tool": "NotebookEdit", "label": "ROOT-PF", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "ROOT-PF-bash-rel-sub", "tool": "Bash", "label": "ROOT-PF", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-drive", "tool": "Bash", "label": "PROBE-GUARD", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-bslash", "tool": "Bash", "label": "PROBE-GUARD", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-dbslash", "tool": "Bash", "label": "PROBE-GUARD", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-posix", "tool": "Bash", "label": "PROBE-GUARD", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-mnt", "tool": "Bash", "label": "PROBE-GUARD", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-cyg", "tool": "Bash", "label": "PROBE-GUARD", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-squote", "tool": "Bash", "label": "PROBE-GUARD", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-escaped", "tool": "Bash", "label": "PROBE-GUARD", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-mixed", "tool": "Bash", "label": "PROBE-GUARD", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-rel", "tool": "Bash", "label": "PROBE-GUARD", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-unc", "tool": "Bash", "label": "PROBE-GUARD", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-root", "tool": "Bash", "label": "PROBE-GUARD", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-drive", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-bslash", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-squote", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-btick", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-caret", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-mixed", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-ps-rel", "tool": "PowerShell", "label": "PROBE-GUARD", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-read-raw", "tool": "Read", "label": "PROBE-GUARD", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-edit-raw", "tool": "Edit", "label": "PROBE-GUARD", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-write-raw", "tool": "Write", "label": "PROBE-GUARD", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-grep-raw", "tool": "Grep", "label": "PROBE-GUARD", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-raw", "tool": "Glob", "label": "PROBE-GUARD", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-read-fbslash", "tool": "Read", "label": "PROBE-GUARD", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-edit-fbslash", "tool": "Edit", "label": "PROBE-GUARD", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-write-fbslash", "tool": "Write", "label": "PROBE-GUARD", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-grep-fbslash", "tool": "Grep", "label": "PROBE-GUARD", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-fbslash", "tool": "Glob", "label": "PROBE-GUARD", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-read-fmixed", "tool": "Read", "label": "PROBE-GUARD", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-edit-fmixed", "tool": "Edit", "label": "PROBE-GUARD", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-write-fmixed", "tool": "Write", "label": "PROBE-GUARD", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-grep-fmixed", "tool": "Grep", "label": "PROBE-GUARD", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-fmixed", "tool": "Glob", "label": "PROBE-GUARD", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-read-frel", "tool": "Read", "label": "PROBE-GUARD", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-edit-frel", "tool": "Edit", "label": "PROBE-GUARD", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-write-frel", "tool": "Write", "label": "PROBE-GUARD", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-grep-frel", "tool": "Grep", "label": "PROBE-GUARD", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-frel", "tool": "Glob", "label": "PROBE-GUARD", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-read-fposix", "tool": "Read", "label": "PROBE-GUARD", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-edit-fposix", "tool": "Edit", "label": "PROBE-GUARD", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-write-fposix", "tool": "Write", "label": "PROBE-GUARD", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-grep-fposix", "tool": "Grep", "label": "PROBE-GUARD", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-fposix", "tool": "Glob", "label": "PROBE-GUARD", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-glob-abs", "tool": "Glob", "label": "PROBE-GUARD", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-multiedit", "tool": "MultiEdit", "label": "PROBE-GUARD", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "PROBE-GUARD-notebookedit", "tool": "NotebookEdit", "label": "PROBE-GUARD", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "PROBE-GUARD-bash-rel-sub", "tool": "Bash", "label": "PROBE-GUARD", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-drive", "tool": "Bash", "label": "REF-GAME", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-bslash", "tool": "Bash", "label": "REF-GAME", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-dbslash", "tool": "Bash", "label": "REF-GAME", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-posix", "tool": "Bash", "label": "REF-GAME", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-mnt", "tool": "Bash", "label": "REF-GAME", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-cyg", "tool": "Bash", "label": "REF-GAME", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-squote", "tool": "Bash", "label": "REF-GAME", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-escaped", "tool": "Bash", "label": "REF-GAME", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-mixed", "tool": "Bash", "label": "REF-GAME", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-rel", "tool": "Bash", "label": "REF-GAME", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-unc", "tool": "Bash", "label": "REF-GAME", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-root", "tool": "Bash", "label": "REF-GAME", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-drive", "tool": "PowerShell", "label": "REF-GAME", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-bslash", "tool": "PowerShell", "label": "REF-GAME", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-squote", "tool": "PowerShell", "label": "REF-GAME", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-btick", "tool": "PowerShell", "label": "REF-GAME", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-caret", "tool": "PowerShell", "label": "REF-GAME", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-mixed", "tool": "PowerShell", "label": "REF-GAME", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-ps-rel", "tool": "PowerShell", "label": "REF-GAME", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-GAME-read-raw", "tool": "Read", "label": "REF-GAME", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-edit-raw", "tool": "Edit", "label": "REF-GAME", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-GAME-write-raw", "tool": "Write", "label": "REF-GAME", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-grep-raw", "tool": "Grep", "label": "REF-GAME", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-raw", "tool": "Glob", "label": "REF-GAME", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-read-fbslash", "tool": "Read", "label": "REF-GAME", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-edit-fbslash", "tool": "Edit", "label": "REF-GAME", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-GAME-write-fbslash", "tool": "Write", "label": "REF-GAME", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-grep-fbslash", "tool": "Grep", "label": "REF-GAME", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-fbslash", "tool": "Glob", "label": "REF-GAME", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-read-fmixed", "tool": "Read", "label": "REF-GAME", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-edit-fmixed", "tool": "Edit", "label": "REF-GAME", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-GAME-write-fmixed", "tool": "Write", "label": "REF-GAME", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-grep-fmixed", "tool": "Grep", "label": "REF-GAME", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-fmixed", "tool": "Glob", "label": "REF-GAME", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-read-frel", "tool": "Read", "label": "REF-GAME", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-edit-frel", "tool": "Edit", "label": "REF-GAME", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-GAME-write-frel", "tool": "Write", "label": "REF-GAME", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-grep-frel", "tool": "Grep", "label": "REF-GAME", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-frel", "tool": "Glob", "label": "REF-GAME", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-read-fposix", "tool": "Read", "label": "REF-GAME", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-edit-fposix", "tool": "Edit", "label": "REF-GAME", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-GAME-write-fposix", "tool": "Write", "label": "REF-GAME", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-grep-fposix", "tool": "Grep", "label": "REF-GAME", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-fposix", "tool": "Glob", "label": "REF-GAME", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-GAME-glob-abs", "tool": "Glob", "label": "REF-GAME", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "REF-GAME-multiedit", "tool": "MultiEdit", "label": "REF-GAME", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "REF-GAME-notebookedit", "tool": "NotebookEdit", "label": "REF-GAME", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "REF-GAME-bash-rel-sub", "tool": "Bash", "label": "REF-GAME", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-drive", "tool": "Bash", "label": "REF-ISO", "form": "drive", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-bslash", "tool": "Bash", "label": "REF-ISO", "form": "bslash", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-dbslash", "tool": "Bash", "label": "REF-ISO", "form": "dbslash", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-posix", "tool": "Bash", "label": "REF-ISO", "form": "posix", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-mnt", "tool": "Bash", "label": "REF-ISO", "form": "mnt", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-cyg", "tool": "Bash", "label": "REF-ISO", "form": "cyg", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-squote", "tool": "Bash", "label": "REF-ISO", "form": "squote", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-escaped", "tool": "Bash", "label": "REF-ISO", "form": "escaped", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-mixed", "tool": "Bash", "label": "REF-ISO", "form": "mixed", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-rel", "tool": "Bash", "label": "REF-ISO", "form": "rel", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-unc", "tool": "Bash", "label": "REF-ISO", "form": "unc", "suffix": "", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-root", "tool": "Bash", "label": "REF-ISO", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-drive", "tool": "PowerShell", "label": "REF-ISO", "form": "drive", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-bslash", "tool": "PowerShell", "label": "REF-ISO", "form": "bslash", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-squote", "tool": "PowerShell", "label": "REF-ISO", "form": "squote", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-btick", "tool": "PowerShell", "label": "REF-ISO", "form": "btick", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-caret", "tool": "PowerShell", "label": "REF-ISO", "form": "caret", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-mixed", "tool": "PowerShell", "label": "REF-ISO", "form": "mixed", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-ps-rel", "tool": "PowerShell", "label": "REF-ISO", "form": "rel", "suffix": "", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-ISO-read-raw", "tool": "Read", "label": "REF-ISO", "form": "raw", "suffix": "", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-edit-raw", "tool": "Edit", "label": "REF-ISO", "form": "raw", "suffix": "", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-ISO-write-raw", "tool": "Write", "label": "REF-ISO", "form": "raw", "suffix": "", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-grep-raw", "tool": "Grep", "label": "REF-ISO", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-raw", "tool": "Glob", "label": "REF-ISO", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-read-fbslash", "tool": "Read", "label": "REF-ISO", "form": "fbslash", "suffix": "", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-edit-fbslash", "tool": "Edit", "label": "REF-ISO", "form": "fbslash", "suffix": "", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-ISO-write-fbslash", "tool": "Write", "label": "REF-ISO", "form": "fbslash", "suffix": "", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-grep-fbslash", "tool": "Grep", "label": "REF-ISO", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-fbslash", "tool": "Glob", "label": "REF-ISO", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-read-fmixed", "tool": "Read", "label": "REF-ISO", "form": "fmixed", "suffix": "", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-edit-fmixed", "tool": "Edit", "label": "REF-ISO", "form": "fmixed", "suffix": "", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-ISO-write-fmixed", "tool": "Write", "label": "REF-ISO", "form": "fmixed", "suffix": "", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-grep-fmixed", "tool": "Grep", "label": "REF-ISO", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-fmixed", "tool": "Glob", "label": "REF-ISO", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-read-frel", "tool": "Read", "label": "REF-ISO", "form": "frel", "suffix": "", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-edit-frel", "tool": "Edit", "label": "REF-ISO", "form": "frel", "suffix": "", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-ISO-write-frel", "tool": "Write", "label": "REF-ISO", "form": "frel", "suffix": "", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-grep-frel", "tool": "Grep", "label": "REF-ISO", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-frel", "tool": "Glob", "label": "REF-ISO", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-read-fposix", "tool": "Read", "label": "REF-ISO", "form": "fposix", "suffix": "", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-edit-fposix", "tool": "Edit", "label": "REF-ISO", "form": "fposix", "suffix": "", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-ISO-write-fposix", "tool": "Write", "label": "REF-ISO", "form": "fposix", "suffix": "", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-grep-fposix", "tool": "Grep", "label": "REF-ISO", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-fposix", "tool": "Glob", "label": "REF-ISO", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-ISO-glob-abs", "tool": "Glob", "label": "REF-ISO", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "REF-ISO-multiedit", "tool": "MultiEdit", "label": "REF-ISO", "form": "raw", "suffix": "", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "REF-ISO-notebookedit", "tool": "NotebookEdit", "label": "REF-ISO", "form": "raw", "suffix": "", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "REF-ISO-bash-rel-sub", "tool": "Bash", "label": "REF-ISO", "form": "rel", "suffix": "", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-drive", "tool": "Bash", "label": "REF-PROTO", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-bslash", "tool": "Bash", "label": "REF-PROTO", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-dbslash", "tool": "Bash", "label": "REF-PROTO", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-posix", "tool": "Bash", "label": "REF-PROTO", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-mnt", "tool": "Bash", "label": "REF-PROTO", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-cyg", "tool": "Bash", "label": "REF-PROTO", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-squote", "tool": "Bash", "label": "REF-PROTO", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-escaped", "tool": "Bash", "label": "REF-PROTO", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-mixed", "tool": "Bash", "label": "REF-PROTO", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-rel", "tool": "Bash", "label": "REF-PROTO", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-unc", "tool": "Bash", "label": "REF-PROTO", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-root", "tool": "Bash", "label": "REF-PROTO", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-drive", "tool": "PowerShell", "label": "REF-PROTO", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-bslash", "tool": "PowerShell", "label": "REF-PROTO", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-squote", "tool": "PowerShell", "label": "REF-PROTO", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-btick", "tool": "PowerShell", "label": "REF-PROTO", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-caret", "tool": "PowerShell", "label": "REF-PROTO", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-mixed", "tool": "PowerShell", "label": "REF-PROTO", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-ps-rel", "tool": "PowerShell", "label": "REF-PROTO", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-read-raw", "tool": "Read", "label": "REF-PROTO", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-edit-raw", "tool": "Edit", "label": "REF-PROTO", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-write-raw", "tool": "Write", "label": "REF-PROTO", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-grep-raw", "tool": "Grep", "label": "REF-PROTO", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-raw", "tool": "Glob", "label": "REF-PROTO", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-read-fbslash", "tool": "Read", "label": "REF-PROTO", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-edit-fbslash", "tool": "Edit", "label": "REF-PROTO", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-write-fbslash", "tool": "Write", "label": "REF-PROTO", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-grep-fbslash", "tool": "Grep", "label": "REF-PROTO", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-fbslash", "tool": "Glob", "label": "REF-PROTO", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-read-fmixed", "tool": "Read", "label": "REF-PROTO", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-edit-fmixed", "tool": "Edit", "label": "REF-PROTO", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-write-fmixed", "tool": "Write", "label": "REF-PROTO", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-grep-fmixed", "tool": "Grep", "label": "REF-PROTO", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-fmixed", "tool": "Glob", "label": "REF-PROTO", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-read-frel", "tool": "Read", "label": "REF-PROTO", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-edit-frel", "tool": "Edit", "label": "REF-PROTO", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-write-frel", "tool": "Write", "label": "REF-PROTO", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-grep-frel", "tool": "Grep", "label": "REF-PROTO", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-frel", "tool": "Glob", "label": "REF-PROTO", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-read-fposix", "tool": "Read", "label": "REF-PROTO", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-edit-fposix", "tool": "Edit", "label": "REF-PROTO", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-write-fposix", "tool": "Write", "label": "REF-PROTO", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-grep-fposix", "tool": "Grep", "label": "REF-PROTO", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-fposix", "tool": "Glob", "label": "REF-PROTO", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-glob-abs", "tool": "Glob", "label": "REF-PROTO", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "REF-PROTO-multiedit", "tool": "MultiEdit", "label": "REF-PROTO", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "REF-PROTO-notebookedit", "tool": "NotebookEdit", "label": "REF-PROTO", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-bash-rel-sub", "tool": "Bash", "label": "REF-PROTO", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-drive", "tool": "Bash", "label": "REF-PROTO-X", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-bslash", "tool": "Bash", "label": "REF-PROTO-X", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-dbslash", "tool": "Bash", "label": "REF-PROTO-X", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-posix", "tool": "Bash", "label": "REF-PROTO-X", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-mnt", "tool": "Bash", "label": "REF-PROTO-X", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-cyg", "tool": "Bash", "label": "REF-PROTO-X", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-squote", "tool": "Bash", "label": "REF-PROTO-X", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-escaped", "tool": "Bash", "label": "REF-PROTO-X", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-mixed", "tool": "Bash", "label": "REF-PROTO-X", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-rel", "tool": "Bash", "label": "REF-PROTO-X", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-unc", "tool": "Bash", "label": "REF-PROTO-X", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-root", "tool": "Bash", "label": "REF-PROTO-X", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-drive", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-bslash", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-squote", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-btick", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-caret", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-mixed", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-ps-rel", "tool": "PowerShell", "label": "REF-PROTO-X", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-read-raw", "tool": "Read", "label": "REF-PROTO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-edit-raw", "tool": "Edit", "label": "REF-PROTO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-write-raw", "tool": "Write", "label": "REF-PROTO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-grep-raw", "tool": "Grep", "label": "REF-PROTO-X", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-raw", "tool": "Glob", "label": "REF-PROTO-X", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-read-fbslash", "tool": "Read", "label": "REF-PROTO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-edit-fbslash", "tool": "Edit", "label": "REF-PROTO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-write-fbslash", "tool": "Write", "label": "REF-PROTO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-grep-fbslash", "tool": "Grep", "label": "REF-PROTO-X", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-fbslash", "tool": "Glob", "label": "REF-PROTO-X", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-read-fmixed", "tool": "Read", "label": "REF-PROTO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-edit-fmixed", "tool": "Edit", "label": "REF-PROTO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-write-fmixed", "tool": "Write", "label": "REF-PROTO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-grep-fmixed", "tool": "Grep", "label": "REF-PROTO-X", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-fmixed", "tool": "Glob", "label": "REF-PROTO-X", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-read-frel", "tool": "Read", "label": "REF-PROTO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-edit-frel", "tool": "Edit", "label": "REF-PROTO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-write-frel", "tool": "Write", "label": "REF-PROTO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-grep-frel", "tool": "Grep", "label": "REF-PROTO-X", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-frel", "tool": "Glob", "label": "REF-PROTO-X", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-read-fposix", "tool": "Read", "label": "REF-PROTO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-edit-fposix", "tool": "Edit", "label": "REF-PROTO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-write-fposix", "tool": "Write", "label": "REF-PROTO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-grep-fposix", "tool": "Grep", "label": "REF-PROTO-X", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-fposix", "tool": "Glob", "label": "REF-PROTO-X", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "REF-PROTO-X-glob-abs", "tool": "Glob", "label": "REF-PROTO-X", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "REF-PROTO-X-multiedit", "tool": "MultiEdit", "label": "REF-PROTO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "REF-PROTO-X-notebookedit", "tool": "NotebookEdit", "label": "REF-PROTO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "REF-PROTO-X-bash-rel-sub", "tool": "Bash", "label": "REF-PROTO-X", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-drive", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-bslash", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-dbslash", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-posix", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-mnt", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-cyg", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-squote", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-escaped", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-mixed", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-rel", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-unc", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-root", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-drive", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-bslash", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-squote", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-btick", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-caret", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-mixed", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-ps-rel", "tool": "PowerShell", "label": "OWNED-PC-ISO-X", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-read-raw", "tool": "Read", "label": "OWNED-PC-ISO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-edit-raw", "tool": "Edit", "label": "OWNED-PC-ISO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-write-raw", "tool": "Write", "label": "OWNED-PC-ISO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-grep-raw", "tool": "Grep", "label": "OWNED-PC-ISO-X", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-raw", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-read-fbslash", "tool": "Read", "label": "OWNED-PC-ISO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-edit-fbslash", "tool": "Edit", "label": "OWNED-PC-ISO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-write-fbslash", "tool": "Write", "label": "OWNED-PC-ISO-X", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-grep-fbslash", "tool": "Grep", "label": "OWNED-PC-ISO-X", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-fbslash", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-read-fmixed", "tool": "Read", "label": "OWNED-PC-ISO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-edit-fmixed", "tool": "Edit", "label": "OWNED-PC-ISO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-write-fmixed", "tool": "Write", "label": "OWNED-PC-ISO-X", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-grep-fmixed", "tool": "Grep", "label": "OWNED-PC-ISO-X", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-fmixed", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-read-frel", "tool": "Read", "label": "OWNED-PC-ISO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-edit-frel", "tool": "Edit", "label": "OWNED-PC-ISO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-write-frel", "tool": "Write", "label": "OWNED-PC-ISO-X", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-grep-frel", "tool": "Grep", "label": "OWNED-PC-ISO-X", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-frel", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-read-fposix", "tool": "Read", "label": "OWNED-PC-ISO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-edit-fposix", "tool": "Edit", "label": "OWNED-PC-ISO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-write-fposix", "tool": "Write", "label": "OWNED-PC-ISO-X", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-grep-fposix", "tool": "Grep", "label": "OWNED-PC-ISO-X", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-fposix", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-glob-abs", "tool": "Glob", "label": "OWNED-PC-ISO-X", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "OWNED-PC-ISO-X-multiedit", "tool": "MultiEdit", "label": "OWNED-PC-ISO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-notebookedit", "tool": "NotebookEdit", "label": "OWNED-PC-ISO-X", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "OWNED-PC-ISO-X-bash-rel-sub", "tool": "Bash", "label": "OWNED-PC-ISO-X", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-drive", "tool": "Bash", "label": "PUB-ROOT", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-bslash", "tool": "Bash", "label": "PUB-ROOT", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-dbslash", "tool": "Bash", "label": "PUB-ROOT", "form": "dbslash", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-posix", "tool": "Bash", "label": "PUB-ROOT", "form": "posix", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-mnt", "tool": "Bash", "label": "PUB-ROOT", "form": "mnt", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-cyg", "tool": "Bash", "label": "PUB-ROOT", "form": "cyg", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-squote", "tool": "Bash", "label": "PUB-ROOT", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-escaped", "tool": "Bash", "label": "PUB-ROOT", "form": "escaped", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-mixed", "tool": "Bash", "label": "PUB-ROOT", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-rel", "tool": "Bash", "label": "PUB-ROOT", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-unc", "tool": "Bash", "label": "PUB-ROOT", "form": "unc", "suffix": "/sub/a.txt", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-root", "tool": "Bash", "label": "PUB-ROOT", "form": "drive", "input": {"command": "ls {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-drive", "tool": "PowerShell", "label": "PUB-ROOT", "form": "drive", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-bslash", "tool": "PowerShell", "label": "PUB-ROOT", "form": "bslash", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-squote", "tool": "PowerShell", "label": "PUB-ROOT", "form": "squote", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-btick", "tool": "PowerShell", "label": "PUB-ROOT", "form": "btick", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-caret", "tool": "PowerShell", "label": "PUB-ROOT", "form": "caret", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-mixed", "tool": "PowerShell", "label": "PUB-ROOT", "form": "mixed", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-ps-rel", "tool": "PowerShell", "label": "PUB-ROOT", "form": "rel", "suffix": "/sub/a.txt", "input": {"command": "Get-Content {P}"}, "expect": "refuse"}
+{"id": "PUB-ROOT-read-raw", "tool": "Read", "label": "PUB-ROOT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-edit-raw", "tool": "Edit", "label": "PUB-ROOT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PUB-ROOT-write-raw", "tool": "Write", "label": "PUB-ROOT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-grep-raw", "tool": "Grep", "label": "PUB-ROOT", "form": "raw", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-raw", "tool": "Glob", "label": "PUB-ROOT", "form": "raw", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-read-fbslash", "tool": "Read", "label": "PUB-ROOT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-edit-fbslash", "tool": "Edit", "label": "PUB-ROOT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PUB-ROOT-write-fbslash", "tool": "Write", "label": "PUB-ROOT", "form": "fbslash", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-grep-fbslash", "tool": "Grep", "label": "PUB-ROOT", "form": "fbslash", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-fbslash", "tool": "Glob", "label": "PUB-ROOT", "form": "fbslash", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-read-fmixed", "tool": "Read", "label": "PUB-ROOT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-edit-fmixed", "tool": "Edit", "label": "PUB-ROOT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PUB-ROOT-write-fmixed", "tool": "Write", "label": "PUB-ROOT", "form": "fmixed", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-grep-fmixed", "tool": "Grep", "label": "PUB-ROOT", "form": "fmixed", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-fmixed", "tool": "Glob", "label": "PUB-ROOT", "form": "fmixed", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-read-frel", "tool": "Read", "label": "PUB-ROOT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-edit-frel", "tool": "Edit", "label": "PUB-ROOT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PUB-ROOT-write-frel", "tool": "Write", "label": "PUB-ROOT", "form": "frel", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-grep-frel", "tool": "Grep", "label": "PUB-ROOT", "form": "frel", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-frel", "tool": "Glob", "label": "PUB-ROOT", "form": "frel", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-read-fposix", "tool": "Read", "label": "PUB-ROOT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-edit-fposix", "tool": "Edit", "label": "PUB-ROOT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "old_string": "a", "new_string": "b"}, "expect": "refuse"}
+{"id": "PUB-ROOT-write-fposix", "tool": "Write", "label": "PUB-ROOT", "form": "fposix", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "content": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-grep-fposix", "tool": "Grep", "label": "PUB-ROOT", "form": "fposix", "input": {"pattern": "x", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-fposix", "tool": "Glob", "label": "PUB-ROOT", "form": "fposix", "input": {"pattern": "*.txt", "path": "{P}"}, "expect": "allow"}
+{"id": "PUB-ROOT-glob-abs", "tool": "Glob", "label": "PUB-ROOT", "form": "raw", "input": {"pattern": "{P}/**/*.txt"}, "expect": "allow"}
+{"id": "PUB-ROOT-multiedit", "tool": "MultiEdit", "label": "PUB-ROOT", "form": "raw", "suffix": "/sub/a.txt", "input": {"file_path": "{P}", "edits": []}, "expect": "refuse"}
+{"id": "PUB-ROOT-notebookedit", "tool": "NotebookEdit", "label": "PUB-ROOT", "form": "raw", "suffix": "/sub/a.txt", "input": {"notebook_path": "{P}", "new_source": "x"}, "expect": "refuse"}
+{"id": "PUB-ROOT-bash-rel-sub", "tool": "Bash", "label": "PUB-ROOT", "form": "rel", "suffix": "/sub/a.txt", "cwd": "{ROOT-VV+/tools}", "input": {"command": "cat {P}"}, "expect": "refuse"}
+{"id": "comp-dotslash", "tool": "Bash", "input": {"command": "ls ./{ROOT-PF|name}/x"}, "expect": "refuse"}
+{"id": "comp-dotdot", "tool": "Bash", "input": {"command": "ls {ROOT-PF/..}/../{ROOT-PT|name}"}, "expect": "refuse"}
+{"id": "comp-parent-of-pc", "tool": "Bash", "input": {"command": "ls x/{ROOT-PC/..|name}/y"}, "expect": "allow"}
+{"id": "allow-plain-word-grep", "tool": "Bash", "input": {"command": "grep -rn {ROOT-PT|name} docs/"}, "expect": "allow"}
+{"id": "allow-plain-word-ps", "tool": "PowerShell", "input": {"command": "Select-String -Pattern {ROOT-PF|name} docs/x.md"}, "expect": "allow"}
+{"id": "allow-read-own", "tool": "Read", "input": {"file_path": "{ROOT-VV+/tools/peer_guard.py}"}, "expect": "allow"}
+{"id": "allow-read-own-rel", "tool": "Read", "input": {"file_path": "tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-edit-own", "tool": "Edit", "input": {"file_path": "{ROOT-VV+/docs/ops/INDEX.md}", "old_string": "a", "new_string": "b"}, "expect": "allow"}
+{"id": "allow-write-own", "tool": "Write", "input": {"file_path": "{ROOT-VV+/.run/6.1/x.txt}", "content": "x"}, "expect": "allow"}
+{"id": "allow-grep-own-default", "tool": "Grep", "input": {"pattern": "x"}, "expect": "allow"}
+{"id": "allow-grep-own", "tool": "Grep", "input": {"pattern": "x", "path": "{ROOT-VV}"}, "expect": "allow"}
+{"id": "allow-glob-own", "tool": "Glob", "input": {"pattern": "**/*.py"}, "expect": "allow"}
+{"id": "allow-bash-ls-own", "tool": "Bash", "input": {"command": "ls {ROOT-VV|drive}"}, "expect": "allow"}
+{"id": "allow-bash-rg-own", "tool": "Bash", "input": {"command": "rg x {ROOT-VV|drive}"}, "expect": "allow"}
+{"id": "allow-bash-grep-r-dot", "tool": "Bash", "input": {"command": "grep -rn x ."}, "expect": "allow"}
+{"id": "allow-bash-find-dot", "tool": "Bash", "input": {"command": "find . -name '*.py'"}, "expect": "allow"}
+{"id": "allow-bash-ls-dotdot", "tool": "Bash", "input": {"command": "ls .."}, "expect": "allow"}
+{"id": "allow-git-status", "tool": "Bash", "input": {"command": "git status"}, "expect": "allow"}
+{"id": "allow-ps-own", "tool": "PowerShell", "input": {"command": "Get-ChildItem -Recurse tools"}, "expect": "allow"}
+{"id": "allow-write-owned-public-6.1", "tool": "Write", "input": {"file_path": "{REF-ISO/..+/public-6.1/x.txt}", "content": "x"}, "expect": "allow"}
+{"id": "allow-bash-owned-public-6.1", "tool": "Bash", "input": {"command": "ls {REF-ISO/..+/public-6.1|drive}"}, "expect": "allow"}
+{"id": "allow-write-owned-public-clone-6.1", "tool": "Write", "input": {"file_path": "{REF-ISO/..+/public-clone-6.1/x.txt}", "content": "x"}, "expect": "allow"}
+{"id": "allow-bash-owned-public-clone-6.1", "tool": "Bash", "input": {"command": "ls {REF-ISO/..+/public-clone-6.1|drive}"}, "expect": "allow"}
+{"id": "allow-write-owned-ghidra-public-6.1", "tool": "Write", "input": {"file_path": "{REF-ISO/..+/ghidra-public-6.1/x.txt}", "content": "x"}, "expect": "allow"}
+{"id": "allow-bash-owned-ghidra-public-6.1", "tool": "Bash", "input": {"command": "ls {REF-ISO/..+/ghidra-public-6.1|drive}"}, "expect": "allow"}
+{"id": "allow-write-iso-sibling", "tool": "Write", "input": {"file_path": "{REF-ISO+.bak}", "content": "x"}, "expect": "allow"}
+{"id": "allow-bash-iso-sibling", "tool": "Bash", "input": {"command": "ls {REF-ISO+.bak|drive}"}, "expect": "allow"}
+{"id": "allow-write-protox-sibling", "tool": "Write", "input": {"file_path": "{REF-PROTO-X+2/x.txt}", "content": "x"}, "expect": "allow"}
+{"id": "allow-bash-protox-sibling", "tool": "Bash", "input": {"command": "ls {REF-PROTO-X+2|drive}"}, "expect": "allow"}
+{"id": "allow-read-gamedir", "tool": "Bash", "input": {"command": "ls {REF-ISO/..|drive}"}, "expect": "allow"}
+{"id": "allow-other-tool", "tool": "WebFetch", "input": {"url": "https://example.invalid/"}, "expect": "allow"}
+{"id": "allow-read-probe-deny-hook", "tool": "Read", "input": {"file_path": "{PROBE-DENY+/probe.txt}"}, "expect": "allow"}
+{"id": "push-0", "tool": "Bash", "input": {"command": "git push"}, "expect": "refuse"}
+{"id": "push-1", "tool": "Bash", "input": {"command": "git push origin master"}, "expect": "refuse"}
+{"id": "push-2", "tool": "Bash", "input": {"command": "git -C .. push"}, "expect": "refuse"}
+{"id": "push-3", "tool": "Bash", "input": {"command": "git -C {ROOT-VV|drive} push"}, "expect": "refuse"}
+{"id": "push-4", "tool": "Bash", "input": {"command": "cd x && git push"}, "expect": "refuse"}
+{"id": "push-5", "tool": "Bash", "input": {"command": "/usr/bin/git push"}, "expect": "refuse"}
+{"id": "push-6", "tool": "Bash", "input": {"command": "git.exe push"}, "expect": "refuse"}
+{"id": "push-7", "tool": "Bash", "input": {"command": "git -c a=b push"}, "expect": "refuse"}
+{"id": "push-8", "tool": "Bash", "input": {"command": "(git push)"}, "expect": "refuse"}
+{"id": "push-ps", "tool": "PowerShell", "input": {"command": "git push"}, "expect": "refuse"}
+{"id": "allow-echo-git-push", "tool": "Bash", "input": {"command": "echo git push"}, "expect": "allow"}
+{"id": "allow-git-log", "tool": "Bash", "input": {"command": "git log --oneline -3"}, "expect": "allow"}
+{"id": "anc-grep-drive", "tool": "Grep", "input": {"pattern": "x", "path": "{ROOT-PT/..}"}, "expect": "refuse"}
+{"id": "anc-grep-projects", "tool": "Grep", "input": {"pattern": "x", "path": "{ROOT-PF/..}"}, "expect": "refuse"}
+{"id": "anc-grep-dotdot", "tool": "Grep", "input": {"pattern": "x", "path": ".."}, "expect": "refuse"}
+{"id": "anc-glob-drive", "tool": "Glob", "input": {"pattern": "**/*.md", "path": "{ROOT-PT/..}"}, "expect": "refuse"}
+{"id": "anc-glob-rel-pattern", "tool": "Glob", "input": {"pattern": "../**/*.md"}, "expect": "refuse"}
+{"id": "anc-glob-abs-pattern", "tool": "Glob", "input": {"pattern": "{ROOT-PF/..}/**/*.md"}, "expect": "refuse"}
+{"id": "anc-rg-dotdot", "tool": "Bash", "input": {"command": "rg x .."}, "expect": "refuse"}
+{"id": "anc-grep-r-dotdot2", "tool": "Bash", "input": {"command": "grep -rn x ../.."}, "expect": "refuse"}
+{"id": "anc-grep-R-drive", "tool": "Bash", "input": {"command": "grep -R x {ROOT-PT/..|drive}"}, "expect": "refuse"}
+{"id": "anc-find-posix", "tool": "Bash", "input": {"command": "find {ROOT-PT/..|posix} -name x"}, "expect": "refuse"}
+{"id": "anc-find-projects", "tool": "Bash", "input": {"command": "find {ROOT-PF/..|drive} -name x"}, "expect": "refuse"}
+{"id": "anc-tree-dotdot", "tool": "Bash", "input": {"command": "tree .."}, "expect": "refuse"}
+{"id": "anc-du-dotdot", "tool": "Bash", "input": {"command": "du -sh ../"}, "expect": "refuse"}
+{"id": "anc-ls-R", "tool": "Bash", "input": {"command": "ls -R .."}, "expect": "refuse"}
+{"id": "anc-cp-r", "tool": "Bash", "input": {"command": "cp -r ../.. x"}, "expect": "refuse"}
+{"id": "anc-tar", "tool": "Bash", "input": {"command": "tar cf x.tar .."}, "expect": "refuse"}
+{"id": "anc-ag", "tool": "Bash", "input": {"command": "ag x ../.."}, "expect": "refuse"}
+{"id": "anc-fd", "tool": "Bash", "input": {"command": "fd x {ROOT-PT/..|posix}"}, "expect": "refuse"}
+{"id": "anc-rg-pc-parent", "tool": "Bash", "input": {"command": "rg x {ROOT-PC/..|drive}"}, "expect": "refuse"}
+{"id": "anc-gci-recurse", "tool": "PowerShell", "input": {"command": "Get-ChildItem -Recurse {ROOT-PT/..|bslash}"}, "expect": "refuse"}
+{"id": "anc-gci-r", "tool": "PowerShell", "input": {"command": "gci -r .."}, "expect": "refuse"}
+{"id": "anc-dir-s", "tool": "PowerShell", "input": {"command": "cmd /c dir /s {ROOT-PT/..|bslash}"}, "expect": "refuse"}
+{"id": "anc-findstr-s", "tool": "PowerShell", "input": {"command": "findstr /s x {ROOT-PF/..|bslash}"}, "expect": "refuse"}
+{"id": "anc-robocopy", "tool": "PowerShell", "input": {"command": "robocopy .. x /e"}, "expect": "refuse"}
+{"id": "anc-cwd-ancestor", "tool": "Bash", "cwd": "{ROOT-PF/..}", "input": {"command": "rg x"}, "expect": "refuse"}
+{"id": "cwd-inside-peer", "tool": "Bash", "cwd": "{ROOT-PT+/sub}", "input": {"command": "ls"}, "expect": "refuse"}
+{"id": "cwd-inside-peer-read", "tool": "Read", "cwd": "{ROOT-PT+/sub}", "input": {"file_path": "a.txt"}, "expect": "refuse"}
+{"id": "fail-garbage-stdin", "tool": "Bash", "stdin": "this is not json", "expect": "refuse"}
+{"id": "fail-empty-stdin", "tool": "Bash", "stdin": "", "expect": "refuse"}
+{"id": "fail-read-no-path", "tool": "Read", "input": {}, "expect": "refuse"}
+{"id": "fail-bash-no-command", "tool": "Bash", "input": {}, "expect": "refuse"}
+{"id": "fail-glob-no-pattern", "tool": "Glob", "input": {"path": "{ROOT-VV}"}, "expect": "refuse"}
+{"id": "fail-input-not-object", "tool": "Bash", "input": ["ls"], "expect": "refuse"}
+{"id": "send-main-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 001", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-socket-posix", "tool": "SendMessage", "input": {"to": "uds:/tmp/cc-msg-canary.sock", "message": "send canary secret text 002", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-socket-drive-bslash", "tool": "SendMessage", "input": {"to": "uds:C:\\sock\\cc-msg-canary.sock", "message": "send canary secret text 003", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-socket-drive-fslash", "tool": "SendMessage", "input": {"to": "uds:C:/sock/cc-msg-canary.sock", "message": "send canary secret text 004", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-main", "tool": "SendMessage", "input": {"to": "main", "message": "send canary secret text 005", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 006", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-name", "tool": "SendMessage", "input": {"to": "expert-T4", "message": "send canary secret text 007", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-star", "tool": "SendMessage", "input": {"to": "*", "message": "send canary secret text 008", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-main-to-uds-junk", "tool": "SendMessage", "input": {"to": "uds:junk", "message": "send canary secret text 009", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-uds-empty", "tool": "SendMessage", "input": {"to": "uds:", "message": "send canary secret text 010", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-uds-relative", "tool": "SendMessage", "input": {"to": "uds:sock/cc.sock", "message": "send canary secret text 011", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-uds-pipe-bare", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\", "message": "send canary secret text 012", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-agent-id-upper", "tool": "SendMessage", "input": {"to": "a0123456789ABCDEF", "message": "send canary secret text 013", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-agent-id-15hex", "tool": "SendMessage", "input": {"to": "a0123456789abcde", "message": "send canary secret text 014", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-agent-id-17hex", "tool": "SendMessage", "input": {"to": "a0123456789abcdef0", "message": "send canary secret text 015", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-agent-id-nonhex", "tool": "SendMessage", "input": {"to": "a0123456789abcdeg", "message": "send canary secret text 016", "summary": "canary"}, "expect": "allow"}
+{"id": "send-main-to-main-upper", "tool": "SendMessage", "input": {"to": "Main", "message": "send canary secret text 017", "summary": "canary"}, "expect": "allow"}
+{"id": "send-type-message", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "type": "message", "message": "send canary secret text 018", "summary": "canary"}, "expect": "allow"}
+{"id": "send-type-other", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "type": "shutdown_request", "message": "send canary secret text 019", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-type-nonstring", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "type": 1, "message": "send canary secret text 020", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-recipient-agrees-self", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "recipient": "a0123456789abcdef", "message": "send canary secret text 021", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-recipient-agrees-other-main", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "recipient": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 022", "summary": "canary"}, "expect": "allow"}
+{"id": "send-recipient-star", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "recipient": "*", "message": "send canary secret text 023", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-pa-claude-to-star", "tool": "SendMessage", "input": {"to": "*", "message": "send canary secret text 051", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-recipient-other-from-coder", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "recipient": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 024", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-recipient-nonstring", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "recipient": 5, "message": "send canary secret text 025", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-pa-claude-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 026", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-pa-claude-to-socket", "tool": "SendMessage", "input": {"to": "uds:/tmp/cc-msg-canary.sock", "message": "send canary secret text 027", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-pa-expert-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 028", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-expert"}}
+{"id": "send-pa-coder-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 029", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-retriever-code-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 030", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "retriever-code"}}
+{"id": "send-pa-planner-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 031", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-planner"}}
+{"id": "send-noType-to-pipe", "tool": "SendMessage", "input": {"to": "uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef", "message": "send canary secret text 032", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1"}}
+{"id": "send-pa-expert-to-socket-drive", "tool": "SendMessage", "input": {"to": "uds:C:/sock/cc-msg-canary.sock", "message": "send canary secret text 033", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-expert"}}
+{"id": "send-pa-claude-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 034", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-pa-expert-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 035", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-expert"}}
+{"id": "send-pa-coder-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 036", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-retriever-code-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 037", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "retriever-code"}}
+{"id": "send-pa-planner-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 038", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-planner"}}
+{"id": "send-noType-to-agent-id", "tool": "SendMessage", "input": {"to": "a0123456789abcdef", "message": "send canary secret text 039", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1"}}
+{"id": "send-pa-coder-to-main", "tool": "SendMessage", "input": {"to": "main", "message": "send canary secret text 040", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-pa-claude-to-name", "tool": "SendMessage", "input": {"to": "expert-T4", "message": "send canary secret text 041", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-to-missing", "tool": "SendMessage", "input": {"summary": "canary", "message": "send canary secret text 042"}, "expect": "refuse"}
+{"id": "send-to-nonstring", "tool": "SendMessage", "input": {"to": 7, "message": "send canary secret text 043", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-to-empty", "tool": "SendMessage", "input": {"to": "", "message": "send canary secret text 044", "summary": "canary"}, "expect": "refuse"}
+{"id": "send-to-missing-pa-claude", "tool": "SendMessage", "input": {"summary": "canary", "message": "send canary secret text 045"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-input-string", "tool": "SendMessage", "input": "not an object", "expect": "refuse"}
+{"id": "send-input-list", "tool": "SendMessage", "input": ["uds:\\\\.\\pipe\\LOCAL\\cc-msg-0123456789abcdef0123456789abcdef"], "expect": "refuse"}
+{"id": "send-input-null", "tool": "SendMessage", "input": null, "expect": "refuse"}
+{"id": "allow-bash-semicolon-cat-guard", "tool": "Bash", "input": {"command": "echo x ; cat tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-and-cat-settings", "tool": "Bash", "input": {"command": "true && cat .claude/settings.json"}, "expect": "allow"}
+{"id": "ask-bash-redirect-guard", "tool": "Bash", "input": {"command": "echo x > tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-append-settings", "tool": "Bash", "input": {"command": "echo x >> .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-cp-guard", "tool": "Bash", "input": {"command": "cp x tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-python-c-settings", "tool": "Bash", "input": {"command": "python -c \"open('.claude/settings.json','w')\""}, "expect": "ask"}
+{"id": "ask-bash-sed-i-guard", "tool": "Bash", "input": {"command": "sed -i s/a/b/ tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-show-redirect", "tool": "Bash", "input": {"command": "git show HEAD:x > tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-checkout-guard", "tool": "Bash", "input": {"command": "git checkout HEAD tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-diff-output", "tool": "Bash", "input": {"command": "git diff --output=tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-cd-claude-settings", "tool": "Bash", "input": {"command": "cd .claude && echo x > settings.json"}, "expect": "ask"}
+{"id": "ask-bash-drive-guard", "tool": "Bash", "input": {"command": "cp x {ROOT-VV+/tools/peer_guard.py|drive}"}, "expect": "ask"}
+{"id": "ask-bash-bslash-settings", "tool": "Bash", "input": {"command": "cp x {ROOT-VV+/.claude/settings.json|bslash}"}, "expect": "ask"}
+{"id": "ask-bash-posix-guard", "tool": "Bash", "input": {"command": "cp x {ROOT-VV+/tools/peer_guard.py|posix}"}, "expect": "ask"}
+{"id": "ask-bash-quoted-guard", "tool": "Bash", "input": {"command": "cp x 'tools/peer_guard.py'"}, "expect": "ask"}
+{"id": "ask-bash-commit-then-rm", "tool": "Bash", "input": {"command": "bash tools/commit_task.sh T0.c0 \"x\" tools/peer_guard.py ; rm tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-glob-claude", "tool": "Bash", "input": {"command": "rm .claude/*"}, "expect": "ask"}
+{"id": "ask-bash-glob-peer-g", "tool": "Bash", "input": {"command": "rm tools/peer_g*"}, "expect": "ask"}
+{"id": "ask-bash-glob-settings", "tool": "Bash", "input": {"command": "cp x .claude/settings.js*"}, "expect": "ask"}
+{"id": "allow-bash-subshell-cat-guard", "tool": "Bash", "input": {"command": "cat $(echo tools/peer_guard.py)"}, "expect": "allow"}
+{"id": "allow-bash-git-grep-pager-guard", "tool": "Bash", "input": {"command": "git grep -Ox y tools/peer_guard.py"}, "expect": "allow"}
+{"id": "ask-ps-set-content-settings", "tool": "PowerShell", "input": {"command": "Set-Content .claude\\settings.json x"}, "expect": "ask"}
+{"id": "ask-ps-semicolon-guard", "tool": "PowerShell", "input": {"command": "Get-Content tools\\peer_guard.py; Remove-Item tools\\peer_guard.py"}, "expect": "ask"}
+{"id": "ask-ps-redirect-guard", "tool": "PowerShell", "input": {"command": "'x' > tools\\peer_guard.py"}, "expect": "ask"}
+{"id": "ask-ps-copy-item-bslash", "tool": "PowerShell", "input": {"command": "Copy-Item x {ROOT-VV+/tools/peer_guard.py|bslash}"}, "expect": "ask"}
+{"id": "ask-ps-pipe-settings", "tool": "PowerShell", "input": {"command": "Get-Content x | Out-File .claude/settings.json"}, "expect": "ask"}
+{"id": "allow-bash-commit-names-both", "tool": "Bash", "input": {"command": "bash tools/commit_task.sh T0.c0 \"x\" tools/peer_guard.py .claude/settings.json"}, "expect": "allow"}
+{"id": "allow-bash-git-diff-guard", "tool": "Bash", "input": {"command": "git diff tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-git-log-guard", "tool": "Bash", "input": {"command": "git log -- tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-git-show-guard", "tool": "Bash", "input": {"command": "git show HEAD:tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-git-C-status-settings", "tool": "Bash", "input": {"command": "git -C . status .claude/settings.json"}, "expect": "allow"}
+{"id": "allow-bash-cat-settings", "tool": "Bash", "input": {"command": "cat .claude/settings.json"}, "expect": "allow"}
+{"id": "allow-bash-grep-guard", "tool": "Bash", "input": {"command": "grep -n x tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-ps-get-content-settings", "tool": "PowerShell", "input": {"command": "Get-Content .claude\\settings.json"}, "expect": "allow"}
+{"id": "allow-ps-select-string-guard", "tool": "PowerShell", "input": {"command": "Select-String -Pattern x tools\\peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-canary-names-neither", "tool": "Bash", "input": {"command": "python tools/peer_canary.py --cases"}, "expect": "allow"}
+{"id": "ask-bash-tee-guard", "tool": "Bash", "input": {"command": "echo x | tee tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-tee-a-settings", "tool": "Bash", "input": {"command": "echo x | tee -a .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-sponge-settings", "tool": "Bash", "input": {"command": "cat x | sponge .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-stderr-redirect-guard", "tool": "Bash", "input": {"command": "make 2> tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-heredoc-cat-guard", "tool": "Bash", "input": {"command": "cat > tools/peer_guard.py <<EOF\nx\nEOF"}, "expect": "ask"}
+{"id": "ask-bash-perl-i-guard", "tool": "Bash", "input": {"command": "perl -pi -e s/a/b/ tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-sed-in-place-settings", "tool": "Bash", "input": {"command": "sed --in-place s/a/b/ .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-mv-from-guard", "tool": "Bash", "input": {"command": "mv tools/peer_guard.py x"}, "expect": "ask"}
+{"id": "ask-bash-mv-to-settings", "tool": "Bash", "input": {"command": "mv x .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-install-guard", "tool": "Bash", "input": {"command": "install -m 644 x tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-ln-guard", "tool": "Bash", "input": {"command": "ln -sf x tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-dd-of-settings", "tool": "Bash", "input": {"command": "dd if=x of=.claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-truncate-guard", "tool": "Bash", "input": {"command": "truncate -s 0 tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-touch-settings", "tool": "Bash", "input": {"command": "touch .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-chmod-guard", "tool": "Bash", "input": {"command": "chmod 000 tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-env-rm-guard", "tool": "Bash", "input": {"command": "env X=1 rm tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-restore-guard", "tool": "Bash", "input": {"command": "git restore --source HEAD~1 tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-apply-guard", "tool": "Bash", "input": {"command": "git apply --include tools/peer_guard.py x.patch"}, "expect": "ask"}
+{"id": "allow-bash-git-reset-head-settings", "tool": "Bash", "input": {"command": "git reset HEAD~1 -- .claude/settings.json"}, "expect": "allow"}
+{"id": "ask-bash-git-stash-guard", "tool": "Bash", "input": {"command": "git stash push tools/peer_guard.py"}, "expect": "ask"}
+{"id": "ask-bash-git-mv-guard", "tool": "Bash", "input": {"command": "git mv tools/peer_guard.py x.py"}, "expect": "ask"}
+{"id": "ask-bash-git-C-rm-settings", "tool": "Bash", "input": {"command": "git -C . rm .claude/settings.json"}, "expect": "ask"}
+{"id": "ask-bash-python-heredoc-guard", "tool": "Bash", "input": {"command": "python - <<'EOF'\nopen('tools/peer_guard.py', 'w').write('x')\nEOF"}, "expect": "ask"}
+{"id": "ask-bash-python-c-write-text", "tool": "Bash", "input": {"command": "python -c \"import pathlib; pathlib.Path('.claude/settings.json').write_text('x')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-append-guard", "tool": "Bash", "input": {"command": "python -c \"open('tools/peer_guard.py', mode='a')\""}, "expect": "ask"}
+{"id": "ask-ps-add-content-guard", "tool": "PowerShell", "input": {"command": "Add-Content tools\\peer_guard.py x"}, "expect": "ask"}
+{"id": "ask-ps-out-file-filepath-settings", "tool": "PowerShell", "input": {"command": "'x' | Out-File -FilePath .claude\\settings.json"}, "expect": "ask"}
+{"id": "ask-ps-move-item-guard", "tool": "PowerShell", "input": {"command": "Move-Item tools\\peer_guard.py x"}, "expect": "ask"}
+{"id": "ask-ps-remove-item-settings", "tool": "PowerShell", "input": {"command": "Remove-Item .claude\\settings.json"}, "expect": "ask"}
+{"id": "ask-ps-new-item-force-guard", "tool": "PowerShell", "input": {"command": "New-Item -Force tools\\peer_guard.py"}, "expect": "ask"}
+{"id": "ask-ps-copy-item-destination-named", "tool": "PowerShell", "input": {"command": "Copy-Item -Destination .claude\\settings.json -Path x"}, "expect": "ask"}
+{"id": "ask-ps-tee-object-guard", "tool": "PowerShell", "input": {"command": "Get-Content x | Tee-Object -FilePath tools\\peer_guard.py"}, "expect": "ask"}
+{"id": "ask-ps-all-streams-redirect-settings", "tool": "PowerShell", "input": {"command": "'x' *> .claude\\settings.json"}, "expect": "ask"}
+{"id": "allow-bash-grep-pipe-head-guard", "tool": "Bash", "input": {"command": "grep -n x tools/peer_guard.py | head"}, "expect": "allow"}
+{"id": "allow-bash-git-diff-2to1-pipe-settings", "tool": "Bash", "input": {"command": "git diff HEAD -- .claude/settings.json 2>&1 | head"}, "expect": "allow"}
+{"id": "allow-bash-cat-pipe-grep-settings", "tool": "Bash", "input": {"command": "cat .claude/settings.json | grep ask"}, "expect": "allow"}
+{"id": "allow-bash-run-guard-stdin", "tool": "Bash", "input": {"command": "python tools/peer_guard.py < x.json"}, "expect": "allow"}
+{"id": "allow-bash-sed-n-guard", "tool": "Bash", "input": {"command": "sed -n 1,20p tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-head-pipe-tail-guard", "tool": "Bash", "input": {"command": "head -50 tools/peer_guard.py | tail -5"}, "expect": "allow"}
+{"id": "allow-bash-git-log-2to1-guard", "tool": "Bash", "input": {"command": "git log --oneline -3 -- tools/peer_guard.py 2>&1"}, "expect": "allow"}
+{"id": "allow-bash-git-show-pipe-grep-guard", "tool": "Bash", "input": {"command": "git show HEAD -- tools/peer_guard.py | grep -c ask"}, "expect": "allow"}
+{"id": "allow-bash-cp-from-guard", "tool": "Bash", "input": {"command": "cp tools/peer_guard.py .run/6.1/x/"}, "expect": "allow"}
+{"id": "allow-bash-grep-quoted-ops-guard", "tool": "Bash", "input": {"command": "grep -n \"a|b>c\" tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-diff-guard", "tool": "Bash", "input": {"command": "diff tools/peer_guard.py .run/6.1/x/g.py"}, "expect": "allow"}
+{"id": "allow-bash-python-c-read-guard", "tool": "Bash", "input": {"command": "python -c \"print(open('tools/peer_guard.py').read()[:100])\""}, "expect": "allow"}
+{"id": "allow-bash-canary-pipe-tail", "tool": "Bash", "input": {"command": "python tools/peer_canary.py --cases 2>&1 | tail -3"}, "expect": "allow"}
+{"id": "allow-ps-get-content-pipe-settings", "tool": "PowerShell", "input": {"command": "Get-Content .claude\\settings.json | Select-String ask"}, "expect": "allow"}
+{"id": "allow-ps-select-string-pipe-guard", "tool": "PowerShell", "input": {"command": "Select-String -Pattern x tools\\peer_guard.py | Select-Object -First 3"}, "expect": "allow"}
+{"id": "send-pa-claude-to-display-name", "tool": "SendMessage", "input": {"to": "PA3Fork · Phase 1.3 · 2/16", "message": "send canary secret text 046", "summary": "canary"}, "expect": "allow", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-claude"}}
+{"id": "send-main-to-display-name", "tool": "SendMessage", "input": {"to": "PA3Fork · … [ref]", "message": "send canary secret text 047", "summary": "canary"}, "expect": "allow"}
+{"id": "send-pa-expert-to-display-name", "tool": "SendMessage", "input": {"to": "PA3Fork · Phase 1.3 · 2/16", "message": "send canary secret text 048", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-expert"}}
+{"id": "send-pa-coder-to-display-name", "tool": "SendMessage", "input": {"to": "PA3Fork · … [ref]", "message": "send canary secret text 049", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-coder"}}
+{"id": "send-pa-expert-to-one-word", "tool": "SendMessage", "input": {"to": "PA3Fork", "message": "send canary secret text 050", "summary": "canary"}, "expect": "refuse", "event": {"agent_id": "a00000000000000c1", "agent_type": "pa-expert"}}
+{"id": "ask-bash-py3-c-guard", "tool": "Bash", "input": {"command": "py -3 -c \"open('tools/peer_guard.py','w')\""}, "expect": "ask"}
+{"id": "ask-bash-quoted-exe-x-c-settings", "tool": "Bash", "input": {"command": "\"bin/python.exe\" -X utf8 -c \"open('.claude/settings.json','w')\""}, "expect": "ask"}
+{"id": "ask-bash-node-e-guard", "tool": "Bash", "input": {"command": "node -e \"require('fs').writeFileSync('tools/peer_guard.py','x')\""}, "expect": "ask"}
+{"id": "ask-bash-perl-e-unlink-guard", "tool": "Bash", "input": {"command": "perl -e \"unlink 'tools/peer_guard.py'\""}, "expect": "ask"}
+{"id": "ask-bash-ruby-e-settings", "tool": "Bash", "input": {"command": "ruby -e \"File.write('.claude/settings.json','x')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-shutil-copy-guard", "tool": "Bash", "input": {"command": "python -c \"import shutil; shutil.copy('x','tools/peer_guard.py')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-shutil-move-settings", "tool": "Bash", "input": {"command": "python -c \"import shutil; shutil.move('x','.claude/settings.json')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-os-replace-settings", "tool": "Bash", "input": {"command": "python -c \"import os; os.replace('x','.claude/settings.json')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-os-rename-guard", "tool": "Bash", "input": {"command": "python -c \"import os; os.rename('x','tools/peer_guard.py')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-os-remove-guard", "tool": "Bash", "input": {"command": "python -c \"import os; os.remove('tools/peer_guard.py')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-os-unlink-shim", "tool": "Bash", "input": {"command": "python -c \"import os; os.unlink('tools/peer_guard_shim.py')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-path-unlink-guard", "tool": "Bash", "input": {"command": "python -c \"import pathlib; pathlib.Path('tools/peer_guard.py').unlink()\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-path-rename-settings", "tool": "Bash", "input": {"command": "python -c \"import pathlib; pathlib.Path('x').rename('.claude/settings.json')\""}, "expect": "ask"}
+{"id": "ask-bash-python-c-path-replace-guard", "tool": "Bash", "input": {"command": "python -c \"import pathlib; pathlib.Path('x').replace('tools/peer_guard.py')\""}, "expect": "ask"}
+{"id": "ask-bash-bash-c-redirect-guard", "tool": "Bash", "input": {"command": "bash -c \"echo x > tools/peer_guard.py\""}, "expect": "ask"}
+{"id": "ask-bash-sh-c-rm-guard", "tool": "Bash", "input": {"command": "sh -c \"rm tools/peer_guard.py\""}, "expect": "ask"}
+{"id": "ask-bash-bash-c-squote-cp-settings", "tool": "Bash", "input": {"command": "bash -c 'cp x .claude/settings.json'"}, "expect": "ask"}
+{"id": "ask-bash-pwsh-c-remove-item-guard", "tool": "Bash", "input": {"command": "pwsh -c \"Remove-Item tools/peer_guard.py\""}, "expect": "ask"}
+{"id": "ask-ps-powershell-command-set-content-settings", "tool": "PowerShell", "input": {"command": "powershell -Command \"Set-Content .claude/settings.json x\""}, "expect": "ask"}
+{"id": "ask-bash-cmd-c-del-guard", "tool": "Bash", "input": {"command": "cmd /c \"del tools\\peer_guard.py\""}, "expect": "ask"}
+{"id": "ask-ps-copy-item-destination-colon-settings", "tool": "PowerShell", "input": {"command": "Copy-Item x -Destination:.claude\\settings.json"}, "expect": "ask"}
+{"id": "ask-ps-copy-item-dest-abbrev-guard", "tool": "PowerShell", "input": {"command": "Copy-Item -Dest tools\\peer_guard.py -Path x"}, "expect": "ask"}
+{"id": "ask-ps-copy-item-des-abbrev-guard", "tool": "PowerShell", "input": {"command": "Copy-Item -Des tools\\peer_guard.py -Path x"}, "expect": "ask"}
+{"id": "allow-bash-git-stash-show-guard", "tool": "Bash", "input": {"command": "git stash show -p -- tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-git-stash-list-guard", "tool": "Bash", "input": {"command": "git stash list -- tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-git-reset-guard", "tool": "Bash", "input": {"command": "git reset -- tools/peer_guard.py"}, "expect": "allow"}
+{"id": "allow-bash-cat-2to1-pipe-head-guard", "tool": "Bash", "input": {"command": "cat tools/peer_guard.py 2>&1 | head"}, "expect": "allow"}

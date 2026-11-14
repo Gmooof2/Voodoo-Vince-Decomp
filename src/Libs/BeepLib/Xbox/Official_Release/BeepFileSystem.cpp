@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepFileSystem.cpp OBJ: Xbox\Official_Release\BeepFileSystem.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 extern "C" int unzClose(void* file); // NAME: proto-pdb:default.pdb

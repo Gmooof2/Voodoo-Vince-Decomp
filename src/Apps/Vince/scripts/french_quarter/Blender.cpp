@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/Blender.cpp OBJ: Xbox\OfficialRelease\Blender.obj OPT: /O1 /Oy /Ob1
 #include "../../../../include/decomp.h"
 #include <string.h>
 // !FAKE: c2 intrinsic; file-scope pragma; retail inlines Matrix::Identity's memset as rep stosd in the VinceGiblets ctor

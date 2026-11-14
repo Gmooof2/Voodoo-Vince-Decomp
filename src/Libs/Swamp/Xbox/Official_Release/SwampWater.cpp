@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp OBJ: Xbox\Official_Release\SwampWater.obj OPT: /O1 /Oy
 #include <xmmintrin.h>
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines the WaterField ctor's memset as rep stosd/stosb under /O1 /Oy (C0181)
 extern "C" void* __cdecl memset(void*, int, unsigned int);

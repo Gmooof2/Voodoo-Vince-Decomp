@@ -49,6 +49,16 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
   arguments or change a signature at a call into an unmatched callee; match the callee first.
 - Every match-only construct gets `// !FAKE:`; the D116 forms (was D79) never appear, with or without the marker (CONVENTIONS §4).
 - Keep the attempt journal in the task log: edit, `match_one` lines, undo to the last best (CK18).
+- Readability, stage 1 (`readability_standard.md` §5; from 6.4, each form once its 6.2 tool task is done, as
+  CONVENTIONS marks it "from T<n>"). What every new match carries:
+  - a file you create: line 1 `// NAMES: proto-pdb:default.pdb` (headers: after `// HEADER:`), no `// UNIT:` line, no
+    `// NAME:` line except on a name from another source, includes written from `src/`;
+  - every new function, in any file: parameter names from `PY tools/pdb_types.py locals <proc>` where the PDB has the
+    proc (else neutral: `v<N>`, `tmp`, `i`, `p`); under a new `!FAKE` that replaces one plain line (a hand form of
+    an inline call), `// Stands in for: <that line>`;
+  - no doc comment is required; a NON_MATCHING function keeps its `best:` line and may say what differs;
+  - an existing file is never converted in a matching task: a function added to it follows that file's form. No
+    scaffold is removed, no declaration moved into a header (stage 2, reviewed batches).
 
 ## 4. Finish
 - One command runs the finish steps below in order (matched_set add, gate with N = the matched_set rows, progress,
@@ -63,7 +73,8 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
 - Before the batch finish a coder may run `PY tools/precheck.py SYMS TAG [FILE ...]` on its wave (scratch, never a
   claim): build, the gate's own `matched_set.check` and `annotations.check` (5.4 T2: a missing `// FUNCTION:` line and
   a wrong `[[emitter]]` name now fail here as at the gate), `relink.gate_check`, provenance_lint; exit 0 iff all pass.
-  It holds the gate's run lock for gate_check and refuses while the list differs from HEAD (5.5 T6).
+  It runs beside a gate (own link folder, no lock since 5.5 T12 B1), refuses while the list differs from HEAD (5.5 T6),
+  and refuses a TAG another live precheck holds (6.3 T2): one TAG per coder, e.g. its match_one workdir name.
 - Coders per batch, measured so far: 2 clean at 4.3 T4 (~50 matches/wall h, 12-50 B rows) and 4 clean at 4.3 T5
   (~66 matches/wall h, 52-128 B rows; 0 collisions, 0 wrong failures each). Rule for T8: 6 coders only if T5's
   matches per wall hour beat T4's by a quarter or more (49.7 x 1.25 = 62.1) with no collision or wrong failure, else

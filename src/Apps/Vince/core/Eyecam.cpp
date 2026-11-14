@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Eyecam.cpp OBJ: core\XBox\OfficialRelease\Eyecam.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 // EyeCam: the PDB has two records; the first (size 0x13C, _ui 0x128) matches retail's offsets.
 

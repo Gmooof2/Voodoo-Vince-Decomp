@@ -607,3 +607,9 @@ Callees: retail call in SoundNode::Play 0x000C5F3D at the same offset as proto t
 - D115 (R518): `?Play@SoundStreamer@@QAEXXZ` 0x000D9104 (bullet in "T15 needs pinned") DISABLED; callers Stop 0x000D91A7, Set 0x000D9519, CutsceneDriver::BeginPlayback 0x0010892C, MusicManager::Resume 0x00112A0B back under NON_MATCHING.
 - Vtable pinned `proto-pdb-public+site-corr+slot-names corr-verified`: VinceLaundryCar 0x001E8798 (supersedes its T7.c1b refusal above).
 - Refused `??_7MrsGCollapsedMain@@6B@` 0x001D9F60 (ctor 0x00068019) after the slot 21 retag: pin_rows route-slotnames:slot-not-independent (no agreeing site; no own-class slot of one public, 8+ B).
+
+### Hand ctor pins (6.4 T6.c1)
+Hand lines (`proto-pdb-public+retail-disasm`; `site-corr+callee-bytes` refused first, callee-bytes-differ; C0412, C0436).
+Each: the registerme-twin creationFunc's 2nd call (+0x1B) is the ctor, as in the proto twin's call to the ctor public (`va_dis.py dis`). No bytes (D46).
+- `??0VinceExitBumperCar@@QAE@PAVSwampSceneNode@@@Z` 0x00047A63 (size 0x115): creationFunc 0x00048429 call @0x00048444 vs proto 0x00435BFC call @0x00435C17 -> 0x004352EF (public, proc 0x115).
+- `??0BumperBlockMain@@QAE@PAVSwampSceneNode@@@Z` 0x00049945 (size 0x69): creationFunc 0x000499AE call @0x000499CF vs proto 0x004372B5 call @0x004372D6 -> 0x00437253 (public, proc 0x62).

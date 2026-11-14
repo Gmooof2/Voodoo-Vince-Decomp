@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/GingerDM.cpp OBJ: Xbox\OfficialRelease\GingerDM.obj OPT: unknown
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;

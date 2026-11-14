@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp OBJ: Xbox\OfficialRelease\VinceZapHat.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -167,6 +166,7 @@ void VinceZapHat::AnimationFinished()
 // best: match_one objdiff 100.0, bytes match (masked 0); wall (4.4 T4.c8 relink, still in 5.5 T8.c4 precheck with the
 // ??1/??_G fold pins): `our ranges overlap at 0x00132302`, the end of the folded ??_GVinceZapHat/??_GVinceCeilingFan
 // slot 0x001322E6 (+0x1C) and start of the matched ?creationFunc@VinceCeilingFan; with the ctor live, ??_G is emitted
+// 6.4 T11.c2: match_one 100 / bytes match again; precheck relink still `our ranges overlap at 0x001322E6`
 VinceZapHat::VinceZapHat(SwampSceneNode* node) : SwampScript(node)
 {
     _animSpell = g_swamp->GetAnimationManager()->Load("vince_attack_zaphat");

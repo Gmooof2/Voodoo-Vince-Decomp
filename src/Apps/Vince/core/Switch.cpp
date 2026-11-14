@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Switch.cpp OBJ: core\XBox\OfficialRelease\Switch.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -269,6 +268,8 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    FloorSwitchMain(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(FloorSwitchMain, 0x13C);
 
@@ -329,8 +330,6 @@ void SwitchMain::Activate()
 // FUNCTION: USA 0x0010F1FB
 // PROTOTYPE: PREVIEW 0x004F9B19 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; gate relink REFUSED (our ranges overlap at 0x0007EA16: ResetPopupTimer@SwitchMain copy vs SwitchSafe row; else external in replaced range, C0154)
 void FloorSwitchMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr)
 {
     if (type == VerticalCollision && _popupOK && critterHitBy == pManager->_vinceCache) {
@@ -342,7 +341,6 @@ void FloorSwitchMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, co
             Activate();
     }
 }
-#endif
 
 // SwitchMain::ResetPopupTimer: retail folds it (ICF) into SwitchSafeMain::ResetPopupTimer at 0x0007EA16, the
 // SwitchSafe.cpp row; proto_map lists Switch.obj among its modules. This byte-equal copy lands at that VA as a fold
@@ -390,6 +388,14 @@ SwampScript* SwitchMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\common\\Switch.h", 14) SwitchMain(node);
+}
+
+// FUNCTION: USA 0x0010F4D4
+// NAME: proto-pdb:default.pdb
+SwampScript* FloorSwitchMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\common\\Switch.h", 72) FloorSwitchMain(node);
 }
 
 // FUNCTION: USA 0x0010F4FB
@@ -546,4 +552,12 @@ FloorSwitchMain::RegisterMe::RegisterMe()
 BasicWallSwitchMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("BasicWallSwitchMain", creationFunc);
+}
+
+// FUNCTION: USA 0x0010F4AD
+// NAME: proto-pdb:default.pdb
+SwampScript* BasicWallSwitchMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\common\\Switch.h", 91) BasicWallSwitchMain(node);
 }

@@ -3,8 +3,8 @@
 #ifndef CRITTER_H
 #define CRITTER_H
 
-#include "../../../include/decomp.h"
-#include "../../../Libs/Swamp/include/SwampGatorNode.h"
+#include "include/decomp.h"
+#include "Libs/Swamp/include/SwampGatorNode.h"
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:

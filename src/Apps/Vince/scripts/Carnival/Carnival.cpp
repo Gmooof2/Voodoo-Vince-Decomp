@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/Carnival.cpp OBJ: Xbox\OfficialRelease\Carnival.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

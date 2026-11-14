@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/WaterRegion.cpp OBJ: core\XBox\OfficialRelease\WaterRegion.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -85,7 +84,7 @@ public:
         iterator& operator++() { ++this->_Myptr; return (*this); }
     };
     vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
-    ~vector();
+    ~vector() { _Tidy(); }
     iterator begin() { return (iterator(_Myfirst)); }
     iterator end() { return (iterator(_Mylast)); }
     unsigned int size() const;
@@ -99,6 +98,7 @@ public:
     }
 
 protected:
+    void _Tidy();
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
 
 private:
@@ -253,13 +253,10 @@ DECOMP_SIZE_ASSERT(PuddleRegionMain::Splasher, 0x28);
 
 // FUNCTION: USA 0x0012B92C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; wall: relink refuses: ??_GPuddleRegionMain (0x0012BC8C) calls ~vector<Splasher> 0x0012B64E, unnamed: external ??1?$vector@USplasher@PuddleRegionMain@@V?$allocator@USplasher@PuddleRegionMain@@@std@@@std@@QAE@XZ does not resolve by name (4.4 T4.c9)
 PuddleRegionMain::PuddleRegionMain(SwampSceneNode* node) : SwampScript(node), _water(0)
 {
     _nextID = 0;
 }
-#endif
 
 // FUNCTION: USA 0x0012B955
 // PROTOTYPE: PREVIEW 0x0051437A identical

@@ -1,4 +1,3 @@
-// UNIT: src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp OBJ: Xbox\Official_Release\FFlyEmitter.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 

@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp OBJ: Xbox\Official_Release\SwampRenderer.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -265,13 +264,11 @@ template <> void RELEASE<Direct3D>(Direct3D*&);
 // FUNCTION: USA 0x000CA39B
 // PROTOTYPE: PREVIEW 0x004B55E4 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1); wall: D3DDevice_Clear named only undecorated (C0192, C0138)
+// unguarded 6.4 T16.c3: callee pin _D3DDevice_Clear@24 (0x0015C280) landed
 void SwampRenderer::ClearScreen(unsigned int color, bool clearColor, bool clearZ, bool clearStencil) const
 {
     D3DDevice_Clear(0, 0, (clearColor ? 0xF0 : 0) | (clearZ ? 1 : 0) | (clearStencil ? 2 : 0), color, 1.0f, 0);
 }
-#endif
 
 // FUNCTION: USA 0x000CA3D9
 // PROTOTYPE: PREVIEW 0x004B5622 identical

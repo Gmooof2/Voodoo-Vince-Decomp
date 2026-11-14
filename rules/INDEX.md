@@ -356,3 +356,23 @@ D137 | registerme-twin: a creationFunc named from the push imm32 at +0x1A in a R
 D138 | D116 forms: #pragma intrinsic is allowed only at a file's head (mid-file ones move up or go); __declspec(noreturn) is allowed only under a !FAKE line with a before/after byte proof; enforced by provenance_lint attr and pragma-scope checks (5.5 T13); amends D116 | matching,msvc,ai-conduct,ratified | active | 5.5 plan Developer decides 2, developer 2026-11-10
 
 D139 | Every new or changed heavy step (gate, build, delink or relink cut, re-cut, batch finish, long test suite, walk, bench) holds the shared gate marker of docs/ops/gate_marker.md, through timing.step, for its whole standalone run, added in the same change that adds the step and never retrofitted. A step under a marked parent writes none (item 9). A plan task that adds such a step names its marker in its done-when. Markers still never make our own heavy work wait, only timing measurements (R404) | markers,peers,tools,ratified | active | ProjectCombine rule P12 shared as a FACT, part 1 adopted, developer 2026-11-10
+
+D140 | A vtable slot whose body differs from the prototype may be hand-pinned by slot position when the vtable is the one its constructor installs (ctor vptr store), the prototype's and retail's slot counts are equal, and the slot's prototype public is unique | - | active | phase 6.1 plan
+
+D141 | A D126 gate review plans one locked fix task per locked tool its brief names, pin_rows included, before the reviewers are spawned | - | active | phase 6.1 plan
+
+D142 | A locked tool never imports an unlocked module for evidence; it carries its own copy of the code and proves the copy gives the same answers | - | active | phase 6.1 plan
+
+D143 | `??_C` text constants holding the original studio's absolute d:\ build paths may be pinned, byte-exact from the retail game file, provided the privacy check on the public copy still passes | - | active | phase 6.1 plan
+
+M38 | Claude and experts read the live plan only through `plan_edit.py show`, never the whole plan file | - | active | phase 6.1 plan (audit)
+
+M39 | an expert reads a project tool's source only in the parts its task edits or reviews, and sends other source questions to a lookup helper, as rule M28 already requires of the thinker | - | active | phase 6.1 plan (audit)
+
+D144 | A name's source tag is carried once per file by a `// NAMES:` line, and per name only where its source differs (amends D42 and D108, wording only) | provenance,naming,readability,ratified | active | 6.2 T3 sitting point 1.2 (developer 2026-11-12, R750); filed 6.2 T10.1
+
+D145 | Comments: one class summary of at most three lines, function comments only for NON_MATCHING or a hidden condition, every clause readable from the code or sourced, never evidence | readability,comments,ratified | active | 6.2 T3 sitting point 2 (developer 2026-11-12, R750); filed 6.2 T10.1
+
+D146 | Parameter names: the PDB's name or a neutral form wherever the prototype PDB has the function's proc, on a shrink-only accepted list | provenance,naming,readability,ratified | active | 6.2 T3 sitting point 3 (developer 2026-11-12, R750, R757); filed 6.2 T10.1
+
+D147 | The readability standard is the form of a source file, below every rule: readability_standard.md, held by its tools, rolled out in three stages | readability,ratified | active | 6.2 T3 sitting, all 13 points (developer 2026-11-12, R750); filed 6.2 T10.1

@@ -55,27 +55,33 @@ PIN_TOML = REPO / "config" / "compiler_pin.toml"
 
 
 def _units_copy(dst, unit, edit):
-    """units.toml copy with `unit`'s opt replaced by edit(old opt); asserted by re-parsing the copy."""
+    """units.toml copy with `unit`'s opt replaced by edit(old opt); asserted by re-parsing the copy -> (old, new).
+    6.3 T14: `unit` may be a tuple of names, each edited -> {name: (old, new)}; was: one name only."""
     lines = build.UNITS.read_text(encoding="utf-8").splitlines(keepends=True)
-    head = [i for i, ln in enumerate(lines) if ln.strip() == f"name = {json.dumps(unit)}"]
-    if len(head) != 1:
-        raise RuntimeError(f"unit {unit}: {len(head)} name lines in {build.UNITS}")
-    old = new = None
-    for i in range(head[0] + 1, len(lines)):
-        if lines[i].startswith("[[unit]]"):
-            break
-        if lines[i].startswith("opt = "):
-            old = tomllib.loads(lines[i])["opt"]
-            new = edit(old)
-            lines[i] = f"opt = {json.dumps(new)}  # gate control\n"
-            break
-    if new is None:
-        raise RuntimeError(f"unit {unit}: no opt line")
+    out = {}
+    for un in ((unit,) if isinstance(unit, str) else unit):
+        head = [i for i, ln in enumerate(lines) if ln.strip() == f"name = {json.dumps(un)}"]
+        if len(head) != 1:
+            raise RuntimeError(f"unit {un}: {len(head)} name lines in {build.UNITS}")
+        old = new = None
+        for i in range(head[0] + 1, len(lines)):
+            if lines[i].startswith("[[unit]]"):
+                break
+            if lines[i].startswith("opt = "):
+                old = tomllib.loads(lines[i])["opt"]
+                new = edit(old)
+                lines[i] = f"opt = {json.dumps(new)}  # gate control\n"
+                break
+        if new is None:
+            raise RuntimeError(f"unit {un}: no opt line")
+        out[un] = (old, new)
     dst.write_text("".join(lines), encoding="utf-8", newline="\n")
-    got = [u for u in tomllib.loads(dst.read_text(encoding="utf-8"))["unit"] if u["name"] == unit]
-    if [u.get("opt") for u in got] != [new]:
-        raise RuntimeError(f"units copy: {unit} opt {got} != {new!r}")
-    return old, new
+    units = tomllib.loads(dst.read_text(encoding="utf-8"))["unit"]
+    for un, (old, new) in out.items():
+        got = [u for u in units if u["name"] == un]
+        if [u.get("opt") for u in got] != [new]:
+            raise RuntimeError(f"units copy: {un} opt {got} != {new!r}")
+    return out[unit] if isinstance(unit, str) else out
 
 
 def _edit_text(path, old, new):
@@ -198,6 +204,24 @@ def _c_extra(d):
     return {"src_root": s}, lambda r, v, g, i: (  # 4.5 T16.2.c5 G13: the planted name; was: != "pass"
         "unlisted code symbol(s) LocString.obj:_gate_control_extra" in g.get("*objects* extra", ""),
         "*objects* extra (_gate_control_extra)")
+
+
+def _c_build_include_root(d):  # 6.2 T8: a src-rooted quoted include builds (the /I src root) and the lint resolves it
+    s = _src_copy(d)
+    (s / "zz_gate").mkdir()
+    (s / "zz_gate" / "zz_root.h").write_text('extern "C" int gate_control_rooted(int x){return x+1;}\n',
+                                             encoding="utf-8", newline="\n")
+    with open(s / LOC_SRC, "a", encoding="utf-8", newline="\n") as f:
+        f.write('\n#include "zz_gate/zz_root.h"\n')
+    print(f"control build-include-root: zz_gate/zz_root.h (unmarked _gate_control_rooted) included src-rooted by "
+          f"{LOC_SRC.as_posix()}")
+
+    def expect(r, v, g, i):
+        inc = [f for f in i.get("provenance", []) if f.startswith("FAIL include ")]
+        print(f"control build-include-root: FAIL include lines {inc}")
+        return ("unlisted code symbol(s) LocString.obj:_gate_control_rooted" in g.get("*objects* extra", "")
+                and not inc), "*objects* extra (_gate_control_rooted), no FAIL include"
+    return {"src_root": s}, expect
 
 
 def _c_marker(d):
@@ -367,11 +391,19 @@ def _c_objdiff_noexec(d, config=None):  # 5.1 T1: objdiff_cli exists but is not 
         "bytes" in v[LOC_SYM], "objdiff report (OSError; xbe_sha1 + bytes still run)")
 
 
-def _c_toolchain_hash(d, config=None):  # 4.5 T16.2.c3 (G14): check_env check_pins on a pinned msvc binary's sha
+def _toolchain_copy(d, config):  # 6.3 T14 (O14): d/msvc + d/include, a copy of every pinned file at its pin path
     src, m = Path(vv_inputs.load_config(config)["msvc71_dir"]), d / "msvc"
     m.mkdir()
     for ln in (REPO / "config" / "toolchain.sha256").read_text(encoding="ascii").splitlines():
-        shutil.copy2(src / ln.split("  ", 1)[1], m)
+        rel = ln.split("  ", 1)[1]  # was: shutil.copy2(src / rel, m) (flat; a `../include/` subpath has a dir)
+        dst = Path(os.path.normpath(m / rel))
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(src / rel, dst)
+    return m
+
+
+def _c_toolchain_hash(d, config=None):  # 4.5 T16.2.c3 (G14): check_env check_pins on a pinned msvc binary's sha
+    m = _toolchain_copy(d, config)  # 6.3 T14: the include tree too
     b = bytearray((m / "link.exe").read_bytes())  # link.exe: the gate's build compiles only, never runs it
     b[-1] ^= 0xFF
     (m / "link.exe").write_bytes(bytes(b))
@@ -379,6 +411,91 @@ def _c_toolchain_hash(d, config=None):  # 4.5 T16.2.c3 (G14): check_env check_pi
     return {"config": _cfg_copy(d, config, "msvc71_dir", m)}, lambda r, v, g, i: (
         g.get("check_env", "").startswith("fail: rc 1") and "FAIL pins: link.exe: sha mismatch" in g["check_env"],
         "check_env (link.exe pin)")
+
+
+def _c_toolchain_header(d, config=None):  # 6.3 T14 (O14): a header added to the include tree cl reads FAILs check_env
+    m = _toolchain_copy(d, config)
+    (d / "include" / "zz_gate.h").write_text("// gate control: an unpinned header\n", encoding="utf-8", newline="\n")
+    print("control toolchain-header: config copy, msvc71_dir -> a copy of the pinned files, include/zz_gate.h planted")
+    return {"config": _cfg_copy(d, config, "msvc71_dir", m)}, lambda r, v, g, i: (
+        g.get("check_env", "").startswith("fail: rc 1") and
+        "FAIL pins: ../include/zz_gate.h: not pinned" in g["check_env"], "check_env (include/zz_gate.h not pinned)")
+
+
+def _c_steer_pch(d):  # 6.3 T14 (I87): kw `direct`: flags_of refuses the pch opts and /I; a build's argv ends
+    # <unit flags> /I<src> /Fo<obj> <src> (msvc71.compile_one patched in this process, restored in finally)
+    refused = {}
+    for opt in ("/O1 /Oy /Yustdafx.h", "/Fpx.pch", "/YX", "/Isrc"):
+        try:
+            build.flags_of({"name": "zz_gate", "opt": opt})
+            refused[opt] = ""
+        except build.Refuse as e:
+            refused[opt] = str(e)
+    print(f"control steer-pch: flags_of refused {[o for o, w in refused.items() if 'steers' in w]} of {list(refused)}")
+
+    def expect(r, v, g, i):
+        seen, orig = [], build.msvc71.compile_one
+        build.msvc71.compile_one = lambda bindir, src, flags, obj, scratch=None: (
+            seen.append((Path(src).relative_to(FIX_SRC).as_posix(), list(flags))), orig(bindir, src, flags, obj,
+                                                                                         scratch))[1]
+        try:
+            built = build.build(FIX_SRC, d / "build", workers=1)
+        finally:
+            build.msvc71.compile_one = orig
+        units = {b["source"]: b["flags"].split() for b in built}
+        inc = build.src_include(FIX_SRC)
+        bad = [s for s, f in seen if s not in units or f != units[s] + inc]
+        print(f"control steer-pch: {len(seen)} compiles, argv not <unit flags> /I<src> before /Fo: {bad}")
+        ok = all(f"{o.split()[-1]!r}" in w and "steers" in w for o, w in refused.items()) and seen and not bad
+        return ok, "build.flags_of /Yu /Fp /YX /I refused + compile argv flags then /I<src>"
+    return {"direct": True}, expect
+
+
+# 6.3 T14 (O13): weak-opt units ("/O1 /Oy", no PDB flag record) -> one matched symbol each that fails bytes under the
+# discriminating neighbour O13_FLIP (found by a scratch build per unit and neighbour, phase-ends/current/logs/T14.c1.md;
+# /O1 /Oy /Oi and /O1 /Oy /Ob1 failed none). DebugCam.obj: no matched row, no entry (docs/ops/validation.md T14).
+O13_FLIP = "/O2 /Oy"
+O13 = (("Xbox\\OfficialRelease\\Switch.obj", "?Load@SwitchMuseumMain@@UAEXABVBeepTDF@@@Z"),
+       ("core\\XBox\\OfficialRelease\\Switch.obj", "?Activate@SwitchMain@@UAEXXZ"),
+       ("Xbox\\Official_Release\\SwampDiskArbitrator.obj", "?Pop@RequestQueue@DiskQueue@@QAEXXZ"),
+       ("core\\XBox\\OfficialRelease\\xbfont.obj", "??1CXBFont@@QAE@XZ"),
+       ("core\\XBox\\OfficialRelease\\Music.obj", "?GetFlags@Overlay@MusicManager@@QBEIXZ"),
+       ("core\\XBox\\OfficialRelease\\Globals.obj", "?BackupState@GameOptions@@QAEXXZ"),
+       ("core\\XBox\\OfficialRelease\\AmbientSound.obj", "?CreateAmbientSound@AmbientSound@@SAXPBVBeepTDF@@@Z"),
+       ("core\\XBox\\OfficialRelease\\Globals.obj", "?Set@GameOptions@@QBEXXZ"),  # 6.4 T15: matched since 6.3
+       ("core\\XBox\\OfficialRelease\\Switch.obj", "?HitBy@FloorSwitchMain@@UAEXW4CollisionType@SwampScript@@"
+        "PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z"),
+       ("core\\XBox\\OfficialRelease\\Switch.obj",
+        "?creationFunc@BasicWallSwitchMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z"))
+
+
+def _c_opt_o13(d):  # 6.3 T14 (O13): the real src cut to the O13 units' sources, the matched list cut to their rows, one
+    # units copy with each unit's opt -> O13_FLIP; every chosen symbol builds and fails bytes
+    names = tuple(dict.fromkeys(u for u, _s in O13))  # 6.4 T15: a unit once (O13 repeats Switch, Globals); was: per entry
+    flips = _units_copy(d / "units.toml", names, lambda o: O13_FLIP)
+    keep = {p for p, us in build.unit_map(build.UNITS).items() if any(u["name"] in names for u in us)}
+    s = d / "src"
+    shutil.copytree(SRC, s)
+    for p in list(s.rglob("*")):
+        if p.is_file() and p.suffix.lower() in (".c", ".cpp") and p.relative_to(s).as_posix().lower() not in keep:
+            p.unlink()
+    rows = [b.strip("\n") for b in LIST.read_text(encoding="utf-8").split("\n\n")
+            if b.lstrip().startswith("[[") and any(f"unit = {json.dumps(u)}" in b for u in names)]
+    lp = d / "matched_set.toml"
+    lp.write_text("\n\n".join(rows) + "\n", encoding="utf-8", newline="\n")
+    listed = {e["symbol"] for e in matched_set.load(lp) if e["kind"] == "function"}
+    miss = [sym for _u, sym in O13 if sym not in listed]
+    if miss or len(keep) != len(names):  # 6.4 T15: names unique, so a repeated unit no longer miscounts
+        raise RuntimeError(f"opt-o13: symbols not in the list copy {miss}; {len(keep)} sources for {len(names)} units")
+    print(f"control opt-o13: {len(names)} units opt -> {sorted({n for _o, n in flips.values()})}, src cut to "
+          f"{len(keep)} sources, list cut to {len(rows)} rows")
+
+    def expect(r, v, g, i):
+        got = {sym: (v.get(sym, {}).get("build"), v.get(sym, {}).get("bytes", "")) for _u, sym in O13}
+        bad = [sym for sym, (b, y) in got.items() if b != "pass" or not y.startswith("fail")]
+        print(f"control opt-o13: chosen symbols not (build pass, bytes fail): {bad}")
+        return not bad, f"bytes of {len(O13)} O13 symbols (build pass, opt {O13_FLIP})"
+    return {"src_root": s, "list_path": lp, "units_path": d / "units.toml"}, expect
 
 
 def _c_build_refuse(d, config=None):  # 3.5 T4 N4. 5.5 T12.c3 (I73 F1): kw `direct`, the three lanes run (audit on
@@ -1378,6 +1495,138 @@ def _c_audit_renamed_blob(d):  # 4.5 T16.2 G10: one blob at two paths, one with 
     return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
 
 
+def _pool_repo(d):
+    """6.3 T15.c4: a scratch repo of 16 clean blobs and a forbidden plant; -> (repo, env, forbidden, plant chunk, chunks)
+    as audit_public._pool_verdicts cuts the history at 2 workers."""
+    repo, plant = d / "repo", b"control pool plant\n"
+    files = {f"c{i:02}.txt": f"clean {i}\n".encode() for i in range(16)}
+    env, _git = _scratch_repo(repo, {**files, "p.txt": plant})
+    oids = sorted(audit_public._blob_id(b) for b in [*files.values(), plant])
+    n = -(-len(oids) // (2 * audit_public.POOL_CHUNKS))
+    return repo, env, {hashlib.sha1(plant).hexdigest()}, oids.index(audit_public._blob_id(plant)) // n, -(-len(oids) // n)
+
+
+def _pooled(fn):
+    """Run fn() with the history scan forced onto a 2-worker pool (POOL_MIN 1, POOL_MAX 2); restored after."""
+    saved = audit_public.POOL_MIN, audit_public.POOL_MAX
+    audit_public.POOL_MIN, audit_public.POOL_MAX = 1, 2
+    try:
+        return fn()
+    finally:
+        audit_public.POOL_MIN, audit_public.POOL_MAX = saved
+
+
+def _c_audit_pool_merge(d):  # 6.3 T15.c4: a hit only in a non-first worker chunk reaches the report as a FAIL
+    repo, env, forbidden, at, k = _pool_repo(d)
+
+    def expect(r, v, g, i):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = _pooled(lambda: audit_public.run([("history", None)], forbidden, repo, env, {}))
+        hit = [ln for ln in out.getvalue().splitlines() if ln.startswith("HIT ")]
+        print(f"control audit-pool-merge: plant in chunk {at} of {k}; rc {rc}; {[h.split(' commit ')[0] for h in hit]}")
+        return (0 < at and rc == 1 and len(hit) == 1 and hit[0].startswith("HIT history forbidden-hash p.txt ")
+                and "audit_public: FAIL (1 hits)" in out.getvalue()), "audit_public pool merge (non-first chunk HIT)"
+    print("control audit-pool-merge: scratch repo, forbidden plant outside the first chunk, 2-worker pool")
+    return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
+
+
+class _KillOnLoad(set):
+    """A forbidden set whose unpickling in a pool worker ends that process (6.3 T15.c4)."""
+
+    def __reduce__(self):
+        return os._exit, (3,)
+
+
+def _c_audit_pool_fail_closed(d):  # 6.3 T15.c4: a worker that raises or dies fails the audit closed, exit 2
+    repo, env, forbidden, _at, _k = _pool_repo(d)
+    real = audit_public._history_plan
+
+    def missing(*a):  # the last chunk names an object not in the store: its worker's cat-file exits 2
+        paths, skip = real(*a)
+        return {**paths, "f" * 40: ["missing.txt"]}, skip
+
+    def expect(r, v, g, i):
+        audit_public._history_plan = missing
+        try:
+            raised = _pooled(lambda: _refusal(audit_public.audit, "history", repo, env, forbidden))
+        finally:
+            audit_public._history_plan = real
+        died = _pooled(lambda: _refusal(audit_public.audit, "history", repo, env, _KillOnLoad(forbidden)))
+        print(f"control audit-pool-fail-closed: raising worker: {raised.splitlines()[-1] if raised else ''}; "
+              f"dead worker: {died.splitlines()[-1] if died else ''}")
+        ok = all(s.startswith("exit 2: ") and "audit_public: history scan worker failed: " in s for s in (raised, died))
+        return ok, "audit_public pool (raising worker, dead worker -> exit 2)"
+    print("control audit-pool-fail-closed: 2-worker pool, a missing object in the last chunk; a worker killed on load")
+    return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
+
+
+def _pyc_of_child():
+    """A spawn pool worker's sys.pycache_prefix (control pyc-pool-child)."""
+    return sys.pycache_prefix
+
+
+def _c_pyc_pool_child(d):  # 6.4 T15 (I118): a spawn pool worker of this process (re-imports gate.py, as audit_public's
+    # history pool) uses this process's pycache prefix and, killed (os._exit), leaves no new pyc-* dir; was: its own
+    # dir per worker, leaked when killed (2 per self-test, audit-pool-fail-closed)
+    import multiprocessing
+    from concurrent.futures import ProcessPoolExecutor
+    run = Path(sys.pycache_prefix).parent
+
+    def expect(r, v, g, i):
+        before = {p.name for p in run.glob("pyc-*")}
+        ex = ProcessPoolExecutor(1, mp_context=multiprocessing.get_context("spawn"))
+        died = False
+        try:
+            kid = ex.submit(_pyc_of_child).result()
+            try:
+                ex.submit(os._exit, 3).result()
+            except Exception:  # BrokenProcessPool: the worker died
+                died = True
+        finally:
+            ex.shutdown(wait=True, cancel_futures=True)
+        new = sorted({p.name for p in run.glob("pyc-*")} - before)
+        print(f"control pyc-pool-child: child prefix {'= parent' if kid == sys.pycache_prefix else repr(kid)}; "
+              f"worker killed {died}; new pyc-* dirs {new}")
+        return kid == sys.pycache_prefix and died and not new, "pycache prefix (pool child inherits, no dir when killed)"
+    print("control pyc-pool-child: 1-worker spawn pool: the child's prefix, then the child killed by os._exit(3)")
+    return {"direct": True}, expect
+
+
+def _c_pyc_sweep(d):  # 6.4 T15 (I118): the owner's setup sweep (gate._pyc_prefix on a scratch run dir) removes a dead
+    # owner's dir and an old ownerless (pre-6.4) dir; keeps a dir whose owner lock a live process holds and a young
+    # ownerless one; was: no sweep (every leaked dir stayed)
+    import time
+    run, hold = d / "gate", d / "hold.py"
+    dirs = {n: run / f"pyc-{n}" for n in ("dead", "legacy", "live", "young")}
+    for p in dirs.values():
+        (p / "x").mkdir(parents=True)
+        (p / "x" / "m.cpython-315.pyc").write_bytes(b"")
+    for n in ("dead", "live"):
+        (dirs[n] / "owner.lock").write_bytes(b"")
+    old = time.time() - 3600
+    os.utime(dirs["legacy"], (old, old))
+    hold.write_text(LOCK_CHILD, encoding="utf-8", newline="\n")
+    child = subprocess.Popen([sys.executable, str(hold), str(dirs["live"] / "owner.lock"), "0"],
+                             stdout=subprocess.PIPE, text=True)
+
+    def undo():
+        if child.poll() is None:
+            child.kill()
+        child.wait()
+
+    def expect(r, v, g, i):
+        held = child.stdout.readline().strip()
+        prefix, fh = G._pyc_prefix(run)
+        G._pyc_release(fh, prefix)
+        left = sorted(p.name for p in run.glob("pyc-*"))
+        print(f"control pyc-sweep: child {held!r}; left {left}")
+        return held == "held" and left == ["pyc-live", "pyc-young"], "pyc sweep (dead + legacy removed; live, young kept)"
+    print("control pyc-sweep: scratch run dir: pyc-dead (owner file, no lock), pyc-legacy (no owner file, 1 h old), "
+          "pyc-live (owner lock held by a child), pyc-young (no owner file, new)")
+    return {"direct": True, "undo": undo}, expect
+
+
 def _audit_cache(d, name, warm, change, want_rc, want_key):
     """kw `direct` (5.4 T5.c5): a scratch repo with a planted forbidden blob; a cache with the right key and a forged
     clean entry for the plant; change ('accepted', 'fp' or None) edits a key input after; audit_public.run on the history
@@ -1659,6 +1908,18 @@ def _c_prov_noinline(d):  # 4.5 T16.2 G9 (D116): `noinline` is refused even unde
                        ("noinline",))
 
 
+def _c_prov_file_macro(d):  # 6.2 T8: `__FILE__` in code FAILs file-macro once; in a comment or a literal it does not
+    s = _src_copy(d)
+    p = s / LOC_SRC
+    code = "static const char* zz_gate_file = __FILE__;"
+    _edit_text(p, TAIL, TAIL + f"{code} // __FILE__ in a comment\n"
+                                'static const char* zz_gate_file_lit = "__FILE__";\n')
+    at = f"src/{LOC_SRC.as_posix()}:{_line_of(p, code)}"
+    print(f"control prov: planted `__FILE__` in code, a comment and a literal in {LOC_SRC.as_posix()}; "
+          f"want one FAIL file-macro at {at}")
+    return _prov_exact("file-macro", {"src_root": s}, [at])
+
+
 def _c_prov_include_body(d):  # 4.5 T16.2 G18: a header `#define` carrying `volatile` FAILs d66 and a `/FI` opt is
     s = _src_copy(d)          # refused by build.flags_of (the lint never reads a force-included header)
     h = s / LOC_SRC.parent / "zz_gate_include.h"
@@ -1696,8 +1957,9 @@ def _c_prov_locals_cache(d, config=None):  # 3.5 T4 F5: the prov-locals plant + 
     try:
         flags = build.flags_of(build.unit_map(build.UNITS)[LOC_SRC.as_posix().lower()][0])
         clean = provenance_lint.locals_obj(FIX_SRC / LOC_SRC, flags,
-                                           Path(vv_inputs.load_config(config)["msvc71_dir"]))
-        plant = provenance_lint.LOCALS_CACHE / f"{provenance_lint.locals_key(kw['src_root'] / LOC_SRC, flags)}.obj"
+                                           Path(vv_inputs.load_config(config)["msvc71_dir"]), FIX_SRC)
+        plant = provenance_lint.LOCALS_CACHE / (f"{provenance_lint.locals_key(kw['src_root'] / LOC_SRC, flags, kw['src_root'])}"
+                                                ".obj")
         shutil.copyfile(clean, plant)
     except BaseException:
         provenance_lint.LOCALS_CACHE = old
@@ -1817,6 +2079,60 @@ def _c_prov_scratch_shared(d, config=None):  # kw `direct` (5.5 T13, G5): a lint
     return {"direct": True, "undo": undo}, expect
 
 
+PROV_HDR = "LocProvHdr.h"  # 6.2 T7.c2: a header beside LOC_SRC holding its FUNCTION block
+
+
+def _c_prov_header_locals(d, config=None):  # kw `direct` (6.2 T7.c2): a header's matched body is compiled through
+    # its row's unit source (which includes it); clean: no locals/neutral FAIL, cov with >= 1; a planted local FAILs
+    hrel = f"src/{(LOC_SRC.parent / PROV_HDR).as_posix()}"
+
+    def expect(r, v, g, i):
+        def run(name, plant):
+            s = d / name
+            shutil.copytree(FIX_SRC, s)
+            cpp = s / LOC_SRC
+            text = cpp.read_text(encoding="utf-8")
+            k = text.index("// FUNCTION: USA 0x00140B98")
+            body = text[k:]
+            if plant:
+                body = body.replace("{\n    NLocString::BLOBDATA* p", "{\n    volatile int zz_gate_local = 0;\n"
+                                    "    NLocString::BLOBDATA* p", 1)
+            cpp.write_text(text[:k] + f'#include "{PROV_HDR}"\n', encoding="utf-8", newline="\n")
+            (cpp.parent / PROV_HDR).write_text(body, encoding="utf-8", newline="\n")
+            fails, _n, _f, cov = provenance_lint.lint(s, FIX_LIST, None, FIX_ACC, config=config, cache=False)
+            return fails, cov, s
+        clean, cov, _s = run("clean", False)
+        planted, _cov, s = run("planted", True)
+        want = f"FAIL locals {hrel}:{_line_of(s / LOC_SRC.parent / PROV_HDR, 'zz_gate_local')}: local `zz_gate_local`"
+        bad = [f for f in clean if f.startswith(("FAIL locals ", "FAIL neutral "))]
+        hit = [f for f in planted if f.startswith(want)]
+        print(f"control prov-header-locals: clean {len(clean)} fail(s), locals/neutral {bad}, cov {cov}; "
+              f"planted locals FAIL at the plant {len(hit)}")
+        return not bad and cov["with"] >= 1 and bool(hit), f"locals of a header body ({hrel})"
+    return {"direct": True}, expect
+
+
+def _c_prov_fake_reword_stands(d, config=None):  # kw `direct` (6.2 T7.c2): a `// !FAKE:` reworded in place (fields kept,
+    # a `Stands in for:` line added) is no fake-diff; the same line removed is
+    b = d / "base"
+    shutil.copytree(FIX_SRC, b)
+    _edit_text(b / LOC_SRC, TAIL, "    // !FAKE: c2 register allocation; gate control\n" + TAIL)
+    at = f"src/{LOC_SRC.as_posix()}:{_line_of(b / LOC_SRC, '!FAKE: c2 register allocation; gate')}"
+
+    def expect(r, v, g, i):
+        def run(name, lines):
+            s = d / name
+            shutil.copytree(FIX_SRC, s)
+            _edit_text(s / LOC_SRC, TAIL, lines + "    // Stands in for: return -1;\n" + TAIL)
+            fails = provenance_lint.lint(s, FIX_LIST, None, FIX_ACC, base=b, config=config, cache=False)[0]
+            return [f for f in fails if f.startswith("FAIL fake-diff ")]
+        reword = run("reword", "    // !FAKE: c2 register allocation; gate control, reworded\n")
+        removed = run("removed", "")
+        print(f"control prov-fake-reword-stands: reworded {reword}; removed {removed}")
+        return not reword and any(f.startswith(f"FAIL fake-diff {at}:") for f in removed), "fake-diff reword pairing"
+    return {"direct": True}, expect
+
+
 def _c_prov_attr(d):  # 5.5 T13 (D138): `__declspec(noreturn)` under a `!FAKE` with no before/after record
     return _prov_plant(d, TAIL, TAIL + "// !FAKE: c2 block layout; noreturn; no before/after recorded\n"
                        "__declspec(noreturn) void zz_gate_attr();\n", ("attr",))
@@ -1844,6 +2160,26 @@ def _c_prov_untagged_helper(d):  # 5.5 T13.c3 (I52): an untagged free helper bef
     _edit_text(s / LOC_SRC, fn, "static int zz_helper() { return 0; }\n\n" + fn)
     print("control prov: `static int zz_helper()` planted above the FUNCTION line; want one `untagged` FAIL there")
     return _prov_exact("untagged", {"src_root": s}, [f"src/{LOC_SRC.as_posix()}:{_line_of(s / LOC_SRC, 'zz_helper')}"])
+
+
+def _c_prov_names(d):  # 6.2 T7: a NAMES head line puts each untagged name site under the proto-pdb lookup
+    s = _src_copy(d)
+    p = s / LOC_SRC
+    _edit_text(p, "// NAME: proto-pdb:default.pdb\n", "")
+    _edit_text(p, TAIL, TAIL + "struct ZzGateNotInPdb;\n#define ZZ_GATE_MACRO(x)\nZZ_GATE_MACRO(1);\n"
+               "// !FAKE: c2 block layout; scaffold; gate control\nvoid pin_emit_ZzGate_dtor() {}\n")  # 6.2 T7.c6: exempt
+    _ann_prepend(s, ANN_NAMES)
+    print("control prov: NAMES head line, the FUNCTION's NAME line dropped, `struct ZzGateNotInPdb;` after the body, "
+          "a function-like macro call and a marked scaffold (exempt); want one `proto-pdb` FAIL at the struct")
+    return _prov_exact("proto-pdb", {"src_root": s}, [f"src/{LOC_SRC.as_posix()}:{_line_of(p, 'ZzGateNotInPdb')}"])
+
+
+def _c_prov_params(d):  # 6.2 T7.c3: a redeclaration whose param name is not a local of its PDB proc
+    s = _src_copy(d)
+    p = s / LOC_SRC
+    _edit_text(p, TAIL, TAIL + 'extern "C" int LocString_GetStringID(void* hblob, unsigned int zz_bogus);\n')
+    print("control prov: LocString_GetStringID redeclared with param `zz_bogus` after the body; want one `params` FAIL")
+    return _prov_exact("params", {"src_root": s}, [f"src/{LOC_SRC.as_posix()}:{_line_of(p, 'zz_bogus')}"])
 
 
 def _prov_exact(check, kw, want):  # 4.1 T4: kw + expect: `provenance` fails (not refused) with check's FAIL lines at
@@ -2033,6 +2369,60 @@ def _c_annotations_row(d):  # 4.1 T4: through _core: rc 1, the annotations globa
     return {"src_root": s}, lambda r, v, g, i: (
         r == 1 and g.get("annotations") == "fail: 1 failure(s)" and len(i.get("annotations", [])) == 1
         and "0x00140B98 not followed" in i["annotations"][0], "annotations global")
+
+
+ANN_NAMES = "// NAMES: proto-pdb:default.pdb\n"  # 6.2 T6: a file-head NAMES line
+ANN_FUNC = "// FUNCTION: USA 0x00140B98\n// PROTOTYPE: PREVIEW 0x0052A466 identical\n// NAME: proto-pdb:default.pdb\n"
+ANN_HDR = "LocAnnHdr.h"  # 6.2 T6: a header beside LOC_SRC
+
+
+def _ann_prepend(s, text):
+    p = s / LOC_SRC
+    p.write_text(text + p.read_text(encoding="utf-8"), encoding="utf-8", newline="\n")
+
+
+def _c_annotations_names(d):  # 6.2 T6: NAMES lifts the NAME line; NAME under it still legal; second NAMES fails
+    def expect(r, v, g, i):
+        def run(name, edit):
+            s = d / name
+            shutil.copytree(FIX_SRC, s)
+            edit(s)
+            return annotations.check(s, FIX_LIST)[0]
+        lifted = run("lifted", lambda s: (_ann_no_name(s), _ann_prepend(s, ANN_NAMES)))
+        kept = run("kept", lambda s: (_edit_text(s / LOC_SRC, ANN_NAME, ANN_NAME.replace("proto-pdb:default.pdb", "retail", 1)),
+                                      _ann_prepend(s, ANN_NAMES)))
+        neither = run("neither", _ann_no_name)
+        dup = run("dup", lambda s: _ann_prepend(s, ANN_NAMES + ANN_NAMES))
+        print(f"control annotations-names: NAMES, no NAME {lifted}; NAMES + NAME retail {kept}; neither {neither}; "
+              f"two NAMES {dup}")
+        return (not lifted and not kept and len(neither) == 1 and "not followed by" in neither[0]
+                and len(dup) == 1 and ":2: NAMES line" in dup[0]), "annotations NAMES rule"
+    return {"direct": True}, expect
+
+
+def _c_annotations_header(d):  # 6.2 T6: a header FUNCTION line counts for its row when the unit includes the header
+    def expect(r, v, g, i):
+        def run(name, include):
+            s = d / name
+            shutil.copytree(FIX_SRC, s)
+            _edit_text(s / LOC_SRC, ANN_FUNC, "")
+            if include:
+                _ann_prepend(s, f'#include "{ANN_HDR}"\n')
+            (s / LOC_SRC).parent.joinpath(ANN_HDR).write_text(
+                "// FUNCTION: USA 0x00140B98\n// NAME: proto-pdb:default.pdb\n", encoding="utf-8", newline="\n")
+            return annotations.check(s, FIX_LIST)[0]
+        inc, noinc = run("included", True), run("not_included", False)
+        print(f"control annotations-header: included {inc}; not included {noinc}")
+        return (not inc and any(f"{ANN_HDR}:1: header FUNCTION 0x00140B98" in f for f in noinc)), \
+            "annotations header FUNCTION line"
+    return {"direct": True}, expect
+
+
+def _c_annotations_header_norow(d):  # 6.2 T6: a header FUNCTION line with no row fails once
+    def plant(s):
+        (s / LOC_SRC).parent.joinpath(ANN_HDR).write_text(
+            f"// FUNCTION: USA 0x{ANN_NO_ROW:08X}\n// NAME: proto-pdb:default.pdb\n", encoding="utf-8", newline="\n")
+    return _ann_one(d, "header-norow", plant, f"header FUNCTION 0x{ANN_NO_ROW:08X}")
 
 
 def _prov_patched(name, fake, want, rc):  # 3.5 T4 N8: provenance_lint.lint replaced (restored by the runner's undo)
@@ -2654,6 +3044,26 @@ def _c_pin_data_two_names(d, config=None):
     return {"direct": True}, expect
 
 
+def _c_pin_symbols_second_label(d, config=None):
+    """kw `direct` (6.3 T13, I92): a State copy whose symbols.txt names gain `D3D_g_RenderState` at 0x001674E0 (the
+    data row `_D3D__RenderState`; sy_va/sy_name copied, base untouched) while rows re-run -> `va-two-names` at that VA
+    (TWO_NAMES_LISTED empty: a second symbols.txt label on a data row is no longer excused)."""
+    base = pin_rows.state(config)
+    va, n2 = 0x001674E0, "D3D_g_RenderState"
+    s = copy.copy(base)
+    s.sy_va = {v: set(ns) for v, ns in base.sy_va.items()}
+    s.sy_va.setdefault(va, set()).add(n2)
+    s.sy_name = {n: set(vs) for n, vs in base.sy_name.items()}
+    s.sy_name.setdefault(n2, set()).add(va)
+    at = f"0x{va:08X}"
+    print(f"control pin-symbols-second-label: State copy, symbols.txt + {at} {pin_rows.mask(n2)}")
+
+    def expect(r_, v, g, i):
+        new = _pin_new("pin-symbols-second-label", base, s.replant(pin_rows.PIN))
+        return _pin_has(new, "va-two-names", at), f"pin-row va-two-names {at}"
+    return {"direct": True}, expect
+
+
 def _pin_bracket(pid, cut, pick=None):
     """kw `direct` (5.3 T2.c4, T1 ruling): the first (by VA) passing `func`-route pin row whose bracket holds with room
     for a second body, retagged `+unit-bracket+callee-bytes` in memory; route() on the base State passes (positive
@@ -3237,11 +3647,12 @@ def _c_pin_hand_unused(d, config=None):
 
 
 def _c_pin_two_names_stale(d, config=None):
-    """kw `direct` (5.5 T13, T28 leftover): pin_rows.TWO_NAMES_LISTED + one key no data row uses (the first listed
-    VA, another name) while rows re-run (State.replant) -> `va-two-names:stale-exception` at that VA; the key removed
-    after. Base fail lines are read before the key is added (row_fail_lines reads the dict)."""
+    """kw `direct` (5.5 T13, T28 leftover): pin_rows.TWO_NAMES_LISTED + one key no data row uses (a fixed live data-row
+    VA, 0x001674E0 `_D3D__RenderState`, another name; 6.3 T13: was the first listed VA, the dict now empty) while rows
+    re-run (State.replant) -> `va-two-names:stale-exception` at that VA; the key removed after. Base fail lines are
+    read before the key is added (row_fail_lines reads the dict)."""
     base = pin_rows.state(config)
-    va = min(pin_rows.TWO_NAMES_LISTED)[0]
+    va = 0x001674E0  # 6.3 T13 (I92): was min(pin_rows.TWO_NAMES_LISTED)[0]
     key, at = (va, "_zz_gate_two_names_stale"), f"0x{va:08X}"
     print(f"control pin-two-names-stale: TWO_NAMES_LISTED + ({at}, {pin_rows.mask(key[1])}), no data row of that name")
 
@@ -3461,8 +3872,9 @@ def _printed(out, key):  # 5.5 T12.c3: the gate printed the `PASS|FAIL <key>: ` 
     return any(ln.startswith((f"PASS {key}: ", f"FAIL {key}: ")) for ln in out.splitlines())
 
 
-def _c_objdiff_malformed(d, config=None):  # 5.5 T12.c3 (G17): objdiff_cli -> a .cmd writing a non-JSON report, rc 0:
-    # the report parse raises between the build and the relink layer; the started lanes are still consumed and printed
+def _c_objdiff_malformed(d, config=None):  # 5.5 T12.c3 (G17): objdiff_cli -> a .cmd writing a non-JSON report, rc 0.
+    # 6.3 T10 (I91): the objdiff layer fails by name, bytes through report still run, rc 1; was: the parse raised, the
+    # gate's `gate error` (the later layers not run; the started lanes consumed and printed)
     p = d / "zz_objdiff.cmd"
     p.write_text("@echo gate control: not json> %6\r\n@exit /b 0\r\n", encoding="ascii", newline="")
     print("control objdiff-malformed: config copy, objdiff_cli -> zz_objdiff.cmd (rc 0, report.json not JSON); "
@@ -3473,18 +3885,161 @@ def _c_objdiff_malformed(d, config=None):  # 5.5 T12.c3 (G17): objdiff_cli -> a 
         w = io.StringIO()
         with contextlib.redirect_stdout(w):
             try:
-                rc, _v, gl, _i = _core(FIX_SRC, FIX_LIST, config=cfg, bdir=d / "build", run_relink=False,
+                rc, vv, gl, ii = _core(FIX_SRC, FIX_LIST, config=cfg, bdir=d / "build", run_relink=False,
                                        run_audit=False, run_lint=False, run_annotations=True, run_pins=False)
-            except Exception as e:  # the defect: the gate raised, the lane's verdict was never consumed
-                rc, gl = f"raised {type(e).__name__}", {}
+            except Exception as e:  # the gate raised: nothing reported
+                rc, vv, gl, ii = f"raised {type(e).__name__}", {}, {}, {}
         out = w.getvalue()
         sys.stdout.write(out)
-        print(f"control objdiff-malformed: gate rc {rc}; gate error {gl.get('gate error')!r}; annotations "
-              f"{gl.get('annotations')!r} printed {_printed(out, 'annotations')}")
-        return (rc == 1 and gl.get("gate error", "").startswith("fail: gate error JSONDecodeError")
-                and "annotations" in gl and _printed(out, "annotations") and _printed(out, "gate error"),
-                "gate error (JSONDecodeError, rc 1) + the annotations lane consumed and printed")
+        byt = sorted({x.get("bytes", "not run") for x in vv.values()})
+        print(f"control objdiff-malformed: gate rc {rc}; objdiff report {gl.get('objdiff report')!r}; gate error "
+              f"{gl.get('gate error')!r}; bytes {byt}; annotations {gl.get('annotations')!r} printed "
+              f"{_printed(out, 'annotations')}; count line {'count_line' in ii}")
+        return (rc == 1 and gl.get("objdiff report") == "fail: objdiff-cli report malformed" and "gate error" not in gl
+                and byt == ["pass"] and _printed(out, "annotations") and "count_line" in ii,
+                "objdiff report (malformed, by name, rc 1) + bytes through report still run")
     return {"direct": True}, expect
+
+
+def _lane_site(d, body):  # 6.3 T10: a scratch sitecustomize.py on PYTHONPATH whose body runs in a lane child only
+    # (`--lane` in its argv); -> undo (PYTHONPATH restored). Set last in a control's make
+    site = d / "site"
+    site.mkdir()
+    (site / "sitecustomize.py").write_text('import sys\nif "--lane" in sys.argv:\n' + body, encoding="utf-8",
+                                           newline="\n")
+    old = os.environ.get("PYTHONPATH")
+    os.environ["PYTHONPATH"] = str(site) + ("" if old is None else os.pathsep + old)
+    return lambda: os.environ.pop("PYTHONPATH", None) if old is None else os.environ.__setitem__("PYTHONPATH", old)
+
+
+def _c_lane_proc_unlisted(d):  # 6.3 T10 (C0037): the annotations lane child imports an unlisted tools/ module ->
+    # lock-imports fails on the child's own modules (scratch lock root)
+    r, fp = _lock_repo(d)
+    (r / "tools" / "zz_lane_unlisted.py").write_text("", encoding="utf-8")
+    want = "unlisted module tools/zz_lane_unlisted.py"
+    print("control lane-proc-unlisted: the annotations lane child (a process) imports tools/zz_lane_unlisted.py "
+          "(scratch lock root)")
+    undo = _lane_site(d, f"    sys.path.insert(0, {str(r / 'tools')!r})\n    import zz_lane_unlisted  # noqa: F401\n")
+    return {"lock_root": r, "lock_fp": fp, "lane_procs": True, "run_annotations": True, "undo": undo}, \
+        lambda rv, v, g, i: (rv == 1 and g.get("lock") == "pass" and want in g.get("lock-imports", "")
+                             and g.get("annotations") == "pass", f"lock-imports ({want}, the lane child's)")
+
+
+def _c_lane_proc_marker(d, config=None):  # kw `direct` (6.3 T10, C0398): the lane children take no timing.step: no
+    # gate marker (scratch TIMING_MARKERS, watched every 10 ms while the gate runs: a step removes its marker in finally)
+    # and no timing record (scratch TIMING_DIR); the inherited holder note popped, so a marked step there would write one
+    import threading
+    mk, td = d / "markers", d / "timing"
+    mk.mkdir()
+    td.mkdir()
+    old = {k: os.environ.get(k) for k in ("TIMING_MARKERS", "TIMING_DIR", "TIMING_MARKER_HOLDER")}
+
+    def undo():
+        for k, x in old.items():
+            os.environ.pop(k, None) if x is None else os.environ.__setitem__(k, x)
+    print("control lane-proc-marker: the lanes as processes under a scratch TIMING_MARKERS and TIMING_DIR, no holder "
+          "note")
+
+    def expect(r, v, g, i):
+        os.environ["TIMING_MARKERS"], os.environ["TIMING_DIR"] = str(mk), str(td)
+        os.environ.pop("TIMING_MARKER_HOLDER", None)
+        seen, stop = set(), threading.Event()
+
+        def watch():
+            while not stop.is_set():
+                seen.update(q.name for q in mk.glob("*"))
+                stop.wait(0.01)
+        th = threading.Thread(target=watch)
+        th.start()
+        try:
+            rc, _v, gl, _i = _core(FIX_SRC, FIX_LIST, config=config, bdir=d / "build", run_relink=False,
+                                   run_audit=False, run_lint=True, lint_accepted=FIX_ACC, run_annotations=True,
+                                   run_pins=False, lane_procs=True)
+        finally:
+            stop.set()
+            th.join()
+            undo()
+        n, nrec = len(seen | {q.name for q in mk.glob("*")}), sum(1 for _ in td.rglob("*"))
+        print(f"control lane-proc-marker: gate rc {rc}; provenance {gl.get('provenance')!r}; annotations "
+              f"{gl.get('annotations')!r}; markers seen {n}; timing files {nrec}")
+        return (n == 0 and nrec == 0 and gl.get("provenance") == "pass" and gl.get("annotations") == "pass",
+                "lane children: no marker, no timing record (both lanes pass)")
+    return {"direct": True, "undo": undo}, expect
+
+
+def _c_lane_proc_dead(d):  # 6.3 T10 (D26, D51): the annotations lane child exits 3 at start-up (no result) -> its lane
+    # error verdict; the other layers still report
+    print("control lane-proc-dead: the annotations lane child exits 3 before its callable (os._exit in sitecustomize)")
+    undo = _lane_site(d, "    import os\n    os._exit(3)\n")
+    return {"lane_procs": True, "run_annotations": True, "run_pins": True, "undo": undo}, lambda r, v, g, i: (
+        r == 1 and g.get("annotations") == "fail: annotations lane error: child rc 3" and g.get("pin_rows") == "pass"
+        and g.get("lock-imports") == "pass" and g.get("objdiff report") == "pass" and "count_line" in i,
+        "annotations (lane error: child rc 3; pin_rows, lock-imports, report still run)")
+
+
+def _c_lane_proc_prov_refuse(d, config=None):  # 6.3 T10: prov-inputs-pin's plant, the provenance lane a process: its
+    # provenance_lint.Refuse crosses as that class (REFUSED, rc 2)
+    kw, expect = _c_prov_inputs_pin(d, config)
+    print("control lane-proc-prov-refuse: the provenance lane a child process")
+    return {**kw, "lane_procs": True, "run_lint": True}, expect
+
+
+def _c_lane_proc_annot_list(d):  # 6.3 T10: annotations-row's plant, the annotations lane a process: its failure list
+    # crosses (the one line)
+    kw, expect = _c_annotations_row(d)
+    print("control lane-proc-annot-list: the annotations lane a child process")
+    return {**kw, "lane_procs": True, "run_annotations": True}, expect
+
+
+def _c_lane_proc_prov_fail(d):  # 6.3 T19: prov-locals' plant, the provenance lane a process: its FAIL line crosses
+    # (its own cause text, rc 1)
+    kw, expect = _c_prov_locals(d)
+    print("control lane-proc-prov-fail: the provenance lane a child process")
+    return {**kw, "lane_procs": True, "run_lint": True}, lambda r, v, g, i: (
+        r == 1 and expect(r, v, g, i)[0], "provenance locals (lane child's FAIL line, rc 1)")
+
+
+def _c_lane_proc_notlist(d):  # 6.3 T19: the lane children's provenance_lint.lint and annotations.check return `{}` as
+    # the fail list -> each layer's `result not a list` lane error (no print loop over a dict)
+    print("control lane-proc-notlist: the lane children's lint and annotations.check return {} as the fail list")
+    undo = _lane_site(d, f"    sys.path.insert(0, {str(REPO / 'tools')!r})\n    import annotations, provenance_lint\n"
+                         "    provenance_lint.lint = lambda *a, **k: ({},)\n"
+                         "    annotations.check = lambda *a, **k: ({}, 0, 0, [])\n")
+    return {"lane_procs": True, "run_lint": True, "run_annotations": True, "undo": undo}, lambda r, v, g, i: (
+        r == 1 and g.get("provenance") == "fail: provenance lane error: result not a list"
+        and g.get("annotations") == "fail: annotations lane error: result not a list",
+        "provenance + annotations (lane error: result not a list)")
+
+
+def _c_lane_proc_pyc(d):  # 6.3 T19 (C0158): the annotations lane child loads a LISTED module (scratch lock root,
+    # alias) with sys.pycache_prefix None: its timestamp-valid planted pyc in tools/__pycache__ runs -> lock-imports
+    # fails naming the child's bytecode (as lock-pyc for the parent)
+    import importlib._bootstrap_external as ibe
+    import importlib.util
+    r, fp = _lock_repo(d)
+    src, ran = r / "tools" / "xbe_info.py", d / "plant_ran"
+    st = os.stat(src)
+    code = compile(src.read_text(encoding="utf-8") + f"\nopen({str(ran)!r}, 'w').close()\n", str(src), "exec")
+    pyc = src.parent / "__pycache__" / Path(importlib.util.cache_from_source(str(src))).name
+    pyc.parent.mkdir(parents=True, exist_ok=True)
+    pyc.write_bytes(ibe._code_to_timestamp_pyc(code, int(st.st_mtime), st.st_size))
+    want = f"lane child: tools/xbe_info.py bytecode from repo tools/__pycache__/{pyc.name}"
+    print(f"control lane-proc-pyc: planted {pyc.relative_to(r).as_posix()}; the annotations lane child loads it "
+          f"(alias, prefix None while loading)")
+    undo = _lane_site(d, "    import importlib.util\n    _old, _path = sys.pycache_prefix, list(sys.path)\n"
+                         "    sys.pycache_prefix = None\n    try:\n"
+                         f"        _s = importlib.util.spec_from_file_location('_lane_pyc_xbe_info', {str(src)!r})\n"
+                         "        _s.cached  # lazy on 3.15: fixed while the prefix is unset\n"
+                         "        _m = importlib.util.module_from_spec(_s)\n"
+                         "        sys.modules['_lane_pyc_xbe_info'] = _m\n        _s.loader.exec_module(_m)\n"
+                         "    finally:\n        sys.pycache_prefix, sys.path[:] = _old, _path\n")
+
+    def expect(rv, v, g, i):
+        live = ran.is_file()
+        print(f"control lane-proc-pyc: plant {'ran' if live else 'NOT run'} in the child")
+        return (rv == 1 and live and g.get("lock") == "pass" and want in g.get("lock-imports", "")
+                and g.get("annotations") == "pass", f"lock-imports ({want})")
+    return {"lock_root": r, "lock_fp": fp, "lane_procs": True, "run_annotations": True, "undo": undo}, expect
 
 
 def _c_warm_audit_selftest(d):  # kw `direct` (5.5 T12.c3, G17): --warm-audit with --self-test / --ctl-worker refused
@@ -3551,6 +4106,24 @@ time.sleep(600)
 """
 
 
+def _lock_free_wait(path, at, limit=5.0):  # 5.5 T33 (C0450): a venv launcher's kill frees the byte lock late
+    import msvcrt, time
+    t0 = time.monotonic()
+    with open(path, "r+b") as fh:
+        while True:
+            fh.seek(at)
+            try:
+                msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+            except OSError:
+                if time.monotonic() - t0 >= limit:
+                    return False, time.monotonic() - t0
+                time.sleep(0.05)
+                continue
+            fh.seek(at)
+            msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+            return True, time.monotonic() - t0
+
+
 def _c_gate_lock(d):  # kw `direct` (5.1 T2, O21): a held run lock refuses main rc 2 before run(); none stale; no self-refusal
     lock, hold = d / "run.lock", d / "hold.py"
     lock.write_bytes(b"")
@@ -3590,6 +4163,7 @@ def _c_gate_lock(d):  # kw `direct` (5.1 T2, O21): a held run lock refuses main 
         n1 = calls.count("run")
         child[0].kill()
         child[0].wait()
+        freed, waited = _lock_free_wait(lock, RUN_LOCK_AT)  # 5.5 T33: was main at once (venv: rc 2, C0450)
         rc2, out2 = main_out([])
         n2 = calls.count("run") - n1
         # 5.4 T5.c2: main hands controls() the positive run; was: the stub ignored it (main ran it first)
@@ -3598,7 +4172,7 @@ def _c_gate_lock(d):  # kw `direct` (5.1 T2, O21): a held run lock refuses main 
         rc3, out3 = main_out(["--self-test"])
         n3, nc = calls.count("run") - n1 - n2, calls.count("controls")
         print(f"control gate-lock: child {held!r}; held: rc {rc1} run calls {n1} out {out1.strip()!r}; "
-              f"killed: rc {rc2} run calls {n2}; --self-test: rc {rc3} run calls {n3} controls calls {nc}")
+              f"killed: freed {freed} after {waited:.2f} s, rc {rc2} run calls {n2}; --self-test: rc {rc3} run calls {n3} controls calls {nc}")
         ok = (held == "held" and rc1 == 2 and "another gate is running" in out1 and n1 == 0
               and rc2 == 0 and n2 == 1 and rc3 == 0 and n3 == 1 and nc == 1)
         return ok, "main run lock (held -> rc 2, run not called; released; self-test not self-refused)"
@@ -3617,6 +4191,41 @@ def _c_ms_extra_emitter(d):  # 5.1 T2 (D124): an [[emitter]] row naming an unmar
     return {"src_root": s, "list_path": lp}, lambda r, v, g, i: (
         "[[emitter]] _gate_control_emit" in g.get("*objects* extra", "")
         and "hand-written body" in g.get("*objects* extra", ""), "*objects* extra (emitter _gate_control_emit body)")
+
+
+def _c_ms_remove_emitter(d):
+    """kw `direct` (6.2 T9, D127): matched_set.remove_emitter on a list copy + src copy: a name with no row refused; a
+    row whose scaffold is still in src refused; after the scaffold is deleted from the src copy the remove succeeds and
+    leaves exactly one fewer [[emitter]] row."""
+    s = _src_copy(d)
+    base = (s / LOC_SRC).read_text(encoding="utf-8")
+    with open(s / LOC_SRC, "a", encoding="utf-8", newline="\n") as f:
+        f.write("\n// !FAKE: gate control scaffold\nvoid pin_emit_gate_control(int* p)\n{\n    *p = 0;\n}\n")
+    lp = d / "matched_set.toml"
+    shutil.copy2(FIX_LIST, lp)
+    sym = "?pin_emit_gate_control@@YAXPAH@Z"
+    matched_set.add_emitter(lp, sym, LOC_UNIT, "gate control ms-remove-emitter")
+    print(f"control ms-remove-emitter: [[emitter]] {sym} row in a list copy, scaffold appended to {LOC_SRC.as_posix()}")
+
+    def rm(case, symbol):
+        try:
+            matched_set.remove_emitter(lp, symbol, s)
+            why = ""
+        except matched_set.Refuse as e:
+            why = str(e)
+        print(f"control ms-remove-emitter: {case}: {why or 'removed'}")
+        return why
+
+    def expect(r_, v, g, i):
+        n0 = sum(e["kind"] == "emitter" for e in matched_set._parse(lp))
+        no_row = rm("no row", "?pin_emit_gate_control_absent@@YAXXZ")
+        in_src = rm("scaffold in src", sym)
+        (s / LOC_SRC).write_text(base, encoding="utf-8", newline="\n")
+        gone = rm("scaffold deleted", sym)
+        n1 = sum(e["kind"] == "emitter" for e in matched_set._parse(lp))
+        return ("has no [[emitter]] row" in no_row and "scaffold still in src: Libs/LocString/LocString.cpp:" in in_src
+                and gone == "" and n1 == n0 - 1), "remove_emitter (no row, scaffold in src, removed: one fewer row)"
+    return {"direct": True}, expect
 
 
 def _ms_emitter(d, name, text, rows, header=None):
@@ -3772,6 +4381,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("prov-forceinline", _c_prov_forceinline),
             ("prov-pragma", _c_prov_pragma), ("prov-noinline", _c_prov_noinline),  # 4.5 T16.2.c2
             ("prov-include-body", _c_prov_include_body),
+            ("build-include-root", _c_build_include_root), ("prov-file-macro", _c_prov_file_macro),  # 6.2 T8
             ("pin-unsized", _c_pin_unsized), ("pin-site-corr", _c_pin_site), ("pin-alias-dup", _c_pin_alias_dup),
             ("data-impostor", _c_data_impostor), ("xbe-wrong", _c_xbe_wrong), ("objdiff-cli", _c_objdiff_cli),
             ("build-refuse", _c_build_refuse), ("target-missing", _c_target_missing),
@@ -3782,6 +4392,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("audit-short-blob", _c_audit_short_blob), ("audit-gzip-disasm", _c_audit_gzip_disasm),
             ("objdiff-pin", _c_objdiff_pin), ("audit-marker-contradiction", _c_audit_marker_contradiction),
             ("audit-renamed-blob", _c_audit_renamed_blob), ("audit-shallow", _c_audit_shallow),  # 4.5 T16.2
+            ("audit-pool-merge", _c_audit_pool_merge), ("audit-pool-fail-closed", _c_audit_pool_fail_closed),  # 6.3 T15.c4
+            ("pyc-pool-child", _c_pyc_pool_child), ("pyc-sweep", _c_pyc_sweep),  # 6.4 T15 (I118)
             ("audit-paths-empty", _c_audit_paths_empty), ("audit-route-pin", _c_audit_route_pin),
             ("relink-bare-exit", _c_relink_bare_exit), ("relink-exit-zero", _c_relink_exit_zero),
             ("relink-not-built", _c_relink_not_built), ("relink-no-funcs", _c_relink_no_funcs),
@@ -3794,6 +4406,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("annotations-malformed", _c_annotations_malformed), ("annotations-no-name", _c_annotations_no_name),
             ("annotations-no-source", _c_annotations_no_source), ("annotations-count", _c_annotations_count),
             ("annotations-order", _c_annotations_order), ("annotations-row", _c_annotations_row),
+            ("annotations-names", _c_annotations_names), ("annotations-header", _c_annotations_header),  # 6.2 T6
+            ("annotations-header-norow", _c_annotations_header_norow),  # 6.2 T6
             *((f"pin-plant-{p[0]}", _pin_plant(*p)) for p in PIN_PLANTS),  # 4.2 T5: 30 pin-row plants (was 28; 4.5 T16.1 +near, +V6)
             ("pin-literal-list", _c_pin_literal_list), ("pin-unruled", _c_pin_unruled),
             ("toolchain-hash", _c_toolchain_hash), ("size-list", _c_size_list),  # 4.5 T16.2.c3 (G14)
@@ -3839,11 +4453,17 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("lane-dead-base", _c_lane_dead_base), ("lane-no-result", _c_lane_no_result),  # 5.5 T12.c3
             ("lane-sysexit-prov", _c_lane_sysexit_prov), ("lane-sysexit-annot", _c_lane_sysexit_annot),
             ("objdiff-malformed", _c_objdiff_malformed), ("warm-audit-selftest", _c_warm_audit_selftest),
+            ("lane-proc-unlisted", _c_lane_proc_unlisted), ("lane-proc-marker", _c_lane_proc_marker),  # 6.3 T10
+            ("lane-proc-dead", _c_lane_proc_dead), ("lane-proc-prov-refuse", _c_lane_proc_prov_refuse),
+            ("lane-proc-annot-list", _c_lane_proc_annot_list),
+            ("lane-proc-prov-fail", _c_lane_proc_prov_fail), ("lane-proc-notlist", _c_lane_proc_notlist),  # 6.3 T19
+            ("lane-proc-pyc", _c_lane_proc_pyc),
             ("positive-extra-key", _c_positive_extra_key),
             ("marker-objdiff", _c_marker_objdiff), ("audit-cache-newer-commit", _c_audit_cache_newer_commit),
             ("ms-emitter-header-body", _c_ms_emitter_header_body), ("ms-emitter-wrapped", _c_ms_emitter_wrapped),
             ("ms-emitter-nospelling", _c_ms_emitter_nospelling),
             ("ms-emitter-undefined", _c_ms_emitter_undefined),  # 5.5 T12.c4 (G6, I32)
+            ("ms-remove-emitter", _c_ms_remove_emitter),  # 6.2 T9 (D127)
             ("positive-planted", _c_positive_planted),  # 5.5 T12.c4 (R530/R543)
             ("pin-twin-dispatch", _c_pin_twin_dispatch),  # 5.5 T28 (G3)
             ("pin-slotnames-dispatch", _c_pin_slotnames_dispatch),
@@ -3861,6 +4481,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-hand-retag", _c_pin_hand_retag), ("pin-hand-unused", _c_pin_hand_unused),  # 5.5 T28.c4 (G15)
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
             ("pin-data-two-names", _c_pin_data_two_names),  # 5.5 T28.c5 (G12)
+            ("pin-symbols-second-label", _c_pin_symbols_second_label),  # 6.3 T13 (I92)
             ("prov-baseline-stale", _c_prov_baseline_stale), ("prov-locals-neutral", _c_prov_locals_neutral),  # 5.5 T13
             ("prov-locals-noproc", _c_prov_locals_noproc), ("prov-scratch-shared", _c_prov_scratch_shared),
             ("prov-attr", _c_prov_attr), ("prov-pragma-scope", _c_prov_pragma_scope),
@@ -3868,10 +4489,16 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-two-names-stale", _c_pin_two_names_stale),  # 5.5 T13 (T28 leftover)
             ("prov-member-invented", _c_prov_member_invented),  # 5.5 T13.c3
             ("prov-untagged-helper", _c_prov_untagged_helper),
+            ("prov-names", _c_prov_names),  # 6.2 T7
+            ("prov-header-locals", _c_prov_header_locals),  # 6.2 T7.c2
+            ("prov-params", _c_prov_params),  # 6.2 T7.c3
+            ("prov-fake-reword-stands", _c_prov_fake_reword_stands),
             ("audit-utf16", _c_audit_utf16), ("audit-archive", _c_audit_archive),  # 5.5 T14.c1
             ("hook-prepush-remote", _c_hook_prepush_remote), ("hook-prepush-fakediff", _c_hook_prepush_fakediff),
             ("hook-commitmsg-audit", _c_hook_commitmsg_audit), ("hook-classes-off", _c_hook_classes_off),
-            ("hook-python-lookup", _c_hook_python_lookup))  # 5.5 T14.c2
+            ("hook-python-lookup", _c_hook_python_lookup),  # 5.5 T14.c2
+            ("steer-pch", _c_steer_pch), ("toolchain-header", _c_toolchain_header),  # 6.3 T14 (I87, O14)
+            ("opt-o13", _c_opt_o13))  # 6.3 T14 (O13)
 CFG_CONTROLS = (_c_data_impostor, _c_xbe_wrong, _c_objdiff_cli, _c_objdiff_noexec,  # 5.1 T1: +objdiff-noexec
                 _c_toolchain_split, _c_prov_locals_cache, _c_prov_inputs_pin,  # 3.5 T4: make(d, config)
                 _c_audit_null_key, _c_audit_tail, _c_prov_d66_pdb_volatile,
@@ -3888,16 +4515,19 @@ CFG_CONTROLS = (_c_data_impostor, _c_xbe_wrong, _c_objdiff_cli, _c_objdiff_noexe
                 _c_relink_tag_sentinel,  # 5.5 T12
                 _c_lane_recs_shared,  # 5.5 T12.c2 (G5)
                 _c_build_refuse, _c_objdiff_malformed,  # 5.5 T12.c3 (I73 F1, G17)
+                _c_lane_proc_prov_refuse, _c_lane_proc_marker,  # 6.3 T10
                 _c_pin_twin_dispatch, _c_pin_slotnames_dispatch, _c_pin_bracket_anchor_unit,  # 5.5 T28
                 _c_pin_bracket_outside_unit, _c_pin_bracket_callee_down, _c_pin_site_nopublic,
                 _c_pin_bracket_dtor_untabled, _c_pin_twin_no_site, _c_pin_twin_class,
                 _c_pin_near_retag, _c_pin_near_abs_site, _c_pin_near_fold,  # 5.5 T28.c2 (G2)
                 _c_pin_bracket_unit_range, _c_pin_hand_retag, _c_pin_hand_unused,  # 5.5 T28.c4 (G7, G15)
                 _c_pin_slotnames_own_base, _c_pin_data_two_names,  # 5.5 T28.c5 (G8, G12)
+                _c_pin_symbols_second_label,  # 6.3 T13 (I92)
                 _c_prov_scratch_shared, _c_pin_two_names_stale,  # 5.5 T13
+                _c_prov_header_locals, _c_prov_fake_reword_stands,  # 6.2 T7.c2
                 _c_audit_utf16,  # 5.5 T14.c1
                 _c_hook_prepush_remote, _c_hook_prepush_fakediff, _c_hook_commitmsg_audit,  # 5.5 T14.c2
-                _c_hook_classes_off, _c_hook_python_lookup,
+                _c_hook_classes_off, _c_hook_python_lookup, _c_toolchain_header,  # 6.3 T14: +toolchain-header
                 _c_clean, _c_pin_i10_static, _c_pin_vtable_prefix, _c_pin_accepted_unused, _c_cfg_pin_row,  # T16.2.c4
                 *(m for n, m in CONTROLS if n.startswith("pin-plant-")))
 LINE_GLOBALS = {"extra": "*objects* extra", "audit": "audit_public", "empty-list": "list",

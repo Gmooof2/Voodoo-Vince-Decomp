@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp OBJ: Xbox\OfficialRelease\MoleGatePuzzle.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as Oven.cpp

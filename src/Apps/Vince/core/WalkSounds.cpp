@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/WalkSounds.cpp OBJ: core\XBox\OfficialRelease\WalkSounds.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as soundnode.cpp

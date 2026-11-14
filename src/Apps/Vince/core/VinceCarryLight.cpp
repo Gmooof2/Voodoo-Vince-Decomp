@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceCarryLight.cpp OBJ: core\XBox\OfficialRelease\VinceCarryLight.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

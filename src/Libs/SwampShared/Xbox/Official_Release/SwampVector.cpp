@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampVector.cpp OBJ: Xbox\Official_Release\SwampVector.obj OPT: /O1 /Oy /Oi
 #include <math.h>
 #include <xmmintrin.h>
 #include "../../../../include/decomp.h"

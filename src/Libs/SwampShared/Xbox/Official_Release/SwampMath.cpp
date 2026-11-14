@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampMath.cpp OBJ: Xbox\Official_Release\SwampMath.obj OPT: /O1 /Oy /Oi
 
 // FUNCTION: USA 0x000DCE88
 // PROTOTYPE: PREVIEW 0x004C81E5 identical

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/ScareHouse.cpp OBJ: Xbox\OfficialRelease\ScareHouse.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -1227,6 +1226,27 @@ SwampScript* TargetSwitchMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 274) TargetSwitchMain(node);
 }
 
+class DoorCMain : public ScareHouseDoor {  // NAME: proto-pdb:default.pdb
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    DoorCMain(SwampSceneNode* node);
+};
+DECOMP_SIZE_ASSERT(DoorCMain, 0x110);
+
+// FUNCTION: USA 0x0004216A
+// NAME: proto-pdb:default.pdb
+SwampScript* DoorCMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 330) DoorCMain(node);
+}
+
 // FUNCTION: USA 0x00042202
 // NAME: proto-pdb:default.pdb
 SwampScript* ScareHouseRegionMain::creationFunc(SwampSceneNode* node)
@@ -1399,15 +1419,6 @@ private:
 DECOMP_SIZE_ASSERT(DoorEMain, 0x110);
 
 
-class DoorCMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
 
 // FUNCTION: USA 0x00042406

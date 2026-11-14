@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampShapes.cpp OBJ: Xbox\Official_Release\SwampShapes.obj OPT: /O1 /Oy /Oi
 #include "../../../../include/decomp.h"
 #include <string.h>
 

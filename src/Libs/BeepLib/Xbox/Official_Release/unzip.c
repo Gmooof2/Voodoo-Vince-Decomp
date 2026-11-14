@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/unzip.c OBJ: Xbox\Official_Release\unzip.obj OPT: /O1 /Oy
 /* Public zlib contrib/minizip unzip.c source, altered: declarations in-file, unmatched procs out.
  * unzip.c -- IO on .zip files using zlib
  * Version 0.15 beta, Mar 19th, 1998, Copyright (C) 1998 Gilles Vollant

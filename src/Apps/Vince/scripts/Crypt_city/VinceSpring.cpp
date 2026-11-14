@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp OBJ: Xbox\OfficialRelease\VinceSpring.obj OPT: unknown
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsqrt in VinceSpring::CalcSpeeds under /O1 /Oy (C0213);
 // the CRT sqrt declared first so the pragma precedes <math.h> (its sqrt(float) inline then gets fsqrt)
 extern "C" double __cdecl sqrt(double);
@@ -132,8 +131,9 @@ public:
     }
 
 protected:
-    // !FAKE: c2 noreturn; declaration-only __declspec(noreturn) _Xlen; retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload
-    // eax after it; the VC 7.1 body (throw length_error) gives that but emits unnamed throw-info data (C0236)
+    // !FAKE: c2 noreturn; declaration-only __declspec(noreturn) _Xlen; without: _Growmap differs (1 of 39 functions) -> with: all matched (V6.3-N2)
+    // retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload eax after it; the VC 7.1
+    // body (throw length_error) gives that but emits unnamed throw-info data (C0236)
     __declspec(noreturn) void _Xlen() const;
     void _Growmap(size_type _Count)
     {

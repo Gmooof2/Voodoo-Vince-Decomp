@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/ShootingCam.cpp OBJ: Xbox\OfficialRelease\ShootingCam.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 struct AABox;      // NAME: proto-pdb:default.pdb

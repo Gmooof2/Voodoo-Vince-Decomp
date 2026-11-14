@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/GasPumps.cpp OBJ: Xbox\OfficialRelease\GasPumps.obj OPT: /O1 /Oy /Ob1
 #include "../../../../include/decomp.h"
 inline void* operator new(unsigned int, void* _Where) { return _Where; }
 namespace std { // NAME: proto-pdb:default.pdb

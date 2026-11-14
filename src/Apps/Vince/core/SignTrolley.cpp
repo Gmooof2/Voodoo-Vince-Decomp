@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/SignTrolley.cpp OBJ: core\XBox\OfficialRelease\SignTrolley.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 class exception { // NAME: proto-pdb:default.pdb
@@ -1101,11 +1100,20 @@ public:
     virtual ~CritterMain();
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
+    virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     Critter* GetCritter() { return (Critter*)_node; }
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+public:
     char field_4C[0xBC - 0x4C];        // 0x4C
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
+// FUNCTION: USA 0x0012D3D2
+// NAME: proto-pdb:default.pdb
+// ??_GSignTrolleyMain: compiler-generated with the vtable SignTrolleyMain's ctor emits; calls ??1 out of line
 class SignTrolleyMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -1119,6 +1127,7 @@ public:
     };
     SignTrolleyMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Activate();                                       // vtable+0x08
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     void ActivateStop();
@@ -1246,10 +1255,6 @@ void pin_emit_MapStop_assign(TrolleyManager::MapStop* p, const TrolleyManager::M
     *p = v;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1), T15.c4: needs pin ??_7SignTrolleyMain@@6B@ 0x001F8350
-// 5.5 T8.c5: pin present, match_one PASS (objdiff 100, masked 0); wall: precheck gate_check relink FAIL `.rdata digest`
-// with this ctor live (vtable ??_7SignTrolleyMain emitted, contents differ from retail); OK with it guarded
 // FUNCTION: USA 0x0012D338
 // PROTOTYPE: PREVIEW 0x00515D67 near-identical
 // NAME: proto-pdb:default.pdb
@@ -1258,7 +1263,6 @@ SignTrolleyMain::SignTrolleyMain(SwampSceneNode* node) : CritterMain(node), _tag
     ((Critter*)_node)->_CritterType = CRITTER_TYPE_STATIC;
     _animActive = g_swamp->GetAnimationManager()->Load("signtrolley_activate");
 }
-#endif
 
 // FUNCTION: USA 0x0012D3EE
 // PROTOTYPE: PREVIEW 0x00515E1D identical

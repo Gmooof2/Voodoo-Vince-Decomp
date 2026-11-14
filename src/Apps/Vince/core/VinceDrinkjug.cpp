@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceDrinkjug.cpp OBJ: core\XBox\OfficialRelease\VinceDrinkjug.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -228,9 +227,6 @@ DECOMP_SIZE_ASSERT(VinceDrinkjug, 0xBC);
 
 // FUNCTION: USA 0x00129CEB
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0), 5.5 T8.c7; wall: precheck matched_set `REFUSED
-// ?FrameTick@VinceDrinkjug@@UAEXXZ pin has no size in symbols_pin.txt` (:7135 `func -`; retail extent 0x5E)
 void VinceDrinkjug::FrameTick()
 {
     Vector3 v = GetCritter()->GetVelocity();
@@ -239,7 +235,6 @@ void VinceDrinkjug::FrameTick()
     GetCritter()->SetVelocity(v);
     GetCritter()->MoveMyFatAss(GetCritter()->GetGravity(), 0);
 }
-#endif
 
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (masked 0), 5.5 T8.c6; wall: gate_check `our ranges overlap at 0x000E2D89`:

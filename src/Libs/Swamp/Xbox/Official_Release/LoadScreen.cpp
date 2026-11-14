@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp OBJ: Xbox\Official_Release\LoadScreen.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 class ResourceBase { // NAME: proto-pdb:default.pdb

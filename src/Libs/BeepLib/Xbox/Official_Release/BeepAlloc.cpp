@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepAlloc.cpp OBJ: Xbox\Official_Release\BeepAlloc.obj OPT: /O1 /Oy /Ob1
 #include "../../../../include/decomp.h"
 
 struct UntrackedAllocationHeader { // NAME: proto-pdb:default.pdb
@@ -97,6 +96,35 @@ AllocationTracker::AllocationTracker()
     _lastCheckpoint = 0;
     _checkpointAllocCount = 0;
     _checkpointAllocSize = 0;
+}
+#endif
+
+// FUNCTION: USA 0x00033C74
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.31, bytes match (masked 0); verdict cut-reloc: 5 DIR32 XBE_FILE_HEADER_00010000 relocs on the 0x1000x displacements in the cut (C0155)
+AllocationRecord* AllocationTracker::RemoveRecord(void* addr)
+{
+    // !FAKE: c1xx front end; neutral locals v1, v2, p; the PDB names no locals
+    AllocationRecord** v1 = &_hash[((unsigned int)addr >> 4) & 0x3FFF];
+    AllocationRecord* v2 = 0;
+    AllocationRecord* p;
+    for (p = *v1; p; p = p->next) {
+        if (p->alignedAddr == addr)
+            break;
+        v2 = p;
+    }
+    if (v2)
+        v2->next = p->next;
+    else
+        *v1 = p->next;
+    _allocCount--;
+    _allocSize -= p->size;
+    if (p->checkpoint == _lastCheckpoint) {
+        _checkpointAllocCount--;
+        _checkpointAllocSize -= p->size;
+    }
+    return p;
 }
 #endif
 

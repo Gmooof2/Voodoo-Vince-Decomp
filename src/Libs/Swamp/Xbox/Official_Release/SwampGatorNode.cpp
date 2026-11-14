@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp OBJ: Xbox\Official_Release\SwampGatorNode.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as soundnode.cpp
@@ -1053,6 +1052,8 @@ void GatorNode::StartUVScroll()
 #ifdef NON_MATCHING
 // best: match_one objdiff 98.52, bytes mismatch: retail tests _currentAnim by `mov eax; test eax,eax`, ours `cmp [esi+0x140],0`
 // 5.2 T12.c19 at-stop 20: every head spelling (local, ref, Ptr, ==false, bool) and /Oi /Ob1 /Op /Oa /Ow still cmp mem,0
+// 6.4 T14.c4 (M17 lever, 0 runs): two-definition `AnimationControl* anim = &_currentAnim()` (second def inline, own
+// statement, late, reused for _secondaryAnim, single def): 8 free probes, all fold to cmp mem,0; single def spills [ebp-0xc]
 void GatorNode::UpdateDeformationMatrices()
 {
     if (!_currentAnim.IsValid())

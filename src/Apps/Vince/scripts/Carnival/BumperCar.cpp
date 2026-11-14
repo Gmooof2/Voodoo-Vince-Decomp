@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/BumperCar.cpp OBJ: Xbox\OfficialRelease\BumperCar.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -624,14 +623,11 @@ DECOMP_SIZE_ASSERT(BumperBlockMain, 0x11C);
 
 // FUNCTION: USA 0x00048429
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; wall: ctor pin ??0VinceExitBumperCar@@QAE@PAVSwampSceneNode@@@Z 0x00047A63 is site-corr only (callee-bytes-differ), I10 refuses it (D102): needs an accepted ctor pin (5.5 T27)
 SwampScript* VinceExitBumperCar::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\bumpercarbumpoff\\BumperCar.h", 126) VinceExitBumperCar(node);
 }
-#endif
 
 // FUNCTION: USA 0x00048BDF
 // NAME: proto-pdb:default.pdb
@@ -662,14 +658,11 @@ SwampScript* BumperTargetMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x000499AE
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; wall: ctor pin ??0BumperBlockMain@@QAE@PAVSwampSceneNode@@@Z 0x00049945 is site-corr only (callee-bytes-differ; proto row 30 hits), I10 refuses it (D102): needs an accepted ctor pin (5.5 T27)
 SwampScript* BumperBlockMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("BumperCarBumpoff\\BumperCar.cpp", 969) BumperBlockMain(node);
 }
-#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

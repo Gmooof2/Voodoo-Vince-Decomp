@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/inflate.c OBJ: Xbox\Official_Release\inflate.obj OPT: /O1 /Oy
 /* Public zlib 1.1.x source, altered: declarations in-file, unmatched procs out.
  * inflate.c -- zlib interface to inflate modules
  * Copyright (C) 1995-2002 Mark Adler

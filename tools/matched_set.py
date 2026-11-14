@@ -1,8 +1,11 @@
 """Matched-set list (1.5 T3): add entries to a matched-set TOML list and check them against built objects + retail XBE.
 
-CLI: matched_set.py add --list P --symbol S
+CLI: matched_set.py add --list P --symbol S [S ...]
      matched_set.py add --list P --emitter S --unit U --reason TEXT
+     matched_set.py remove --list P --emitter S [--src DIR (default src)]
      matched_set.py check --list P --src DIR --objs DIR [--config P]
+remove (6.2 T9, D127): deletes S's one [[emitter]] row (+ the blank line before), every other byte kept; refuses no
+[[emitter]] row of S, or S's plain name (`?<name>@...`) word-bounded in non-comment code of a src .c/.cpp/.h/.hpp.
 List entries: `[[function]] symbol, unit, va (int), size (int), xbe_sha1, body_sha1` (body_sha1 = sha1 of the retail
 XBE bytes va..va+size; xbe_sha1 = config/check.retail_xbe.sha pin) and `[[emitter]] symbol, unit, reason` (a
 scaffold symbol with no retail counterpart that its unit's obj may define). Hashes only, never bytes (D46).
@@ -21,7 +24,8 @@ depth) is found in the unit's source or a quoted header, a marked scaffold (dept
 with `!FAKE:` and `scaffold`); else `has a hand-written body at <file>:<line>`, `has no hand spelling`, `has no marked
 scaffold definition ...` or `has N marked scaffold definitions`; was: only an unmarked depth-0 body in the source
 failed). `*objects*` also carries `inline-copy`, a report never judged (5.5 T12.c4, R5.5-003 S6): the inline-copy
-extras with one sized func table row byte-compared to the retail XBE, `equal E, differ D, no-VA N (of K)`. `asm`: one preprocess per unique (source, flags), sorted, on WORKERS
+extras with one sized func table row byte-compared to the retail XBE, `equal E, provisional P, differ D, refused R,
+no-VA N (of K)` then the provisional, differing and refused copies by symbol, unit and VA (6.3 T12; was: counts only). `asm`: one preprocess per unique (source, flags), sorted, on WORKERS
 threads, results by key (5.1 T2 O18; was: serial). Every layer reported (D51). `built` reconstructed from --src + --objs with
 build.unit_map/unit_path/flags_of (no rebuild; obj = objs/<objname basename>).
 Exit (D26): 0 all pass and N >= 1; 1 any fail; 2 refusal (stderr `matched_set: REFUSED <why>`).
@@ -269,6 +273,30 @@ def add_function(list_path, symbol, config=None):
     return u["name"], va, size
 
 
+def add_functions(list_path, symbols, config=None):
+    """6.3 T12 (F1): add_function for each symbol in order, in one process (pin_rows' _STATE built once): the list's
+    bytes and each refusal equal those of one call per symbol. -> [(symbol, (unit, va, size) | Refuse)]. 6.3 T21: the
+    cached State (key None, _func_row's row_ok) reads the list once; after an append it is rebuilt before the next
+    symbol whose pin row routes "bracket" (its anchors are matched functions, so a row added in the batch may anchor it;
+    every other route reads no list entry)."""
+    out = []
+    dirty = False  # an append since pin_rows' cached State was built
+    for s in symbols:
+        st = sys.modules["pin_rows"]._STATE if "pin_rows" in sys.modules else {}
+        if dirty and None in st:  # was: the State built once for the whole batch (stale anchors, T21)
+            rs = st[None].by_row_name.get(s, [])
+            if rs and rs[0].get("cls") and rs[0]["cls"][1] == "bracket":
+                st.pop(None)
+                dirty = False
+        try:
+            out.append((s, add_function(list_path, s, config)))
+            pr = sys.modules.get("pin_rows")
+            dirty = dirty or (pr is not None and None in pr._STATE)  # a State built later reads this append
+        except Refuse as e:
+            out.append((s, e))
+    return out
+
+
 def add_emitter(list_path, symbol, unit, reason):
     entries = _parse(list_path)
     if any(e["symbol"] == symbol for e in entries):
@@ -279,6 +307,42 @@ def add_emitter(list_path, symbol, unit, reason):
         raise Refuse(f"unit {unit} not in {UNITS.name}")
     _append(list_path, "emitter", [("symbol", _toml_str(symbol)), ("unit", _toml_str(unit)),
                                    ("reason", _toml_str(reason))])
+
+
+def remove_emitter(list_path, symbol, src_root="src"):
+    """6.2 T9 (D127): delete `symbol`'s one [[emitter]] row (its lines + the blank line before), every other byte kept.
+    Refuse: no [[emitter]] row of `symbol` (a [[function]] row included); its plain name (`?<name>@...`, else the
+    symbol less a leading `_`) word-bounded in non-comment code of a src .c/.cpp/.h/.hpp (the scaffold still there)."""
+    entries = _parse(list_path)
+    if not any(e["kind"] == "emitter" and e["symbol"] == symbol for e in entries):
+        raise Refuse(f"{symbol} has no [[emitter]] row in {list_path}")
+    m = re.match(r"\?([A-Za-z_]\w*)@", symbol)
+    name = m.group(1) if m else symbol[1:] if symbol.startswith("_") else symbol
+    word = re.compile(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])")
+    src_root = Path(src_root)
+    if not src_root.is_dir():
+        raise Refuse(f"missing src root {src_root}")
+    for s in sorted((p for p in src_root.rglob("*") if p.is_file() and p.suffix.lower() in (".c", ".cpp", ".h", ".hpp")),
+                    key=lambda p: p.relative_to(src_root).as_posix()):
+        lines = s.read_text(encoding="utf-8", errors="replace").splitlines()
+        for i, (_d, code) in enumerate(_code_depths(lines)):
+            if word.search(code):
+                raise Refuse(f"scaffold still in src: {s.relative_to(src_root).as_posix()}:{i + 1}")
+    p = Path(list_path)
+    lines = p.read_text(encoding="utf-8").split("\n")
+    hits = [i for i in range(len(lines) - 1)
+            if lines[i] == "[[emitter]]" and lines[i + 1] == f"symbol = {_toml_str(symbol)}"]
+    if len(hits) != 1:
+        raise Refuse(f"{symbol}: {len(hits)} `[[emitter]]` + `symbol = ...` line pairs in {list_path} (need 1)")
+    a = e = hits[0]
+    while e + 1 < len(lines) and lines[e + 1].strip() and not lines[e + 1].startswith("["):
+        e += 1
+    if a > 0 and not lines[a - 1].strip():
+        a -= 1
+    p.write_text("\n".join(lines[:a] + lines[e + 1:]), encoding="utf-8", newline="\n")
+    left = _parse(list_path)
+    if len(left) != len(entries) - 1 or any(x["symbol"] == symbol for x in left):
+        raise Refuse(f"{symbol}: removal left {len(left)} rows of {len(entries)} (list written; check it)")
 
 
 def _append(list_path, kind, kv):
@@ -313,12 +377,12 @@ def _obj_symbols(obj):
     return out
 
 
-def _asm_verdict(src, flags, bindir):
+def _asm_verdict(src, flags, bindir, src_root):
     SCRATCH.mkdir(parents=True, exist_ok=True)
     tmp = Path(tempfile.mkdtemp(prefix="matched_set-", dir=SCRATCH))
     try:
         out = tmp / "pp.i"
-        ok, codes, text = msvc71.preprocess(bindir, src, flags, out, scratch=tmp)
+        ok, codes, text = msvc71.preprocess(bindir, src, flags + build.src_include(src_root), out, scratch=tmp)  # 6.2 T8
         if not ok:
             return f"fail: preprocess failed {codes} {text[:200]}"
         body = LITERAL.sub('""', out.read_text(encoding="utf-8", errors="replace"))
@@ -411,17 +475,19 @@ def _hand_defs(text, symbol):
     return out
 
 
-def _quoted_headers(path, seen=None):
-    """5.5 T12.c4: files reachable from path through `#include "..."` (resolved beside the including file), sorted
-    (as provenance_lint.quoted_headers; local: provenance_lint imports this module)."""
+def _quoted_headers(path, src_root, seen=None):
+    """5.5 T12.c4: files reachable from path through `#include "..."` (6.2 T8: build.resolve_include, beside the
+    including file then src_root; was: beside the including file only), sorted (as provenance_lint.quoted_headers;
+    local: provenance_lint imports this module)."""
     seen = set() if seen is None else seen
     for line in path.read_text(encoding="utf-8", errors="replace").splitlines():
         m = INCLUDE.match(line)
         if m:
-            h = (path.parent / m.group(1)).resolve()
-            if h.is_file() and h not in seen:
+            h = build.resolve_include(path, m.group(1), src_root)
+            h = h.resolve() if h is not None else None
+            if h is not None and h not in seen:
                 seen.add(h)
-                _quoted_headers(h, seen)
+                _quoted_headers(h, src_root, seen)
     return sorted(seen)
 
 
@@ -437,7 +503,7 @@ def _emitter_verdict(e, b, objsyms, src_root):
     root = Path(src_root).resolve()
     src = (root / b["source"]).resolve()
     defs = []
-    for p in [src] + [h for h in _quoted_headers(src) if h != src]:
+    for p in [src] + [h for h in _quoted_headers(src, root) if h != src]:
         d = _hand_defs(p.read_text(encoding="utf-8", errors="replace"), s)
         if d is None:
             return f"{head} has no hand spelling (no marked scaffold can be found)"
@@ -454,12 +520,16 @@ def _emitter_verdict(e, b, objsyms, src_root):
 
 
 def _inline_report(copies, rows, pins, xb, x):
-    """5.5 T12.c4 (R5.5-003 S6), report only, never a verdict: copies [(obj, name)] of `inline-copy` extras; one with
-    exactly one sized func row (symbols.txt + symbols_pin.txt) is byte-compared (byte_compare.compare, the gate's
-    SYMTABS names) against the retail XBE at that VA -> `equal E, differ D, no-VA N` (differ: not `match`, or refused)."""
-    eq = df = nva = 0
+    """5.5 T12.c4 (R5.5-003 S6), report only, never a verdict: copies [(obj, name, unit)] of `inline-copy` extras; one
+    with exactly one sized func row (symbols.txt + symbols_pin.txt) is byte-compared (byte_compare.compare, the gate's
+    SYMTABS names) against the retail XBE at that VA -> `equal E, provisional P, differ D, refused R, no-VA N (of K)`
+    (provisional: equal outside masked unresolved-reloc fields; refused: byte_compare.Refuse, e.g. an extent != the
+    listed size), then `; provisional: <symbol> <unit> 0x<va>, ...`, `; differ: ...` and `; refused: ... (<why>)`, each
+    sorted by (unit, symbol, va), when any (6.3 T12, I90; was: counts only, provisional and refused in differ)."""
+    eq = nva = 0
+    pv, df, rf = [], [], []
     byname = None
-    for obj, n in copies:
+    for obj, n, unit in copies:
         fs = {(r["va"], r["size"]) for r in rows.get(n, []) + pins.get(n, []) if r["kind"] == "func" and r["size"]}
         if len(fs) != 1:
             nva += 1
@@ -470,10 +540,22 @@ def _inline_report(copies, rows, pins, xb, x):
         try:
             with contextlib.redirect_stdout(io.StringIO()):
                 v, _m, _n = byte_compare.compare(obj, n, va, byname, xb, x, size)
-        except byte_compare.Refuse:
-            v = "refused"
-        eq, df = eq + (v == "match"), df + (v != "match")
-    return f"equal {eq}, differ {df}, no-VA {nva} (of {len(copies)})"
+        except byte_compare.Refuse as e:
+            rf.append((unit, n, va, str(e).replace(f" of {n} ", " ")))
+            continue
+        if v == "match":
+            eq += 1
+        else:
+            (pv if v == "provisional" else df).append((unit, n, va, v))
+    out = (f"equal {eq}, provisional {len(pv)}, differ {len(df)}, refused {len(rf)}, no-VA {nva} "
+           f"(of {len(copies)})")
+    if pv:
+        out += "; provisional: " + ", ".join(f"{n} {u} 0x{va:08X}" for u, n, va, _v in sorted(pv))
+    if df:
+        out += "; differ: " + ", ".join(f"{n} {u} 0x{va:08X}" for u, n, va, _v in sorted(df))
+    if rf:
+        out += "; refused: " + ", ".join(f"{n} {u} 0x{va:08X} ({why})" for u, n, va, why in sorted(rf))
+    return out
 
 
 def check(entries, built, src_root, config=None):
@@ -494,7 +576,7 @@ def check(entries, built, src_root, config=None):
     keys = sorted({(b["source"], b["flags"]) for e in funcs if len(byunit.get(e["unit"], [])) == 1
                    for b in byunit[e["unit"]]}, key=lambda k: (str(k[0]), k[1]))
     with concurrent.futures.ThreadPoolExecutor(WORKERS) as ex:
-        futs = {k: ex.submit(_asm_verdict, Path(src_root) / k[0], k[1].split(), bindir) for k in keys}
+        futs = {k: ex.submit(_asm_verdict, Path(src_root) / k[0], k[1].split(), bindir, src_root) for k in keys}
     asm = {k: f.result() for k, f in futs.items()}
     for e in funcs:
         v, s = {}, e["symbol"]
@@ -532,7 +614,7 @@ def check(entries, built, src_root, config=None):
             if cls == coff_info.SC_STATIC and LOCAL_LABEL.match(n):
                 continue  # local-label
             if sel == SEL_ANY:
-                copies.append((b["obj"], n))
+                copies.append((b["obj"], n, b["unit"]))  # 6.3 T12: the unit too; was: (b["obj"], n)
                 continue  # inline-copy
             offenders.append(f"{Path(b['obj']).name}:{n}")
     hand = []  # 5.1 T2 (D124): an [[emitter]] row is only compiler-emitted code or a marked scaffold
@@ -578,11 +660,15 @@ def main(argv):
     a = sub.add_parser("add", help="append a [[function]] (--symbol) or [[emitter]] (--emitter --unit --reason)")
     a.add_argument("--list", required=True)
     g = a.add_mutually_exclusive_group(required=True)
-    g.add_argument("--symbol")
+    g.add_argument("--symbol", nargs="+")  # 6.3 T12 (F1): one or more; was: one
     g.add_argument("--emitter")
     a.add_argument("--unit")
     a.add_argument("--reason")
     a.add_argument("--config")
+    rm = sub.add_parser("remove", help="delete one [[emitter]] row (--emitter) whose scaffold is gone from --src")
+    rm.add_argument("--list", required=True)
+    rm.add_argument("--emitter", required=True)
+    rm.add_argument("--src", default="src")
     c = sub.add_parser("check", help="check every listed function against built objs + the retail XBE")
     c.add_argument("--list", required=True)
     c.add_argument("--src", required=True)
@@ -591,14 +677,25 @@ def main(argv):
     args = ap.parse_args(argv)
     try:
         if args.cmd == "add":
-            if args.symbol:
-                unit, va, size = add_function(args.list, args.symbol, args.config)
-                print(f"added {args.symbol} unit {unit} va 0x{va:08X} size 0x{size:X}")
+            if args.symbol:  # 6.3 T12 (F1): each symbol in order; any refusal -> rc 2 after the rest are tried
+                bad = 0
+                for s, r in add_functions(args.list, args.symbol, args.config):
+                    if isinstance(r, Refuse):
+                        print(f"matched_set: REFUSED {r}", file=sys.stderr)
+                        bad += 1
+                    else:
+                        print(f"added {s} unit {r[0]} va 0x{r[1]:08X} size 0x{r[2]:X}")
+                return 2 if bad else 0
+                # was: unit, va, size = add_function(args.list, args.symbol, args.config); print(added ...)
             else:
                 if not args.unit or not args.reason:
                     raise Refuse("--emitter needs --unit and --reason")
                 add_emitter(args.list, args.emitter, args.unit, args.reason)
                 print(f"added emitter {args.emitter} unit {args.unit}")
+            return 0
+        if args.cmd == "remove":  # 6.2 T9
+            remove_emitter(args.list, args.emitter, args.src)
+            print(f"removed emitter {args.emitter}")
             return 0
         entries = load(args.list)
         res = check(entries, built_from(args.src, args.objs), args.src, args.config)

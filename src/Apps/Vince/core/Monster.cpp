@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Monster.cpp OBJ: core\XBox\OfficialRelease\Monster.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 #include <xmmintrin.h>
 
@@ -109,8 +108,13 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
+    void RegisterTimerEvent(unsigned int, float, bool);
     void RemoveTimerEvents();
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -291,6 +295,7 @@ public:
     virtual void Stun(float);                                      // vtable+0x3C
     virtual float GetGravity();                                    // vtable+0x40
     void MakeDead(bool);
+    void PlaySound(const SwampString&, unsigned int, bool, float, float);
 
     char field_200[0x20C - 0x200];     // 0x200
     Vector3 _Velocity;                 // 0x20C
@@ -407,7 +412,6 @@ public:
     MonsterFall(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void TimerEvent(unsigned int timerId);
-    virtual ~MonsterFall();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -675,6 +679,19 @@ void MonsterFall::TimerEvent(unsigned int timerId)
     Critter* critter = (Critter*)_node;
     critter->GetScript()->Message(this, 20, (void*)-1);
     critter->MakeDead(false);
+}
+
+// FUNCTION: USA 0x000F41E6
+// NAME: proto-pdb:default.pdb
+MonsterFall::MonsterFall(SwampSceneNode* node)
+    : SwampScript(node)
+{
+    RegisterFrameTick();
+    RegisterTimerEvent(0, 2.0f, false);
+    // !FAKE: c2 register allocation; dummy local; retail loads _node into edi before the string temp (82.33 -> 100.0)
+    // Stands in for: ((Critter*)_node)->PlaySound("monsterpush", 0x28, true, 0.0f, 0.0f);
+    Critter* p = (Critter*)_node;
+    p->PlaySound("monsterpush", 0x28, true, 0.0f, 0.0f);
 }
 
 // FUNCTION: USA 0x000F425A

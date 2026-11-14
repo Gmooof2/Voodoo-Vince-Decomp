@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp OBJ: Xbox\OfficialRelease\ZombieGuidanceCounselor.obj OPT: /O1 /Oy
 #include <math.h>
 #include "../../../../include/decomp.h"
 

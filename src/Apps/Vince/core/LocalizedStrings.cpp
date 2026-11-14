@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/LocalizedStrings.cpp OBJ: core\XBox\OfficialRelease\LocalizedStrings.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

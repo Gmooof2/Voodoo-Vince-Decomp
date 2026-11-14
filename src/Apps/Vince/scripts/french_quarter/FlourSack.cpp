@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/FlourSack.cpp OBJ: Xbox\OfficialRelease\FlourSack.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 class ResourceBase { // NAME: proto-pdb:default.pdb

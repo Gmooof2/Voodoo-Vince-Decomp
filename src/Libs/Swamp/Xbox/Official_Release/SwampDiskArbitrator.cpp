@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp OBJ: Xbox\Official_Release\SwampDiskArbitrator.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #pragma warning(disable: 4530)
 #include <algorithm>

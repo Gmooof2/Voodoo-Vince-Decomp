@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp OBJ: Xbox\Official_Release\SwampCollide.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 // Opaque std (C0090, C0132): bodies copied from the VC 7.1 headers (<xmemory>, <vector>, <xutility>); no
@@ -302,6 +301,8 @@ Ptr<CollisionResultObject> SwampCollide::GetCollisionResult(const SwampSceneNode
 // best: match_one objdiff 95.17 (4.4 T13.c5); frame slots match retail; open: normLineDir.z is `fmul [mem]`
 // (retail `fld; fmul st1`, rcpLen popped later) and lineDir*pct loads pct first (retail loads lineDir.x first);
 // T12.c26 lever A (`const float& v = rcpLen`, `lineDir.k * v|pct`, ref-bound call temp, member stores) neutral: 95.17
+// 6.4 T14.c4 (M17 lever, 0 runs): `const float& lz|lx|ly = lineDir.k` (C0359) before normLineDir / before rcpLen /
+// at lineDir, in the pct product: 8 free probes, +0xA3 `fmul [lineDir.z]` unchanged (lx only reorders the tail dot)
 #ifdef NON_MATCHING
 Ptr<CollisionResultObject> CollidableNode::CheckLineAgainstSphere(const Vector3& start, const Vector3& end, float radius,
                                                                   const Vector3& spherePos, float sphereRadius) const

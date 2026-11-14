@@ -3,8 +3,8 @@
 #ifndef SWAMPRESOURCE_H
 #define SWAMPRESOURCE_H
 
-#include "../../include/decomp.h"
-#include "SwampString.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampString.h"
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -32,6 +32,7 @@ template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ResourceHandle& operator=(const ResourceHandle& other);
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     bool IsValid() const { return _Resource != 0; }
 

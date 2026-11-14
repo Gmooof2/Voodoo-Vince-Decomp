@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/GoldJuneBug.cpp OBJ: core\XBox\OfficialRelease\GoldJuneBug.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -152,7 +151,9 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
+    virtual ~CritterMain();
     virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -173,10 +174,13 @@ public:
 
     GoldenJuneBugMain(SwampSceneNode* node);
     virtual void Message(SwampScript*, int, void*);
+    virtual void Activate();
     virtual void FrameTick();
     virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString&, float, float, unsigned int);
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
 private:
     virtual void SetState(int);
 public:
@@ -281,8 +285,6 @@ void GoldenJuneBugMain::SetState(int state)
     }
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1); T15.c5 va_dis byte-equal but the vptr store: needs ??_7GoldenJuneBugMain@@6B@ 0x001F8A50 pinned
 // FUNCTION: USA 0x001317E0
 // PROTOTYPE: PREVIEW 0x0051A213 near-identical
 // NAME: proto-pdb:default.pdb
@@ -300,7 +302,6 @@ GoldenJuneBugMain::GoldenJuneBugMain(SwampSceneNode* node)
     GetCritter()->_isEyeItem = true;
     SetState(STATE_HIDDEN);
 }
-#endif
 
 // FUNCTION: USA 0x00131A35
 // PROTOTYPE: PREVIEW 0x0051A458 identical

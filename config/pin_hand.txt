@@ -130,3 +130,6 @@
 0x001799E4	_IDirectSoundBuffer_SetPitch@8	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:603 ### Play@SoundNode DSound callees; slot-row retags (5.5 T7.c5)
 0x000A258D	?SetState@VinceLaundryCar@@EAEXH@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:604 ### Play@SoundNode DSound callees; slot-row retags (5.5 T7.c5)
 0x00107B84	?Load@BasicDoorMain@@UAEXABVBeepTDF@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:605 ### Play@SoundNode DSound callees; slot-row retags (5.5 T7.c5)
+# 6.4 T6.c1 hand ctor pins (retag from site-corr)
+0x00047A63	??0VinceExitBumperCar@@QAE@PAVSwampSceneNode@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:614 ### Hand ctor pins (6.4 T6.c1)
+0x00049945	??0BumperBlockMain@@QAE@PAVSwampSceneNode@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:615 ### Hand ctor pins (6.4 T6.c1)

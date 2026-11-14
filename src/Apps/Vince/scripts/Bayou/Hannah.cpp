@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/Hannah.cpp OBJ: Xbox\OfficialRelease\Hannah.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <string.h>
 #pragma intrinsic(memcpy) // src proto-pdb:default.pdb memcpy

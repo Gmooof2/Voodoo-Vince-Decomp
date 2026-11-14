@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Diary.cpp OBJ: core\XBox\OfficialRelease\Diary.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 #include <stddef.h>
 
@@ -29,11 +28,8 @@ Diary::Diary()
     _currTitle[0] = 0;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); finish refused: pin-only name, not a fold alias
 // FUNCTION: USA 0x0010027B
 // NAME: proto-pdb:default.pdb
 Diary::~Diary()
 {
 }
-#endif

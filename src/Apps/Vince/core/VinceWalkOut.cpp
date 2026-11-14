@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/VinceWalkOut.cpp OBJ: core\XBox\OfficialRelease\VinceWalkOut.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

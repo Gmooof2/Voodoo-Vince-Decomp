@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Weapon.cpp OBJ: core\XBox\OfficialRelease\Weapon.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 struct Vector3 { // NAME: proto-pdb:default.pdb

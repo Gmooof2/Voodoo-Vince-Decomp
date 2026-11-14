@@ -6,6 +6,8 @@ Path rule (src/README.md): unit objname minus the `d:\\beep\\` prefix, `\\Xbox\\
 `d:\\beep\\` have no source path. Only .c/.cpp files are sources; other files are ignored.
 Each source: msvc71.compile_one(<msvc71_dir>, src, <unit opt split>, <out>/<rel source path minus ext>.obj (dirs
 created), scratch=<out>) (5.1 T4.c2; was <out>/<objname basename>: two units sharing a basename were refused).
+6.2 T8: the flags are the unit opt split + src_include(src_root) (`/I<src root>`, so `#include "Libs/X/y.h"` resolves
+from the src root); the recorded `flags` stay the unit opt only. resolve_include() is the matching header resolver.
 No per-function flag override. msvc71_dir from vv_inputs.load_config(--config).
 Exit: 0 built (0 units allowed; prints counts); 1 any compile failure or any C/D/L message code (D26);
 2 refusal (stderr `build: REFUSED ...`): a source maps to no unit (or to two), unit opt "unknown" or not a flags
@@ -37,7 +39,8 @@ RUN = REPO / ".run"
 PREFIX = "d:\\beep\\"
 MIDDLE = "\\xbox\\officialrelease\\"
 EXT = {"c": ".c", "c++": ".cpp"}
-STEER = ("FI", "I", "X", "u", "D", "U")  # opt tokens refused after `/` or `-` (4.5 T16.2 G18), case-sensitive
+STEER = ("FI", "I", "X", "u", "D", "U", "Yu", "Fp", "YX")  # opt tokens refused after `/` or `-` (4.5 T16.2 G18),
+# case-sensitive; 6.3 T14 (I87): + Yu, Fp, YX (a precompiled header carries code and macros the lint never reads)
 # 5.4 T5.c4: pool size W = clamp((free_mb - RESERVE_MB) // PER_JOB_MB, 1, CAP); 1 when free_mb is unknown.
 # Evidence: phase-ends/current/logs/T5.c4.md.
 RESERVE_MB = 6144  # free memory left to the machine (as gate_controls.RESERVE_MB)
@@ -100,6 +103,22 @@ def flags_of(unit):
     return toks
 
 
+def src_include(src_root):
+    """6.2 T8: the src include root, `/I<resolved src_root>` as one argv element, appended after a src unit's flags
+    on every compile/preprocess of a src unit (never through `opt`: STEER refuses /I there; recorded flags exclude it)."""
+    return [f"/I{Path(src_root).resolve()}"]
+
+
+def resolve_include(including_file, name, src_root):
+    """6.2 T8: a quoted #include `name` as cl resolves it here: beside the includer first, then under src_root
+    (the src_include root); None if neither is a file."""
+    for base in (Path(including_file).parent, Path(src_root)):
+        p = base / name
+        if p.is_file():
+            return p
+    return None
+
+
 def pool_size():
     """5.4 T5.c4: compile workers for the free memory now (see CAP)."""
     free = timing.free_mb()
@@ -146,7 +165,7 @@ def build(src_root, out_dir, units_path=UNITS, config=None, workers=None):
         scratch = out_dir / f".scratch-{i}"
         scratch.mkdir()
         try:
-            return msvc71.compile_one(Path(bindir), s, flags, obj, scratch=scratch)
+            return msvc71.compile_one(Path(bindir), s, flags + src_include(src_root), obj, scratch=scratch)  # 6.2 T8 root
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
     with ThreadPoolExecutor(max_workers=workers or pool_size()) as ex:  # 5.4 T5.c4; was: a serial loop

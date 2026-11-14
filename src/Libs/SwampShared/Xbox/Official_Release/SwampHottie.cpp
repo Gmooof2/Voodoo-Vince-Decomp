@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampHottie.cpp OBJ: Xbox\Official_Release\SwampHottie.obj OPT: /O1 /Oy /Oi
 #include "../../../../include/decomp.h"
 #include <string.h>
 #pragma warning(disable: 4530)

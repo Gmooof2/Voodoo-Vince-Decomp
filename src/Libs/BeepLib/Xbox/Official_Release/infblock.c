@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/infblock.c OBJ: Xbox\Official_Release\infblock.obj OPT: /O1 /Oy
 /* Public zlib 1.1.x source, altered: declarations in-file, unmatched procs out.
  * infblock.c -- interpret and process block types to last block
  * Copyright (C) 1995-2002 Mark Adler

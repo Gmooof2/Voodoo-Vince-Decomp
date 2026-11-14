@@ -3,11 +3,11 @@
 #ifndef CRITTERMANAGER_H
 #define CRITTERMANAGER_H
 
-#include "../../../Libs/SwampShared/SwampString.h"
-#include "../../../Libs/SwampShared/SwampVector.h"
-#include "../../../Libs/SwampShared/SwampResource.h"
-#include "Critter.h"
-#include "Vince.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Libs/SwampShared/SwampVector.h"
+#include "Libs/SwampShared/SwampResource.h"
+#include "Apps/Vince/core/Critter.h"
+#include "Apps/Vince/core/Vince.h"
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:

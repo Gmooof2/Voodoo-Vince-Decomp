@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Activator.cpp OBJ: core\XBox\OfficialRelease\Activator.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

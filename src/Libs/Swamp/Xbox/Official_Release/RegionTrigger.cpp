@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp OBJ: Xbox\Official_Release\RegionTrigger.obj OPT: /O1 /Oy
 #include <string.h>
 #pragma intrinsic(strlen) // src proto-pdb:default.pdb strlen
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fabs in RegionTrigger::TestLineSegmentCollision (C0221)

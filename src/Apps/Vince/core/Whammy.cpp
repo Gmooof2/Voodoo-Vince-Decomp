@@ -1,24 +1,24 @@
-// UNIT: src/Apps/Vince/core/Whammy.cpp OBJ: core\XBox\OfficialRelease\Whammy.obj OPT: /O1 /Oy
-#include "../../../include/decomp.h"
-#include "../../../Libs/SwampShared/SwampString.h"
-#include "../../../Libs/SwampShared/SwampVector.h"
-#include "../../../Libs/SwampShared/SwampResource.h"
-#include "../../../Libs/SwampShared/Matrix.h"
-#include "../../../Libs/Swamp/include/Swamp.h"
-#include "../../../Libs/Swamp/include/SwampInput.h"
-#include "../../../Libs/Swamp/include/SwampSceneNode.h"
-#include "../../../Libs/Swamp/include/SwampGatorNode.h"
-#include "../../../Libs/Swamp/include/SwampScript.h"
-#include "../../../Libs/Swamp/include/SwampScriptManager.h"
-#include "../../../Libs/Swamp/include/SoundNode.h"
-#include "Critter.h"
-#include "CritterMain.h"
-#include "CritterManager.h"
-#include "Vince.h"
-#include "Globals.h"
-#include "GameCam.h"
-#include "CameraManager.h"
-#include "Whammy.h"
+// NAMES: proto-pdb:default.pdb
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Libs/SwampShared/SwampVector.h"
+#include "Libs/SwampShared/SwampResource.h"
+#include "Libs/SwampShared/Matrix.h"
+#include "Libs/Swamp/include/Swamp.h"
+#include "Libs/Swamp/include/SwampInput.h"
+#include "Libs/Swamp/include/SwampSceneNode.h"
+#include "Libs/Swamp/include/SwampGatorNode.h"
+#include "Libs/Swamp/include/SwampScript.h"
+#include "Libs/Swamp/include/SwampScriptManager.h"
+#include "Libs/Swamp/include/SoundNode.h"
+#include "Apps/Vince/core/Critter.h"
+#include "Apps/Vince/core/CritterMain.h"
+#include "Apps/Vince/core/CritterManager.h"
+#include "Apps/Vince/core/Vince.h"
+#include "Apps/Vince/core/Globals.h"
+#include "Apps/Vince/core/GameCam.h"
+#include "Apps/Vince/core/CameraManager.h"
+#include "Apps/Vince/core/Whammy.h"
 
 extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
 
@@ -28,41 +28,42 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.
 inline Vector3 operator*(float f, const Vector3& v) { return Vector3(v.x * f, v.y * f, v.z * f); }
 #endif
 
-namespace BeepLib { // NAME: proto-pdb:default.pdb
+namespace BeepLib {
 double RandomFloat(float min, float max);
 }
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
-// A SwampScript this unit only registers (RegisterMe adds creationFunc to SwampScriptManager); its own bytes from
-// 0x4C are not reached.
-class WaitForWhammyProjectileMain : public SwampScript { // NAME: proto-pdb:default.pdb
+// A SwampScript this unit only registers (RegisterMe adds creationFunc to SwampScriptManager); it holds _knockDir
+// and _age.
+class WaitForWhammyProjectileMain : public SwampScript {
 public:
     WaitForWhammyProjectileMain(SwampSceneNode* node);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_4C[0x5C - 0x4C];        // 0x4C (not reached)
+    Vector3 _knockDir;                 // 0x4C
+    float _age;                        // 0x58
 };
 DECOMP_SIZE_ASSERT(WaitForWhammyProjectileMain, 0x5C);
 
 // Moves its node along a cubic curve (_coeff, from _p1, _p2, _r1, _r2) from Vince to the critter named _target;
 // each FrameTick adds the elapsed time to _age and places and turns the node at _age / _ageMax. Past the end it gives
 // the target the script _scriptName, stops _soundNode and invalidates itself.
-class WhammyProjectileMain : public SwampScript { // NAME: proto-pdb:default.pdb
+class WhammyProjectileMain : public SwampScript {
 public:
-    enum Messages { // NAME: proto-pdb:default.pdb
+    enum Messages {
         MESSAGE_SET_TARGET = 0x14,
         MESSAGE_SET_RESPONSE_SCRIPT = 0x15
     };
     WhammyProjectileMain(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
+    struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
@@ -73,7 +74,7 @@ private:
 
     static int _soundCount;
 
-    char field_4C[0x50 - 0x4C];        // 0x4C (_effect; not reached)
+    char field_4C[0x50 - 0x4C];        // 0x4C (_effect; not reached) // src proto-pdb:default.pdb WhammyProjectileMain::_effect
     Vector3 _p1;                       // 0x50
     Vector3 _p2;                       // 0x5C
     Vector3 _r1;                       // 0x68
@@ -89,12 +90,10 @@ DECOMP_SIZE_ASSERT(WhammyProjectileMain, 0xF4);
 
 // FUNCTION: USA 0x00133D9D
 // PROTOTYPE: PREVIEW 0x0051DFC0 identical
-// NAME: proto-pdb:default.pdb
 class WhammyResultScript;
 
 // FUNCTION: USA 0x001349D9
 // PROTOTYPE: PREVIEW 0x0051E7EA identical
-// NAME: proto-pdb:default.pdb
 // ??1WhammyResultFrozenMain: compiler-generated (implicit, no vptr store); emitted by pin_emit_WhammyResultFrozenMain_dtor
 class WhammyResultFrozenMain;
 
@@ -110,7 +109,6 @@ class WhammyResultFrozenMain;
 
 // FUNCTION: USA 0x001338F3
 // PROTOTYPE: PREVIEW 0x0051DB07 identical
-// NAME: proto-pdb:default.pdb
 void WhammyResultDisintegrateMain::TimerEvent(unsigned int timerId)
 {
     switch (timerId) {
@@ -122,7 +120,6 @@ void WhammyResultDisintegrateMain::TimerEvent(unsigned int timerId)
 
 // FUNCTION: USA 0x00133902
 // PROTOTYPE: PREVIEW 0x0051DB16 identical
-// NAME: proto-pdb:default.pdb
 void WhammyResultTwisterMain::AnimationFinished()
 {
     KillMonsterNow();
@@ -139,14 +136,12 @@ void pin_emit_WhammyResultScript_dtor(WhammyResultScript* p)
 
 // FUNCTION: USA 0x00133912
 // PROTOTYPE: PREVIEW 0x0051DB35 identical
-// NAME: proto-pdb:default.pdb
 WhammyResultScript::WhammyResultScript(SwampSceneNode* node) : SwampScript(node)
 {
 }
 
 // FUNCTION: USA 0x0013392E
 // PROTOTYPE: PREVIEW 0x0051DB51 identical
-// NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 67.72, bytes mismatch; wall: retail's totarget length is inline-asm sqrt
 // (rsqrtss + fcompi/fcmovbe/ffree), D116 forbids __asm (C0219)
@@ -173,7 +168,6 @@ void WhammyProjectileMain::InitCurve()
 
 // FUNCTION: USA 0x00133A87
 // PROTOTYPE: PREVIEW 0x0051DCAA identical
-// NAME: proto-pdb:default.pdb
 void WhammyProjectileMain::UpdateCoefficients()
 {
     Critter* critter = pManager->Find(_target);
@@ -195,7 +189,6 @@ void WhammyProjectileMain::UpdateCoefficients()
 
 // FUNCTION: USA 0x00133D00
 // PROTOTYPE: PREVIEW 0x0051DF23 identical
-// NAME: proto-pdb:default.pdb
 void VinceWhammyMain::SetState(int state)
 {
     _state = state;
@@ -205,7 +198,6 @@ void VinceWhammyMain::SetState(int state)
 
 // FUNCTION: USA 0x00133D20
 // PROTOTYPE: PREVIEW 0x0051DF43 identical
-// NAME: proto-pdb:default.pdb
 void WhammyResultScript::KillMonsterNow()
 {
     // !FAKE: c2 register allocation; stand-in local (no PDB local); retail keeps _node in edi across both virtual calls
@@ -219,7 +211,6 @@ void WhammyResultScript::KillMonsterNow()
 
 // FUNCTION: USA 0x00133D57
 // PROTOTYPE: PREVIEW 0x0051DF7A identical
-// NAME: proto-pdb:default.pdb
 void WhammyResultFrozenMain::TimerEvent(unsigned int timerId)
 {
     if (timerId == TIMER_FINISH) {
@@ -235,7 +226,6 @@ void WhammyResultFrozenMain::TimerEvent(unsigned int timerId)
 
 // FUNCTION: USA 0x00133D85
 // PROTOTYPE: PREVIEW 0x0051DFA8 identical
-// NAME: proto-pdb:default.pdb
 void WhammyResultFrozenMain::AnimationFinished()
 {
     // !FAKE: c1xx evaluation order; stand-in local (no PDB local); trial 5.2 T14: without it _parent loads after the InvalidateScript call and esi holds this instead of _parent
@@ -246,7 +236,6 @@ void WhammyResultFrozenMain::AnimationFinished()
 
 // FUNCTION: USA 0x00133DC5
 // PROTOTYPE: PREVIEW 0x0051DFE8 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WaitForWhammyProjectileMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
@@ -254,7 +243,6 @@ SwampScript* WaitForWhammyProjectileMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x001362D6
-// NAME: proto-pdb:default.pdb
 WaitForWhammyProjectileMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WaitForWhammyProjectileMain", creationFunc);
@@ -262,7 +250,6 @@ WaitForWhammyProjectileMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00133F16
 // PROTOTYPE: PREVIEW 0x0051E139 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyProjectileMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
@@ -270,7 +257,6 @@ SwampScript* WhammyProjectileMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x0013629A
-// NAME: proto-pdb:default.pdb
 WhammyProjectileMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyProjectileMain", creationFunc);
@@ -278,7 +264,6 @@ WhammyProjectileMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00133F59
 // PROTOTYPE: PREVIEW 0x0051E17C identical
-// NAME: proto-pdb:default.pdb
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ~WhammyProjectileMain in this unit (no matched
 // function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_WhammyProjectileMain_dtor(WhammyProjectileMain* p)
@@ -288,7 +273,6 @@ void pin_emit_WhammyProjectileMain_dtor(WhammyProjectileMain* p)
 
 // FUNCTION: USA 0x00133F82
 // PROTOTYPE: PREVIEW 0x0051E1A5 identical
-// NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 92.11, bytes mismatch (forward's x87 schedule, early &pos push); retail inlines nested free
 // Vector3 operator+/operator* (no PDB record, D78) that our /O1 keeps out of line; hand forms below
@@ -333,6 +317,7 @@ void WhammyProjectileMain::FrameTick()
         m.Euler(xr, yr, zr);
         {
             // !FAKE: inliner; hand form of retail's inlined Quaternion(float, float, float); stand-in q; no before/after recorded
+            // Stands in for: _node->SetRotation(Quaternion(xr, yr, zr));
             Quaternion q;
             q.Set(xr, yr, zr);
             _node->SetRotation(q);
@@ -356,7 +341,6 @@ void WhammyProjectileMain::FrameTick()
 #endif
 
 // FUNCTION: USA 0x00134207
-// NAME: proto-pdb:default.pdb
 void WhammyPropMain::AnimationFinished()
 {
     if (_cameraShake < 0.0f) {
@@ -384,7 +368,6 @@ void pin_emit_WhammyResultFrozenMain_dtor(WhammyResultFrozenMain* p)
 
 // FUNCTION: USA 0x001349FC
 // PROTOTYPE: PREVIEW 0x0051EC00 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultFlattenMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -392,7 +375,6 @@ SwampScript* WhammyResultFlattenMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00136006
-// NAME: proto-pdb:default.pdb
 WhammyResultFlattenMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultFlattenMain", creationFunc);
@@ -400,7 +382,6 @@ WhammyResultFlattenMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134A20
 // PROTOTYPE: PREVIEW 0x0051EC24 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultFrozenMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -408,7 +389,6 @@ SwampScript* WhammyResultFrozenMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00136042
-// NAME: proto-pdb:default.pdb
 WhammyResultFrozenMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultFrozenMain", creationFunc);
@@ -416,7 +396,6 @@ WhammyResultFrozenMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134A44
 // PROTOTYPE: PREVIEW 0x0051EC48 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultCutHorizontalMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -424,7 +403,6 @@ SwampScript* WhammyResultCutHorizontalMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x0013607E
-// NAME: proto-pdb:default.pdb
 WhammyResultCutHorizontalMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultCutHorizontalMain", creationFunc);
@@ -432,7 +410,6 @@ WhammyResultCutHorizontalMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134A6B
 // PROTOTYPE: PREVIEW 0x0051EC6F identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultCutVerticalMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -440,7 +417,6 @@ SwampScript* WhammyResultCutVerticalMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x001360BA
-// NAME: proto-pdb:default.pdb
 WhammyResultCutVerticalMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultCutVerticalMain", creationFunc);
@@ -448,7 +424,6 @@ WhammyResultCutVerticalMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134A92
 // PROTOTYPE: PREVIEW 0x0051EC96 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultCutMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -456,7 +431,6 @@ SwampScript* WhammyResultCutMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x001360F6
-// NAME: proto-pdb:default.pdb
 WhammyResultCutMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultCutMain", creationFunc);
@@ -464,7 +438,6 @@ WhammyResultCutMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134AB9
 // PROTOTYPE: PREVIEW 0x0051ECBD identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultDisintegrateMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -472,14 +445,12 @@ SwampScript* WhammyResultDisintegrateMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00136132
-// NAME: proto-pdb:default.pdb
 WhammyResultDisintegrateMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultDisintegrateMain", creationFunc);
 }
 
 // FUNCTION: USA 0x00134AE0
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultTwisterMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -487,7 +458,6 @@ SwampScript* WhammyResultTwisterMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x0013616E
-// NAME: proto-pdb:default.pdb
 WhammyResultTwisterMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultTwisterMain", creationFunc);
@@ -495,7 +465,6 @@ WhammyResultTwisterMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134B07
 // PROTOTYPE: PREVIEW 0x0051ED0B identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultPokeMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -503,7 +472,6 @@ SwampScript* WhammyResultPokeMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x001361AA
-// NAME: proto-pdb:default.pdb
 WhammyResultPokeMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultPokeMain", creationFunc);
@@ -511,7 +479,6 @@ WhammyResultPokeMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134B2E
 // PROTOTYPE: PREVIEW 0x0051ED32 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultJackhammerMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -519,7 +486,6 @@ SwampScript* WhammyResultJackhammerMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x001361E6
-// NAME: proto-pdb:default.pdb
 WhammyResultJackhammerMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultJackhammerMain", creationFunc);
@@ -527,7 +493,6 @@ WhammyResultJackhammerMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134B55
 // PROTOTYPE: PREVIEW 0x0051ED59 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultToxicMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -535,7 +500,6 @@ SwampScript* WhammyResultToxicMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00136222
-// NAME: proto-pdb:default.pdb
 WhammyResultToxicMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultToxicMain", creationFunc);
@@ -543,7 +507,6 @@ WhammyResultToxicMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134B7C
 // PROTOTYPE: PREVIEW 0x0051ED80 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyResultBurstMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -551,7 +514,6 @@ SwampScript* WhammyResultBurstMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x0013625E
-// NAME: proto-pdb:default.pdb
 WhammyResultBurstMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyResultBurstMain", creationFunc);
@@ -559,7 +521,6 @@ WhammyResultBurstMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00134CAB
 // PROTOTYPE: PREVIEW 0x0051EEAF identical
-// NAME: proto-pdb:default.pdb
 void WhammyProjectileMain::Message(SwampScript* source, int message, void* data)
 {
     switch (message) {
@@ -575,7 +536,6 @@ void WhammyProjectileMain::Message(SwampScript* source, int message, void* data)
 
 // FUNCTION: USA 0x00134E51
 // PROTOTYPE: PREVIEW 0x0051F055 identical
-// NAME: proto-pdb:default.pdb
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ~VinceWhammyMain in this unit (no matched
 // function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_VinceWhammyMain_dtor(VinceWhammyMain* p)
@@ -585,7 +545,6 @@ void pin_emit_VinceWhammyMain_dtor(VinceWhammyMain* p)
 
 // FUNCTION: USA 0x00134F0A
 // PROTOTYPE: PREVIEW 0x0051F0FA identical
-// NAME: proto-pdb:default.pdb
 void VinceWhammyMain::Message(SwampScript* source, int message, void* data)
 {
     switch (message) {
@@ -602,7 +561,6 @@ void VinceWhammyMain::Message(SwampScript* source, int message, void* data)
 
 // FUNCTION: USA 0x00135502
 // PROTOTYPE: PREVIEW 0x0051F6F2 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* VinceWhammyMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -610,7 +568,6 @@ SwampScript* VinceWhammyMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00135F8E
-// NAME: proto-pdb:default.pdb
 VinceWhammyMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("VinceWhammyMain", creationFunc);
@@ -618,7 +575,6 @@ VinceWhammyMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00135529
 // PROTOTYPE: PREVIEW 0x0051F719 identical
-// NAME: proto-pdb:default.pdb
 void VinceWhammyMain::CreateProp()
 {
     if (_strnicmp(_whammyName.c_str(), "whammy", 6) == 0) {
@@ -642,7 +598,6 @@ void VinceWhammyMain::CreateProp()
 
 // FUNCTION: USA 0x00135F3A
 // PROTOTYPE: PREVIEW 0x0052012A identical
-// NAME: proto-pdb:default.pdb
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ~WhammyPropMain in this unit (no matched
 // function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_WhammyPropMain_dtor(WhammyPropMain* p)
@@ -652,7 +607,6 @@ void pin_emit_WhammyPropMain_dtor(WhammyPropMain* p)
 
 // FUNCTION: USA 0x00135F67
 // PROTOTYPE: PREVIEW 0x00520157 identical
-// NAME: proto-pdb:default.pdb
 SwampScript* WhammyPropMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -660,7 +614,6 @@ SwampScript* WhammyPropMain::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00135FCA
-// NAME: proto-pdb:default.pdb
 WhammyPropMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WhammyPropMain", creationFunc);

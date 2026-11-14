@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Bead.cpp OBJ: core\XBox\OfficialRelease\Bead.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -181,7 +180,9 @@ public:
     char field_218[0x264 - 0x218];     // 0x218
     float _wallThreshold;              // 0x264
     CritterType _CritterType;          // 0x268
+    char field_26C[0x2C8 - 0x26C];     // 0x26C (not reached)
 };
+DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -230,7 +231,12 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
-    virtual void SetState(int);                                    // vtable+0x6C
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C (protected: pin ?SetState@CritterMain@@MAEXH@Z)
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -257,7 +263,9 @@ public:
         BEADSIZE_LARGE = 2
     };
     BeadMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void Message(SwampScript* from, int message, void* data);
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     static int GetBeadValue(int size);
     static SwampString GetBeadBaseName(int size);
 
@@ -346,9 +354,6 @@ int BeadMain::GetBeadValue(int size)
     return tmp;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0) 5.5 T8.c3; wall: relink: the ctor emits ??_7BeadMain, whose
-// slot ?SetState@CritterMain@@UAEXH@Z does not resolve by name (needs a retail VA pin for it)
 // FUNCTION: USA 0x00126256
 // PROTOTYPE: PREVIEW 0x0050ED64 near-identical
 // NAME: proto-pdb:default.pdb
@@ -369,7 +374,6 @@ BeadMain::BeadMain(SwampSceneNode* node)
     critter->SetRenderingSetting(SwampSceneNode::Alpha, 0x3F, false);
     SetupVelocity();
 }
-#endif
 
 // FUNCTION: USA 0x0012641F
 // NAME: proto-pdb:default.pdb
@@ -400,15 +404,26 @@ public:
     void Add(const SwampString& name, SwampSceneNode* (*func)());
 };
 
-class Bead2 { // NAME: proto-pdb:default.pdb
+class Clone : public Critter { // NAME: proto-pdb:default.pdb
+
+    char field_2C8[0x2CC - 0x2C8];     // 0x2C8 (not reached)
+};
+DECOMP_SIZE_ASSERT(Clone, 0x2CC);
+
+class Bead2 : public Clone { // NAME: proto-pdb:default.pdb
 public:
+    Bead2();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampSceneNode* creationFunc();
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x2DC); the PDB says 0x2CC, not reached
+    char field_2CC[0x2DC - 0x2CC];     // 0x2CC (not reached)
 };
+DECOMP_SIZE_ASSERT(Bead2, 0x2DC); // was 0x2CC (prototype PDB size)
 
 // FUNCTION: USA 0x00126C5C
 // NAME: proto-pdb:default.pdb
@@ -417,15 +432,20 @@ Bead2::RegisterMe::RegisterMe()
     SwampNodeManager::Instance().Add("Bead2", creationFunc);
 }
 
-class Bead3 { // NAME: proto-pdb:default.pdb
+class Bead3 : public Clone { // NAME: proto-pdb:default.pdb
 public:
+    Bead3();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampSceneNode* creationFunc();
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x2DC); the PDB says 0x2CC, not reached
+    char field_2CC[0x2DC - 0x2CC];     // 0x2CC (not reached)
 };
+DECOMP_SIZE_ASSERT(Bead3, 0x2DC); // was 0x2CC (prototype PDB size)
 
 // FUNCTION: USA 0x00126C98
 // NAME: proto-pdb:default.pdb
@@ -496,4 +516,20 @@ SwampScript* Bead3Main::creationFunc(SwampSceneNode* node)
 Bead3Main::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("Bead3Main", creationFunc);
+}
+
+// FUNCTION: USA 0x001260FC
+// NAME: proto-pdb:default.pdb
+SwampSceneNode* Bead2::creationFunc()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\common\\Bead.h", 24) Bead2;
+}
+
+// FUNCTION: USA 0x0012611E
+// NAME: proto-pdb:default.pdb
+SwampSceneNode* Bead3::creationFunc()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\common\\Bead.h", 38) Bead3;
 }

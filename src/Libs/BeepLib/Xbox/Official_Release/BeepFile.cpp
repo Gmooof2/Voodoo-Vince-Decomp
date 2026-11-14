@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp OBJ: Xbox\Official_Release\BeepFile.obj OPT: /O1 /Oy /Oi
 #include "../../../../include/decomp.h"
 #include <string.h>
 
@@ -446,13 +445,10 @@ bool MemoryFileHandler::Read(void* data, unsigned int bytes)
 // FUNCTION: USA 0x0003735F
 // PROTOTYPE: PREVIEW 0x00425A4E identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); matched_set refuses: pin has no size in symbols_pin.txt:4130 (lift: size 0x4 on the pin)
 unsigned int ZipFileHandler::Size()
 {
     return _filesize;
 }
-#endif
 
 // FUNCTION: USA 0x00037363
 // NAME: proto-pdb:default.pdb

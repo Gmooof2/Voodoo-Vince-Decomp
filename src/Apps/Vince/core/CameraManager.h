@@ -3,8 +3,8 @@
 #ifndef CAMERAMANAGER_H
 #define CAMERAMANAGER_H
 
-#include "../../../Libs/SwampShared/SwampString.h"
-#include "GameCam.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Apps/Vince/core/GameCam.h"
 
 class CameraManager { // NAME: proto-pdb:default.pdb
 public:

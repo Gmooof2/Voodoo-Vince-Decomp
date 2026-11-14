@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Sewers/RocketLab.cpp OBJ: Xbox\OfficialRelease\RocketLab.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -139,8 +138,12 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
-    virtual void SetState(int);                                    // vtable+0x6C
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C (protected: pin ?SetState@CritterMain@@MAEXH@Z)
+public:
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual void Message(SwampScript*, int, void*);
     Critter* GetCritter();
 
@@ -312,6 +315,8 @@ void pin_emit_FlamePipesMain_dtor(FlamePipesMain* p)
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~CarriedObjectMain(); // out of line in CarriedObject.obj (0x0010F085); an implicit one emits a COMDAT here
+    virtual void AnimationFinished();
     ResourceHandle<AnimationResource> _animCarry; // 0xBC
     char field_C0[0x18];               // 0xC0
     bool _persistentFrameTick;         // 0xD8
@@ -328,7 +333,10 @@ DECOMP_SIZE_ASSERT(HeavyObjectMain, 0xF8);
 class GasCanisterMain : public HeavyObjectMain { // NAME: proto-pdb:default.pdb
 public:
     GasCanisterMain(SwampSceneNode* node);
+    virtual void FrameTick();
+    virtual void TimerEvent(unsigned int);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -703,9 +711,6 @@ bool LiftMain::IsVinceInTheWay()
 }
 #endif
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0), 5.5 T8.c6; wall: gate_check `our rocketlab.obj: external
-// ?SetState@CritterMain@@UAEXH@Z does not resolve by name`: the emitted ??_7GasCanisterMain needs every slot named (C0203)
 // FUNCTION: USA 0x0009DCC3
 // PROTOTYPE: PREVIEW 0x00488DBE near-identical
 // NAME: proto-pdb:default.pdb
@@ -715,7 +720,6 @@ GasCanisterMain::GasCanisterMain(SwampSceneNode* node)
     _persistentFrameTick = true;
     _animCarry = g_swamp->GetAnimationManager()->Load("gasCanister_walk");
 }
-#endif
 
 // FUNCTION: USA 0x0009E5BA
 // NAME: proto-pdb:default.pdb

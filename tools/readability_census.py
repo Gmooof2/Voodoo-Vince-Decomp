@@ -2,15 +2,20 @@
 existing: provenance_lint `--casts` covers only PDB-typed casts and resolves `// src` only
 delta: the list, the counts, and the classes
 
-readability_census (3.6 T5). CLI: readability_census.py [--src DIR] [--label NAME] [--out P] [--self-test]
-Library: census(src, pdb, xbe, matched) -> dict (raises provenance_lint.Refuse).
+readability_census (3.6 T5). CLI: readability_census.py [--src DIR | --rev REV] [--label NAME] [--out P] [--self-test]
+Library: census(src, pdb, xbe, matched) -> dict (raises provenance_lint.Refuse); form_counts(src) -> dict (no PDB, no
+compile; progress.py imports it); extract_src(rev, dst) -> files written.
+6.2 T5: the ruled forms (docs/matching/readability_standard.md §1.1, §1.2, §1.5, §3, §6): NAMES/HEADER/Partial lines and
+`Stands in for:` are annotations; class `params` (signature parameter names vs the PDB proc's); unit-file forms, `!FAKE`
+levers and `field_` placeholders (form_counts). --rev REV: census of REV's src as committed blob bytes (C0165), extracted
+under .run/<phase>/ and removed after; config/ is read from the working tree. A run holds the shared gate marker (D139).
 --label NAME writes docs/evidence/readability.md (or --out): one section per label, delimited by
 `<!-- readability:NAME -->` / `<!-- /readability:NAME -->`; a run replaces only its own section. No --label: counts on
 stdout, nothing written. A dirty `src` refuses a --label run unless --src is elsewhere.
 Free text: a comment line (all annotations.EXTS files, trailing comments included) that holds a letter or digit and is
 not wholly one annotation (ANNOTATION). Status: `cited`, `unresolved` or `uncited`, by the block of consecutive
 comment-only lines. Raw casts: lint CAST with the lint's filters, on code with comments and strings masked.
---self-test copies src to .run/3.6/readability_selftest/, plants, compares, prints `controls: N failed as expected of N`,
+--self-test copies src to .run/<phase>/readability_selftest/, plants, compares, prints `controls: N failed as expected of N`,
 deletes the scratch; docs untouched.
 D46, M20: prints and writes file:line, counts and our identifiers only; retail text is compared, never output; comment
 text is never output.
@@ -18,6 +23,8 @@ Exit: 0 ok; 1 a control did not fail as expected; 2 refusal (unpinned input, mat
 """
 import argparse
 import hashlib
+import os
+import posixpath
 import re
 import shutil
 import subprocess
@@ -29,13 +36,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build  # noqa: E402
 import provenance_lint as pl  # noqa: E402
+import timing  # noqa: E402
 import vv_inputs  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 DOC = REPO / "docs" / "evidence" / "readability.md"
 CAST_CENSUS = REPO / "docs" / "matching" / "cast_census.md"
-SCRATCH = REPO / ".run" / "3.6" / "readability_selftest"
-pl.LOCALS_SCRATCH = REPO / ".run" / "3.6" / "readability_locals"  # the lint's compile scratch, under this phase
+RUN = REPO / ".run" / (build.phase_id() or "nophase")  # 6.2 T5: was .run/3.6
+SCRATCH = RUN / "readability_selftest"
+REV_SCRATCH = RUN / "readability_rev"
+pl.LOCALS_SCRATCH = RUN / "readability_locals"  # the lint's compile scratch, under this phase
 
 # Public zlib 1.1.x sources under src (each file's header states it). BeepZlib.cpp (Beep's own zcalloc/zcfree) and
 # SwampLoader.cpp (a z_stream_s member) also hit a `zlib` grep and are first-party.
@@ -43,13 +53,28 @@ THIRD_PARTY = frozenset("Libs/BeepLib/Xbox/Official_Release/" + n for n in
                         ("adler32.c", "infblock.c", "infcodes.c", "inflate.c", "infutil.c"))
 
 HEX = r"0[xX][0-9A-Fa-f]+"
-# Whole comment. A prefix followed by prose is free text; `best:` and `!FAKE:` are record lines whose text is their form.
-ANNOTATION = re.compile(r"//\s*(?:UNIT:\s+src/\S+\s+OBJ:\s+\S+\s+OPT:\s+[/-]\S*(?:\s+[/-]\S*)*"
+UNIT_FORM = r"UNIT:\s+src/\S+\s+OBJ:\s+\S+\s+OPT:\s+[/-]\S*(?:\s+[/-]\S*)*"
+NAME_SOURCES = r"(?:proto-pdb(?::default\.pdb)?|retail|xbsymdb|ghidra|proto-exe:default\.exe)"  # standard §1.2
+# Whole comment. A prefix followed by prose is free text; `best:`, `!FAKE:` and `Stands in for:` are record lines whose
+# text is their form; HEADER and Partial file lines carry text by design (standard §6). 6.2 T5: + NAMES, the sources,
+# HEADER, Partial, Stands in for; the UNIT form stays (both forms counted, §5).
+ANNOTATION = re.compile(rf"//\s*(?:{UNIT_FORM}"
                         rf"|FUNCTION:\s+\w+\s+{HEX}"
-                        r"|NAME:\s*(?:proto-pdb(?::default\.pdb)?|retail)"
+                        rf"|NAMES?:\s*{NAME_SOURCES}"
+                        r"|HEADER:\s.*|Partial:\s.*"
                         rf"|PROTOTYPE:\s+PREVIEW\s+{HEX}(?:\s+(?:identical|near-identical|excluded))?"
-                        r"|!FAKE:.*|best:.*"
+                        r"|!FAKE:.*|best:.*|Stands in for:.*"
                         rf"|vtable\+{HEX}|{HEX})")
+UNIT_LINE = re.compile(r"\s*//\s*UNIT:")  # match: any UNIT line, `OPT: unknown` included (3 at 6.2-BEFORE)
+NAMES_LINE = re.compile(rf"\s*//\s*NAMES:\s*{NAME_SOURCES}\s*")  # fullmatch
+INCLUDE_Q = re.compile(r'\s*#\s*include\s*"([^"]+)"')
+FORM_KEYS = ("unit_files", "unit_line", "names_line", "ruled", "levers", "field")
+NOT_LEVERS = ("retail-string-literal", "scaffold")  # standard §6: levers are the other label classes
+PARAM_STATUSES = ("pdb", "neutral", "other", "unnamed", "noproc")
+TYPE_WORDS = frozenset("void char short int long float double bool signed unsigned wchar_t __int8 __int16 __int32 "
+                       "__int64 const volatile".split())
+QUALIFIERS = frozenset("const volatile struct class enum union typename register".split())
+FNPTR = re.compile(r"\(\s*(?:__\w+\s+)?[*&]+\s*([A-Za-z_]\w*)\s*\)")
 SRC_ANY = re.compile(r"//\s*src(?:\s|$)")
 TEXT = re.compile(r"[A-Za-z0-9]")
 LABEL = re.compile(r"\s*//\s*!FAKE:\s*(.*)", re.S)
@@ -235,6 +260,175 @@ def d66_rows(rel, ls, masked):
     return rows
 
 
+def split_top(s, sep):
+    """[(offset, part)] of s split at sep outside (), <> and []."""
+    out, depth, k = [], 0, 0
+    for j, ch in enumerate(s):
+        depth += (ch in "(<[") - (ch in ")>]")
+        if ch == sep and depth == 0:
+            out.append((k, s[k:j]))
+            k = j + 1
+    return out + [(k, s[k:])]
+
+
+def param_name(p):
+    """-> (name, offset in p) of one parameter declaration, or (None, None) when it names none (`int`, `Foo *`)."""
+    q = split_top(p, "=")[0][1]
+    m = FNPTR.search(q)
+    if m:
+        return m.group(1), m.start(1)
+    q = re.sub(r"(?:\s*\[[^\]]*\])+\s*$", "", q)
+    m = re.search(r"([A-Za-z_]\w*)\s*$", q)
+    before = q[:m.start()].rstrip() if m else ""
+    if (not m or m.group(1) in TYPE_WORDS or not before or before.endswith("::")
+            or ((before[-1].isalnum() or before[-1] == "_")
+                and set(re.findall(r"[A-Za-z_]\w*", before)) <= QUALIFIERS)):
+        return None, None
+    return m.group(1), m.start(1)
+
+
+def signature(masked, s, e):
+    """-> ([(parameter name or None, line index)], body end line index exclusive) of the function after the FUNCTION
+    line s, from masked code lines (preprocessor lines skipped); None when a `;` or `{` comes before a parameter list.
+    K&R definitions (lone identifiers, declarations before the `{`) name each identifier."""
+    lines = ["" if masked[i].lstrip().startswith("#") else masked[i] for i in range(s, e)]
+    t = "\n".join(lines)
+    starts, pos = [], 0
+    for x in lines:
+        starts.append(pos)
+        pos += len(x) + 1
+
+    def at(x):
+        return s + max(k for k, v in enumerate(starts) if v <= x)
+
+    def close(j):
+        o, c = t[j], ")" if t[j] == "(" else "}"
+        d = 0
+        for k in range(j, len(t)):
+            d += (t[k] == o) - (t[k] == c)
+            if d == 0:
+                return k
+        return None
+
+    j = 0
+    while True:
+        m = re.compile(r"[(;{]").search(t, j)
+        if not m or m.group(0) != "(":
+            return None
+        k = close(m.start())
+        if k is None:
+            return None
+        w = re.search(r"([A-Za-z_]\w*)\s*$", t[:m.start()])
+        if not (w and w.group(1) in ("operator", "__declspec")):
+            break
+        j = k + 1
+    b = t.find("{", k)
+    end = e if b < 0 or close(b) is None else at(close(b)) + 1
+    parts = [(off, p) for off, p in split_top(t[m.start() + 1:k], ",")]
+    knr = (b >= 0 and ";" in t[k + 1:b] and all(re.fullmatch(r"\s*[A-Za-z_]\w*\s*", p) for _o, p in parts))
+    if not knr and (b < 0 or ";" in t[k + 1:b]):
+        return None  # a declaration (an explicit instantiation): no definition here to name parameters in
+    if len(parts) == 1 and parts[0][1].strip() in ("", "void"):
+        return [], end
+    out = []
+    for off, p in parts:
+        if p.strip() == "...":
+            continue
+        if knr:
+            name, o = p.strip(), len(p) - len(p.lstrip())
+        else:
+            name, o = param_name(p)
+        out.append((name, at(m.start() + 1 + off + (o if o is not None else len(p) - len(p.lstrip())))))
+    return out, end
+
+
+def pdb_has_proc(pdb, ls, s, e, proc_name):
+    """Does the PDB hold the proc pl.pdb_local_names reads (the PROTOTYPE VA's, else procs named proc_name)?"""
+    m = next((m for i in range(s + 1, min(s + 3, e)) if (m := pl.PROTO_VA.match(ls[i]))), None)
+    if m:
+        return any((r["seg"], r["off"]) == (seg, off) for name, seg, off in pdb.proc_at.get(int(m.group(1), 16), ())
+                   for r in pdb.locals_of(name))
+    return proc_name is not None and bool(pdb.locals_of(proc_name))
+
+
+def param_rows(rel, ls, masked, s, e, pdb, proc_name):
+    """-> [(rel, line, name, status)] of one matched body's parameters; status in PARAM_STATUSES (standard §3)."""
+    sig = signature(masked, s, e)
+    if sig is None:
+        return []
+    has = pdb_has_proc(pdb, ls, s, e, proc_name)
+    allowed = pl.pdb_local_names(pdb, ls, s, e, proc_name) if has else set()
+    return [(rel, i + 1, name or "", "noproc" if not has else "unnamed" if name is None else "pdb" if name in allowed
+             else "neutral" if pl.NEUTRAL.match(name) else "other") for name, i in sig[0]]
+
+
+def form_counts(src):
+    """-> {unit_files, unit_line, names_line, ruled, levers, field} of the tree src; no PDB, no compile (progress.py
+    imports it). Unit files: .c/.cpp mapped by build.unit_map. Ruled form (standard §1.1-§1.3): no UNIT line, line 1 a
+    NAMES line, every `#include "X"` an existing file src/X inside src (angle includes ignored). levers: `!FAKE` labels
+    whose class is not retail-string-literal or scaffold (§6). field: `field_` placeholders, comments included."""
+    src = Path(src).resolve()
+    try:
+        umap = build.unit_map(build.UNITS)
+    except build.Refuse as e:
+        raise pl.Refuse(f"units: {e}")
+    out = dict.fromkeys(FORM_KEYS, 0)
+    for p in sorted(src.rglob("*"), key=lambda p: p.relative_to(src).as_posix()):
+        if not p.is_file() or p.suffix.lower() not in pl.EXTS:
+            continue
+        ls = pl.lines_of(p)
+        for t in pl.comment_spans(ls).values():
+            m = LABEL.match(t)
+            out["levers"] += bool(m) and label_class(m.group(1)) not in NOT_LEVERS
+        out["field"] += sum(m.group(1) is None for line in ls for m in pl.PLACE.finditer(line))
+        if p.suffix.lower() not in (".c", ".cpp") or not umap.get(p.relative_to(src).as_posix().lower()):
+            continue
+        unit = any(UNIT_LINE.match(x) for x in ls)
+        names = any(NAMES_LINE.fullmatch(x) for x in ls)
+        rooted = all((q := (src / m.group(1)).resolve()).is_file() and q.is_relative_to(src)
+                     for x in ls if (m := INCLUDE_Q.match(x)))
+        out["unit_files"] += 1
+        out["unit_line"] += unit
+        out["names_line"] += names
+        out["ruled"] += not unit and bool(ls) and NAMES_LINE.fullmatch(ls[0]) is not None and rooted
+    return out
+
+
+def extract_src(rev, dst):
+    """Write REV's src tree under dst (dst = the src root) as its committed blob bytes: `git ls-tree` + `git cat-file
+    --batch`, no autocrlf or attribute filter (C0165); -> files written."""
+    dst = Path(dst)
+    r = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "-z", rev, "--", "src"], capture_output=True)
+    if r.returncode:
+        raise pl.Refuse(f"extract: git ls-tree {rev}: rc {r.returncode}")
+    ents = []
+    for rec in r.stdout.split(b"\0"):
+        if rec:
+            meta, path = rec.split(b"\t", 1)
+            mode, typ, sha = meta.split()
+            if typ != b"blob" or mode == b"120000":
+                raise pl.Refuse(f"extract: {path.decode('utf-8', 'replace')} is {typ.decode()} {mode.decode()}")
+            ents.append((sha.decode(), path.decode("utf-8")))
+    if not ents:
+        raise pl.Refuse(f"extract: no src at {rev}")
+    b = subprocess.run(["git", "-C", str(REPO), "cat-file", "--batch"], capture_output=True,
+                       input=b"".join(sha.encode() + b"\n" for sha, _p in ents))
+    if b.returncode:
+        raise pl.Refuse(f"extract: git cat-file --batch: rc {b.returncode}")
+    out, pos = b.stdout, 0
+    for sha, path in ents:
+        nl = out.index(b"\n", pos)
+        h = out[pos:nl].split()
+        if h[0].decode() != sha or h[1] != b"blob":
+            raise pl.Refuse(f"extract: cat-file header for {path}")
+        n = int(h[2])
+        p = dst / path[len("src/"):]
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_bytes(out[nl + 1:nl + 1 + n])
+        pos = nl + 1 + n + 1
+    return len(ents)
+
+
 def coverage(src, files):
     try:
         umap = build.unit_map(build.UNITS)
@@ -262,28 +456,46 @@ def coverage(src, files):
 
 
 def neutral_locals(src, scoped, pdb, matched, umap):
-    """-> (candidates [(rel, line, name)], reach, sites [(rel, body start, body end)] whose PDB list is non-empty)."""
+    """-> (candidates [(rel, line, name)], reach, sites [(rel, body start, body end)] whose PDB list is non-empty,
+    params [(rel, line, name, status)] of every matched body (6.2 T5; proc name from the OBJ, None when absent))."""
     bindir = vv_inputs.load_config(None).get("msvc71_dir")
     if bindir is None or not (Path(bindir) / "cl.exe").is_file():
         raise pl.Refuse(f"locals: msvc71_dir unset or has no cl.exe: {bindir}")
-    rows, sites = set(), []
+    rows, sites, params = set(), [], []
     reach = {"bodies": 0, "noproc": 0, "no_locals": 0, "with_locals": 0, "empty_allowed": 0}
+    unit_src = {u.get("name"): r for r, us in umap.items() for u in us}  # 6.2 T10.1: unit name -> its source rel
+
+    def procs_of(urel, path):
+        try:
+            flags = build.flags_of(umap[urel][0])
+        except build.Refuse as e:
+            raise pl.Refuse(f"locals: {e}")
+        return pl.obj_procs(pl.locals_obj(path, flags, Path(bindir), src))  # 6.2 T8: + the src include root
     try:
         for p, ls in scoped:
             rel = p.relative_to(src).as_posix()
-            us = umap.get(rel.lower(), [])
-            if len(us) != 1:
-                raise pl.Refuse(f"locals: {rel} maps to {len(us)} units")
-            try:
-                flags = build.flags_of(us[0])
-            except build.Refuse as e:
-                raise pl.Refuse(f"locals: {e}")
-            procs = pl.obj_procs(pl.locals_obj(p, flags, Path(bindir)))
+            # 6.2 T10.1 (as provenance_lint 6.2 T7.c2): a header's matched bodies compile through their row's unit
+            # source, which must include the header; was: every scoped file needed one unit (a header: Refuse)
+            header = p.suffix.lower() in (".h", ".hpp")
+            if not header:
+                us = umap.get(rel.lower(), [])
+                if len(us) != 1:
+                    raise pl.Refuse(f"locals: {rel} maps to {len(us)} units")
+                procs = procs_of(rel.lower(), p)
+            masked = mask(ls)[0]
             for va, s, e in pl.bodies(ls):
                 if va not in matched:
                     continue
                 reach["bodies"] += 1
+                if header:
+                    urel = unit_src.get(matched[va]["unit"])
+                    if urel is None or len(umap[urel]) != 1 or rel.lower() not in pl.annotations.includes(src, urel):
+                        params += param_rows(f"src/{rel}", ls, masked, s, e, pdb, None)
+                        reach["noproc"] += 1  # no unit source of its row includes it: its locals unread
+                        continue
+                    procs = procs_of(urel, src / urel)
                 pr = procs.get(matched[va]["symbol"])
+                params += param_rows(f"src/{rel}", ls, masked, s, e, pdb, pr[0] if pr else None)
                 if pr is None:
                     reach["noproc"] += 1
                     continue
@@ -301,12 +513,13 @@ def neutral_locals(src, scoped, pdb, matched, umap):
                         rows.add((f"src/{rel}", pl.use_line(ls, s, e, x["name"]) + 1, x["name"]))
     finally:
         shutil.rmtree(pl.LOCALS_SCRATCH, ignore_errors=True)
-    return sorted(rows), reach, sites
+    return sorted(rows), reach, sites, sorted(params)
 
 
 def census(src, pdb, xbe, matched):
     """-> {comments [(rel, line, status)], labels [(rel, line, class)], casts [(rel, line, form)], places [(rel, line,
-    prefix, in code)], d66, neutral, reach, sites, coverage, counters}; rel = `src/<posix>`, all sorted."""
+    prefix, in code)], d66, neutral, reach, sites, params [(rel, line, name, status)], forms (form_counts), coverage,
+    counters}; rel = `src/<posix>`, all sorted."""
     src = Path(src).resolve()
     files, scoped = pl.scoped_files(src, matched)
     typed = pdb_typed_names(pdb)
@@ -336,11 +549,15 @@ def census(src, pdb, xbe, matched):
                 c["places"].append((rel, i + 1, m.group(1) or "field", masked[i][m.start():m.end()] == m.group(0)))
         c["d66"] += d66_rows(rel, ls, masked)
     c["coverage"], umap = coverage(src, files)
-    c["neutral"], c["reach"], c["sites"] = neutral_locals(src, scoped, pdb, matched, umap)
+    c["neutral"], c["reach"], c["sites"], c["params"] = neutral_locals(src, scoped, pdb, matched, umap)
+    c["forms"] = form_counts(src)
     for k in ("comments", "labels", "casts", "places", "d66"):
         c[k].sort()
     if sum(sum(r[2] == n for r in c["labels"]) for n, _r in LABEL_CLASSES) != len(c["labels"]):
         raise pl.Refuse("label classes do not sum to the labels")
+    if (c["forms"]["levers"] != sum(r[2] not in NOT_LEVERS for r in c["labels"])
+            or c["forms"]["field"] != sum(r[2] == "field" for r in c["places"])):
+        raise pl.Refuse("form_counts' levers or field_ count differs from the census rows")
     return c
 
 
@@ -389,9 +606,17 @@ def git(*args):
     return r.stdout.strip()
 
 
-def section(c, label, head, tree, clean):
-    out = [f"<!-- readability:{label} -->", f"## {label}", "", f"- HEAD: `{head}`", f"- HEAD:src: `{tree}`",
-           f"- `git status --porcelain -- src` empty: {clean}", f"- source files: {c['nfiles']}", ""]
+def section(c, label, head, tree, clean, ref="HEAD", tool_head=None):
+    """ref: `HEAD`, or `REV` for a --rev run (tool_head = the HEAD the census ran at)."""
+    out = [f"<!-- readability:{label} -->", f"## {label}", "", f"- {ref}: `{head}`", f"- {ref}:src: `{tree}`"]
+    out += [f"- census run at HEAD: `{tool_head}`; config/ read from the working tree"] if tool_head else []
+    out += [f"- `git status --porcelain -- src` empty: {clean}", f"- source files: {c['nfiles']}", ""]
+    fm = c["forms"]
+    out += ["### Unit file forms (standard §1.1-§1.3, §6)", "",
+            f"Unit files (.c/.cpp mapped by units.toml): {fm['unit_files']}; with a UNIT line {fm['unit_line']}; with a "
+            f"NAMES line {fm['names_line']}; in the ruled form (no UNIT line, line 1 a NAMES line, every quoted include "
+            f"src-rooted) {fm['ruled']}. `!FAKE` levers (labels neither retail-string-literal nor scaffold): "
+            f"{fm['levers']}. `field_` placeholders: {fm['field']}.", ""]
     out += table("`!FAKE` labels by class", [n for n, _r in LABEL_CLASSES], c["labels"], lambda r: r[2])
     nonlabel = c["raw_fake"] - len(c["labels"])
     out += [f"Labels: {len(c['labels'])}; raw lines holding `// !FAKE:`: {c['raw_fake']}. A label is a comment whose text "
@@ -433,6 +658,14 @@ def section(c, label, head, tree, clean):
             f"{len(c['neutral'])}.", ""]
     if c["neutral"]:
         out += [f"- {r[0]}:{r[1]} {r[2]}" for r in c["neutral"]] + [""]
+    out += table("Parameter names by status (matched bodies; vs the PDB proc's names, standard §3)", PARAM_STATUSES,
+                 c["params"], lambda r: r[3])
+    for st in ("other", "unnamed", "noproc"):
+        hits = [r for r in c["params"] if r[3] == st]
+        if len(hits) > 40:
+            out += [f"`{st}`: {len(hits)} hits; top files: {top_files(hits)}.", ""]
+        elif hits:
+            out += [f"`{st}`:", ""] + [f"- {r[0]}:{r[1]} {r[2]}".rstrip() for r in hits] + [""]
     out += table("Free-text comment lines by status", ("cited", "unresolved", "uncited"), c["comments"], lambda r: r[2])
     out += [f"Comment lines: {c['comment_lines']}; annotation form {c['annotation']}; with no letter or digit "
             f"{c['textfree']} (neither listed).", "", "### List", ""]
@@ -468,6 +701,10 @@ def print_counts(c):
           f"{cov['rows']} unit rows, {cov['unmapped_rows']} to no file, {cov['unknown_opt']} files opt unknown")
     print(f"neutral-local {len(c['neutral'])}; bodies {rc['bodies']}, noproc {rc['noproc']}, no locals {rc['no_locals']}, "
           f"with locals {rc['with_locals']}, empty PDB list {rc['empty_allowed']}")
+    line("params", PARAM_STATUSES, c["params"], lambda r: r[3])
+    fm = c["forms"]
+    print(f"forms: unit files {fm['unit_files']}, UNIT line {fm['unit_line']}, NAMES line {fm['names_line']}, ruled form "
+          f"{fm['ruled']}; levers {fm['levers']}; field_ placeholders {fm['field']}")
 
 
 def retail_string(xbe):
@@ -493,6 +730,67 @@ def plant_local(dst, c):
     raise pl.Refuse("no matched body to plant a local in")
 
 
+def plant_params(dst, c, avoid):
+    """In files other than avoid: rename one `pdb` parameter of a matched body to zzOther1 through its body (status
+    other), and point another body's PROTOTYPE line at 0x00000001 (its parameters: noproc). -> (other row, noproc rows)."""
+    pdb_rows = {(r[0], r[1], r[2]) for r in c["params"] if r[3] == "pdb"}
+    live = {(r[0], r[1], r[2]) for r in c["params"] if r[3] != "noproc"}
+    other = noproc = None
+    for rel in sorted({r[0] for r in c["params"]} - {avoid}):
+        p = dst / rel[len("src/"):]
+        ls = pl.lines_of(p)
+        masked = mask(ls)[0]
+        for va, s, e in pl.bodies(ls):
+            sig = signature(masked, s, e)
+            if not sig or not sig[0]:
+                continue
+            ps, end = sig
+            if other is None and noproc is None:
+                for name, i in ps:
+                    w = rf"(?<![\w$.:])(?<!->){re.escape(name or '')}(?![\w$])"
+                    if (rel, i + 1, name) in pdb_rows and not any(re.search(w + r"\s*\(", masked[k]) for k in range(s, end)):
+                        ls[s:end] = [re.sub(w, "zzOther1", x) for x in ls[s:end]]
+                        p.write_text("\n".join(ls) + "\n", encoding="utf-8", newline="\n")
+                        other = (rel, i + 1, "zzOther1", "other")
+                        break
+                if other is not None:
+                    break
+            elif (noproc is None and any(n for n, _i in ps) and all((rel, i + 1, n) in live for n, i in ps if n)
+                  and not any(r[0] == rel and s < r[1] <= end for r in c["neutral"])):  # keeps the v99 control's count
+                k = next((k for k in range(s + 1, min(s + 3, e)) if pl.PROTO_VA.match(ls[k])), None)
+                if k is not None:
+                    ls[k] = re.sub(r"0x[0-9A-Fa-f]{8}", "0x00000001", ls[k], count=1)
+                    p.write_text("\n".join(ls) + "\n", encoding="utf-8", newline="\n")
+                    noproc = [(rel, i + 1, n or "", "noproc") for n, i in ps]
+                    break
+        if other is not None and noproc is not None:
+            return other, noproc
+    raise pl.Refuse("no matched body to plant a parameter in")
+
+
+def forms_tree(root):
+    """Plant unit files at five units.toml paths (and a header, an outside file, a non-unit file) under root/src;
+    -> (src, the form_counts it must give)."""
+    rels = sorted(k for k in build.unit_map(build.UNITS) if k.endswith((".c", ".cpp")))[:5]
+    src = root / "src"
+    names = "// NAMES: proto-pdb:default.pdb"
+    files = {rels[0]: [names, '#include "zz/zz_inc.h"', "#include <zz_angle.h>", "int zz0;"],  # ruled
+             rels[1]: [f"// UNIT: src/{rels[1]} OBJ: zz.obj OPT: unknown", names, "int zz1;"],
+             rels[2]: ["// NAMES: ghidra", '#include "../zz/zz_inc.h"', "int zz2;"],  # resolves, but outside src
+             rels[3]: ["int zz3;", "// !FAKE: retail string literal; zz", "// !FAKE: c1xx front end; scaffold call; zz",
+                       "// !FAKE: c2 register allocation; local; zz", "// !FAKE: zz other", "int field_10; // field_20",
+                       "int global_00000001;"],
+             rels[4]: ["// zz", "// NAMES: retail", "int zz4;"],
+             "zz/zz_inc.h": ["// HEADER: zz", names],
+             "zz_notunit.cpp": [names, "int zz5;"]}
+    for rel, ls in files.items():
+        (src / rel).parent.mkdir(parents=True, exist_ok=True)
+        (src / rel).write_text("\n".join(ls) + "\n", encoding="utf-8", newline="\n")
+    (root / "zz").mkdir(parents=True, exist_ok=True)
+    (root / "zz" / "zz_inc.h").write_text("int zz6;\n", encoding="utf-8", newline="\n")
+    return src, {"unit_files": 5, "unit_line": 1, "names_line": 4, "ruled": 1, "levers": 2, "field": 2}
+
+
 def self_test(src, pdb, xbe, matched):
     doc_before = DOC.read_bytes() if DOC.is_file() else None
     shutil.rmtree(SCRATCH, ignore_errors=True)
@@ -512,6 +810,14 @@ def self_test(src, pdb, xbe, matched):
                   ("prose-offset", "// 0x1C the widget count"),
                   ("unit-form", "// UNIT: src/zz_selftest_plant.cpp OBJ: zz\\zz.obj OPT: /O2 -G6"),
                   ("unit-prose", "// UNIT: zz planted prose"),
+                  ("names-pdb", "// NAMES: proto-pdb:default.pdb"),
+                  ("names-xbsymdb", "// NAMES: xbsymdb"),
+                  ("name-ghidra", "// NAME: ghidra"),
+                  ("name-proto-exe", "// NAME: proto-exe:default.exe"),
+                  ("header", "// HEADER: zz planted header line"),
+                  ("partial", "// Partial: zz planted partial line"),
+                  ("stands-in", "// Stands in for: zz_planted(zz);"),
+                  ("names-prose", "// NAMES: zz planted prose"),
                   ("deref-offset", "int zz1 = *(int *)(zzp + 4);"),
                   ("ptr-offset", "int *zz2 = (int *)(zzp + 4);"),
                   ("byte-index", "char zz3 = ((char *)zzp)[1];"),
@@ -537,8 +843,22 @@ def self_test(src, pdb, xbe, matched):
         plant = dst / "zz_selftest_plant.cpp"  # no FUNCTION line: never scoped, never compiled
         plant.write_text("\n".join(ls) + "\n", encoding="utf-8", newline="\n")
         lrel, lline = plant_local(dst, base)
+        why = {}
+
+        def ok(key, fn):  # 6.2 T5: a new control whose census lacks a key or a function is DID NOT FAIL, not a crash
+            try:
+                results[key] = bool(fn())
+            except pl.Refuse:
+                raise
+            except Exception as e:
+                results[key], why[key] = False, type(e).__name__
+
+        results = {}
+        pp = {}
+        ok("(plant parameters)", lambda: pp.setdefault("v", plant_params(dst, base, lrel)))
+        del results["(plant parameters)"]
         got = census(dst, pdb, xbe, matched)
-        rel, results = "src/zz_selftest_plant.cpp", {}
+        rel = "src/zz_selftest_plant.cpp"
 
         def status(key, want, off=0):
             return (rel, at[key] + off, want) in got["comments"]
@@ -585,6 +905,68 @@ def self_test(src, pdb, xbe, matched):
                             "<!-- readability:BB -->\nB\n<!-- /readability:BB -->\n")
         new = merge_section(two, "AA", "<!-- readability:AA -->\nA2\n<!-- /readability:AA -->\n")
         results["a label replaces only its own section"] = "\nA2\n" in new and "\nB\n" in new and "\nA\n" not in new
+        # 6.2 T5 controls
+        ruled = ("names-pdb", "names-xbsymdb", "name-ghidra", "name-proto-exe", "header", "partial", "stands-in")
+        ok("NAMES, NAME sources, HEADER, Partial, Stands in for: annotation; NAMES with prose: free text",
+           lambda: status("names-prose", "uncited") and not any(r[:2] == (rel, at[k]) for k in ruled
+                                                                for r in got["comments"]))
+        ok("params: renamed PDB parameter: other", lambda: pp["v"][0] in got["params"] and (
+            sum(r[3] == "other" for r in got["params"]) > sum(r[3] == "other" for r in base["params"])))
+        ok("params: PROTOTYPE VA with no PDB proc: noproc", lambda: all(r in got["params"] for r in pp["v"][1]) and (
+            sum(r[3] == "noproc" for r in got["params"]) > sum(r[3] == "noproc" for r in base["params"])))
+        ok("params parser: unnamed, named, function pointer, array, K&R; an instantiation has none", lambda: (
+            [n for n, _i in signature(mask(["// FUNCTION: USA 0x00000001",
+                                            "int Zz::f(int, Foo *, const Bar &b, void (*cb)(int), unsigned u, "
+                                            "char a[4], int d = 0) {", "}"])[0], 0, 3)[0]]
+            == [None, None, "b", "cb", "u", "a", "d"]
+            and [n for n, _i in signature(["", "int g(a, n)", "int a; char *n;", "{", "}"], 0, 5)[0]] == ["a", "n"]
+            and signature(["", "template void f<int>(int *, int *);", "int h(int x) {", "}"], 0, 4) is None))
+        fdir = SCRATCH / "forms"
+        ok("form_counts on planted unit files (UNIT, NAMES, rooted and ../ includes, levers, field_)",
+           lambda: (lambda t: form_counts(t[0]) == t[1])(forms_tree(fdir)))
+        ok("census holds form_counts and params; section records them and REV", lambda: (
+            got["forms"] == form_counts(dst) and all(
+                x in section(got, "ZZ", "h" * 40, "t" * 40, "n/a", "REV", "k" * 40)
+                for x in ("- REV: `" + "h" * 40, "- REV:src: `" + "t" * 40, "### Unit file forms",
+                          "### Parameter names by status"))))
+        rdir = SCRATCH / "rev"
+
+        def same_blobs():
+            n = extract_src("HEAD", rdir)
+            want = git("ls-tree", "-r", "--name-only", "HEAD", "--", "src").splitlines()
+            have = sorted("src/" + p.relative_to(rdir).as_posix() for p in rdir.rglob("*") if p.is_file())
+            return n == len(want) and have == sorted(want) and all(
+                (rdir / w[len("src/"):]).read_bytes() == subprocess.run(
+                    ["git", "-C", str(REPO), "cat-file", "blob", f"HEAD:{w}"], capture_output=True, check=True).stdout
+                for w in want)
+        ok("extract_src equals git cat-file blob bytes", same_blobs)
+
+        def marker():
+            h = os.environ.get("TIMING_MARKER_HOLDER", "")
+            return bool(h) and (not h.startswith(f"{os.getpid()}|") or any(
+                timing.marker_dir().glob(f"{timing.project()}-{os.getpid()}.json")))
+        ok("the run holds the shared gate marker", marker)
+
+        def header_body():  # 6.2 T10.1: a matched body moved into a header its unit source includes is reached
+            touched = {lrel, pp["v"][0][0], pp["v"][1][0][0]}
+            for srel, s, e in base["sites"]:
+                cpp = dst / srel
+                if "src/" + srel in touched or cpp.suffix.lower() not in (".c", ".cpp"):
+                    continue
+                ls = pl.lines_of(cpp)
+                hrel = posixpath.join(posixpath.dirname(srel), "zz_selftest_fn.h")
+                (dst / hrel).write_text("\n".join(ls[s:e]) + "\n", encoding="utf-8", newline="\n")
+                cpp.write_text("\n".join(ls[:s] + ['#include "zz_selftest_fn.h"'] + ls[e:]) + "\n", encoding="utf-8",
+                               newline="\n")
+                try:
+                    _n, reach, sites, _p = neutral_locals(dst, [(dst / hrel, pl.lines_of(dst / hrel))], pdb, matched,
+                                                          build.unit_map(build.UNITS))
+                except pl.Refuse as x:
+                    why["a header FUNCTION line: reached through its row's unit source"] = str(x)[:60]
+                    return False
+                return reach["bodies"] >= 1 and reach["noproc"] == 0 and any(r[0] == hrel for r in sites)
+            raise pl.Refuse("no matched body to move into a header")
+        ok("a header FUNCTION line: reached through its row's unit source", header_body)
         results["doc untouched"] = (DOC.read_bytes() if DOC.is_file() else None) == doc_before
     except StopIteration:
         raise pl.Refuse("no PDB name to plant")
@@ -592,8 +974,9 @@ def self_test(src, pdb, xbe, matched):
         shutil.rmtree(SCRATCH, ignore_errors=True)
     if SCRATCH.exists():
         raise pl.Refuse(f"scratch not deleted: {SCRATCH}")
-    for k, ok in results.items():
-        print(f"control {k}: {'failed as expected' if ok else 'DID NOT FAIL'}")
+    for k, good in results.items():
+        print(f"control {k}: {'failed as expected' if good else 'DID NOT FAIL'}"
+              + (f" ({why[k]})" if k in why else ""))
     n = sum(results.values())
     print(f"controls: {n} failed as expected of {len(results)}")
     return 0 if n == len(results) else 1
@@ -601,20 +984,38 @@ def self_test(src, pdb, xbe, matched):
 
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--src", default=str(REPO / "src"))
+    ap.add_argument("--src", metavar="DIR", help="source root (default: src)")
+    ap.add_argument("--rev", metavar="REV", help="census REV's committed src blobs, extracted under .run/<phase>/")
     ap.add_argument("--label", metavar="NAME")
     ap.add_argument("--out", default=str(DOC), metavar="P")
     ap.add_argument("--self-test", action="store_true")
     a = ap.parse_args(argv)
+    # 6.2 T5 (D139): the run holds the shared gate marker, as relink.py cut does
+    with timing.step("readability_census", label=build.phase_id(),
+                     marker="readability_census.py " + " ".join(argv)) as rec:
+        rec.rc = run(a)
+    return rec.rc
+
+
+def run(a):  # was: main's body (6.2 T5)
     t0 = time.time()
-    src = Path(a.src).resolve()
+    src = REV_SCRATCH / "src" if a.rev is not None else Path(a.src or REPO / "src").resolve()
     try:
+        if a.rev is not None and (a.src is not None or a.self_test):
+            raise pl.Refuse("--rev takes neither --src nor --self-test")
+        ref, rev_head, tool_head = "HEAD", None, None
+        if a.rev is not None:
+            rev_head = git("rev-parse", "--verify", a.rev + "^{commit}")
+            ref, tool_head = "REV", git("rev-parse", "HEAD")
+            shutil.rmtree(REV_SCRATCH, ignore_errors=True)
+            print(f"readability_census: {extract_src(rev_head, src)} files of {rev_head[:12]}:src -> "
+                  f"{src.relative_to(REPO).as_posix()}")
         if not src.is_dir():
             raise pl.Refuse(f"missing src dir {src}")
         if a.label is not None and not re.fullmatch(r"[A-Za-z0-9_.-]+", a.label):
             raise pl.Refuse(f"label {a.label!r}: letters, digits, `_.-` only")
         ours = src == (REPO / "src").resolve()
-        clean = "n/a (--src elsewhere)"
+        clean = "n/a (--rev: committed blobs)" if a.rev is not None else "n/a (--src elsewhere)"
         if a.label is not None and ours and not a.self_test:
             if git("status", "--porcelain", "--", "src"):
                 raise pl.Refuse("src is dirty; commit it first or pass --src elsewhere")
@@ -629,13 +1030,17 @@ def main(argv):
             out = Path(a.out)
             out.parent.mkdir(parents=True, exist_ok=True)
             old = out.read_text(encoding="utf-8") if out.is_file() else ""
-            body = section(c, a.label, git("rev-parse", "HEAD"), git("rev-parse", "HEAD:src"), clean)
+            head = rev_head or git("rev-parse", "HEAD")
+            body = section(c, a.label, head, git("rev-parse", head + ":src"), clean, ref, tool_head)
             out.write_text(merge_section(old, a.label, body), encoding="utf-8", newline="\n")
             print(f"readability_census: section {a.label} -> {out.as_posix()} "
                   f"(sha256 {hashlib.sha256(out.read_bytes()).hexdigest()[:12]})")
     except pl.Refuse as e:
         print(f"readability_census: REFUSED {e}", file=sys.stderr)
         return 2
+    finally:
+        if a.rev is not None:
+            shutil.rmtree(REV_SCRATCH, ignore_errors=True)
     print(f"readability_census: ok, {time.time() - t0:.1f}s")
     return 0
 

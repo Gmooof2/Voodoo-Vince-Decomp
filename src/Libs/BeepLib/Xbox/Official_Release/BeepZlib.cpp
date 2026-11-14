@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepZlib.cpp OBJ: Xbox\Official_Release\BeepZlib.obj OPT: /O1 /Oy
 
 typedef void *voidpf;
 

@@ -144,22 +144,98 @@ def pid_alive(pid):
     return True
 
 
+MARKER_MAX_BYTES = 4096  # 6.1 T6 (protocol v5 M3): readers skip larger marker files
+MARKER_RESERVED = ("hold", "timing", "game")  # M3: reserved first words of command
+
+
+def _pid_info(pid):
+    """Windows: process pid's creation time (FILETIME int, GetProcessTimes) while it runs; "denied" when the OS refuses
+    the query (exists, not ours); None when not running or on failure. pid None = this process. Off Windows: None.
+    The reader's one OS query (6.1 T6; the self-test patches it here, C0098)."""
+    if os.name != "nt":
+        return None
+    try:
+        import ctypes
+        k32 = ctypes.windll.kernel32
+        if pid is None:
+            h, own = k32.GetCurrentProcess(), True
+        else:
+            pid = int(pid)
+            if pid <= 0:
+                return None
+            h, own = k32.OpenProcess(0x1000, False, pid), False  # PROCESS_QUERY_LIMITED_INFORMATION
+            if not h:
+                return "denied" if ctypes.GetLastError() == 5 else None  # ERROR_ACCESS_DENIED
+        try:
+            code = ctypes.c_ulong()
+            if not (k32.GetExitCodeProcess(ctypes.c_void_p(h), ctypes.byref(code)) and code.value == 259):
+                return None
+            t = [ctypes.c_ulonglong() for _ in range(4)]  # creation, exit, kernel, user
+            if not k32.GetProcessTimes(ctypes.c_void_p(h), *(ctypes.byref(x) for x in t)):
+                return None
+            return t[0].value
+        finally:
+            if not own:
+                k32.CloseHandle(ctypes.c_void_p(h))
+    except Exception:
+        return None
+
+
+def _marker_label(command):
+    """M3 label: basename of the first whitespace token (either separator), [A-Za-z0-9._-] only, <= 80 chars; empty or
+    a reserved first word (hold/timing/game, any case) -> "step". Never arguments or a path."""
+    first = (str(command).split() or [""])[0].replace("\\", "/").rsplit("/", 1)[-1]
+    label = "".join(c for c in first if c.isascii() and (c.isalnum() or c in "._-"))[:80]
+    return "step" if not label or label.lower() in MARKER_RESERVED else label
+
+
 def _marker_write(proj, command):
-    """Write <marker_dir>/<proj>-<pid>.json via <name>.tmp + os.replace (spec items 1-4); -> its path."""
+    """Write <marker_dir>/<proj>-<pid>.json via <name>.tmp + os.replace (spec items 1-4); -> its path.
+    6.1 T6 (protocol v5 M3): command = _marker_label(command) (the script's basename; was: as given, args and paths
+    included); Windows adds created = this process's creation FILETIME (omitted off Windows or on failure)."""
     d = marker_dir()
     d.mkdir(parents=True, exist_ok=True)
     path = d / f"{proj}-{os.getpid()}.json"
     tmp = d / f"{proj}-{os.getpid()}.tmp"
-    tmp.write_text(json.dumps({"project": proj, "command": command, "pid": os.getpid(),
-                               "start": time.strftime("%Y-%m-%dT%H:%M:%S")}), encoding="utf-8")
+    m = {"project": proj, "command": _marker_label(command), "pid": os.getpid(),
+         "start": time.strftime("%Y-%m-%dT%H:%M:%S")}
+    created = _pid_info(None)
+    if isinstance(created, int):
+        m["created"] = created
+    tmp.write_text(json.dumps(m), encoding="utf-8")
     os.replace(tmp, path)
     return path
+
+
+def _filetime_local(ft):
+    """FILETIME (100 ns since 1601 UTC) -> local naive datetime (the clock of a marker's start)."""
+    utc = datetime.datetime(1601, 1, 1, tzinfo=datetime.timezone.utc) + datetime.timedelta(microseconds=ft // 10)
+    return utc.astimezone().replace(tzinfo=None)
+
+
+def _marker_alive(pid, start, created):
+    """M3/M6 liveness past the 6 h start cap. Windows: not running -> stale; access denied -> live; with created live
+    only while the pid has that creation time; without, stale when the pid was created > 60 s after start.
+    Off Windows: pid_alive only."""
+    if os.name != "nt":
+        return pid_alive(pid)
+    info = _pid_info(pid)
+    if info is None:
+        return False
+    if info == "denied":
+        return True
+    if created is not None:
+        return info == created
+    return (_filetime_local(info) - start).total_seconds() <= 60
 
 
 def _markers_live(own):
     """Other projects' live markers (dicts). Skips project == own (any pid), project == the TIMING_MARKER_HOLDER note's
     project (5.4 T21; a malformed note is ignored), unreadable, malformed and stale (dead pid, or start older than
-    MARKER_STALE) files; deletes nothing. Missing folder -> []; an unlistable folder raises."""
+    MARKER_STALE) files; deletes nothing. Missing folder -> []; an unlistable folder raises.
+    6.1 T6 (protocol v5 M3): files over MARKER_MAX_BYTES skipped unread; liveness by _marker_alive (created / pid
+    creation vs start, access denied live); each dict keeps only project, command (cut at 80), pid, start, created and
+    eta, eta only when start < eta <= start + MARKER_STALE (never decides liveness). Was: the file's dict as read."""
     skip = {own}
     note = os.environ.get("TIMING_MARKER_HOLDER") or ""  # 5.4 T21: the marked ancestor's project
     if "|" in note and note.split("|", 1)[1]:
@@ -175,15 +251,29 @@ def _markers_live(own):
         if not n.endswith(".json"):
             continue
         try:
+            if (d / n).stat().st_size > MARKER_MAX_BYTES:
+                continue
             m = json.loads((d / n).read_text(encoding="utf-8"))
             pid, proj, start = int(m["pid"]), m["project"], datetime.datetime.fromisoformat(m["start"])
             if not isinstance(proj, str) or not isinstance(m["command"], str) or not isinstance(m["start"], str):
                 continue
-            if proj in skip or (now - start).total_seconds() > MARKER_STALE or not pid_alive(pid):
+            created = m.get("created")
+            if created is not None and (not isinstance(created, int) or isinstance(created, bool)):
                 continue
+            if proj in skip or (now - start).total_seconds() > MARKER_STALE or not _marker_alive(pid, start, created):
+                continue
+            keep = {"project": proj, "command": m["command"][:80], "pid": pid, "start": m["start"]}
+            if created is not None:
+                keep["created"] = created
+            try:
+                eta = datetime.datetime.fromisoformat(m["eta"])
+                if isinstance(m["eta"], str) and 0 < (eta - start).total_seconds() <= MARKER_STALE:
+                    keep["eta"] = m["eta"]
+            except Exception:
+                pass
         except Exception:
             continue
-        out.append(m)
+        out.append(keep)
     return out
 
 
@@ -741,7 +831,8 @@ def self_test(arg=None):
                     with step("ctl_g", label="selftest", marker="ctl g"):
                         f = md / f"{own}.json"
                         m = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
-                        seen.append(sorted(m) == ["command", "pid", "project", "start"] and m["pid"] == os.getpid()
+                        keys = ["command", "pid", "project", "start"] + (["created"] if os.name == "nt" else [])
+                        seen.append(sorted(m) == sorted(keys) and m["pid"] == os.getpid()  # 6.1 T6: + created
                                     and not list(md.glob("*.tmp")))
                         raise exc
                 except (SystemExit, KeyboardInterrupt):
@@ -814,6 +905,98 @@ def self_test(arg=None):
         print(f"control marker-holder-nested: {'ok' if ok else 'FAIL'} rc {w.returncode}, markers during child step "
               f"{during} (want {want}), left after {left}")
         fails += not ok
+        # 6.1 T6 (peer protocol v5 M3): writer label and created, reader size cap, created/start liveness, eta, fields.
+        # In-process; TIMING_MARKERS under base; output prints no pid, path or time (gate golden, C0439)
+        md = base / "markers_v5"
+        saved = os.environ.get("TIMING_MARKERS")
+        os.environ["TIMING_MARKERS"] = str(md)
+        pid = os.getpid()
+        nowdt = datetime.datetime.now().replace(microsecond=0)
+        iso = lambda dt: dt.isoformat(timespec="seconds")
+        info = _pid_info
+        mine = info(pid) if os.name == "nt" else None
+        mine = mine if isinstance(mine, int) else None
+        nt = os.name == "nt"  # (v5-d..f) test the Windows pid query; off Windows the reader uses pid_alive only
+
+        def plant(name, m, pad=0):
+            for p in md.glob("*.json"):
+                p.unlink()
+            md.mkdir(parents=True, exist_ok=True)
+            (md / f"{name}.json").write_text(json.dumps(m) + " " * pad, encoding="utf-8")
+            return _markers_live("SelfTestOwn")
+
+        try:
+            # (v5-a) writer label: basename of the first token, safe chars, <= 80, reserved first word -> step
+            labels = []
+            for given in ("C:/x/tools/gate.py --flag C:/p " + "a" * 100, "timing foo"):
+                wp = _marker_write("LabelProj", given)
+                labels.append(json.loads(wp.read_text(encoding="utf-8")).get("command"))
+                wp.unlink()
+            good = [isinstance(c, str) and 0 < len(c) <= 80 and c.isprintable() and " " not in c and "/" not in c
+                    and "\\" not in c and c.split(" ")[0].lower() not in ("hold", "timing", "game") for c in labels]
+            ok = all(good)
+            print(f"control marker-v5-label: {'ok' if ok else 'FAIL'} labels safe {good} (want [True, True])")
+            fails += not ok
+            # (v5-b) writer writes created == this process's creation FILETIME (Windows)
+            if os.name == "nt":
+                wp = _marker_write("CreatedProj", "gate.py")
+                got = json.loads(wp.read_text(encoding="utf-8")).get("created")
+                wp.unlink()
+                ok = mine is not None and got == mine
+                print(f"control marker-v5-created: {'ok' if ok else 'FAIL'} created equals own creation time "
+                      f"{got == mine and mine is not None}")
+            else:
+                ok = True
+                print("control marker-v5-created: ok skipped (not Windows: no created written)")
+            fails += not ok
+            live = {"project": "OtherProj", "command": "gate.py", "pid": pid, "start": iso(nowdt)}
+            if mine is not None:
+                live["created"] = mine
+            # (v5-c) a live marker file over 4096 B is skipped (the same marker unpadded is live)
+            small, big = len(plant("OtherProj-1", live)), len(plant("OtherProj-1", live, pad=5000))
+            ok = small == 1 and big == 0
+            print(f"control marker-v5-size: {'ok' if ok else 'FAIL'} live under 4 KB {small} (want 1), over {big} (want 0)")
+            fails += not ok
+            # (v5-d) created differing from the pid's creation time -> stale
+            n = len(plant("OtherProj-1", dict(live, created=(mine or 0) + 10_000_000))) if nt else 0
+            ok = n == 0
+            print(f"control marker-v5-created-mismatch: {'ok' if ok else 'FAIL'} live {n} (want 0)"
+                  + ("" if nt else " skipped (not Windows)"))
+            fails += not ok
+            # (v5-e) no created, pid created more than 60 s after start -> stale
+            old = {k: v for k, v in live.items() if k != "created"}
+            n = len(plant("OtherProj-1", dict(old, start=iso(nowdt - datetime.timedelta(hours=2))))) if nt else 0
+            ok = n == 0
+            print(f"control marker-v5-pid-reused: {'ok' if ok else 'FAIL'} live {n} (want 0)"
+                  + ("" if nt else " skipped (not Windows)"))
+            fails += not ok
+            # (v5-f) access denied on the pid query -> live (OS query patched in this module's namespace, C0098)
+            globals()["_pid_info"] = lambda p: "denied"
+            try:
+                n = len(plant("OtherProj-1", dict(live, pid=4, created=1))) if nt else 1
+            finally:
+                globals()["_pid_info"] = info
+            ok = n == 1
+            print(f"control marker-v5-denied: {'ok' if ok else 'FAIL'} live {n} (want 1)"
+                  + ("" if nt else " skipped (not Windows)"))
+            fails += not ok
+            # (v5-g) eta outside (start, start + 6 h] dropped, liveness unaffected; only the M3 fields kept, command cut
+            res = []
+            for eta, keep in ((nowdt - datetime.timedelta(minutes=5), False),
+                              (nowdt + datetime.timedelta(hours=7), False), (nowdt + datetime.timedelta(hours=1), True)):
+                got = plant("OtherProj-1", dict(live, eta=iso(eta), command="c" * 100, extra="x"))
+                m = got[0] if len(got) == 1 else {}
+                res.append(len(got) == 1 and ("eta" in m) == keep and len(m.get("command", "")) == 80
+                           and set(m) <= {"project", "command", "pid", "start", "created", "eta"})
+            ok = res == [True] * 3
+            print(f"control marker-v5-eta-fields: {'ok' if ok else 'FAIL'} (early, late, in range) {res} "
+                  f"(want [True, True, True])")
+            fails += not ok
+        finally:
+            if saved is None:
+                os.environ.pop("TIMING_MARKERS", None)
+            else:
+                os.environ["TIMING_MARKERS"] = saved
     finally:
         if made:  # 5.5 T12 (S7): was: shutil.rmtree(base) always (a user's DIR included)
             shutil.rmtree(base, ignore_errors=True)
@@ -822,7 +1005,7 @@ def self_test(arg=None):
                 shutil.rmtree(p, ignore_errors=True) if p.is_dir() else p.unlink(missing_ok=True)
         if held is not None:
             os.environ["TIMING_MARKER_HOLDER"] = held
-    total = 12 - bool(_NESTED) - (msvcrt is None)  # was: 9 (5.5 T12: +summary-failed, +selftest-dir, +append-locked)
+    total = 19 - bool(_NESTED) - (msvcrt is None)  # was: 12 (6.1 T6: +7 marker-v5); 9 (5.5 T12: +3)
     print(f"timing self-test: {total - fails} of {total} ok")
     return 1 if fails else 0
 

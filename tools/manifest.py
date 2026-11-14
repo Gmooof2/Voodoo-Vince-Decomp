@@ -13,7 +13,9 @@ slashes); BFM serialisation, sorted by (role, name). Prints names, sizes, hashes
 """
 import hashlib
 import json
+import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -29,12 +31,19 @@ CHUNK = 1 << 20
 
 
 def hash_file(p):
+    # 6.3 T2: sha256 on a second thread over the same chunks (hashlib frees the GIL on big buffers);
+    # was: both updates inline on one thread
     s1, s256, n = hashlib.sha1(), hashlib.sha256(), 0
-    with open(p, "rb") as f:
+    with open(p, "rb") as f, ThreadPoolExecutor(1) as ex:
+        fut = None
         while b := f.read(CHUNK):
+            if fut is not None:
+                fut.result()
+            fut = ex.submit(s256.update, b)
             s1.update(b)
-            s256.update(b)
             n += len(b)
+        if fut is not None:
+            fut.result()
     return s1.hexdigest(), s256.hexdigest(), n
 
 
@@ -47,13 +56,16 @@ def role_files(cfg, key):
 
 
 def scan(cfg):
-    recs, found = [], {}
+    jobs, found = [], {}
     for role, key in ROLES:
         files = role_files(cfg, key) if cfg.get(key) is not None else []  # optional (1.7 T3)
         found[role] = len(files)
-        for name, p in files:
-            h1, h256, n = hash_file(p)
-            recs.append({"name": name, "role": role, "sha1": h1, "sha256": h256, "size": n})
+        jobs += [(role, name, p) for name, p in files]
+    # 6.3 T2: files hashed concurrently; map keeps job order (was: one file at a time)
+    with ThreadPoolExecutor(min(8, os.cpu_count() or 1)) as ex:
+        hashes = list(ex.map(lambda j: hash_file(j[2]), jobs))
+    recs = [{"name": name, "role": role, "sha1": h1, "sha256": h256, "size": n}
+            for (role, name, _), (h1, h256, n) in zip(jobs, hashes)]
     recs.sort(key=lambda r: (r["role"], r["name"]))
     return recs, found
 

@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/adler32.c OBJ: Xbox\Official_Release\adler32.obj OPT: /O1 /Oy
 /* Public zlib 1.1.x source, altered: declarations in-file, unmatched procs out.
  * adler32.c -- compute the Adler-32 checksum of a data stream
  * Copyright (C) 1995-2002 Mark Adler

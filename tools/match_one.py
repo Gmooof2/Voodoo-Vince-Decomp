@@ -21,6 +21,7 @@ kind (attempt|control|listing), objdiff (pct float or verdict), bytes (verdict),
 the unit's source file as built; old rows lack it, readers use .get); unknown -> null. No byte content (D46).
 Resubmission (5.2 T15): an attempt or control whose (symbol, src_sha256, opt, kind) equals a ledger row with rc 0/1
 (ledger_paths() plus --ledger) refuses 2 naming that row; --listing runs are exempt.
+Kept sources (6.4 T5): each run past the refusals copies the unit's source to <.run/phase>/match_one_src/<src_sha256><ext>.
 The append holds an OS byte lock on the ledger (4.1 T6; a plain append lost and tore rows under concurrent runs).
 --control F: the unit is built with opt = F (units.toml copy W/units.toml, passed as build's units_path; works for
 `opt = "unknown"` units); prints `control: F` and `control run: no claim`; kind control.
@@ -229,6 +230,11 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
             raise Refuse(f"--workdir {workdir!r}: one name of letters, digits and single . _ - between them")
         w = byte_compare._phase_run_dir() / ("match_one" if workdir is None else f"match_one.{workdir}")
         _lock_workdir(w)  # 5.5 T6: before the wipe; an overlapping run on W refuses here instead of wiping W
+        # 6.4 T5 (I106): keep the built text by its ledger src_sha256; scratch, read by no tool; never rank attempts by objdiff (D14)
+        kept = byte_compare._phase_run_dir() / "match_one_src" / f"{rec['src_sha256']}{srcs[0].suffix.lower()}"
+        if not kept.exists():
+            kept.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(srcs[0], kept)
         shutil.rmtree(w, ignore_errors=True)
         units_path = build.UNITS
         if control is not None:
@@ -266,7 +272,8 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
             asm = ld / f"{Path(obj).stem}.asm"
             ok_l, codes, _text = msvc71.compile_one(Path(vv_inputs.load_config(config)["msvc71_dir"]),
                                                     w / "src" / built[u]["source"], built[u]["flags"].split()
-                                                    + ["/FAs", f"/Fa{asm}"], ld / Path(obj).name, scratch=ld)
+                                                    + ["/FAs", f"/Fa{asm}"] + build.src_include(w / "src"),  # 6.2 T8
+                                                    ld / Path(obj).name, scratch=ld)
             if not ok_l or not asm.is_file():
                 print(f"FAIL listing: {asm} {codes}")
                 raise _Done

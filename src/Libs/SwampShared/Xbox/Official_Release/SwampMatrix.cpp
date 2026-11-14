@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampMatrix.cpp OBJ: Xbox\Official_Release\SwampMatrix.obj OPT: /O1 /Oy /Oi
 #include <string.h>
 #include <math.h>
 #include <xmmintrin.h>
@@ -277,6 +276,7 @@ void Matrix::Multiply(float s, Matrix& result) const
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 96.50, bytes mismatch +0x2C (5.2 T14 re-measure; T12.c9 at-stop 20); x87 product/operand order is a cl key: source term/operand order and v-local scope are invariant; it moves with symbol roots (m pointer 95.09, this-row ref 92.59, T12.c9) and with the result-row ref declared before the third sum (96.50; after it 95.31, 5.2 T14 re-measure); rows independent, row 0 never matched
+// 6.4 T14.c4 (M17 lever, 0 runs): single-component const float& aliases (C0359) of row[0].x / m.row[0].z / row[0].y / row[0].z / m.row[1|2].x, before the block, before v3, at use, swapped operands: 16 free probes, +0x2B `fld [eax+8]; fmul [ecx]` unchanged
 void Matrix::AffineMultiply(const Matrix& m, Matrix& result) const
 {
     // !FAKE: c2 x87 scheduling; dummy locals; the three sums stay on the x87 stack until the x, y, z stores (match_one 72.23 -> 95.31, 5.2 T14 re-measure); !FAKE: per-row result ref d (95.31 -> 96.50, 5.2 T14 re-measure)
@@ -525,6 +525,7 @@ void Matrix::View(const Vector3& from, const Vector3& to, const Vector3& up)
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 89.72, bytes mismatch +0x72 (T12.c9 at-stop 20): row[1].z = yb.z first makes eax carry yb.z as retail (zb.x stays on x87), but its store lands before the cross product, retail stores it after row[0]; operand-form first half, Set rows, natural row order, zb ref, v4 local tried; T12.c24 run 20 (at-stop): Vector4::Set(Vector3) rows 76.93; ~350 free probes of row-store order and stand-in types/forms none above the draft
+// 6.4 T14.c4 (M17 lever, 0 runs): `const float& zz = zb.z, zy = zb.y` (C0359) after yb.Normalize / at zb / in the dot sum, with and without the row[1].z hack, zb-first operand order: 27 free probes, +0x72 unchanged (retail fld st(2) zb.z; ours fld st(0) yb.y)
 void Matrix::Orient(const Vector3& dir, const Vector3& up)
 {
     Vector3 zb = Normalize(dir);

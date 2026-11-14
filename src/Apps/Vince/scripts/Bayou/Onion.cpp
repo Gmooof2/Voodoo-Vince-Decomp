@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/Onion.cpp OBJ: Xbox\OfficialRelease\Onion.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp OBJ: Xbox\OfficialRelease\SafeHookRope.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

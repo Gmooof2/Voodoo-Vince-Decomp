@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/SwampD3D.cpp OBJ: Xbox\OfficialRelease\SwampD3D.obj OPT: /O1 /Oy
 #include "../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

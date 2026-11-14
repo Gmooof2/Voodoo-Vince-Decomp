@@ -4,9 +4,9 @@
 #ifndef SWAMPSCRIPT_H
 #define SWAMPSCRIPT_H
 
-#include "../../../include/decomp.h"
-#include "../../SwampShared/SwampString.h"
-#include "SwampSceneNode.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Libs/Swamp/include/SwampSceneNode.h"
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
@@ -43,6 +43,11 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+
+    SwampSceneNode* GetNode() { return _node; }
+    void RegisterFrameTick();
+    void UnRegisterFrameTick();
+    void QueueSoundStreamerFinishedMessage(const SwampString& name);
 
 protected:
     SwampScript(SwampSceneNode* node);

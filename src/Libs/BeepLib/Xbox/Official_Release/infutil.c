@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/infutil.c OBJ: Xbox\Official_Release\infutil.obj OPT: /O1 /Oy /Oi
 /* Public zlib 1.1.x source, altered: declarations in-file, unmatched procs out.
  * inflate_util.c -- data and routines common to blocks and codes
  * Copyright (C) 1995-2002 Mark Adler

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/xbfont.cpp OBJ: core\XBox\OfficialRelease\xbfont.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 struct GLYPH_ATTR { // NAME: proto-pdb:default.pdb

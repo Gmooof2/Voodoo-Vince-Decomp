@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp OBJ: Xbox\Official_Release\SwampFireFlyNode.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 
@@ -27,6 +26,9 @@ struct Quaternion { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 struct AABox { // NAME: proto-pdb:default.pdb
+    void Union(const AABox& bb);
+    void Clear();
+
     Vector3 low;                       // 0x00
     Vector3 high;                      // 0x0C
 };
@@ -54,7 +56,9 @@ public:
 
     char field_4[0x24 - 0x4];          // 0x04
     SwampSceneNode* _Parent;           // 0x24
-    char field_28[0x88 - 0x28];        // 0x28
+    char field_28[0x6C - 0x28];        // 0x28
+    AABox _BoundingBox;                // 0x6C
+    char field_84[0x88 - 0x84];        // 0x84
     unsigned int _RenderingOptions;    // 0x88
     char field_8C[0xA4 - 0x8C];        // 0x8C
 };
@@ -92,7 +96,9 @@ struct FFlyData { // NAME: proto-pdb:default.pdb
 
     char field_0[0x50];                // 0x00
     unsigned int _renderEffects;       // 0x50
-    char field_54[0x14C - 0x54];       // 0x54
+    AABox _bounds;                     // 0x54
+    float _sizeBound;                  // 0x6C
+    char field_70[0x14C - 0x70];       // 0x70
 };
 DECOMP_SIZE_ASSERT(FFlyData, 0x14C);
 
@@ -180,6 +186,9 @@ public:
     iterator begin() { return iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
     const T& operator[](unsigned int _Pos) const { return *(_Myfirst + _Pos); }
+    T& operator[](unsigned int _Pos) { return *(_Myfirst + _Pos); }
+    void push_back(const T& _Val);
+    void clear() { _Tidy(); }
     void resize(unsigned int _Newsize) { resize(_Newsize, T()); }
     void resize(unsigned int _Newsize, T _Val)
     {
@@ -204,8 +213,18 @@ private:
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
+struct FFlyBinFile; // NAME: proto-pdb:default.pdb
+class BeepTDF; // NAME: proto-pdb:default.pdb
+
 class FFlyEffect { // NAME: proto-pdb:default.pdb
 public:
+    enum { // NAME: proto-pdb:default.pdb
+        FLAGS_STATIC_BOUNDS = 0x1,
+        FLAGS_ONE_SHOT = 0x2
+    };
+    bool Load(const FFlyBinFile* file, float timestep);
+    void Release();
+
     // FUNCTION: USA 0x000C83C2
     // PROTOTYPE: PREVIEW 0x004B3675 identical
     // NAME: proto-pdb:default.pdb
@@ -236,15 +255,31 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
+class FireFlyResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    bool IsValid() const { return _bin || _tdf; }
+    const FFlyBinFile* GetBin() const { return _bin; }
+
+    const FFlyBinFile* _bin;           // 0x24
+    BeepTDF* _tdf;                     // 0x28
+};
+DECOMP_SIZE_ASSERT(FireFlyResource, 0x2C);
+
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    bool IsValid() const { return _Resource != 0; }
 
     T* _Resource;                      // 0x00
 };
 
-class TextureManager { // NAME: proto-pdb:default.pdb
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<TextureResource> GetDefaultTexture() const { return _defaultTexture; }
 
@@ -260,6 +295,7 @@ public:
     virtual ~FireFlyNode();
     virtual void Update();
     virtual void Render(const Matrix&) const;
+    void SetEffect(const ResourceHandle<FireFlyResource>& ffly);
     void Play();
     void Pause();
     void Reset();
@@ -744,3 +780,48 @@ template void std::vector<std::vector<ResourceHandle<TextureResource>,std::alloc
 // PROTOTYPE: PREVIEW 0x004B397D identical
 // NAME: proto-pdb:default.pdb
 template void std::_Destroy_range<FFlyEffect::Entry,std::allocator<FFlyEffect::Entry> >(FFlyEffect::Entry *,FFlyEffect::Entry *,std::allocator<FFlyEffect::Entry> &,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000C86FF
+// NAME: proto-pdb:default.pdb
+void FireFlyNode::SetEffect(const ResourceHandle<FireFlyResource>& ffly)
+{
+    _effect.Release();
+    _txts.clear();
+    _live = 0;
+    if (!ffly.IsValid() || !ffly._Resource->IsValid())
+        return;
+    if (!ffly._Resource->GetBin())
+        return;
+    if (!_effect.Load(ffly._Resource->GetBin(), 0.01667f))
+        return;
+    if (!_effect._emitters.size())
+        return;
+    _txts.resize(_effect._emitters.size());
+    int i = 0;
+    for (FFlyEffect::EmitterList::iterator e = _effect._emitters.begin(); e != _effect._emitters.end(); ++e, ++i) {
+        for (std::vector<SwampString>::iterator t = e->textures.begin(); t != e->textures.end(); ++t) {
+            ResourceHandle<TextureResource> h = g_swamp->GetTextureManager().Load(*t);
+            _txts[i].push_back(h);
+        }
+    }
+    if (_effect._flags & FFlyEffect::FLAGS_ONE_SHOT)
+        _deleteWhenDone = true;
+    // !FAKE: inliner; hand form of AABox::Clear with a pointer local; D117: /O1 keeps an in-class body out of line here,
+    // chained stores give retail's single loads and x-first store order
+    // Stands in for: _BoundingBox.Clear();
+    AABox* box = &_BoundingBox;
+    box->low.z = box->low.y = box->low.x = 3.402823466e+38f;
+    box->high.z = box->high.y = box->high.x = -3.402823466e+38f;
+    _sizeBound = 0.0f;
+    if (_effect._flags & FFlyEffect::FLAGS_STATIC_BOUNDS) {
+        for (FFlyEffect::EmitterList::const_iterator it = _effect._emitters.begin(); it != _effect._emitters.end(); ++it) {
+            const FFlyData& data = it->emitter->GetData();
+            _BoundingBox.Union(data._bounds);
+            _sizeBound = _sizeBound > data._sizeBound ? _sizeBound : data._sizeBound;
+        }
+    }
+    if (_playing) {
+        _playing = false;
+        Play();
+    }
+}

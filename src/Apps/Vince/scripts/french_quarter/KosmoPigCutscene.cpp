@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp OBJ: Xbox\OfficialRelease\KosmoPigCutscene.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
 

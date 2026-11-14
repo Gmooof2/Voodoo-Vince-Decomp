@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp OBJ: Xbox\Official_Release\MoviePlayer.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 extern "C" void* __cdecl memset(void*, int, unsigned int); // NAME: proto-pdb:default.pdb
 #pragma intrinsic(memset)
@@ -500,8 +499,6 @@ void MoviePlayer::Stop()
 // FUNCTION: USA 0x000DA1DE
 // PROTOTYPE: PREVIEW 0x004C5709 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): _XPhysicalFree@4 0x0001785A has only the ghidra name XPhysicalFree in symbols.txt
 MoviePlayer::~MoviePlayer()
 {
     Stop();
@@ -517,7 +514,6 @@ MoviePlayer::~MoviePlayer()
         _buffer = 0;
     }
 }
-#endif
 
 // FUNCTION: USA 0x000DA23E
 // PROTOTYPE: PREVIEW 0x004C5769 identical

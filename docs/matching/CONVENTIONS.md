@@ -3,14 +3,20 @@
 The forms every matched function copies. Minimal and greppable: each form has one spelling, and `grep -rn '<marker>' src`
 finds every use. Process: `docs/matching/START_HERE.md`. Rules cited by id (`rules/<id>.md`).
 
+Readability standard (ruled 2026-11-12): `readability_standard.md`; this page agrees with it. "From T<n>" = ruled,
+waiting for that 6.2 task's tool: until it is done, write the form in force here; after, both forms pass (standard §5).
+
 ## 1. Annotation lines (D77's two lines, reccmp grammar, LEGO Island LEGO1/BETA10 manner)
-File line 1, every `.c`/`.cpp` under `src` (`decomp.h` and `src/README.md` have none), one spelling, no prose head above or
-beside it; `PY tools/unit_header.py --check` holds it, and the gate does not:
+No `// UNIT:` line (standard §1.1; dropped from all 219 src files at 6.2 T5 in one commit; `tools/unit_header.py`
+retired to `docs/retired/`). `config/retail/units.toml` is the one place a unit's object and flags are written.
+
+From 6.2 T6 (standard §1.2; annotations side in force, the PDB name lookup from T7) the file line is the names line:
+line 1 of a `.c`/`.cpp`, after `// HEADER:` in a header; one per file, `annotations.py` fails a second or misplaced one:
 ```
-// UNIT: src/<on-disk-case posix path under src> OBJ: <units.toml name> OPT: <units.toml opt>
+// NAMES: proto-pdb:default.pdb
 ```
-Written by `tools/unit_header.py --write`; never by hand. After any change to a unit's `opt` in `config/retail/units.toml`,
-re-run `--write`.
+Under it no function has line 3 below and no type or global a `NAME` tag, unless its source differs from the file
+line.
 
 Above each function:
 ```
@@ -29,7 +35,7 @@ int LocString_GetStringID(...)
   `class`: identical | near-identical | ambiguous). The class is the confidence (the map has no other). Never a target:
   the marker word is `PROTOTYPE`, never `FUNCTION`, so no reccmp-style parser reads it as one; never match evidence (D81),
   unverified (D42). No map row: no line 2.
-- Line 3, the name's source (D42), §2.
+- Line 3, the name's source (D42), §2; omitted under a NAMES line (from 6.2 T6; a NAME line under it still passes).
 - Functions in a unit file run in ascending VA where declarations allow; never restructure a unit to reach it (D111,
   was D77). `annotations.py --check` prints order problems as `ORDER` lines with their count and does not fail on them.
 - FOLDED (D111; reccmp docs/annotations.md "Code folding", R0-025, R2.2-005): the linker's identical-code folding
@@ -43,6 +49,11 @@ int LocString_GetStringID(...)
   the other copies are never rows. First case: `src/Apps/Vince/scripts/french_quarter/Blender.cpp` 0x00077A04.
 - Compiler-generated function (implicit dtor, no body in source; 2.2 T3 `??1FlourSackMain@@UAE@XZ`): the three lines
   sit directly above the class declaration that implies it (src/Apps/Vince/scripts/french_quarter/FlourSack.cpp).
+- A FUNCTION line in a header (legal from 6.2 T6, standard §1.6): on an inline body or an implicit dtor's class when
+  a matched row holds its VA and that row's unit includes the header (transitive quoted includes); it counts for the
+  row with the `.cpp` lines; no row, or not included, fails.
+- A `pin_emit_` scaffold (D127) goes only by `matched_set.py remove --emitter` (from T9), in a stage-2 pass, where a
+  trial shows the function emitted and matched without it; a needed one stays where it is.
 - GLOBAL, VTABLE, STRING, TEMPLATE, SYNTHETIC: not used yet; a task that needs one writes its form here first.
 
 ## 2. Provenance tags (D42) and placeholders (D78)
@@ -53,6 +64,12 @@ int LocString_GetStringID(...)
 - Spelling: `// NAME: <source>`. Function: annotation line 3. Type or global: a trailing comment on its declaration
   line (`struct Vector3 { // NAME: proto-pdb:default.pdb`; `extern int g_swamp; // NAME: proto-pdb:default.pdb`).
   Field: covered by its struct's tag; a field from another source carries its own (`// 0x1C NAME: retail`).
+- Under a file's `// NAMES:` line (annotations from 6.2 T6, the name check from T7) (§1; D144, which amends D42 and D108) only a name from another
+  source carries `NAME:`; a name the PDB does not hold fails unless tagged or a placeholder. The lint (`proto-pdb`)
+  looks up each untagged FUNCTION definition and each namespace-scope class/struct/union/enum, global and function
+  declaration as a `NAME: proto-pdb` tag is; members, typedefs and enumerators stay with `members`; a NAMES source
+  other than `proto-pdb:default.pdb` fails. Which source wins:
+  standard §4.
 - No tag, no PDB name: an identifier without a `NAME:` comment is a placeholder or a C/C++ keyword-level name.
 - Placeholders for unnamed things (retail address or offset, never a guess; D78): function `function_<VA %08X>`
   (`function_00140B98`), global `global_<VA %08X>`, field `field_<offset %X>` (`field_1C`), unnamed type
@@ -65,8 +82,12 @@ int LocString_GetStringID(...)
   prototype-PDB names are kept, no rename; tags stay in the public source; position (b) disclosure applies.
 - Every declared member (data, method, typedef, enumerator) resolves in default.pdb as a member of its owner or a
   base class (`members`, 5.5 T13); every free function in a matched unit or its quoted headers has a PDB, public or
-  symbols name, or is a marked `pin_emit_` scaffold (`untagged`). Parameters are not checked. Existing sites: a
+  symbols name, or is a marked `pin_emit_` scaffold (`untagged`). Parameters: `params` (below). Existing sites: a
   shrink-only baseline in `config/provenance_accepted.txt` (`<check>	<path>	<line>	<reason>`; an unused entry fails).
+- Parameters, from T7 (standard §3; D146): where the PDB has the function's proc, each takes the PDB's name
+  (`PY tools/pdb_types.py locals <proc>`) or a neutral form; existing sites on a shrink-only baseline; no proc, no check.
+  Lint `params` (6.2 T7): declarations and definitions in every file; procs named as the function (overloads merged),
+  only those holding at least as many non-`this` names as the function's named params; 535 baseline entries at T7.
 
 ## 3. Struct layout: size assert and offset comments (`src/include/decomp.h`)
 - cl 13.10 has no `static_assert`. `DECOMP_SIZE_ASSERT(type, size);` (Halo 2 typedef form
@@ -74,8 +95,14 @@ int LocString_GetStringID(...)
   TPI (C0023). A wrong size fails the compile (C2118); a right one emits no symbol (1.6 T4 control, C0042). In a C
   unit name the tag (`DECOMP_SIZE_ASSERT(struct S, 0xC);`) unless the struct is typedef'd; C++ takes `S`.
 - Every member of such a struct carries its offset: `float x; // 0x00`. Virtual methods: `// vtable+0x18`.
-- Include by relative path (build.py passes no `/I`): `#include "../../../../include/decomp.h"` from
-  `src/Apps/Vince/scripts/Carnival/X.cpp`.
+- Include from `src/` (standard §1.3; 6.2 T8, in force): every compile of a src unit (build.py, match_one --listing,
+  the lint's /Z7 locals compile, matched_set's preprocess, probe_form) appends one fixed `/I<src root>` after the
+  unit flags; quoted includes are written from `src/`, in full even in the same folder
+  (`#include "Libs/Swamp/include/Swamp.h"`). Relative paths (`#include "../../../../include/decomp.h"`) keep
+  resolving (beside the includer first, as cl does). provenance_lint `file-macro`: a `__FILE__` token in code under
+  `src` fails (its expansion is the build path).
+- SDK declarations: `src/include/xdk/`, one stand-in per SDK header, line 1 `// HEADER: SDK stand-in;
+  proto-pdb:default.pdb file <SDK path in the PDB>`; never the real XDK headers (D46).
 - Only what a function uses; a struct is written out to the members the function reaches, the rest stay
   `field_<offset>` (D78), the size assert still holds the PDB size.
 
@@ -90,6 +117,13 @@ int LocString_GetStringID(...)
   `EH state`, `linker ...`, `preprocessor`), or `retail string literal` (text copied from retail's strings, not a lever;
   instrument e.g. `__FILE__/__LINE__ text`), or `provenance` (a neutral name stand-in, the construct itself plausibly
   original). A reason with no evidence recorded reads `no before/after recorded`; a cookbook id is never the whole reason.
+- `Stands in for:` (from T7, standard §1.5): where the construct replaces one plain line the original plausibly had
+  (a hand form of an inline call), the next line reads `// Stands in for: <that line>`, a line the code and the PDB
+  support; where the PDB records no such member it says so or is left out. Never for a dummy local, a retail string
+  literal or a scaffold.
+- Text-only edits (from T7): an edit changing only a `!FAKE` line's text, three fields still present, no code line
+  changed in its hunk, passes fake-diff; removal still fails (a removed and an added label in one hunk or function
+  pair, 4.1 T4; control `prov-fake-reword-stands`, 6.2 T7).
 - Stand-in locals take the neutral form ("Locals", section 7: `v<N>`, `tmp`, `i`, `p`), never a purpose name.
 - Marks every match-only construct the original author would not have written (D66: dummy locals, volatile locals).
   A `!FAKE` names a lever; it is never a cookbook reference (D33).
@@ -116,6 +150,7 @@ int LocString_GetStringID(...)
 - Annotation lines stay outside the `#ifdef` (grep still finds the function); one comment line inside says the best
   result. The gate never defines `NON_MATCHING`; such a function is never a matched_set row (its `defined` verdict
   fails on absence). The only mechanism for unmatched code.
+- The one unmarked extra is a marked `pin_emit_` scaffold (D127); it leaves only by `matched_set.py remove --emitter` (§1).
 
 ## 6. Method notes (CK2, CK5, CK18, CK25; adapted under D62)
 Source: BFM cookbook C0003, C0006, C0133, C0294 (gcc 2.7.2, MIPS; R1.6-004, R1.6-005, R0-012). Kept only where
@@ -157,10 +192,12 @@ generic or where 1.4/1.5 cl 13.10 evidence supports it; the rest waits for a rep
   - C0006 classes: hoisted invariant vs induction-variable init order; gcc phantom 16-byte frame; cross-jump tail
     merge (gcc jump.c).
 
-## 7. Readability (developer decision 2026-10-27; BFM gen3 standards, fetched summary R0-004:169-184)
+## 7. Readability (developer decisions 2026-10-27, 2026-11-12; `readability_standard.md`)
 Readability ranks below every rule and every section above; it relaxes none of them (most at risk: D123, D127, D42, D66,
 D78, D116, D81) and is never match evidence (D81). It acts only where the gate is blind (meaning without bytes), so
 every point below is evidence-bound.
+- Stages (standard §5): stage 1 at match time, from 6.4 (START_HERE §3); stage 2, the per-unit pass, in reviewed
+  batches by folder from 6.5; stage 3 at the project's end.
 - When more than one source form has passed the gate, keep the one closest to ordinary code: plain control flow, no
   cast or temporary the gate shows can be removed.
 - Struct members over pointer arithmetic only where the pointer's type is on record (the PDB type of the parameter,
@@ -171,12 +208,14 @@ every point below is evidence-bound.
   (`N passed, 0 failed of N`, exit 0) before `commit_task.sh`; on anything else the agent first reverts the file to
   its committed form. `match_one.py` is not the gate.
 - A construct needed for the match stays and carries its `!FAKE` line (D66): an edit adds a missing marker, never
-  removes one whose construct stays.
-- Comments state only what the code, the PDB or a retail string shows. Any comment saying more than the code itself
-  (purpose, behaviour, a name, a value's meaning) cites its source in §2's vocabulary with a locator:
-  `// src proto-pdb:default.pdb Swamp::m_timer`, `// src retail 0x<VA> "LoadScreen"`. No guessed intent, hedged or
-  not ("probably", "likely", "seems"); in D78's spirit, no invented name in a comment. No comment is required on a
-  self-evident function; a comment marking an unknown as unknown needs no source (D78).
+  removes one whose construct stays; its text may be corrected from T7 (§4).
+- Comments (standard §2; rule D145). Where: one summary of at
+  most three lines on each of a unit's own classes, at stage 2; a function gets one only when NON_MATCHING (what
+  differs) or when a condition spread over several lines is not visible at a glance; stage 1 requires none. What:
+  every clause is readable from the code beside it in the code's identifiers, or cites its source in §2's vocabulary
+  with a locator: `// src proto-pdb:default.pdb Swamp::m_timer`, `// src retail 0x<VA> "LoadScreen"`. No intent, no
+  hedge ("probably", "likely", "seems"), no invented name (D78), no behaviour on screen, no restating the lines
+  below. A comment marking an unknown as unknown needs no source (D78).
 - A comment is never evidence for a name, type or match. A string a function references shows that it references the
   string, never its name or purpose; a `retail` name needs a string that is the name (RTTI descriptor, assert or log
   text naming the function or class), and that rename is a matching task with its §2 tag, never a readability edit.
@@ -185,7 +224,7 @@ every point below is evidence-bound.
 - Locals: the prototype PDB's local name where `PY tools/pdb_types.py locals` has the function (covered by the
   function's `NAME:` tag), else a neutral form (`v<N>`, `tmp`, `i`, `p`); never a name stating purpose or meaning (D78).
   Where the PDB proc has locals, a neutral local outside them needs a `!FAKE` line on or above it (`neutral`,
-  5.5 T13; R5.5-003 S5).
+  5.5 T13; R5.5-003 S5). Parameters: §2.
 - No rename for readability: placeholders change only with evidence (§2); PDB names stay, in the public release too (D108,
   developer 2026-10-30). D42's "no renaming while private" is unchanged; D108 amends nothing.
 - What a later rename would need, none being planned; it takes a new developer decision reversing D108, plus a

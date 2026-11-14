@@ -1,4 +1,3 @@
-// UNIT: src/Libs/SwampShared/Xbox/Official_Release/SwampBSP.cpp OBJ: Xbox\Official_Release\SwampBSP.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 extern "C" void* memset(void*, int, unsigned int);

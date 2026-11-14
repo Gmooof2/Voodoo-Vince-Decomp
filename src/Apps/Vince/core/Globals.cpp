@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/Globals.cpp OBJ: core\XBox\OfficialRelease\Globals.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 class SoundManager { // NAME: proto-pdb:default.pdb
@@ -48,7 +47,6 @@ void GameOptions::BackupState()
     _prevState = _currState;
 }
 
-#ifdef NON_MATCHING
 // FUNCTION: USA 0x00125F98
 // PROTOTYPE: PREVIEW 0x0050EAA5 near-identical
 // NAME: proto-pdb:default.pdb
@@ -57,7 +55,6 @@ void GameOptions::Set() const
     g_swamp->_soundManager->SetAllVolumes(_currState._soundVolume, _currState._musicVolume,
                                           _currState._cinematicVolume, 1.0f);
 }
-#endif
 
 // FUNCTION: USA 0x00125FC3
 // PROTOTYPE: PREVIEW 0x0050EAD1 identical

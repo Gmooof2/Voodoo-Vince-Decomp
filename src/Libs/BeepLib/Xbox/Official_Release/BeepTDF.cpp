@@ -1,4 +1,3 @@
-// UNIT: src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp OBJ: Xbox\Official_Release\BeepTDF.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #include <ctype.h>
 #include <stdlib.h>

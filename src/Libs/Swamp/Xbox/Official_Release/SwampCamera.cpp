@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp OBJ: Xbox\Official_Release\SwampCamera.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fptan in GetProjectionMatrix under /O1 /Oy (C0213)
 extern "C" double __cdecl tan(double);

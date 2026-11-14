@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp OBJ: Xbox\OfficialRelease\HouseOfMirrors.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -140,6 +139,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Switch_GeneratorMain, 0x13C);
 
 class BasicDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -163,10 +163,14 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    BattleDoorsMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(BattleDoorsMain, 0x110);
 
 class MirrorMonsterRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    MirrorMonsterRegionMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_FIND_MONSTER = 0x14
     };
@@ -184,6 +188,38 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(MirrorMonsterRegionMain, 0x6C);
+
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+class EvilVinceBeginRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    EvilVinceBeginRegionMain(SwampSceneNode* node);
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x54 - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(EvilVinceBeginRegionMain, 0x54);
+
+// FUNCTION: USA 0x000430D3
+// NAME: proto-pdb:default.pdb
+SwampScript* EvilVinceBeginRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\houseofmirrors\\HouseOfMirrors.h", 36) EvilVinceBeginRegionMain(node);
+}
+
+// FUNCTION: USA 0x00043F5B
+// NAME: proto-pdb:default.pdb
+SwampScript* BattleDoorsMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\houseofmirrors\\HouseOfMirrors.h", 166) BattleDoorsMain(node);
+}
 
 // FUNCTION: USA 0x0004484A
 // NAME: proto-pdb:default.pdb
@@ -363,15 +399,6 @@ void pin_emit_FireBugMain_dtor(FireBugMain* p)
     p->FireBugMain::~FireBugMain();
 }
 
-class EvilVinceBeginRegionMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
 class MirrorMonsterMain : public FireBugMain { // NAME: proto-pdb:default.pdb
 };
@@ -603,4 +630,28 @@ SwampScript* MirrorMonsterFMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("HouseOfMirrors\\HouseOfMirrors.cpp", 346) MirrorMonsterFMain(node);
+}
+
+// FUNCTION: USA 0x00043D29
+// NAME: proto-pdb:default.pdb
+SwampScript* MirrorMonsterRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\houseofmirrors\\HouseOfMirrors.h", 68) MirrorMonsterRegionMain(node);
+}
+
+// FUNCTION: USA 0x00043D4D
+// NAME: proto-pdb:default.pdb
+SwampScript* Switch_GeneratorMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\houseofmirrors\\HouseOfMirrors.h", 149) Switch_GeneratorMain(node);
+}
+
+// FUNCTION: USA 0x00043FFE
+// NAME: proto-pdb:default.pdb
+SwampScript* HouseOMirrorsRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\houseofmirrors\\HouseOfMirrors.h", 22) HouseOMirrorsRegionMain(node);
 }

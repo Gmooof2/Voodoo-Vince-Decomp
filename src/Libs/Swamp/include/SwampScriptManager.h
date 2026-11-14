@@ -3,9 +3,9 @@
 #ifndef SWAMPSCRIPTMANAGER_H
 #define SWAMPSCRIPTMANAGER_H
 
-#include "../../SwampShared/SwampString.h"
-#include "SwampSceneNode.h"
-#include "SwampScript.h"
+#include "Libs/SwampShared/SwampString.h"
+#include "Libs/Swamp/include/SwampSceneNode.h"
+#include "Libs/Swamp/include/SwampScript.h"
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

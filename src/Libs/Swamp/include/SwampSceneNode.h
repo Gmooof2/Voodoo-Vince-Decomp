@@ -3,9 +3,9 @@
 #ifndef SWAMPSCENENODE_H
 #define SWAMPSCENENODE_H
 
-#include "../../../include/decomp.h"
-#include "../../SwampShared/SwampVector.h"
-#include "../../SwampShared/SwampString.h"
+#include "include/decomp.h"
+#include "Libs/SwampShared/SwampVector.h"
+#include "Libs/SwampShared/SwampString.h"
 
 struct AABox;  // NAME: proto-pdb:default.pdb
 struct Matrix; // NAME: proto-pdb:default.pdb
@@ -23,6 +23,7 @@ public:
     void RemoveTreeFromScene();
     void AddChild(SwampSceneNode* node);
     SwampScript* GetScript() const;
+    void InvalidateAllSubScripts();
     void SetScript(const SwampString& name);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
@@ -41,7 +42,7 @@ public:
     SwampSceneNode* GetParent() { return _Parent; }
 
     int _Type;                         // 0x04
-    char field_8[0x24 - 0x8];          // 0x08
+    SwampString _Name;                 // 0x08
     SwampSceneNode* _Parent;           // 0x24
     char field_28[0xA4 - 0x28];        // 0x28
 };

@@ -1,8 +1,8 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp OBJ: Xbox\Official_Release\SoundNode.obj OPT: /O1 /Oy
 // !FAKE: c1xx front end; file-scope warning pragma; VC7.1 <string> without /EH warns C4530 and the build refuses it
 #pragma warning(disable: 4530)
 #include <string>
 #include <functional>
+#include <xmmintrin.h>
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -286,6 +286,7 @@ public:
     void Stop();
     void Pause();
     void SetVolume(float vol);
+    void SetPitch(float pitch);
     bool IsPaused() const;
     void SetMinDistance(float dist);
     void SetMaxDistance(float dist);
@@ -357,6 +358,22 @@ void SoundNode::SetVolume(float vol)
         IDirectSoundBuffer_SetVolume(_obj, db);
     }
     _volume = vol;
+}
+
+// FUNCTION: USA 0x000C5C15
+// NAME: proto-pdb:default.pdb
+void SoundNode::SetPitch(float pitch)
+{
+    // !FAKE: c2 float conversion; stand-in locals for the cvttss2si operand and result; no PDB local
+    float tmp = pitch * 4096.0f;
+    long v0 = _mm_cvtt_ss2si(_mm_load_ss(&tmp));
+    if (v0 < -32767)
+        v0 = -32767;
+    else if (v0 > 8191)
+        v0 = 8191;
+    if (_obj)
+        IDirectSoundBuffer_SetPitch(_obj, v0);
+    _pitch = pitch;
 }
 
 // FUNCTION: USA 0x000C5C6F
@@ -440,8 +457,7 @@ void SoundNode::DoNotifyParent()
 // FUNCTION: USA 0x000C5E54
 // PROTOTYPE: PREVIEW 0x004B1156 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): _IDirectSoundBuffer_StopEx@16 0x00179A58 has only the ghidra name IDirectSoundBuffer_StopEx in symbols.txt
+// unguarded 6.4 T16.c3: callee pin _IDirectSoundBuffer_StopEx@16 (0x00179A58) landed
 void SoundNode::Stop()
 {
     if (_obj) {
@@ -456,7 +472,6 @@ void SoundNode::Stop()
         _obj = 0;
     }
 }
-#endif
 
 // FUNCTION: USA 0x000C5ECD
 // NAME: proto-pdb:default.pdb

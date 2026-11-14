@@ -28,7 +28,7 @@
 // Split below (3.2 T4): same pins, VA < C.entry (Ghidra folded a tail-jump target into C's body): C is clipped to
 // body ∩ [C.entry, C.entry+C.size) and VA's function created (counted in "created" and "splitBelow B";
 // "ApplySymbols: splitBelow <C> at <entry> for <name> at <va>").
-// Accepted = candidates.py:324 set (units_seed.STATUSES + PIN_STATUSES: unverified, verified, disasm-verified);
+// Accepted = candidates.py:324 set (symbol_statuses.STATUSES + PIN_STATUSES: unverified, verified, disasm-verified);
 // site-corr, boundary and size `-` never qualify.
 // Every createFn clip prints "ApplySymbols: clipped <name> at <va> body <min>..<max> kept ..<end>".
 // Also disambiguates duplicate function names and turns the delinker's thunk redirect off (see run()).

@@ -167,13 +167,10 @@ NEAR_LISTED = {
 # 5.5 T28.c5 (G12, R5.5-013 finding 3): data rows whose VA carries one second non-alias name, allowed by (va, name) ->
 #   (that symbols.txt name, evidence); shrink-only; a key no data row uses with exactly that second name fails
 #   `va-two-names:stale-exception`. docs/ops/validation.md 5.5 Pin-row locked set (V5.5-PR19..21).
-_XSD = ("symbols.txt name from xbsymdb (unverified), no PDB public at any VA; the row's name is the one public at its "
-        "proto VA; bundle route passes ({} agreeing sites); same XDK object, a library-database label")
-TWO_NAMES_LISTED = {
-    (0x001674E0, "_D3D__RenderState"): ("D3D_g_RenderState", _XSD.format(4)),
-    (0x001BFA10, "_XDEVICE_TYPE_GAMEPAD_TABLE"): ("g_DeviceType_Gamepad", _XSD.format(3)),
-    (0x001BFAC0, "_XDEVICE_TYPE_MEMORY_UNIT_TABLE"): ("g_DeviceType_MU", _XSD.format(2)),
-}
+# was: (0x001674E0, "_D3D__RenderState") D3D_g_RenderState, (0x001BFA10, "_XDEVICE_TYPE_GAMEPAD_TABLE")
+#   g_DeviceType_Gamepad, (0x001BFAC0, "_XDEVICE_TYPE_MEMORY_UNIT_TABLE") g_DeviceType_MU (xbsymdb labels, unverified);
+#   emptied 6.3 T13 (I92): those symbols.txt labels removed; control pin-symbols-second-label keeps the check live.
+TWO_NAMES_LISTED = {}
 PDB_DATA = (0x110C, 0x110D, 0x1007, 0x1008)  # S_LDATA32, S_GDATA32 and their _ST forms: typind u32, off u32, seg u16
 
 

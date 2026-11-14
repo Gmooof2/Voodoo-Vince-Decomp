@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp OBJ: Xbox\OfficialRelease\JaniceCutscenes.obj OPT: /O1 /Oy
 
 namespace std {
 

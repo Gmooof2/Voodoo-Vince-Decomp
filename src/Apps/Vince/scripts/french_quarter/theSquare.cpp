@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/theSquare.cpp OBJ: Xbox\OfficialRelease\theSquare.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;

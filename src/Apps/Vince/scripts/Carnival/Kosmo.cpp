@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Carnival/Kosmo.cpp OBJ: Xbox\OfficialRelease\Kosmo.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -371,6 +370,7 @@ extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 // NAME: proto-pdb:default.pdb
 class KosmoBotHeadMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    KosmoBotHeadMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_STARTPATROL = 0x14
     };
@@ -909,4 +909,20 @@ AssDoorRegionMain::RegisterMe::RegisterMe()
 ClownMissileMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("ClownMissileMain", creationFunc);
+}
+
+// FUNCTION: USA 0x0004CA5E
+// NAME: proto-pdb:default.pdb
+SwampScript* KosmoBotHeadMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\bumpercarbumpoff\\kosmo.h", 80) KosmoBotHeadMain(node);
+}
+
+// FUNCTION: USA 0x0004D8F9
+// NAME: proto-pdb:default.pdb
+SwampScript* KosmoBotMidriffMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\bumpercarbumpoff\\kosmo.h", 52) KosmoBotMidriffMain(node);
 }

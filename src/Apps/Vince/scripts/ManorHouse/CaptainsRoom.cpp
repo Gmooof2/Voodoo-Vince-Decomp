@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp OBJ: Xbox\OfficialRelease\CaptainsRoom.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -314,15 +313,18 @@ private:
 };
 DECOMP_SIZE_ASSERT(PassageExitMain, 0x110);
 
-class PassageEnterMain { // NAME: proto-pdb:default.pdb
+class PassageEnterMain : public BasicDoorMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
+public:
+    PassageEnterMain(SwampSceneNode* node);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(PassageEnterMain, 0x110);
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:
@@ -562,6 +564,14 @@ SwampScript* DollyMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\manorhouse\\captainsroom\\CaptainsRoom.h", 111) DollyMain(node);
+}
+
+// FUNCTION: USA 0x0008F7D1
+// NAME: proto-pdb:default.pdb
+SwampScript* PassageEnterMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\manorhouse\\captainsroom\\CaptainsRoom.h", 58) PassageEnterMain(node);
 }
 
 // FUNCTION: USA 0x0008F7F8

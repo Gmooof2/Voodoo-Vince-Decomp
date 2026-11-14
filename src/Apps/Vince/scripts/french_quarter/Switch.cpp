@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/french_quarter/Switch.cpp OBJ: Xbox\OfficialRelease\Switch.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -182,7 +181,12 @@ SwampScript* SwitchMuseumMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\museum\\Switch.h", 11) SwitchMuseumMain(node);
 }
 
-#ifdef NON_MATCHING
+// FUNCTION: USA 0x0008B511
+// NAME: proto-pdb:default.pdb
+// ??1SwitchMuseumMain: compiler-generated (implicit); emitted by pin_emit_SwitchMuseumMain_dtor
+class SwitchMuseumMain;
+
+// 6.4 T16.c3: unguarded, the cut row now names ??1SwitchMuseumMain (6.4 T14.c2 fold rename)
 // best: ??1SwitchMuseumMain (0x0008B511, cut extent 18 = row) match_one bytes match (masked 0), objdiff None; fold-name
 // wall (C0377): the delink cut and the lane row name the folded VA ??1WheelPlatformAMain (`not defined in Switch.obj`);
 // lift = the cut/row named ??1SwitchMuseumMain (pinned, symbols_pin.txt) + re-cut
@@ -193,7 +197,6 @@ void pin_emit_SwitchMuseumMain_dtor(SwitchMuseumMain* p)
 {
     p->SwitchMuseumMain::~SwitchMuseumMain();
 }
-#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

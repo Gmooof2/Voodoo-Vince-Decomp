@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp OBJ: Xbox\Official_Release\SwampShadow.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #ifdef NON_MATCHING
 #include <xmmintrin.h> // _mm_rsqrt_ss for the guarded RenderNow draft

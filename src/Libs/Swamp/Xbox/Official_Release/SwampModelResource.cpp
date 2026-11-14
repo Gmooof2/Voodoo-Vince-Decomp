@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp OBJ: Xbox\Official_Release\SwampModelResource.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -49,9 +48,11 @@ public:
     public:
         iterator(T* ptr) : const_iterator(ptr) {}
         T& operator*() const { return (T&)**(const_iterator*)this; }
+        T* operator->() const { return &**this; }
         iterator& operator+=(int off) { this->_Myptr += off; return *this; }
         iterator operator+(int off) const { iterator tmp = *this; return tmp += off; }
     };
+    T& back() { return *(_Mylast - 1); }
     iterator begin() { return iterator(_Myfirst); }
     const_iterator begin() const { return const_iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
@@ -78,9 +79,11 @@ public:
     }
     iterator erase(iterator _First, iterator _Last);
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
+    ~vector() { _Tidy(); }
 
 protected:
     void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
+    void _Tidy();
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
 
 private:
@@ -419,6 +422,7 @@ extern "C" void __fastcall D3DDevice_SetVertexShaderConstantNotInline(int, const
 class BSP { // NAME: proto-pdb:default.pdb
 public:
     BSP(void*, bool);
+    ~BSP();
 
     char field_0[0x40];                // 0x00
 };
@@ -462,6 +466,7 @@ public:
     void GetStripUVRate2(unsigned int stripIndex, Vector2& uvRate) const;
     void LowLevelRender(bool vb_override) const;
     ModelResource(const SwampString& name);
+    ~ModelResource();
     int GetBoneIndex(const SwampString& boneName, bool canFail) const;
     void ProcessDeformations(const Matrix& world, const std::vector<Matrix>* deformations) const;
     void SetStripControl(std::vector<bool>& stripControl, const SwampString& name, bool on) const;
@@ -725,6 +730,7 @@ public:
     };
     typedef std::vector<Override> Overrides; // NAME: proto-pdb:default.pdb
 
+    void AddOverride(const ResourceHandle<TextureResource>& originalTex, const ResourceHandle<TextureResource>& replacementTex);
     ResourceHandle<TextureResource> GetOverride(const ResourceHandle<TextureResource>& original) const;
 
     Overrides _overrides;              // 0x00
@@ -1076,11 +1082,42 @@ void ModelResource::LoadMaterials()
     }
 }
 
+// FUNCTION: USA 0x000BD3A8
+// NAME: proto-pdb:default.pdb
+void TextureOverrides::AddOverride(const ResourceHandle<TextureResource>& originalTex,
+                                   const ResourceHandle<TextureResource>& replacementTex)
+{
+    for (Overrides::iterator i = _overrides.begin(); i != _overrides.end(); ++i) {
+        if (i->original == originalTex) {
+            if (replacementTex.IsValid() && !(originalTex == replacementTex))
+                i->replacement = replacementTex;
+            else
+                _overrides.erase(i);
+            return;
+        }
+    }
+    _overrides.resize(_overrides.size() + 1);
+    // !FAKE: c2 common subexpression; pointer local; retail computes back() once in esi (match_one 91.63 -> 100.0 with the compare order)
+    Override* p = &_overrides.back();
+    p->original = originalTex;
+    p->replacement = replacementTex;
+}
+
 extern "C" void __stdcall XGSetVertexBufferHeader(unsigned int Length, unsigned long Usage, unsigned long FVF, int Pool,
                                                   D3DVertexBuffer* pBuffer, unsigned int Data); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DResource_Register(D3DVertexBuffer* pThis, void* pBase); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall XPhysicalFree(void*); // NAME: proto-pdb:default.pdb
 void* operator new(unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000BD0E9
+// NAME: proto-pdb:default.pdb
+ModelResource::~ModelResource()
+{
+    for (std::vector<BSP*>::iterator it = _bsps.begin(); it != _bsps.end(); ++it)
+        delete *it;
+    if (_myGator)
+        XPhysicalFree(_myGator);
+}
 
 // FUNCTION: USA 0x000BD419
 // PROTOTYPE: PREVIEW 0x004A8170 identical

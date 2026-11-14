@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/GameCam.cpp OBJ: core\XBox\OfficialRelease\GameCam.obj OPT: /O1 /Oy /Oi
 #include "../../../include/decomp.h"
 #include <math.h>
 

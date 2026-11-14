@@ -1,4 +1,3 @@
-// UNIT: src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp OBJ: Xbox\Official_Release\FFlyController.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 #pragma warning(disable: 4530)
 #include <vector>

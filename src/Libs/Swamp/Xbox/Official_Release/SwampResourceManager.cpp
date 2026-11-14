@@ -1,4 +1,3 @@
-// UNIT: src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp OBJ: Xbox\Official_Release\SwampResourceManager.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 class exception { // NAME: proto-pdb:default.pdb
@@ -802,16 +801,11 @@ void pin_emit_ResourceBundle_copy(void* p, const ResourceManager<TextureResource
 
 // !FAKE: c1xx front end; scaffold assignment; retail emits the implicit ResourceBundle copy assignment in this
 // unit (no matched function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
-#ifdef NON_MATCHING
-// best: with this scaffold unguarded, ??4ResourceBundle 0x000BDCDA match_one objdiff 100.0, bytes match (masked 0),
-// 5.5 T8.c7; wall: precheck `*objects* extra: unlisted code symbol ?pin_emit_ResourceBundle_assign@@...`: needs its
-// [[emitter]] row (`matched_set.py add --emitter`, finish only) before the guard lifts with the ??4 row
 void pin_emit_ResourceBundle_assign(ResourceManager<TextureResource>::ResourceBundle& d,
                                     const ResourceManager<TextureResource>::ResourceBundle& v)
 {
     d = v;
 }
-#endif
 
 // FUNCTION: USA 0x000BDD40
 // PROTOTYPE: PREVIEW 0x004A8A95 identical

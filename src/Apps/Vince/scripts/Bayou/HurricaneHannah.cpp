@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp OBJ: Xbox\OfficialRelease\HurricaneHannah.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb

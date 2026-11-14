@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp OBJ: Xbox\OfficialRelease\VoodooShop.obj OPT: /O1 /Oy
 #include "../../../../include/decomp.h"
 
 // Class records: VoodooShopLevelMain, LevelScript, LevelScript::ProgressHint and AnimCam have two PDB records each;
@@ -510,37 +509,17 @@ void pin_emit_SavedGamesScreen_dtor(SavedGamesScreen* p)
     p->SavedGamesScreen::~SavedGamesScreen();
 }
 
-class Camera_NewGameMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
-class Camera_NewGameAMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
+class BeepTDF;
+class CollisionResultObject;
+template <class T> class Ptr;
 
-class Camera_NewGameBMain { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+class VoodooShopCameraMain : public SwampScript { // NAME: proto-pdb:default.pdb
 };
+DECOMP_SIZE_ASSERT(VoodooShopCameraMain, 0x4C);
 
-class Camera_NewGameCMain { // NAME: proto-pdb:default.pdb
+class Camera_NewGameMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -548,9 +527,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_NewGameMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_NewGameMain, 0x4C);
 
-class Camera_NewGameDMain { // NAME: proto-pdb:default.pdb
+class Camera_NewGameAMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -558,9 +540,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_NewGameAMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_NewGameAMain, 0x4C);
 
-class Camera_SavedGameMain { // NAME: proto-pdb:default.pdb
+class Camera_NewGameBMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -568,9 +553,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_NewGameBMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_NewGameBMain, 0x4C);
 
-class Camera_SavedGameAMain { // NAME: proto-pdb:default.pdb
+class Camera_NewGameCMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -578,9 +566,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_NewGameCMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_NewGameCMain, 0x4C);
 
-class Camera_SavedGameBMain { // NAME: proto-pdb:default.pdb
+class Camera_NewGameDMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -588,9 +579,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_NewGameDMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_NewGameDMain, 0x4C);
 
-class Camera_SavedGameCMain { // NAME: proto-pdb:default.pdb
+class Camera_SavedGameMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -598,9 +592,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_SavedGameMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_SavedGameMain, 0x4C);
 
-class Camera_SavedGameDMain { // NAME: proto-pdb:default.pdb
+class Camera_SavedGameAMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -608,9 +605,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_SavedGameAMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_SavedGameAMain, 0x4C);
 
-class Camera_ChaptersMain { // NAME: proto-pdb:default.pdb
+class Camera_SavedGameBMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -618,9 +618,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_SavedGameBMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_SavedGameBMain, 0x4C);
 
-class Camera_OptionsMain { // NAME: proto-pdb:default.pdb
+class Camera_SavedGameCMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -628,9 +631,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_SavedGameCMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_SavedGameCMain, 0x4C);
 
-class Camera_GameABMain { // NAME: proto-pdb:default.pdb
+class Camera_SavedGameDMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -638,9 +644,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_SavedGameDMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_SavedGameDMain, 0x4C);
 
-class Camera_GameBCMain { // NAME: proto-pdb:default.pdb
+class Camera_ChaptersMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -648,9 +657,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_ChaptersMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_ChaptersMain, 0x4C);
 
-class Camera_GameCDMain { // NAME: proto-pdb:default.pdb
+class Camera_OptionsMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -658,9 +670,12 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_OptionsMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_OptionsMain, 0x4C);
 
-class Camera_chaptersCloseUpMain { // NAME: proto-pdb:default.pdb
+class Camera_GameABMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -668,7 +683,49 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_GameABMain(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(Camera_GameABMain, 0x4C);
+
+class Camera_GameBCMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_GameBCMain(SwampSceneNode* node);
+};
+DECOMP_SIZE_ASSERT(Camera_GameBCMain, 0x4C);
+
+class Camera_GameCDMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_GameCDMain(SwampSceneNode* node);
+};
+DECOMP_SIZE_ASSERT(Camera_GameCDMain, 0x4C);
+
+class Camera_chaptersCloseUpMain : public VoodooShopCameraMain {  // NAME: proto-pdb:default.pdb
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    Camera_chaptersCloseUpMain(SwampSceneNode* node);
+};
+DECOMP_SIZE_ASSERT(Camera_chaptersCloseUpMain, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -741,7 +798,7 @@ private:
 DECOMP_SIZE_ASSERT(PictureFrameDMain, 0xBC);
 
 
-class VinceCredits { // NAME: proto-pdb:default.pdb
+class VinceCredits : public SwampScript {  // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -750,7 +807,154 @@ public:
 // --- file scope, before the bodies
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    VinceCredits(SwampSceneNode* node);
+private:
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x70); the PDB says 0x74, not reached
+private:
+    char field_4C[0x70 - 0x4C];        // 0x4C (not reached)
 };
+DECOMP_SIZE_ASSERT(VinceCredits, 0x70);
+
+// FUNCTION: USA 0x00138876
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_NewGameMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 123) Camera_NewGameMain(node);
+}
+
+// FUNCTION: USA 0x0013889A
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_NewGameAMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 130) Camera_NewGameAMain(node);
+}
+
+// FUNCTION: USA 0x001388C1
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_NewGameBMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 137) Camera_NewGameBMain(node);
+}
+
+// FUNCTION: USA 0x001388E8
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_NewGameCMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 144) Camera_NewGameCMain(node);
+}
+
+// FUNCTION: USA 0x0013890F
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_NewGameDMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 151) Camera_NewGameDMain(node);
+}
+
+// FUNCTION: USA 0x00138936
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_SavedGameMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 158) Camera_SavedGameMain(node);
+}
+
+// FUNCTION: USA 0x0013895D
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_SavedGameAMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 165) Camera_SavedGameAMain(node);
+}
+
+// FUNCTION: USA 0x00138984
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_SavedGameBMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 172) Camera_SavedGameBMain(node);
+}
+
+// FUNCTION: USA 0x001389AB
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_SavedGameCMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 179) Camera_SavedGameCMain(node);
+}
+
+// FUNCTION: USA 0x001389D2
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_SavedGameDMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 186) Camera_SavedGameDMain(node);
+}
+
+// FUNCTION: USA 0x001389F9
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_ChaptersMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 193) Camera_ChaptersMain(node);
+}
+
+// FUNCTION: USA 0x00138A20
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_OptionsMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 200) Camera_OptionsMain(node);
+}
+
+// FUNCTION: USA 0x00138A47
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_GameABMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 207) Camera_GameABMain(node);
+}
+
+// FUNCTION: USA 0x00138A6E
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_GameBCMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 214) Camera_GameBCMain(node);
+}
+
+// FUNCTION: USA 0x00138A95
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_GameCDMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 221) Camera_GameCDMain(node);
+}
+
+// FUNCTION: USA 0x00138ABC
+// NAME: proto-pdb:default.pdb
+SwampScript* Camera_chaptersCloseUpMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\VoodooShop.h", 228) Camera_chaptersCloseUpMain(node);
+}
+
+// FUNCTION: USA 0x0013D3E8
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// i10: site-corr pin 0x0013CF48 ??0VinceCredits@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+SwampScript* VinceCredits::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\voodooshop\\Credits.h", 18) VinceCredits(node);
+}
+#endif
+
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

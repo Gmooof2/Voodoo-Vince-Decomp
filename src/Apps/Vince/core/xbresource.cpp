@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/xbresource.cpp OBJ: core\XBox\OfficialRelease\xbresource.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 #include <string.h>
 #pragma intrinsic(memcpy) // src proto-pdb:default.pdb memcpy

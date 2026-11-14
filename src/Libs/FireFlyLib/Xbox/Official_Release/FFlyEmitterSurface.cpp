@@ -1,4 +1,3 @@
-// UNIT: src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp OBJ: Xbox\Official_Release\FFlyEmitterSurface.obj OPT: /O1 /Oy /Oi
 #include <math.h>
 #include "../../../../include/decomp.h"
 
@@ -357,6 +356,9 @@ int FFlyEllipseSurf::Spawn(FFlyEmitter& emitter, FFlyParticle* p, float param1, 
     return count;
 }
 
+// FFlyRingSurf::Spawn, 6.4 T14.c4 (M17 lever, 2 runs): `double s` scale on x/z only (Sphere's form minus y) gives
+// retail's scale block and fstp st(0); left only ApplyNormal's `lea eax`/`push eax` above fld/fcos (+0x135):
+// v.Set + operator- 98.17, Ellipse velocity form 94.37; x87-lifetime wall, stop sign hit
 #ifdef NON_MATCHING
 // FUNCTION: USA 0x0006F61F
 // NAME: proto-pdb:default.pdb

@@ -1,4 +1,3 @@
-// UNIT: src/Apps/Vince/core/AmbientBird.cpp OBJ: core\XBox\OfficialRelease\AmbientBird.obj OPT: /O1 /Oy
 #include "../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
