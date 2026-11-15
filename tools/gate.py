@@ -234,6 +234,23 @@ def _pyc_stale(d):
         return False
 
 
+def _pyc_held(d):
+    """6.6 T8 (V6.6-G3 G1): True when another process holds byte 0 of d's owner lock (a live owner). No owner file,
+    or a lock this process can take (a dead or forged owner): False."""
+    try:
+        fh = open(d / PYC_OWNER, "r+b")
+    except OSError:  # missing, or not a file
+        return False
+    with fh:
+        try:
+            msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+        except OSError:
+            return True
+        fh.seek(0)
+        msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+    return False
+
+
 def _pyc_run_dir():
     """-> .run/<phase>/gate/ (phase as byte_compare._phase_run_dir, inlined: it must exist before any tools import)."""
     repo = Path(__file__).resolve().parent.parent
@@ -265,9 +282,12 @@ def _pyc_release(fh, prefix):
 # 6.4 T15 (I118): one prefix owner per process tree. A gate.py child of an owner (a lane child, a --ctl-worker, a spawn
 # pool worker re-importing gate.py as __mp_main__, a gate.py subprocess) inherits PYC_ENV and registers no cleanup; was:
 # every process not a lane child made and removed its own dir, so a killed pool worker leaked one per kill (6.3 T10:
-# a lane child loaded the parent's PYTHONPYCACHEPREFIX; subsumed here).
+# a lane child loaded the parent's PYTHONPYCACHEPREFIX; subsumed here). 6.6 T8 (V6.6-G3 G1): reused only when it is a
+# pyc-* dir directly in this tree's run dir whose owner lock a live process holds; was: any dir with an owner.lock file
+# (a planted or dead-owner prefix's bytecode ran).
 _PYC_PARENT = os.environ.get(PYC_ENV)
-if _PYC_PARENT and (Path(_PYC_PARENT) / PYC_OWNER).is_file():
+if (_PYC_PARENT and Path(_PYC_PARENT).name.startswith("pyc-")
+        and Path(_PYC_PARENT).resolve().parent == _pyc_run_dir().resolve() and _pyc_held(Path(_PYC_PARENT))):
     sys.pycache_prefix = _PYC_PARENT
 else:
     sys.pycache_prefix, _PYC_LOCK = _pyc_prefix(_pyc_run_dir())  # was: unset (repo tools/__pycache__ pycs loaded by timestamp; C0158)
@@ -895,11 +915,14 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
             glob["pin_rows"] = f"fail: pin_rows error {type(e).__name__}: {e}"
         mark("pins")
     kids = [ln for ln in lanes.values() if isinstance(ln, _ProcLane)]  # 6.3 T10: + each lane child's modules, names
+    # 6.6 T8 (V6.6-G3 G2): + every stdlib top-level name, so an unlisted tools/<stdlib>.py is a shadow even when the
+    # module is imported lazily after this layer (multiprocessing by audit_public's pool); was: sys.modules names only
+    lock_names = [*(lock_names if lock_names is not None else list(sys.modules)), *sorted(sys.stdlib_module_names)]
     if kids:
         lock_modules = [*(lock_modules if lock_modules is not None else
                           [getattr(m, "__file__", None) for m in list(sys.modules.values())]),
                         *(f for k in kids for f in k.modules)]
-        lock_names = [*(lock_names if lock_names is not None else list(sys.modules)), *(n for k in kids for n in k.names)]
+        lock_names = [*lock_names, *(n for k in kids for n in k.names)]  # was: the None default materialised here
     lcauses = verifier_lock.unlisted(lock_root, lock_modules, lock_names)  # modules imported lazily by the layers above
     lcauses += [c for k in kids for c in _kid_pycache(k, lock_root)]  # 6.3 T19 (C0158): each child's bytecode; was: none
     glob["lock-imports"] = "pass" if not lcauses else "fail: " + "; ".join(lcauses)

@@ -129,11 +129,60 @@ public:
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+class exception { // NAME: proto-pdb:default.pdb
+public:
+    exception(const exception& v1);
+    virtual ~exception();
+    virtual const char* what() const;
+
+private:
+    const char* _m_what;               // 0x04
+    int _m_doFree;                     // 0x08
+};
+
 // Opaque std (C0090): VC 7.1 bodies only for the rows; the full <set>/<vector> would emit basic_string EH
 // funclets and out_of_range throw info here
 namespace std { // NAME: proto-pdb:default.pdb
-template <class T> class allocator {};
-template <class T> struct less {};
+template <class T> class allocator {
+public:
+    unsigned int max_size() const
+    {
+        unsigned int _Count = (unsigned int)(-1) / sizeof(T);
+        return (0 < _Count ? _Count : 1);
+    }
+};
+template <class T> struct less {
+    bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
+};
+template <class E> struct char_traits;
+template <class E, class T, class A> class basic_string {
+public:
+    basic_string(const E* _Ptr);
+
+private:
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[16 / sizeof(E)];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
+};
+class logic_error : public exception { // NAME: proto-pdb:default.pdb
+public:
+    explicit logic_error(const basic_string<char, char_traits<char>, allocator<char> >& _Message);
+    logic_error(const logic_error& v1);
+    virtual ~logic_error();
+    virtual const char* what() const;
+
+private:
+    basic_string<char, char_traits<char>, allocator<char> > _Str; // 0x0C
+};
+class length_error : public logic_error { // NAME: proto-pdb:default.pdb
+public:
+    explicit length_error(const basic_string<char, char_traits<char>, allocator<char> >& v1) : logic_error(v1) {}
+    virtual ~length_error() {}
+};
 template <class _Ty1, class _Ty2> struct pair {
     pair(const _Ty1& _Val1, const _Ty2& _Val2) : first(_Val1), second(_Val2) {}
 
@@ -242,10 +291,13 @@ template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uni
 template <> void vector<unsigned short>::push_back(const unsigned short&);
 template <class K, class Pr, class A, bool Mfl> class _Tset_traits {
 public:
+    typedef K key_type;
     typedef K value_type;
+    enum { _Multi = Mfl };
+    static const K& _Kfn(const value_type& _Val) { return (_Val); }
     Pr comp;                           // 0x00
 };
-template <class Traits> class _Tree : public Traits {
+template <class Traits> class _Tree_nod : public Traits { // VC 7.1 <xtree>
 protected:
     struct _Node {
         _Node* _Left;                  // 0x00
@@ -255,6 +307,10 @@ protected:
         char _Color;
         char _Isnil;
     };
+};
+template <class Traits> class _Tree : public _Tree_nod<Traits> {
+protected:
+    typedef typename _Tree_nod<Traits>::_Node _Node;
 
 public:
     class const_iterator {
@@ -295,8 +351,13 @@ public:
             }
         }
 
+        const_iterator& operator--() { _Dec(); return (*this); }
+        _Node* _Mynode() const { return (_Ptr); }
+
         _Node* _Ptr;                   // 0x00
     };
+    enum _Redbl { _Red, _Black };
+    static char& _Color(_Node* _Pnode) { return ((char&)(*_Pnode)._Color); }
     static char& _Isnil(_Node* _Pnode) { return ((char&)(*_Pnode)._Isnil); }
     static _Node*& _Left(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Left); }
     static _Node*& _Parent(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Parent); }
@@ -318,17 +379,115 @@ public:
         iterator(_Node* _Pnode) : const_iterator(_Pnode) {}
         typename Traits::value_type& operator*() const { return ((typename Traits::value_type&)**(const_iterator*)this); }
         iterator& operator++() { ++(*(const_iterator*)this); return (*this); }
+        iterator& operator--() { --(*(const_iterator*)this); return (*this); }
     };
+    typedef pair<iterator, bool> _Pairib;
     static typename Traits::value_type& _Myval(_Node* _Pnode) { return ((typename Traits::value_type&)(*_Pnode)._Myval); }
+    static const typename Traits::key_type& _Key(_Node* _Pnode) { return (Traits::_Kfn(_Myval(_Pnode))); }
 
     _Tree() { _Init(); }
     iterator begin() { return (iterator(_Myhead->_Left)); }
     iterator end() { return (iterator(_Myhead)); }
-    pair<iterator, bool> insert(const typename Traits::value_type& _Val);
+    unsigned int max_size() const { return (this->_Alval.max_size()); }
+    _Pairib insert(const typename Traits::value_type& _Val)
+    {
+        _Node* _Trynode = _Root();
+        _Node* _Wherenode = _Myhead;
+        bool _Addleft = true;
+        while (!_Isnil(_Trynode)) {
+            _Wherenode = _Trynode;
+            _Addleft = this->comp(this->_Kfn(_Val), _Key(_Trynode));
+            _Trynode = _Addleft ? _Left(_Trynode) : _Right(_Trynode);
+        }
+
+        if (this->_Multi)
+            return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+        else {
+            iterator _Where = iterator(_Wherenode);
+            if (!_Addleft)
+                ;
+            else if (_Where == begin())
+                return (_Pairib(_Insert(true, _Wherenode, _Val), true));
+            else
+                --_Where;
+
+            if (this->comp(_Key(_Where._Mynode()), this->_Kfn(_Val)))
+                return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+            else
+                return (_Pairib(_Where, false));
+        }
+    }
     void clear();
 
 protected:
     void _Init();
+    _Node*& _Root() const { return (_Parent(_Myhead)); }
+    _Node*& _Lmost() const { return (_Left(_Myhead)); }
+    _Node*& _Rmost() const { return (_Right(_Myhead)); }
+    _Node* _Buynode(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const typename Traits::value_type& _Val, char _Carg); // retail 0x000D3CD6
+    void _Lrotate(_Node* _Wherenode); // retail 0x000B6D59 (fold)
+    void _Rrotate(_Node* _Wherenode); // retail 0x000B8FF3 (fold)
+
+    iterator _Insert(bool _Addleft, _Node* _Wherenode, const typename Traits::value_type& _Val)
+    {
+        if (max_size() - 1 <= _Mysize)
+            throw length_error("map/set<T> too long");
+        _Node* _Newnode = _Buynode(_Myhead, _Wherenode, _Myhead, _Val, _Red);
+
+        ++_Mysize;
+        if (_Wherenode == _Myhead) {
+            _Root() = _Newnode;
+            _Lmost() = _Newnode, _Rmost() = _Newnode;
+        } else if (_Addleft) {
+            _Left(_Wherenode) = _Newnode;
+            if (_Wherenode == _Lmost())
+                _Lmost() = _Newnode;
+        } else {
+            _Right(_Wherenode) = _Newnode;
+            if (_Wherenode == _Rmost())
+                _Rmost() = _Newnode;
+        }
+
+        for (_Node* _Pnode = _Newnode; _Color(_Parent(_Pnode)) == _Red;)
+            if (_Parent(_Pnode) == _Left(_Parent(_Parent(_Pnode)))) {
+                _Wherenode = _Right(_Parent(_Parent(_Pnode)));
+                if (_Color(_Wherenode) == _Red) {
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Wherenode) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Pnode = _Parent(_Parent(_Pnode));
+                } else {
+                    if (_Pnode == _Right(_Parent(_Pnode))) {
+                        _Pnode = _Parent(_Pnode);
+                        _Lrotate(_Pnode);
+                    }
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Rrotate(_Parent(_Parent(_Pnode)));
+                }
+            } else {
+                _Wherenode = _Left(_Parent(_Parent(_Pnode)));
+                if (_Color(_Wherenode) == _Red) {
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Wherenode) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Pnode = _Parent(_Parent(_Pnode));
+                } else {
+                    if (_Pnode == _Left(_Parent(_Pnode))) {
+                        _Pnode = _Parent(_Pnode);
+                        _Rrotate(_Pnode);
+                    }
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Lrotate(_Parent(_Parent(_Pnode)));
+                }
+            }
+
+        _Color(_Root()) = _Black;
+        return (iterator(_Newnode));
+    }
+
+    allocator<typename Traits::value_type> _Alval; // 0x01
 
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
@@ -451,6 +610,14 @@ template void std::_Construct<Vertex,Vertex>(Vertex *,Vertex const &);
 // NAME: proto-pdb:default.pdb
 // fold VA: the delinked cut names it by the SoundStreamer* alias, objdiff matches by that name (C0043)
 template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,false> >::const_iterator::_Dec();
+
+// FUNCTION: USA 0x000D3FA9
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::iterator std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::_Insert(bool,std::_Tree_nod<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::_Node *,DebugGeometryNode * const &);
+
+// FUNCTION: USA 0x000D41C8
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::iterator,bool> std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::insert(DebugGeometryNode * const &);
 
 // !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
 // FUNCTION: USA 0x000D3B20

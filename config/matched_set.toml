@@ -16770,11 +16770,6 @@ xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "6943bf2f1fd17db6dd094ebf5e54a67ee03d73e9"
 
 [[emitter]]
-symbol = "?pin_emit_HeatShimmer_dtor@@YAXPAVHeatShimmer@@@Z"
-unit = "Xbox\\Official_Release\\HeatShimmer.obj"
-reason = "stores the HeatShimmer vptr; retail emits ??_7/??_GHeatShimmer here, the ctor is not matched"
-
-[[emitter]]
 symbol = "?pin_emit_LevelStats_assign@@YAXPAVLevelStats@@ABV1@@Z"
 unit = "core\\XBox\\OfficialRelease\\LevelLoader.obj"
 reason = "odr-uses the implicit LevelStats::operator=; retail emits it here, no matched function uses it"
@@ -30709,3 +30704,187 @@ va = 0x000D13A0
 size = 0x580
 xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "1ca344d7c0b1bbe67dcfa71d408ddf9e7f79e556"
+
+[[function]]
+symbol = "??0_Node@?$_List_nod@VQuickMessage@HUDUI@@V?$allocator@VQuickMessage@HUDUI@@@std@@@std@@QAE@PAU012@0ABVQuickMessage@HUDUI@@@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E2E34
+size = 0x22
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "816fa3fa82dc8e21455bd8cdebfa7afef6fa0958"
+
+[[function]]
+symbol = "??0_Node@?$_List_nod@USubtitle@HUDUI@@V?$allocator@USubtitle@HUDUI@@@std@@@std@@QAE@PAU012@0ABUSubtitle@HUDUI@@@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E2E56
+size = 0x22
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8fe5e73b3079d1b103dca1ac5be1ddec0c9c057d"
+
+[[function]]
+symbol = "??_G_Node@?$_List_nod@VQuickMessage@HUDUI@@V?$allocator@VQuickMessage@HUDUI@@@std@@@std@@QAEPAXI@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E2CBE
+size = 0x23
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "a7949c20e715ad20d8effceb0d0ef4f32ef8ed5d"
+
+[[function]]
+symbol = "?clear@?$list@VQuickMessage@HUDUI@@V?$allocator@VQuickMessage@HUDUI@@@std@@@std@@QAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E6B97
+size = 0x38
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "789c6cc31ed657b614307d60ccf6371362b6b0ec"
+
+[[function]]
+symbol = "?erase@?$list@VQuickMessage@HUDUI@@V?$allocator@VQuickMessage@HUDUI@@@std@@@std@@QAE?AViterator@12@V312@@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E6B59
+size = 0x3E
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "bbfd0337bcc37becbe2467aac25a9b5fcbdc814b"
+
+[[function]]
+symbol = "?_Insert@?$list@VQuickMessage@HUDUI@@V?$allocator@VQuickMessage@HUDUI@@@std@@@std@@QAEXViterator@12@ABVQuickMessage@HUDUI@@@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E84F7
+size = 0x2F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "cbbb0c8f5ee7158dbffb456a227a3c1a3d86f516"
+
+[[function]]
+symbol = "?_Insert@?$list@USubtitle@HUDUI@@V?$allocator@USubtitle@HUDUI@@@std@@@std@@QAEXViterator@12@ABUSubtitle@HUDUI@@@Z"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E8526
+size = 0x2F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "474596e4446fc9f262d09cf39d73a4b4f6706994"
+
+[[function]]
+symbol = "?_Init@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVUINode@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVUINode@@@std@@@2@$0A@@std@@@std@@IAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E266C
+size = 0x25
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "10750596f6dc8d6c3d008261f6a014ac0e8c897c"
+
+[[function]]
+symbol = "??_G_Node@?$_List_nod@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAEPAXI@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000ABA08
+size = 0x23
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "323c2318c99859bef0c1326b9eccc377b6647b87"
+
+[[function]]
+symbol = "??0_Node@?$_List_nod@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAE@PAU012@0ABUQueuedMessage@SwampScript@@@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000ABF73
+size = 0x22
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "0b129c8a0b48b868e9b371a8ae7c8f5d61f10a27"
+
+[[function]]
+symbol = "??0_Node@?$_List_nod@UScriptTimerEvent@SwampScriptManager@@V?$allocator@UScriptTimerEvent@SwampScriptManager@@@std@@@std@@QAE@PAU012@0ABUScriptTimerEvent@SwampScriptManager@@@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AB5E3
+size = 0x22
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "ea308f06a75319ddb92659c38d8626b6ad9851b7"
+
+[[function]]
+symbol = "??0?$list@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAE@XZ"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AB9BB
+size = 0x13
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "a07e09def0d291d117da46a16bbf0a1c72cf5ed5"
+
+[[function]]
+symbol = "?_Insert@?$list@UScriptTimerEvent@SwampScriptManager@@V?$allocator@UScriptTimerEvent@SwampScriptManager@@@std@@@std@@QAEXViterator@12@ABUScriptTimerEvent@SwampScriptManager@@@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AC14F
+size = 0x2F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "2aec1fd6cc36e41e0b18b873c039bde49b63eb1e"
+
+[[function]]
+symbol = "?_Insert@?$list@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAEXViterator@12@ABUQueuedMessage@SwampScript@@@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AC39F
+size = 0x2F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "78b8b76b8c05f45d377ef25612aeba90e804e0bb"
+
+[[function]]
+symbol = "?erase@?$list@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAE?AViterator@12@V312@@Z"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AC063
+size = 0x3E
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "2596d092c50e1dfa1fbdb11342a05da011f67a1c"
+
+[[function]]
+symbol = "?clear@?$list@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@QAEXXZ"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AC0A1
+size = 0x38
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7ea8c80725fb8ec68bcb38e1b6b438a5d36d975c"
+
+[[function]]
+symbol = "?_Tidy@?$list@UQueuedMessage@SwampScript@@V?$allocator@UQueuedMessage@SwampScript@@@std@@@std@@IAEXXZ"
+unit = "Xbox\\Official_Release\\SwampScript.obj"
+va = 0x000AC0D9
+size = 0x17
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "253630f5940b183b91153d9618c50c6afcfe92ba"
+
+[[function]]
+symbol = "?_Rrotate@?$_Tree@V?$_Tset_traits@ULightLocation@LightManager@@U?$less@ULightLocation@LightManager@@@std@@V?$allocator@ULightLocation@LightManager@@@4@$00@std@@@std@@IAEXPAU_Node@?$_Tree_nod@V?$_Tset_traits@ULightLocation@LightManager@@U?$less@ULightLocation@LightManager@@@std@@V?$allocator@ULightLocation@LightManager@@@4@$00@std@@@2@@Z"
+unit = "Xbox\\Official_Release\\SwampWorld.obj"
+va = 0x000C1398
+size = 0x44
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "795581b8d9e47957097600319a536e5ab9b374a6"
+
+[[function]]
+symbol = "?_Insert@?$_Tree@V?$_Tmap_traits@IPAVZoneNode@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVZoneNode@@@std@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@IPAVZoneNode@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVZoneNode@@@std@@@3@$0A@@std@@@2@ABU?$pair@$$CBIPAVZoneNode@@@2@@Z"
+unit = "Xbox\\Official_Release\\SwampWorld.obj"
+va = 0x000C2789
+size = 0x152
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "e80b5f6c085ed01422b76a4c07c833215d1d44eb"
+
+[[function]]
+symbol = "?insert@?$_Tree@V?$_Tmap_traits@IPAVZoneNode@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVZoneNode@@@std@@@3@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tmap_traits@IPAVZoneNode@@U?$less@I@std@@V?$allocator@U?$pair@$$CBIPAVZoneNode@@@std@@@3@$0A@@std@@@std@@_N@2@ABU?$pair@$$CBIPAVZoneNode@@@2@@Z"
+unit = "Xbox\\Official_Release\\SwampWorld.obj"
+va = 0x000C390A
+size = 0x91
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "2741907de98d97f92e788a65ca6fed8ef51eb599"
+
+[[function]]
+symbol = "?_Insert@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@std@@@2@$0A@@std@@@2@ABU?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V12@@2@@Z"
+unit = "Xbox\\Official_Release\\BeepFileSystem.obj"
+va = 0x00037F4E
+size = 0x152
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "289eba0ace2587d1607397843b8f236fddf7d7b0"
+
+[[function]]
+symbol = "?_Insert@?$_Tree@V?$_Tset_traits@PAVDebugGeometryNode@@U?$less@PAVDebugGeometryNode@@@std@@V?$allocator@PAVDebugGeometryNode@@@3@$0A@@std@@@std@@IAE?AViterator@12@_NPAU_Node@?$_Tree_nod@V?$_Tset_traits@PAVDebugGeometryNode@@U?$less@PAVDebugGeometryNode@@@std@@V?$allocator@PAVDebugGeometryNode@@@3@$0A@@std@@@2@ABQAVDebugGeometryNode@@@Z"
+unit = "Xbox\\Official_Release\\SwampDebugGeometry.obj"
+va = 0x000D3FA9
+size = 0x152
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "67617980cd31bd9c0f83b031b158b6a2b226f608"
+
+[[function]]
+symbol = "?insert@?$_Tree@V?$_Tset_traits@PAVDebugGeometryNode@@U?$less@PAVDebugGeometryNode@@@std@@V?$allocator@PAVDebugGeometryNode@@@3@$0A@@std@@@std@@QAE?AU?$pair@Viterator@?$_Tree@V?$_Tset_traits@PAVDebugGeometryNode@@U?$less@PAVDebugGeometryNode@@@std@@V?$allocator@PAVDebugGeometryNode@@@3@$0A@@std@@@std@@_N@2@ABQAVDebugGeometryNode@@@Z"
+unit = "Xbox\\Official_Release\\SwampDebugGeometry.obj"
+va = 0x000D41C8
+size = 0x91
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5233e62df3bc390f6241e782baf153f537efa63e"

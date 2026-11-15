@@ -295,7 +295,7 @@ D124 | One NON_MATCHING mechanism: code outside the matched set compiles only un
 
 D125 | A unit with both edges fixed by retail evidence is cut when every unexplained outside proc is stray, each left out of the cut unit and recorded beside it; a re-cut's name-only change passes without review | units,delink,ratified | active | 4.5 close, developer 2026-11-06; supersedes D121
 
-D126 | The gate review runs once per generation: the deep-thinker plus another blind reviewer, one merged stop, then locked fixes each with a control shown failing first | gate,review,validation,ratified | active | 4.5 close, developer 2026-11-06; supersedes D107
+D126 | The gate review runs once per generation: the deep-thinker plus another blind reviewer, one merged stop, then locked fixes each with a control shown failing first | gate,review,validation,ratified | superseded-by:D149 | 4.5 close, developer 2026-11-06; supersedes D107
 
 D127 | One NON_MATCHING mechanism: code outside the matched set compiles only under the marker; the only unmarked extra code is compiler-emitted or a marked pin_emit_ scaffold that forces it | matching,ratified | active | 5.1 T2 review, developer 2026-11-06; supersedes D124
 
@@ -378,3 +378,5 @@ D146 | Parameter names: the PDB's name or a neutral form wherever the prototype 
 D147 | The readability standard is the form of a source file, below every rule: readability_standard.md, held by its tools, rolled out in three stages | readability,ratified | active | 6.2 T3 sitting, all 13 points (developer 2026-11-12, R750); filed 6.2 T10.1
 
 D148 | Controls freeze to the end of Gen 6: no new or changed control without a recorded failure or a requiring rule; match checks never loosened | controls,freeze,ratified | active | developer picker 2026-11-14 after deep-thinker review; ratified at the 6.5 plan approval 2026-11-14
+
+D149 | The gate review runs only in a generation that changed the gate, scoped to the change: the deep-thinker plus another blind reader, one merged stop, locked fixes only for wrong-bytes, count, leak or unreviewed-lock findings, the rest an accepted-limits list | gate,review,validation,ratified | active | R901, developer 2026-11-14; ratified at the 6.6 approval (R951); filed 6.6 T3

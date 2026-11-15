@@ -489,7 +489,9 @@ O13 = (("Xbox\\OfficialRelease\\Switch.obj", "?Load@SwitchMuseumMain@@UAEXABVBee
         "IAEPAURequest@DiskQueue@@PAU23@00@Z"),
        ("Xbox\\Official_Release\\SwampDiskArbitrator.obj",  # 6.5 T17: matched T12 (V6.5-B12)
         "?_Ufill@?$vector@URequest@DiskQueue@@V?$allocator@URequest@DiskQueue@@@std@@@std@@"
-        "IAEPAURequest@DiskQueue@@PAU34@IABU34@@Z"))
+        "IAEPAURequest@DiskQueue@@PAU34@IABU34@@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.6 T1: O13 rule (GENERATION_PLAN.md:96)
+        "??_GMusicRegion@@UAEPAXI@Z"))
 
 
 def _c_opt_o13(d):  # 6.3 T14 (O13): the real src cut to the O13 units' sources, the matched list cut to their rows, one
@@ -765,6 +767,19 @@ def _c_lock_shadow(d):  # 4.5 T16.1 G5: a top-level module name with an unlisted
         "lock (shadow module tools/hashlib.py)")
 
 
+def _c_lock_shadow_audit_lazy(d):  # 6.6 T8 (V6.6-G3 G2): an unlisted tools/<stdlib>.py whose module the gate parent
+    # has not imported (multiprocessing: audit_public's pool imports it lazily, after lock-imports) is still a shadow;
+    # lock-imports adds sys.stdlib_module_names to the names. Was: sys.modules names only
+    r, fp = _lock_repo(d)
+    (r / "tools" / "multiprocessing.py").write_text("# gate control: shadows the stdlib multiprocessing\n",
+                                                    encoding="utf-8", newline="\n")
+    names = [n for n in sys.modules if n.split(".")[0] != "multiprocessing"]  # this process imported it; a gate has not
+    print("control lock-shadow-audit-lazy: scratch tools/multiprocessing.py (unlisted); lock names without multiprocessing")
+    return {"lock_root": r, "lock_fp": fp, "lock_modules": (), "lock_names": names}, lambda rv, v, g, i: (
+        rv == 1 and g.get("lock") == "pass" and "shadow module tools/multiprocessing.py" in g.get("lock-imports", ""),
+        "lock-imports (shadow module tools/multiprocessing.py, a stdlib name not in sys.modules)")
+
+
 def _c_lock_crlf(d):
     r, fp = _lock_repo(d)
     p = "tools/matched_set.py"
@@ -826,6 +841,55 @@ def _c_lock_pyc(d):
         return (rv == 1 and "__pycache__" in g.get("lock", "") and "check_env" not in g and live and child_ok
                 and not child_ran, "lock (repo __pycache__ bytecode; child gate entry did not run the plant)")
     return {"lock_root": r, "lock_fp": fp, "lock_modules": None}, expect
+
+
+LOCK_PYC_REUSE_MARK = "control lock-pyc-prefix-reuse: PLANTED bytecode ran"
+
+
+def _c_lock_pyc_prefix_reuse(d):
+    """6.6 T8 (V6.6-G3 G1): a gate.py child reuses an inherited VV_GATE_PYC_PREFIX only for a pyc-* dir directly in
+    its own run dir whose owner.lock another process holds. A timestamp-valid planted pyc of the scratch repo's
+    tools/byte_compare.py under the prefix; a child `gate.py --help` must not run it: (a1) the prefix outside the
+    child's run dir (r/.run/gate: r has no PHASE_PLAN), owner.lock held by this process; (a2) the prefix in the child's
+    run dir, owner.lock unheld; (b, L3) no prefix env, the plant in tools/__pycache__ (the fresh branch).
+    Was: any prefix with an owner.lock file was reused."""
+    import importlib._bootstrap_external as ibe
+    import importlib.util
+    import msvcrt
+    r, _fp = _lock_repo(d)
+    src = (r / "tools" / "byte_compare.py").resolve()  # the child imports via its resolved tools dir
+    st = os.stat(src)
+    code = compile(src.read_text(encoding="utf-8") + f"\nprint({LOCK_PYC_REUSE_MARK!r})\n", str(src), "exec")
+    data = ibe._code_to_timestamp_pyc(code, int(st.st_mtime), st.st_size)
+    held, unheld = d / "pyc-held", r / ".run" / "gate" / "pyc-planted"
+    held.mkdir()
+    fh = open(held / "owner.lock", "w+b")
+    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    unheld.mkdir(parents=True)
+    (unheld / "owner.lock").write_bytes(b"")
+    base = {k: v for k, v in os.environ.items() if k not in ("PYTHONPYCACHEPREFIX", "VV_GATE_PYC_PREFIX")}
+    legs = {}
+    for leg, prefix in (("a1", held), ("a2", unheld), ("b", None)):
+        old = sys.pycache_prefix
+        try:
+            sys.pycache_prefix = str(prefix) if prefix else None
+            pyc = Path(importlib.util.cache_from_source(str(src)))
+        finally:
+            sys.pycache_prefix = old
+        pyc.parent.mkdir(parents=True, exist_ok=True)
+        pyc.write_bytes(data)
+        env = dict(base, **({"VV_GATE_PYC_PREFIX": str(prefix)} if prefix else {}))
+        p = subprocess.run([sys.executable, str(r / "tools" / "gate.py"), "--help"], stdin=subprocess.DEVNULL, env=env,
+                           capture_output=True, text=True, errors="replace", cwd=r)
+        ran = LOCK_PYC_REUSE_MARK in p.stdout
+        legs[leg] = p.returncode == 0 and "usage" in p.stdout and not ran
+        print(f"control lock-pyc-prefix-reuse: {leg}: prefix {prefix.name if prefix else 'none (tools/__pycache__)'}; "
+              f"child gate.py --help rc {p.returncode}, plant {'RAN' if ran else 'not run'}")
+
+    def expect(rv, v, g, i):
+        fh.close()  # drops the a1 owner lock
+        return all(legs.values()), "pycache prefix reuse (a1 held outside run dir, a2 unheld, b fresh: plant not run)"
+    return {"direct": True}, expect
 
 
 def _c_lock_symlink(d):
@@ -4394,8 +4458,10 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("marker", _c_marker), ("asm", _c_asm), ("audit", _c_audit), ("clean-build", _c_clean), ("d26", _c_d26),
             ("lock-edit", _c_lock_edit), ("lock-missing", _c_lock_missing), ("lock-fp-missing", _c_lock_fp_missing),
             ("lock-fp-empty", _c_lock_fp_empty), ("lock-unlisted", _c_lock_unlisted), ("lock-crlf", _c_lock_crlf),
-            ("lock-pyc", _c_lock_pyc), ("lock-symlink", _c_lock_symlink), ("symtab-pin", _c_symtab_pin),
+            ("lock-pyc", _c_lock_pyc), ("lock-pyc-prefix-reuse", _c_lock_pyc_prefix_reuse),  # 6.6 T8
+            ("lock-symlink", _c_lock_symlink), ("symtab-pin", _c_symtab_pin),
             ("lock-imports", _c_lock_imports), ("lock-shadow", _c_lock_shadow),
+            ("lock-shadow-audit-lazy", _c_lock_shadow_audit_lazy),  # 6.6 T8
             ("relink", _c_relink), ("relink-entry", _c_relink_entry), ("relink-literal", _c_relink_literal),
             ("relink-fold", _c_relink_fold), ("relink-samename", _c_relink_samename), ("relink-weak", _c_relink_weak),
             ("prov-hedge", _c_prov_hedge), ("prov-proto-pdb", _c_prov_proto), ("prov-name-retail", _c_prov_name),

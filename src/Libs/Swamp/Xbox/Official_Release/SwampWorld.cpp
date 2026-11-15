@@ -309,13 +309,27 @@ public:
 	T* _Myend;                         // 0x0C
 };
 
-template <class T, class A = allocator<T> > class list {
-public:
+template <class T, class A> class _List_nod { // VC 7.1 <list>
+protected:
 	struct _Node { // NAME: proto-pdb:default.pdb
 		_Node* _Next;                  // 0x00
 		_Node* _Prev;                  // 0x04
 		T _Myval;                      // 0x08
 	};
+	allocator<_Node> _Alnod;           // 0x00
+};
+template <class T, class A> class _List_ptr : public _List_nod<T, A> {
+protected:
+	typedef typename _List_nod<T, A>::_Node _Node;
+	allocator<_Node*> _Alptr;          // 0x01
+};
+template <class T, class A> class _List_val : public _List_ptr<T, A> {
+protected:
+	A _Alval;                          // 0x02
+};
+template <class T, class A = allocator<T> > class list : public _List_val<T, A> {
+public:
+	typedef typename _List_nod<T, A>::_Node _Node;
 	typedef _Node* _Nodeptr;
 	class const_iterator { // NAME: proto-pdb:default.pdb
 	public:
@@ -377,7 +391,6 @@ protected:
 		}
 
 public:
-	A _Alval;                          // 0x00
 	_Nodeptr _Myhead;                  // 0x04
 	unsigned int _Mysize;              // 0x08
 };
@@ -400,11 +413,15 @@ template<class _Ty1, class _Ty2> inline
 	}
 
 // Opaque map (VC 7.1 <xtree>/<map> names; insert declaration only, retail calls it out of line)
-template <class T> struct less {};
+template <class T> struct less {
+	bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
+};
 template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
 public:
 	typedef K key_type;
 	typedef pair<const K, T> value_type;
+	enum { _Multi = Mfl };
+	static const K& _Kfn(const value_type& _Val) { return (_Val.first); }
 	Pr comp;                           // 0x00
 };
 template <class K, class Pr, class A, bool Mfl> class _Tset_traits {
@@ -413,25 +430,44 @@ public:
 	typedef K value_type;
 	Pr comp;                           // 0x00
 };
-template <class Traits> class _Tree : public Traits {
-public:
-	typedef typename Traits::value_type value_type;
+template <class Traits> class _Tree_nod : public Traits { // VC 7.1 <xtree>
+protected:
 	struct _Node { // NAME: proto-pdb:default.pdb
 		_Node* _Left;                  // 0x00
 		_Node* _Parent;                // 0x04
 		_Node* _Right;                 // 0x08
-		value_type _Myval;             // 0x0C
+		typename Traits::value_type _Myval; // 0x0C
 		char _Color;
 		char _Isnil;
 	};
+};
+template <class Traits> class _Tree : public _Tree_nod<Traits> {
+public:
+	typedef typename Traits::value_type value_type;
+	typedef typename _Tree_nod<Traits>::_Node _Node;
 	typedef typename Traits::key_type key_type;
 	class const_iterator { // NAME: proto-pdb:default.pdb
 	public:
 		const_iterator(_Node* _Pnode) : _Ptr(_Pnode) {}
 		const_iterator& operator++() { _Inc(); return (*this); }
+		const_iterator& operator--() { _Dec(); return (*this); }
 		bool operator==(const const_iterator& _Right) const { return (_Ptr == _Right._Ptr); }
 		bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
 		void _Inc();
+		void _Dec()
+		{
+			if (_Ptr->_Isnil)
+				_Ptr = _Ptr->_Right;
+			else if (!_Ptr->_Left->_Isnil)
+				_Ptr = _Max(_Ptr->_Left);
+			else {
+				_Node* _Pnode;
+				while (!(_Pnode = _Ptr->_Parent)->_Isnil && _Ptr == _Pnode->_Left)
+					_Ptr = _Pnode;
+				if (!_Pnode->_Isnil)
+					_Ptr = _Pnode;
+			}
+		}
 		_Node* _Ptr;
 	};
 	class iterator : public const_iterator { // NAME: proto-pdb:default.pdb
@@ -439,6 +475,7 @@ public:
 		iterator(_Node* _Pnode) : const_iterator(_Pnode) {}
 		value_type* operator->() const { return (&this->_Ptr->_Myval); }
 		iterator& operator++() { ++(*(const_iterator *)this); return (*this); }
+		iterator& operator--() { --(*(const_iterator *)this); return (*this); }
 	};
 	typedef pair<iterator, bool> _Pairib;
 	_Tree() { _Init(); }
@@ -449,8 +486,19 @@ public:
 	iterator find(const key_type& _Keyval);
 
 protected:
+	enum _Redbl { _Red, _Black };
+	static _Node* _Max(_Node* _Pnode)
+	{
+		while (!_Pnode->_Right->_Isnil)
+			_Pnode = _Pnode->_Right;
+		return (_Pnode);
+	}
 	void _Init();
 	void _Tidy();
+	unsigned int max_size() const;
+	iterator _Insert(bool _Addleft, _Node* _Wherenode, const value_type& _Val);
+	void _Lrotate(_Node* _Wherenode);
+	_Node* _Buynode(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const value_type& _Val, char _Carg);
 	void _Rrotate(_Node* _Wherenode)
 	{
 		_Node* _Pnode = _Wherenode->_Left;
@@ -479,6 +527,128 @@ public:
 template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > >
 class map : public _Tree<_Tmap_traits<K, T, Pr, A, false> > { // NAME: proto-pdb:default.pdb
 };
+} // namespace std
+
+class exception { // NAME: proto-pdb:default.pdb
+public:
+	exception();
+	exception(const exception& v1);
+	virtual ~exception();
+	virtual const char* what() const;
+
+private:
+	const char* _m_what;               // 0x04
+	int _m_doFree;                     // 0x08
+};
+namespace std { // NAME: proto-pdb:default.pdb
+class logic_error : public exception {
+public:
+	explicit logic_error(const basic_string<char, char_traits<char>, allocator<char> >& v1);
+	logic_error(const logic_error& v1);
+	virtual ~logic_error();
+	virtual const char* what() const;
+
+private:
+	basic_string<char, char_traits<char>, allocator<char> > _Str; // 0x0C
+};
+class length_error : public logic_error {
+public:
+	explicit length_error(const basic_string<char, char_traits<char>, allocator<char> >& v1) : logic_error(v1) {}
+	virtual ~length_error() {}
+};
+template <class Traits> inline unsigned int _Tree<Traits>::max_size() const
+{
+	unsigned int _Count = (unsigned int)(-1) / sizeof(typename Traits::value_type);
+	return 0 < _Count ? _Count : 1;
+}
+template <class Traits>
+typename _Tree<Traits>::_Pairib _Tree<Traits>::insert(const value_type& _Val)
+{
+	_Node* _Trynode = _Myhead->_Parent;
+	_Node* _Wherenode = _Myhead;
+	bool _Addleft = true;
+	while (!_Trynode->_Isnil) {
+		_Wherenode = _Trynode;
+		_Addleft = this->comp(this->_Kfn(_Val), this->_Kfn(_Trynode->_Myval));
+		_Trynode = _Addleft ? _Trynode->_Left : _Trynode->_Right;
+	}
+
+	if (this->_Multi)
+		return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+	else {
+		iterator _Where = iterator(_Wherenode);
+		if (!_Addleft)
+			;
+		else if (_Where == begin())
+			return (_Pairib(_Insert(true, _Wherenode, _Val), true));
+		else
+			--_Where;
+
+		if (this->comp(this->_Kfn(_Where._Ptr->_Myval), this->_Kfn(_Val)))
+			return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+		else
+			return (_Pairib(_Where, false));
+	}
+}
+template <class Traits>
+typename _Tree<Traits>::iterator _Tree<Traits>::_Insert(bool _Addleft, _Node* _Wherenode, const value_type& _Val)
+{
+	if (max_size() - 1 <= _Mysize)
+		throw length_error("map/set<T> too long");
+	_Node* _Newnode = _Buynode(_Myhead, _Wherenode, _Myhead, _Val, _Red);
+
+	++_Mysize;
+	if (_Wherenode == _Myhead) {
+		_Myhead->_Parent = _Newnode;
+		_Myhead->_Left = _Newnode, _Myhead->_Right = _Newnode;
+	} else if (_Addleft) {
+		_Wherenode->_Left = _Newnode;
+		if (_Wherenode == _Myhead->_Left)
+			_Myhead->_Left = _Newnode;
+	} else {
+		_Wherenode->_Right = _Newnode;
+		if (_Wherenode == _Myhead->_Right)
+			_Myhead->_Right = _Newnode;
+	}
+
+	for (_Node* _Pnode = _Newnode; _Pnode->_Parent->_Color == _Red;)
+		if (_Pnode->_Parent == _Pnode->_Parent->_Parent->_Left) {
+			_Wherenode = _Pnode->_Parent->_Parent->_Right;
+			if (_Wherenode->_Color == _Red) {
+				_Pnode->_Parent->_Color = _Black;
+				_Wherenode->_Color = _Black;
+				_Pnode->_Parent->_Parent->_Color = _Red;
+				_Pnode = _Pnode->_Parent->_Parent;
+			} else {
+				if (_Pnode == _Pnode->_Parent->_Right) {
+					_Pnode = _Pnode->_Parent;
+					_Lrotate(_Pnode);
+				}
+				_Pnode->_Parent->_Color = _Black;
+				_Pnode->_Parent->_Parent->_Color = _Red;
+				_Rrotate(_Pnode->_Parent->_Parent);
+			}
+		} else {
+			_Wherenode = _Pnode->_Parent->_Parent->_Left;
+			if (_Wherenode->_Color == _Red) {
+				_Pnode->_Parent->_Color = _Black;
+				_Wherenode->_Color = _Black;
+				_Pnode->_Parent->_Parent->_Color = _Red;
+				_Pnode = _Pnode->_Parent->_Parent;
+			} else {
+				if (_Pnode == _Pnode->_Parent->_Left) {
+					_Pnode = _Pnode->_Parent;
+					_Rrotate(_Pnode);
+				}
+				_Pnode->_Parent->_Color = _Black;
+				_Pnode->_Parent->_Parent->_Color = _Red;
+				_Lrotate(_Pnode->_Parent->_Parent);
+			}
+		}
+
+	_Myhead->_Parent->_Color = _Black;
+	return (iterator(_Newnode));
+}
 
 // !FAKE: inliner; decl-only callee; retail calls rotate (0x000B3FE3) out of line, not a row here
 template<class _FwdIt> void rotate(_FwdIt _First, _FwdIt _Mid, _FwdIt _Last);
@@ -1347,6 +1517,10 @@ template<> unsigned int vector<FloodChunk*>::size() const;
 template<> unsigned int vector<BogNode*>::size() const;
 // !FAKE: c1xx front end; declaration-only explicit specialization (C0331); _Ufill 0x000BBC22 is SwampModelResource.obj's matched row, a body here would overlap it at relink (C0039)
 template<> ResourceHandle<MaterialResource>* vector<ResourceHandle<MaterialResource> >::_Ufill(ResourceHandle<MaterialResource>*, unsigned int, const ResourceHandle<MaterialResource>&);
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0331); fold VAs 0x000C390A and 0x000C1398 take one
+// template arg each (C0154): insert is claimed as map<unsigned int, ZoneNode*>, _Rrotate as set<LightLocation>
+template<> _Tree<_Tmap_traits<unsigned int, unsigned int, less<unsigned int>, allocator<pair<const unsigned int, unsigned int> >, false> >::_Pairib _Tree<_Tmap_traits<unsigned int, unsigned int, less<unsigned int>, allocator<pair<const unsigned int, unsigned int> >, false> >::insert(const pair<const unsigned int, unsigned int>&);
+template<> void _Tree<_Tmap_traits<unsigned int, ZoneNode*, less<unsigned int>, allocator<pair<const unsigned int, ZoneNode*> >, false> >::_Rrotate(_Node*);
 }
 
 class LightDefinition { // NAME: proto-pdb:default.pdb
@@ -1586,12 +1760,15 @@ void DrawLevel::EndGatorMirrorProcessing(MirrorInfo* mi)
 
 // FUNCTION: USA 0x000C1398
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: probe va_dis obj no difference with _Node moved into a `_Tree_nod<Traits>` base (VC 7.1 <xtree>; the row's
-// mangled parameter is `_Tree_nod<...>::_Node*`); that move leaves 5 provenance_accepted.txt `members` baseline lines
-// for `_Tree::_Node` stale (LISTED file): needs a review task to rebase them; with `_Tree::_Node` the name differs (6.5 T18)
 template void std::_Tree<std::_Tset_traits<LightManager::LightLocation, std::less<LightManager::LightLocation>, std::allocator<LightManager::LightLocation>, true> >::_Rrotate(_Node*);
-#endif
+
+// FUNCTION: USA 0x000C2789
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::iterator std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::_Insert(bool, _Node*, const std::pair<const unsigned int, ZoneNode*>&);
+
+// FUNCTION: USA 0x000C390A
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::iterator, bool> std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::insert(const std::pair<const unsigned int, ZoneNode*>&);
 
 // FUNCTION: USA 0x000C142E
 // PROTOTYPE: PREVIEW 0x004AC45C identical

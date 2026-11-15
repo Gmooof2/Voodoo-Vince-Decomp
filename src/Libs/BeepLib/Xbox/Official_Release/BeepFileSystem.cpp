@@ -57,9 +57,27 @@ DECOMP_SIZE_ASSERT(_WIN32_FIND_DATAA, 0x140);
 extern "C" void* __stdcall FindFirstFileA(const char* lpFileName, _WIN32_FIND_DATAA* lpFindFileData); // NAME: proto-pdb:default.pdb
 extern "C" int __stdcall CloseHandle(void* hObject); // NAME: proto-pdb:default.pdb
 
+class exception { // NAME: proto-pdb:default.pdb
+public:
+    exception(const exception& v1);
+    virtual ~exception();
+    virtual const char* what() const;
+
+private:
+    const char* _m_what;               // 0x04
+    int _m_doFree;                     // 0x08
+};
+
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator {
+public:
+    unsigned int max_size() const
+    {
+        unsigned int _Count = (unsigned int)(-1) / sizeof(T);
+        return (0 < _Count ? _Count : 1);
+    }
+};
 template <class E, class T, class A> class basic_string {
 public:
     class const_iterator {
@@ -102,16 +120,42 @@ template <class E, class T, class A>
 basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 template <class _FwdIt, class _Ty>
 void replace(_FwdIt _First, _FwdIt _Last, const _Ty& _Oldval, const _Ty& _Newval);
-template <class T> struct less;
+template <class E, class T, class A>
+bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
+class logic_error : public exception { // NAME: proto-pdb:default.pdb
+public:
+    explicit logic_error(const basic_string<char, char_traits<char>, allocator<char> >& _Message);
+    logic_error(const logic_error& v1);
+    virtual ~logic_error();
+    virtual const char* what() const;
+
+private:
+    basic_string<char, char_traits<char>, allocator<char> > _Str; // 0x0C
+};
+class length_error : public logic_error { // NAME: proto-pdb:default.pdb
+public:
+    explicit length_error(const basic_string<char, char_traits<char>, allocator<char> >& v1) : logic_error(v1) {}
+    virtual ~length_error() {}
+};
+template <class T> struct less {
+    bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
+};
 template <class T1, class T2> struct pair {
+    pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
     T1 first;                          // 0x00
     T2 second;
 };
 template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
 public:
+    typedef K key_type;
     typedef pair<const K, T> value_type;
+    typedef A allocator_type;
+    enum { _Multi = Mfl };
+    static const K& _Kfn(const value_type& _Val) { return (_Val.first); }
+    Pr comp;                           // 0x00
 };
-template <class Tr> class _Tree {
+template <class Tr> class _Tree_nod : public Tr { // VC 7.1 <xtree>
+protected:
     struct _Node {
         _Node* _Left;                  // 0x00
         _Node* _Parent;                // 0x04
@@ -120,6 +164,9 @@ template <class Tr> class _Tree {
         char _Color;                   // 0x2C
         char _Isnil;                   // 0x2D
     };
+};
+template <class Tr> class _Tree : public _Tree_nod<Tr> {
+    typedef typename _Tree_nod<Tr>::_Node _Node;
 public:
     class const_iterator {
     public:
@@ -128,6 +175,23 @@ public:
         const typename Tr::value_type& operator*() const { return _Myval(_Ptr); }
         const typename Tr::value_type* operator->() const { return &**this; }
         const_iterator& operator++() { _Inc(); return *this; }
+        const_iterator& operator--() { _Dec(); return *this; }
+        bool operator==(const const_iterator& _Right) const { return _Ptr == _Right._Ptr; }
+        _Node* _Mynode() const { return (_Ptr); }
+        void _Dec()
+        {
+            if (_Ptr->_Isnil)
+                _Ptr = _Ptr->_Right;
+            else if (!_Ptr->_Left->_Isnil)
+                _Ptr = _Max(_Ptr->_Left);
+            else {
+                _Node* _Pnode;
+                while (!(_Pnode = _Ptr->_Parent)->_Isnil && _Ptr == _Pnode->_Left)
+                    _Ptr = _Pnode;
+                if (!_Pnode->_Isnil)
+                    _Ptr = _Pnode;
+            }
+        }
         void _Inc()
         {
             if (_Ptr->_Isnil)
@@ -148,8 +212,23 @@ public:
         iterator(_Node* _Pnode) : const_iterator(_Pnode) {}
         typename Tr::value_type* operator->() const { return &this->_Ptr->_Myval; }
         iterator& operator++() { this->_Inc(); return *this; }
+        iterator& operator--() { --(*(const_iterator*)this); return (*this); }
     };
+    typedef pair<iterator, bool> _Pairib;
+    enum _Redbl { _Red, _Black };
+    static char& _Color(_Node* _Pnode) { return ((char&)(*_Pnode)._Color); }
+    static char& _Isnil(_Node* _Pnode) { return ((char&)(*_Pnode)._Isnil); }
+    static _Node*& _Left(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Left); }
+    static _Node*& _Parent(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Parent); }
+    static _Node*& _Right(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Right); }
+    static const typename Tr::key_type& _Key(_Node* _Pnode) { return (Tr::_Kfn(_Myval(_Pnode))); }
     static typename Tr::value_type& _Myval(_Node* _Pnode) { return _Pnode->_Myval; }
+    static _Node* _Max(_Node* _Pnode)
+    {
+        while (!_Pnode->_Right->_Isnil)
+            _Pnode = _Pnode->_Right;
+        return (_Pnode);
+    }
     static _Node* _Min(_Node* _Pnode)
     {
         while (!_Pnode->_Left->_Isnil)
@@ -162,13 +241,107 @@ public:
     iterator end() { return iterator(_Myhead); }
     const_iterator begin() const { return const_iterator(_Myhead->_Left); }
     const_iterator end() const { return const_iterator(_Myhead); }
+    unsigned int max_size() const { return (this->_Alval.max_size()); }
+    _Pairib insert(const typename Tr::value_type& _Val)
+    {
+        _Node* _Trynode = _Root();
+        _Node* _Wherenode = _Myhead;
+        bool _Addleft = true;
+        while (!_Isnil(_Trynode)) {
+            _Wherenode = _Trynode;
+            _Addleft = this->comp(this->_Kfn(_Val), _Key(_Trynode));
+            _Trynode = _Addleft ? _Left(_Trynode) : _Right(_Trynode);
+        }
+
+        if (this->_Multi)
+            return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+        else {
+            iterator _Where = iterator(_Wherenode);
+            if (!_Addleft)
+                ;
+            else if (_Where == begin())
+                return (_Pairib(_Insert(true, _Wherenode, _Val), true));
+            else
+                --_Where;
+
+            if (this->comp(_Key(_Where._Mynode()), this->_Kfn(_Val)))
+                return (_Pairib(_Insert(_Addleft, _Wherenode, _Val), true));
+            else
+                return (_Pairib(_Where, false));
+        }
+    }
 
 protected:
     void _Init();
     void _Tidy();
+    _Node*& _Root() const { return (_Parent(_Myhead)); }
+    _Node*& _Lmost() const { return (_Left(_Myhead)); }
+    _Node*& _Rmost() const { return (_Right(_Myhead)); }
+    _Node* _Buynode(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const typename Tr::value_type& _Val, char _Carg); // retail 0x00037EBD
+    void _Lrotate(_Node* _Wherenode); // retail 0x000ED171 (fold)
+    void _Rrotate(_Node* _Wherenode); // retail 0x000181B7 (fold)
+
+    iterator _Insert(bool _Addleft, _Node* _Wherenode, const typename Tr::value_type& _Val)
+    {
+        if (max_size() - 1 <= _Mysize)
+            throw length_error("map/set<T> too long");
+        _Node* _Newnode = _Buynode(_Myhead, _Wherenode, _Myhead, _Val, _Red);
+
+        ++_Mysize;
+        if (_Wherenode == _Myhead) {
+            _Root() = _Newnode;
+            _Lmost() = _Newnode, _Rmost() = _Newnode;
+        } else if (_Addleft) {
+            _Left(_Wherenode) = _Newnode;
+            if (_Wherenode == _Lmost())
+                _Lmost() = _Newnode;
+        } else {
+            _Right(_Wherenode) = _Newnode;
+            if (_Wherenode == _Rmost())
+                _Rmost() = _Newnode;
+        }
+
+        for (_Node* _Pnode = _Newnode; _Color(_Parent(_Pnode)) == _Red;)
+            if (_Parent(_Pnode) == _Left(_Parent(_Parent(_Pnode)))) {
+                _Wherenode = _Right(_Parent(_Parent(_Pnode)));
+                if (_Color(_Wherenode) == _Red) {
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Wherenode) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Pnode = _Parent(_Parent(_Pnode));
+                } else {
+                    if (_Pnode == _Right(_Parent(_Pnode))) {
+                        _Pnode = _Parent(_Pnode);
+                        _Lrotate(_Pnode);
+                    }
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Rrotate(_Parent(_Parent(_Pnode)));
+                }
+            } else {
+                _Wherenode = _Left(_Parent(_Parent(_Pnode)));
+                if (_Color(_Wherenode) == _Red) {
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Wherenode) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Pnode = _Parent(_Parent(_Pnode));
+                } else {
+                    if (_Pnode == _Left(_Parent(_Pnode))) {
+                        _Pnode = _Parent(_Pnode);
+                        _Rrotate(_Pnode);
+                    }
+                    _Color(_Parent(_Pnode)) = _Black;
+                    _Color(_Parent(_Parent(_Pnode))) = _Red;
+                    _Lrotate(_Parent(_Parent(_Pnode)));
+                }
+            }
+
+        _Color(_Root()) = _Black;
+        return (iterator(_Newnode));
+    }
 
 private:
-    char _Alval;                       // 0x00
+    typename Tr::allocator_type _Alval; // 0x01
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
@@ -292,3 +465,14 @@ FileSystem::FileSystem() : _DiskFilesAllowed(true)
 // FUNCTION: USA 0x00037ACF
 // NAME: proto-pdb:default.pdb
 template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,unsigned int)const;
+
+// FUNCTION: USA 0x00037F4E
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::iterator std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::_Node *,std::pair<SwampString const ,SwampString > const &);
+
+// FUNCTION: USA 0x000380F3
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one PASS (objdiff 100, bytes); wall: near-corr pin has no lane near row (pin pass, C0011)
+template std::pair<std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::insert(std::pair<SwampString const ,SwampString > const &);
+#endif

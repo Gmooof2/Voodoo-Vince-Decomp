@@ -127,10 +127,3 @@ HeatShimmer::HeatShimmer(const Vector3& ellipsoidRadius) : SwampSceneNode(Effect
     _noisePerturbRange[0].Set(1.0f, 1.0f);
     _noisePerturbRange[1].Set(2.0f, 2.0f);
 }
-
-// !FAKE: c1xx front end; scaffold call; retail emits the HeatShimmer vtable and its scalar deleting dtor in this unit
-// (the ctor is not matched); this qualified call stores the vptr and odr-uses them instead (matched_set [[emitter]] row)
-void pin_emit_HeatShimmer_dtor(HeatShimmer* p)
-{
-    p->HeatShimmer::~HeatShimmer();
-}

@@ -53,13 +53,11 @@ private:
     unsigned int _Mysize;              // 0x14
     unsigned int _Myres;               // 0x18
 };
-// FUNCTION: USA 0x000ABA08
-// NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template <class T, class A> class _List_nod {
 protected:
     struct _Node {
+// FUNCTION: USA 0x000ABA08
+// NAME: proto-pdb:default.pdb
         _Node(_Node* _Nextarg, _Node* _Prevarg, const T& _Myvalarg) : _Next(_Nextarg), _Prev(_Prevarg), _Myval(_Myvalarg) {}
 
         _Node* _Next;                  // 0x00
@@ -77,21 +75,8 @@ template <class T, class A> class _List_val : public _List_ptr<T, A> {
 protected:
     A _Alval;                          // 0x02
 };
-#endif
-template <class T, class A = allocator<T> > class list
-#ifdef NON_MATCHING
-    : public _List_val<T, A>
-#endif
-{
-#ifdef NON_MATCHING
+template <class T, class A = allocator<T> > class list : public _List_val<T, A> {
     typedef typename _List_nod<T, A>::_Node _Node;
-#else
-    struct _Node {
-        _Node* _Next;                  // 0x00
-        _Node* _Prev;                  // 0x04
-        T _Myval;                      // 0x08
-    };
-#endif
 public:
     class iterator {
     public:
@@ -127,9 +112,6 @@ protected:
     unsigned int max_size() const;
 
 private:
-#ifndef NON_MATCHING
-    char _Alval;                       // 0x00
-#endif
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
@@ -1238,7 +1220,6 @@ template std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::
 template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Incsize(unsigned int);
 
 namespace std {
-#ifdef NON_MATCHING
 template <class T, class A> list<T, A>::list() : _Myhead(_Buynode()), _Mysize(0)
 {
 }
@@ -1250,8 +1231,6 @@ template <class T, class A> void list<T, A>::_Insert(iterator _Where, const T& _
     _Prevnode(_Pnode) = _Newnode;
     _Nextnode(_Prevnode(_Newnode)) = _Newnode;
 }
-#endif
-#ifdef NON_MATCHING
 template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iterator _Where)
 {
     _Node* _Pnode = (_Where++)._Mynode();
@@ -1264,7 +1243,6 @@ template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iter
     }
     return (_Where);
 }
-#endif
 template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iterator _First, iterator _Last)
 {
     if (_First == begin() && _Last == end())
@@ -1274,7 +1252,6 @@ template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iter
             _First = erase(_First);
     return (_Last);
 }
-#ifdef NON_MATCHING
 template <class T, class A> void list<T, A>::clear()
 {
     _Node* _Pnext;
@@ -1296,7 +1273,6 @@ template <class T, class A> void list<T, A>::_Tidy()
     this->_Alnod.deallocate(_Myhead, 1);
     _Myhead = 0;
 }
-#endif
 template <class T, class A> void vector<T, A>::_Tidy()
 {
     if (_Myfirst != 0) {
@@ -1335,10 +1311,7 @@ template unsigned int std::vector<SwampScript::SaveLoadVar,std::allocator<SwampS
 
 // FUNCTION: USA 0x000AB5E3
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node::_Node(std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node *,std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node *,SwampScriptManager::ScriptTimerEvent const &);
-#endif
 
 // FUNCTION: USA 0x000AB843
 // NAME: proto-pdb:default.pdb
@@ -1346,10 +1319,7 @@ template SwampScript * const & std::deque<SwampScript *,std::allocator<SwampScri
 
 // FUNCTION: USA 0x000AB9BB
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::list();
-#endif
 
 // FUNCTION: USA 0x000ABF23
 // NAME: proto-pdb:default.pdb
@@ -1357,10 +1327,7 @@ template void std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<Swam
 
 // FUNCTION: USA 0x000ABF73
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node::_Node(std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node *,std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node *,SwampScript::QueuedMessage const &);
-#endif
 
 // FUNCTION: USA 0x000ABFBA
 // NAME: proto-pdb:default.pdb
@@ -1372,31 +1339,19 @@ template void std::allocator<SwampScript::SaveLoadVar>::construct(SwampScript::S
 
 // FUNCTION: USA 0x000AC063
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::erase(std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator);
-#endif
 
 // FUNCTION: USA 0x000AC0A1
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::clear();
-#endif
 
 // FUNCTION: USA 0x000AC0D9
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Tidy();
-#endif
 
 // FUNCTION: USA 0x000AC14F
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template void std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Insert(std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::iterator,SwampScriptManager::ScriptTimerEvent const &);
-#endif
 
 // FUNCTION: USA 0x000AC24E
 // NAME: proto-pdb:default.pdb
@@ -1413,10 +1368,7 @@ template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::Queued
 
 // FUNCTION: USA 0x000AC39F
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
 template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Insert(std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator,SwampScript::QueuedMessage const &);
-#endif
 
 // FUNCTION: USA 0x000AC865
 // NAME: proto-pdb:default.pdb

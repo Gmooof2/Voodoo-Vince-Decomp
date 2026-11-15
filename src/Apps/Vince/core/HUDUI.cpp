@@ -119,13 +119,19 @@ public:
     typedef K key_type; // src proto-pdb:default.pdb key_type
     typedef pair<const K, T> value_type;
 };
-template <class Tr> class _Tree { // src proto-pdb:default.pdb _Tree
+template <class Tr> class _Tree_nod : public Tr { // src proto-pdb:default.pdb _Tree_nod
+protected:
     struct _Node {
         _Node* _Left;                  // 0x00
         _Node* _Parent;                // 0x04
         _Node* _Right;                 // 0x08
         typename Tr::value_type _Myval; // 0x0C
+        char _Color;
+        char _Isnil;
     };
+};
+template <class Tr> class _Tree : public _Tree_nod<Tr> { // src proto-pdb:default.pdb _Tree
+    typedef typename _Tree_nod<Tr>::_Node _Node;
 public:
     class const_iterator {
     public:
@@ -141,8 +147,6 @@ public:
     iterator end() { return iterator(_Myhead); }
     iterator find(const typename Tr::key_type& _Keyval); // src proto-pdb:default.pdb find
 
-#ifdef NON_MATCHING
-// draft for _Init 0x000E266C: needs _Tree_nod<Tr>::_Node (with _Color, _Isnil) as the node type; see the _Init row
 protected:
     void _Init()
     {
@@ -153,7 +157,6 @@ protected:
         _Mysize = 0;
     }
     _Node* _Buynode(); // retail 0x000E2591
-#endif
 
 private:
     char _Alval;                       // 0x00 // src proto-pdb:default.pdb _Alval
@@ -868,9 +871,28 @@ private:
     _Ty* _Myend;                       // 0x0C
 };
 
-template <class T, class A> class list {
+template <class T, class A> class _List_nod { // src proto-pdb:default.pdb _List_nod
+protected:
+    struct _Node {
+        _Node(_Node* _Nextarg, _Node* _Prevarg, const T& _Myvalarg) : _Next(_Nextarg), _Prev(_Prevarg), _Myval(_Myvalarg) {}
+        _Node* _Next;                  // 0x00
+        _Node* _Prev;                  // 0x04
+        T _Myval;                      // 0x08
+    };
+    allocator<_Node> _Alnod;           // 0x00
+};
+template <class T, class A> class _List_ptr : public _List_nod<T, A> { // src proto-pdb:default.pdb _List_ptr
+protected:
+    typedef typename _List_nod<T, A>::_Node _Node;
+    allocator<_Node*> _Alptr;          // 0x01
+};
+template <class T, class A> class _List_val : public _List_ptr<T, A> { // src proto-pdb:default.pdb _List_val
+protected:
+    A _Alval;                          // 0x02
+};
+template <class T, class A> class list : public _List_val<T, A> {
 public:
-    struct _Node { _Node* _Next; _Node* _Prev; T _Myval; };
+    typedef typename _List_nod<T, A>::_Node _Node;
     class iterator {
     public:
         iterator& operator++() { _Ptr = _Ptr->_Next; return (*this); }
@@ -885,9 +907,6 @@ public:
     T& back() { return _Myhead->_Prev->_Myval; }
     void push_back(const T& _Val) { _Insert(end(), _Val); }
     void pop_front() { erase(begin()); }
-#ifdef NON_MATCHING
-    // drafts for erase 0x000E6B59, clear 0x000E6B97, _Insert 0x000E84F7/0x000E8526: each calls a _List_nod<T, A>::_Node
-    // name retail gives (??_G_Node, _Buynode); see the rows
     iterator erase(iterator _Where)
     {
         _Node* _Pnode = (_Where++)._Mynode();
@@ -922,16 +941,9 @@ public:
         _Pnode->_Prev = _Newnode;
         _Newnode->_Prev->_Next = _Newnode;
     }
-#else
-    iterator erase(iterator where); // retail 0x000E6B59, no accepted name
-    void clear(); // retail 0x000E6B97
-    void _Insert(iterator _Where, const T& _Val); // retail 0x000E84F7, no accepted name
-#endif
     unsigned int max_size() const { unsigned int v0 = (unsigned int)(-1) / sizeof(T); return 0 < v0 ? v0 : 1; }
 protected:
-#ifdef NON_MATCHING
     _Node* _Buynode(_Node* _Next, _Node* _Prev, const T& _Val); // retail 0x000E2ED7
-#endif
     void _Tidy()
     {
         clear();
@@ -945,7 +957,6 @@ protected:
         _Mysize += _Count;
     }
 private:
-    char _Alnod[4];                    // 0x00 // src proto-pdb:default.pdb _Alnod
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
@@ -2636,57 +2647,31 @@ SwampScript* UIHeartIconMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x000E2E34
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with _Node nested in a _List_nod<T, A> base; the restored list::_Node has no _List_nod name (T12.c12)
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template std::_List_nod<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Node::_Node(std::_List_nod<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Node*,std::_List_nod<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Node*,const HUDUI::QuickMessage&);
-#endif
 
 // FUNCTION: USA 0x000E2E56
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with _Node nested in a _List_nod<T, A> base; the restored list::_Node has no _List_nod name (T12.c12)
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template std::_List_nod<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Node::_Node(std::_List_nod<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Node*,std::_List_nod<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Node*,const HUDUI::Subtitle&);
-#endif
 
-// 0x000E8555 (and the guarded 0x000E6B97, 0x000E6B59): list<Subtitle> and list<QuickMessage> fold; the delinked object
+// 0x000E8555 (and 0x000E6B97, 0x000E6B59): list<Subtitle> and list<QuickMessage> fold; the delinked object
 // names each VA for list<QuickMessage>, so the list<QuickMessage> instantiation claims them (C0043)
 // FUNCTION: USA 0x000E2CBE
 // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000E6B97
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: c7 PASS with the _List_nod base (0x000E2CBE: stacked cut alias ??_G_Node@?$_List_nod, same bytes); c12 nested
-// list::_Node: objdiff 100.0, bytes masked 1: the node ??_G call names ??_G_Node@?$list (retail: _List_nod, 0x000E2CBE)
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template void std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::clear();
-#endif
 
 // FUNCTION: USA 0x000E6B59
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with the _List_nod base; restored nested list::_Node: objdiff 100.0, bytes
-// provisional masked 1, the call to the node's ??_G names ??_G_Node@?$list (retail ??_G_Node@?$_List_nod 0x000E2CBE) (T12.c12)
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::iterator std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::erase(std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::iterator);
-#endif
 
 // FUNCTION: USA 0x000E84F7
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with the _List_nod base: the _Buynode call names _Node@?$_List_nod; the in-class body is under NON_MATCHING
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template void std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Insert(std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::iterator,const HUDUI::QuickMessage&);
-#endif
 
 // FUNCTION: USA 0x000E8526
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with the _List_nod base: the _Buynode call names _Node@?$_List_nod; the in-class body is under NON_MATCHING
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template void std::list<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Insert(std::list<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::iterator,const HUDUI::Subtitle&);
-#endif
 
 // FUNCTION: USA 0x000E8555
 // NAME: proto-pdb:default.pdb
@@ -2694,8 +2679,4 @@ template void std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> 
 
 // FUNCTION: USA 0x000E266C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (6.5 T12.c7) with the _Tree_nod base: _Buynode's return names _Node@?$_Tree_nod and _Isnil is a _Tree_nod node member; the in-class body is under NON_MATCHING
-// wall: needs _Tree_nod/_List_nod layout; provenance_accepted.txt:236-242 shrink is LISTED -> T17
 template void std::_Tree<std::_Tmap_traits<SwampString,UINode *,std::less<SwampString >,std::allocator<std::pair<SwampString const ,UINode *> >,0> >::_Init();
-#endif
