@@ -6,11 +6,26 @@
 namespace std { // NAME: proto-pdb:default.pdb
 template <class T> class allocator;
 template <class T, class A> class vector;
+template <class E> struct char_traits;
+template <class E, class T, class A> class basic_string {
+public:
+    ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const basic_string& r) { return assign(r, 0, (unsigned int)-1); }
+    basic_string& assign(const basic_string& r, unsigned int pos, unsigned int n);
+
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+
+private:
+    char _pad00[0x1C];
+};
+template <class E, class T, class A> basic_string<E, T, A> operator+(const E* l, const basic_string<E, T, A>& r);
 }
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
+    void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
     float LengthSquared() const { return x * x + y * y + z * z; }
     Vector3& operator+=(const Vector3& v) { x += v.x; y += v.y; z += v.z; return *this; }
 
@@ -113,16 +128,33 @@ public:
     ResourceHandle<TextureResource> _circleTexture; // 0x5C
 };
 
+struct Quaternion; // NAME: proto-pdb:default.pdb
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    enum NodeOptions { UseAlpha = 0x8 }; // NAME: proto-pdb:default.pdb (enumerators not reached omitted)
+    enum SwampSceneNodeTypes { Unknown = 0x0 }; // NAME: proto-pdb:default.pdb (enumerators not reached omitted)
+    enum NodeOptions { DontDraw = 0x2, UseAlpha = 0x8 }; // NAME: proto-pdb:default.pdb (enumerators not reached omitted)
 
+    SwampSceneNode(int type);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3& pos);             // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+protected:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& GetName() const { return _Name; }
+    void SetName(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name) { _Name = name; }
+    void SetOption(unsigned int option, bool value, bool recursive);
 
-    char field_4[0x88 - 0x4];          // 0x04
+    int _Type;                         // 0x04
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > _Name; // 0x08
+    char field_24[0x88 - 0x24];        // 0x24
     unsigned int _RenderingOptions;    // 0x88
     char field_8C[0xA4 - 0x8C];        // 0x8C
 };
@@ -152,11 +184,17 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
+public:
+    float GetRadius() const { return _radius; }
+
+    char field_A4[0xB0 - 0xA4];        // 0xA4
+    float _radius;                     // 0xB0
 };
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 };
 
 struct ShadowVertex { // NAME: proto-pdb:default.pdb
+    ShadowVertex() {}                  // retail ??_H ctor arg: fold 0x0002DE9D
     static const _D3DVERTEXATTRIBUTEFORMAT* GetVAF();
 
     Vector3 loc;                       // 0x00
@@ -168,6 +206,7 @@ DECOMP_SIZE_ASSERT(ShadowVertex, 0x20);
 
 class SwampShadow : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SwampShadow(GatorNode* parent, float radius);
     void RenderNow(ResourceHandle<TextureResource> tex, float alphaFactor) const;
 
     GatorNode* _parent;                // 0xA4
@@ -259,3 +298,22 @@ void SwampShadow::RenderNow(ResourceHandle<TextureResource> tex, float alphaFact
     }
 }
 #endif
+
+// FUNCTION: USA 0x000D7B74
+// NAME: proto-pdb:default.pdb
+SwampShadow::SwampShadow(GatorNode* parent, float radius)
+    : SwampSceneNode(Unknown), _parent(parent), _radius(radius), _scale(0.0f), _opacity(0.85f)
+{
+    if (_radius == 0.0f)
+        _radius = parent->GetRadius();
+    _verts[0].loc.Set(-1.0f, 0.0f, 1.0f);
+    _verts[1].loc.Set(1.0f, 0.0f, 1.0f);
+    _verts[2].loc.Set(1.0f, 0.0f, -1.0f);
+    _verts[3].loc.Set(-1.0f, 0.0f, -1.0f);
+    for (int i = 0; i < 4; i++) {
+        _verts[i].u = _verts[i].loc.x > 0.0f;
+        _verts[i].v = _verts[i].loc.z > 0.0f;
+    }
+    SetOption(DontDraw, true, false);
+    SetName("Drop shadow for " + parent->GetName());
+}

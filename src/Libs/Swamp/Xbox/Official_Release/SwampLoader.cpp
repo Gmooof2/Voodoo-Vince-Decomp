@@ -27,6 +27,12 @@ public:
     void deallocate(_Ty* _Ptr, unsigned int) { operator delete(_Ptr); }
     _Ty* allocate(unsigned int _Count) { return (_Allocate(_Count, (_Ty*)0)); }
     void construct(_Ty* _Ptr, const _Ty& _Val) { _Construct(_Ptr, _Val); }
+    void destroy(_Ty* _Ptr)
+    {
+        // !FAKE: c1xx front end; hand-inline of std::_Destroy (no PDB/public name, provenance I52; C0024)
+        // Stands in for: _Destroy(_Ptr);
+        (_Ptr)->~_Ty();
+    }
     unsigned int max_size() const
     {
         unsigned int _Count = (unsigned int)(-1) / sizeof(_Ty);
@@ -179,10 +185,17 @@ public:
     typedef unsigned int size_type;
     typedef _Ty* _Tptr;
     typedef _Tptr* _Mapptr;
+    typedef _Ty& reference;
     typedef const _Ty& const_reference;
 
     class const_iterator {
     public:
+        const_iterator(size_type _Off, const _Myt* _Pdeque)
+        {
+            _Mycont = _Pdeque;
+            _Myoff = _Off;
+        }
+
         const_reference operator*() const
         {
             size_type _Block = _Myoff / _DEQUESIZ;
@@ -197,6 +210,14 @@ public:
         size_type _Myoff;                  // 0x04
     };
     friend class const_iterator;
+
+    class iterator : public const_iterator {
+    public:
+        iterator(size_type _Off, const _Myt* _Pdeque) : const_iterator(_Off, _Pdeque) {}
+
+        reference operator*() const { return ((reference)**(const_iterator*)this); }
+    };
+    friend class iterator;
 
     deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
     ~deque() { _Tidy(); }
@@ -214,9 +235,32 @@ public:
         this->_Alval.construct(_Map[_Block] + _Newoff % _DEQUESIZ, _Val);
         ++_Mysize;
     }
+    iterator begin() { return (iterator(_Myoff, this)); }
     bool empty() const { return _Mysize == 0; }
-    _Ty& front();
-    void pop_front();
+    reference front() { return (*begin()); }
+    void pop_front()
+    {
+        if (!empty()) {
+            size_type _Block = _Myoff / _DEQUESIZ;
+            this->_Alval.destroy(_Map[_Block] + _Myoff % _DEQUESIZ);
+            if (_Mapsize * _DEQUESIZ <= ++_Myoff)
+                _Myoff = 0;
+            if (--_Mysize == 0)
+                _Myoff = 0;
+        }
+    }
+    void pop_back()
+    {
+        if (!empty()) {
+            size_type _Newoff = _Mysize + _Myoff - 1;
+            size_type _Block = _Newoff / _DEQUESIZ;
+            if (_Mapsize <= _Block)
+                _Block -= _Mapsize;
+            this->_Alval.destroy(_Map[_Block] + _Newoff % _DEQUESIZ);
+            if (--_Mysize == 0)
+                _Myoff = 0;
+        }
+    }
 
 protected:
     // !FAKE: c2 noreturn; declaration-only __declspec(noreturn) _Xlen; without: both _Growmap differ (2 of 129 functions) -> with: all matched (V6.3-N3)
@@ -255,7 +299,20 @@ protected:
         _Map = _Newmap;
         _Mapsize += _Count;
     }
-    void _Tidy();
+    void _Tidy()
+    {
+        while (!empty())
+            pop_back();
+        for (size_type _Count = _Mapsize; 0 < _Count;) {
+            if (*(_Map + --_Count) != 0)
+                this->_Alval.deallocate(*(_Map + _Count), _DEQUESIZ);
+            this->_Almap.destroy(_Map + _Count);
+        }
+        if (_Map != 0)
+            this->_Almap.deallocate(_Map, _Mapsize);
+        _Mapsize = 0;
+        _Map = 0;
+    }
 
     allocator<_Tptr> _Almap;               // 0x00
     allocator<_Ty> _Alval;                 // 0x01
@@ -345,6 +402,9 @@ extern "C" int inflate(z_stream_s*, int);    // NAME: proto-pdb:default.pdb
 extern "C" int inflateEnd(z_stream_s*);      // NAME: proto-pdb:default.pdb
 void* operator new(unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x000DA9B5
+// NAME: proto-pdb:default.pdb
+// ??_GBundleWrapper: compiler-generated with the vtable BundleWrapper's ctor emits (C0024)
 class BundleWrapper : public SmartBase { // NAME: proto-pdb:default.pdb
 public:
     BundleWrapper(unsigned int size, unsigned int flags);
@@ -857,6 +917,38 @@ void SwampLoader::UnpackALittle()
         }
     }
 }
+
+// FUNCTION: USA 0x000DACD1
+// NAME: proto-pdb:default.pdb
+template SwampLoader::Bundle & std::deque<SwampLoader::Bundle,std::allocator<SwampLoader::Bundle> >::front();
+
+// FUNCTION: USA 0x000DACE9
+// NAME: proto-pdb:default.pdb
+template SwampLoader::UnpackJob & std::deque<SwampLoader::UnpackJob,std::allocator<SwampLoader::UnpackJob> >::front();
+
+// FUNCTION: USA 0x000DAD23
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::UnpackJob,std::allocator<SwampLoader::UnpackJob> >::pop_back();
+
+// FUNCTION: USA 0x000DAD53
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::UnpackJob,std::allocator<SwampLoader::UnpackJob> >::pop_front();
+
+// FUNCTION: USA 0x000DAD84
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::UnpackJob,std::allocator<SwampLoader::UnpackJob> >::_Tidy();
+
+// FUNCTION: USA 0x000DAF37
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::Bundle,std::allocator<SwampLoader::Bundle> >::pop_back();
+
+// FUNCTION: USA 0x000DAF67
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::Bundle,std::allocator<SwampLoader::Bundle> >::pop_front();
+
+// FUNCTION: USA 0x000DAF98
+// NAME: proto-pdb:default.pdb
+template void std::deque<SwampLoader::Bundle,std::allocator<SwampLoader::Bundle> >::_Tidy();
 
 // FUNCTION: USA 0x000DAFDC
 // PROTOTYPE: PREVIEW 0x004C6513 identical

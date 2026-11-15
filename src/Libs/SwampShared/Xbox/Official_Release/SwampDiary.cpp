@@ -1,4 +1,7 @@
 #include "../../../../include/decomp.h"
+extern "C" char* __cdecl strcpy(char*, const char*);
+// !FAKE: c1xx front end; file-scope #pragma intrinsic before the first FUNCTION line (D138); the unit has no /Oi, retail inlines strcpy in UpdateEntry (as SignTrolley.cpp)
+#pragma intrinsic(strcpy)
 
 void BeepFree(void* p); // NAME: proto-pdb:default.pdb
 
@@ -38,10 +41,21 @@ public:
     basic_string(const E* _Ptr);
     basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
+    const E* c_str() const { return _Myptr(); }
+    unsigned int size() const { return _Mysize; }
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0); // VC 7.1 protected: retail ?_Tidy@...@IAEX_NI@Z 0x000111D6
 private:
-    char _pad00[0x1C];
+    // was: char _pad00[0x1C]; (6.5 T13.c7: UpdateEntry reads c_str()/size() inline)
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 template <class E, class T, class A>
 bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
@@ -176,6 +190,12 @@ public:
         iterator(_Nodeptr _Pnode) : const_iterator(_Pnode) {}
         value_type* operator->() const { return &this->_Ptr->_Myval; }
         iterator& operator++() { this->_Inc(); return *this; }
+        iterator operator++(int)
+        {
+            iterator _Tmp = *this;
+            ++*this;
+            return (_Tmp);
+        }
         iterator& operator--() { this->_Dec(); return (*this); }
     };
     typedef pair<iterator, bool> _Pairib;
@@ -185,8 +205,20 @@ public:
     iterator end() { return iterator(_Myhead); }
     unsigned int max_size() const { return (this->_Alval.max_size()); }
     unsigned int size() const { return (_Mysize); }
-    void clear();
-    iterator find(const key_type& _Keyval); // retail calls it by name (pinned 0x00151D13)
+    void clear()
+    {
+        _Erase(_Root());
+        _Root() = _Myhead;
+        _Mysize = 0;
+        _Lmost() = _Myhead;
+        _Rmost() = _Myhead;
+    }
+    iterator find(const key_type& _Keyval)
+    {
+        iterator _Where = iterator(_Lbound(_Keyval));
+        return (_Where == end() || this->comp(_Keyval, _Key(_Where._Mynode())) ? end() : _Where);
+    }
+    iterator erase(iterator _First, iterator _Last); // retail calls it by name (pinned 0x00152314)
 
     _Pairib insert(const value_type& _Val)
     {
@@ -510,12 +542,29 @@ protected:
 
     _Nodeptr _Buynode();
     _Nodeptr _Buynode(_Nodeptr _Larg, _Nodeptr _Parg, _Nodeptr _Rarg, const value_type& _Val, char _Carg);
-    void _Tidy();
+    void _Tidy()
+    {
+        erase(begin(), end());
+        this->_Alnod.deallocate(_Myhead, 1);
+        _Myhead = 0, _Mysize = 0;
+    }
 
     allocator_type _Alval;             // 0x02 (comp 0x00, _Alnod 0x01)
     _Nodeptr _Myhead;                  // 0x04
     unsigned int _Mysize;              // 0x08
 };
+// VC 7.1 <xtree> body; out of class so _Tidy keeps calling it by name
+template <class Tr> typename _Tree<Tr>::iterator _Tree<Tr>::erase(iterator _First, iterator _Last)
+{
+    if (_First == begin() && _Last == end()) {
+        clear();
+        return (begin());
+    } else {
+        while (_First != _Last)
+            erase(_First++);
+        return (_First);
+    }
+}
 template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > > class map
     : public _Tree<_Tmap_traits<K, T, Pr, A, false> > {
 };
@@ -541,6 +590,7 @@ DECOMP_SIZE_ASSERT(DiaryFile::Entry, 0x40);
 
 void* BeepMalloc(unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
 extern "C" int uncompress(unsigned char* dest, unsigned long* destLen, const unsigned char* source, unsigned long sourceLen); // NAME: proto-pdb:default.pdb
+extern "C" int compress(unsigned char* dest, unsigned long* destLen, const unsigned char* source, unsigned long sourceLen); // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 SwampString MakeLower(const SwampString& s);
@@ -577,6 +627,7 @@ public:
     SwampDiary();
     ~SwampDiary();
     bool GetEntry(const SwampString& name, BeepTDF& tdf);
+    void UpdateEntry(const SwampString& name, const SwampString& data);
 
 protected:
     bool LoadData(const SwampString& filename);
@@ -588,6 +639,10 @@ protected:
 };
 DECOMP_SIZE_ASSERT(SwampDiary::DiaryEntry, 0x44);
 DECOMP_SIZE_ASSERT(SwampDiary, 0x1C);
+
+// FUNCTION: USA 0x00151D13
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::find(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
 
 // FUNCTION: USA 0x00151D56
 // PROTOTYPE: PREVIEW 0x0053B3D6 identical
@@ -705,10 +760,18 @@ template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_trait
 // NAME: proto-pdb:default.pdb
 template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::erase(std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator);
 
+// FUNCTION: USA 0x00152314
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::erase(std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator,std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::iterator);
+
 // FUNCTION: USA 0x001520F6
 // PROTOTYPE: PREVIEW 0x0053B776 identical
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::_Node *);
+
+// FUNCTION: USA 0x0015219C
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::clear();
 
 // FUNCTION: USA 0x001521C2
 // PROTOTYPE: PREVIEW 0x0053B842 identical
@@ -730,6 +793,10 @@ void SwampDiary::CleanUp()
     }
     _entries.clear();
 }
+
+// FUNCTION: USA 0x0015243F
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampDiary::DiaryEntry,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampDiary::DiaryEntry> >,0> >::_Tidy();
 
 // FUNCTION: USA 0x0015246A
 // PROTOTYPE: PREVIEW 0x0053BAEA identical
@@ -775,3 +842,28 @@ SwampDiary::SwampDiary()
 {
 }
 
+// FUNCTION: USA 0x00152591
+// NAME: proto-pdb:default.pdb
+void SwampDiary::UpdateEntry(const SwampString& name, const SwampString& data)
+{
+    SwampString lowername = BeepLib::MakeLower(name);
+    std::map<SwampString, DiaryEntry>::iterator eit = _entries.find(lowername);
+    if (eit != _entries.end()) {
+        BeepFree(eit->second.data);
+        _entries.erase(eit);
+    }
+    DiaryEntry entry = {0};
+    strcpy(entry.summary.filename, lowername.c_str());
+    entry.summary.uncompressedSize = data.size() + 1;
+    // !FAKE: c1xx naming; neutral stand-in v0, no PDB local (pdb_types locals lists lowername, entry, eit, destLen); keeps the size in edi across BeepMalloc and _entries in [ebp-8] (va_dis first diff +0x3 -> 0)
+    unsigned int v0 = (unsigned int)(entry.summary.uncompressedSize * 1.01) + 12;
+    entry.data = BeepMalloc(v0, "SwampDiary.cpp", 272);
+    unsigned long destLen = v0;
+    if (compress((unsigned char*)entry.data, &destLen, (const unsigned char*)data.c_str(), entry.summary.uncompressedSize) != 0)
+    {
+        BeepFree(entry.data);
+        return;
+    }
+    entry.summary.compressedSize = destLen;
+    _entries.insert(std::pair<const SwampString, DiaryEntry>(lowername, entry));
+}

@@ -2,7 +2,29 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator { // VC 7.1 xmemory; no member the rows use
+};
+struct _Nonscalar_ptr_iterator_tag {};
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch, retail 0x000EC901)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
+template <class _FwdIt, class _Ty> inline void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
+{
+    for (; _First != _Last; ++_First)
+        *_First = _Val;
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
+    return (_Dest);
+}
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
@@ -30,9 +52,14 @@ public:
 
 protected:
     void _Tidy();
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char field_0[4];                   // 0x00 _Vector_val::_Alval (allocator, 1 byte) + pad
+    A _Alval;                          // 0x00 _Vector_val::_Alval (allocator, 1 byte) + pad
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -131,6 +158,9 @@ DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
 // FUNCTION: USA 0x000EC802
 // NAME: proto-pdb:default.pdb
+// implicit copy ctor, claimed at the fold 0x000EC70C under the cut's alias name (C0043)
+// FUNCTION: USA 0x000EC70C
+// NAME: proto-pdb:default.pdb
 struct LevelScript::ProgressHint { // NAME: proto-pdb:default.pdb
     SwampString _name;                 // 0x00
     unsigned int _time;                // 0x1C
@@ -180,6 +210,13 @@ SwampString LevelScript::Save()
     return str;
 }
 
+// !FAKE: c1xx front end; scaffold call; retail emits the implicit ProgressHint copy ctor in this unit (no matched
+// function odr-uses it); this copy-construction odr-uses it instead (matched_set [[emitter]] row)
+void pin_emit_ProgressHint_copy(const LevelScript::ProgressHint& v)
+{
+    new LevelScript::ProgressHint(v);
+}
+
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ProgressHint::operator= in this unit (no matched
 // function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_ProgressHint_assign(LevelScript::ProgressHint* p, const LevelScript::ProgressHint& v)
@@ -196,3 +233,23 @@ LevelScript::LevelScript(SwampSceneNode* node, bool isZone)
     if (_isZone)
         LoadHints();
 }
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000EC988
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one 100/bytes; wall pin: callee _Uninit_fill_n 0x000EC901 site-corr (pin_rows i10) -> T16
+template void std::_Uninitialized_fill_n<LevelScript::ProgressHint *,unsigned int,LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >(LevelScript::ProgressHint *,unsigned int,LevelScript::ProgressHint const &,std::allocator<LevelScript::ProgressHint> &);
+#endif
+
+// FUNCTION: USA 0x000EC8CA
+// NAME: proto-pdb:default.pdb
+template void std::fill<LevelScript::ProgressHint *,LevelScript::ProgressHint>(LevelScript::ProgressHint *,LevelScript::ProgressHint *,LevelScript::ProgressHint const &);
+
+// FUNCTION: USA 0x000EC821
+// NAME: proto-pdb:default.pdb
+template LevelScript::ProgressHint * std::_Copy_backward_opt<LevelScript::ProgressHint *,LevelScript::ProgressHint *>(LevelScript::ProgressHint *,LevelScript::ProgressHint *,LevelScript::ProgressHint *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000EC9BD
+// NAME: proto-pdb:default.pdb
+template LevelScript::ProgressHint * std::vector<LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >::_Ufill(LevelScript::ProgressHint *,unsigned int,LevelScript::ProgressHint const &);

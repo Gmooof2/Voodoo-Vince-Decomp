@@ -16,12 +16,51 @@ template<class _Elem>
 struct char_traits {};
 
 template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); }
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
 template<class _Ty>
 class allocator { // VC 7.1 xmemory, the members _Tree::erase uses
 public:
     void deallocate(_Ty* _Ptr, unsigned int) { operator delete(_Ptr); }
+    void construct(_Ty* _Ptr, const _Ty& _Val) { _Construct(_Ptr, _Val); }
     void destroy(_Ty* _Ptr) { _Destroy(_Ptr); }
 };
+struct _Nonscalar_ptr_iterator_tag {};
+template <class _Ty, class _Alloc>
+inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_First)
+        _Al.destroy(_First);
+}
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+template <class _InIt, class _OutIt>
+inline _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+        *_Dest = *_First;
+    return (_Dest);
+}
+template <class _BidIt1, class _BidIt2>
+inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
+    return (_Dest);
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
 
 template<class _Elem, class _Traits = char_traits<_Elem>, class _Ax = allocator<_Elem> >
 class basic_string {
@@ -107,6 +146,17 @@ public:
     iterator end() { return iterator(_Mylast); }
     unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
+
+protected:
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, _Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            _Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
 
 private:
     A _Alval;                          // 0x00
@@ -219,7 +269,15 @@ protected:
     static _Nodeptr& _Right(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Right); }
 
     _Tree() { _Init(); }
-    void _Init();
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
+    _Nodeptr _Buynode(); // body not modelled
     _Nodeptr& _Lmost() { return (_Left(_Myhead)); }
     _Nodeptr& _Rmost() { return (_Right(_Myhead)); }
     _Nodeptr& _Root() { return (_Parent(_Myhead)); }
@@ -636,6 +694,8 @@ HottieRawData HottieBundle::GetRawFileData(const HottieFile* hf) const
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.47369, bytes mismatch (loop stores +4/+8/+C: SIB base/index swapped vs retail)
+// 6.5 T15 M17 trial: index-first address i[_blocks].f / (i + _blocks)->f, opus: 2 probes, first diff +0x6E -> +0x6E, 0 runs, best 99.47
+// 6.5 T15 M17 trial: constant inside the index on +4/+8/+C (flat uint/char views), fable: 4 probes, first diff +0x6E -> +0x6E, 0 runs, best 99.47
 ResourceCache::ResourceCache(unsigned int size, unsigned int blockSize, bool lockAllocations)
     : _totalSize(size), _blockSize(blockSize), _numBlocks(size / blockSize), _inUseHead(0xFFFFFFFF),
       _inUseTail(0xFFFFFFFF), _freeHead(0), _freeTail(0), _lockAllocations(lockAllocations)
@@ -1042,6 +1102,10 @@ template void ResourceManager<MaterialResource>::CollectGarbage();
 // NAME: proto-pdb:default.pdb
 template void ResourceManager<ModelResource>::CollectGarbage();
 
+// FUNCTION: USA 0x000BF528
+// NAME: proto-pdb:default.pdb
+template void ResourceManager<SoundResource>::CollectGarbage();
+
 // FUNCTION: USA 0x000BF581
 // NAME: proto-pdb:default.pdb
 template void ResourceManager<TextureResource>::CollectGarbage();
@@ -1291,3 +1355,52 @@ template <class Tr> void _Tree<Tr>::_Rrotate(_Node* _Wherenode)
 // PROTOTYPE: PREVIEW 0x004F4BA5 identical
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,void *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,void *> >,0> >::_Rrotate(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,void *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,void *> >,0> >::_Node *);
+
+// Fold VAs below: each row is claimed under the alias the delinked cut object gives its VA (C0043)
+namespace std {
+// !FAKE: c1xx front end; explicit instantiations of single templates and members; retail emits them through callers
+// in this unit (not matched yet); the instantiations emit them instead
+// FUNCTION: USA 0x000BE00C
+// NAME: proto-pdb:default.pdb
+template void allocator<ResourceManager<TextureResource>::ResourceBundle>::construct(
+    ResourceManager<TextureResource>::ResourceBundle*, const ResourceManager<TextureResource>::ResourceBundle&);
+// FUNCTION: USA 0x000BE323
+// NAME: proto-pdb:default.pdb
+template void _Destroy_range<ResourceManager<TextureResource>::ResourceBundle,
+    allocator<ResourceManager<TextureResource>::ResourceBundle> >(ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*, allocator<ResourceManager<TextureResource>::ResourceBundle>&,
+    _Nonscalar_ptr_iterator_tag);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000BE3E6
+// NAME: proto-pdb:default.pdb
+template void _Destroy_range<ResourceManager<TextureResource>::ResourceBundle,
+    allocator<ResourceManager<TextureResource>::ResourceBundle> >(ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*, allocator<ResourceManager<TextureResource>::ResourceBundle>&);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000BE29C
+// NAME: proto-pdb:default.pdb
+template ResourceManager<TextureResource>::ResourceBundle* _Uninitialized_copy<
+    ResourceManager<TextureResource>::ResourceBundle*, ResourceManager<TextureResource>::ResourceBundle*,
+    allocator<ResourceManager<TextureResource>::ResourceBundle> >(ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*, ResourceManager<TextureResource>::ResourceBundle*,
+    allocator<ResourceManager<TextureResource>::ResourceBundle>&);
+// FUNCTION: USA 0x000BDCF5
+// NAME: proto-pdb:default.pdb
+template ResourceManager<TextureResource>::ResourceBundle* _Copy_opt<ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*>(ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*, ResourceManager<TextureResource>::ResourceBundle*,
+    _Nonscalar_ptr_iterator_tag);
+// FUNCTION: USA 0x000BDD19
+// NAME: proto-pdb:default.pdb
+template ResourceManager<TextureResource>::ResourceBundle* _Copy_backward_opt<
+    ResourceManager<TextureResource>::ResourceBundle*, ResourceManager<TextureResource>::ResourceBundle*>(
+    ResourceManager<TextureResource>::ResourceBundle*, ResourceManager<TextureResource>::ResourceBundle*,
+    ResourceManager<TextureResource>::ResourceBundle*, _Nonscalar_ptr_iterator_tag);
+// FUNCTION: USA 0x000BE4AA
+// NAME: proto-pdb:default.pdb
+template void vector<ResourceManager<TextureResource>::ResourceBundle>::_Tidy();
+// FUNCTION: USA 0x000BE1A0
+// NAME: proto-pdb:default.pdb
+template void _Tree<_Tmap_traits<string, VertexShaderResource*, less<string>,
+    allocator<pair<const string, VertexShaderResource*> >, true> >::_Init();
+}

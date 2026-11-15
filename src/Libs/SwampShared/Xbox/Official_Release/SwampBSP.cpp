@@ -213,11 +213,25 @@ template <class _InIt, class _OutIt> inline _OutIt _Copy_opt(_InIt _First, _InIt
         *_Dest = *_First;
     return (_Dest);
 }
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp:312)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
 template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
 {
     while (_First != _Last)
         *--_Dest = *--_Last;
     return (_Dest);
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp:312)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
 }
 template <class _FwdIt, class _Ty> inline void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
 {
@@ -268,6 +282,10 @@ public:
             return (_Mycont == _Right._Mycont && _Myoff == _Right._Myoff);
         }
         bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
+        difference_type operator-(const const_iterator& _Right) const
+        {
+            return (_Right._Myoff <= _Myoff ? _Myoff - _Right._Myoff : -(difference_type)(_Right._Myoff - _Myoff));
+        }
 
     protected:
         const _Myt* _Mycont;
@@ -300,7 +318,10 @@ public:
             iterator _Tmp = *this;
             return (_Tmp += _Off);
         }
+        difference_type operator-(const const_iterator& _Right) const { return ((const_iterator)*this - _Right); }
+        _Ty& operator[](difference_type _Off) const { return (*(*this + _Off)); }
     };
+    _Ty& operator[](size_type _Pos) { return (*(begin() + _Pos)); }
     iterator begin() { return (iterator(_Myoff, this)); }
     iterator end() { return (iterator(_Myoff + _Mysize, this)); }
     void resize(size_type _Newsize, _Ty _Val)
@@ -310,7 +331,31 @@ public:
         else if (_Newsize < _Mysize)
             erase(begin() + _Newsize, end());
     }
-    iterator erase(iterator _First, iterator _Last);
+    bool empty() const { return (_Mysize == 0); }
+    void pop_front();
+    void pop_back()
+    {
+        if (!empty()) {
+            // opaque std: the VC 7.1 _Block/_Alval.destroy lines dropped; the element destroy is empty (retail 0x000DEA76)
+            if (--_Mysize == 0)
+                _Myoff = 0;
+        }
+    }
+    iterator erase(iterator _First, iterator _Last)
+    {
+        size_type _Off = _First - begin();
+        size_type _Count = _Last - _First;
+        if (_Off < (size_type)(end() - _Last)) {
+            copy_backward(begin(), _First, _Last);
+            for (; 0 < _Count; --_Count)
+                pop_front();
+        } else {
+            copy(_Last, end(), _First);
+            for (; 0 < _Count; --_Count)
+                pop_back();
+        }
+        return (begin() + _Off);
+    }
     void push_front(const _Ty& _Val)
     {
         if (_Myoff % _DEQUESIZ == 0 && _Mapsize <= (_Mysize + _DEQUESIZ) / _DEQUESIZ)
@@ -445,6 +490,10 @@ Ptr<BSPQueryResultObject> BSP::CheckSphere(const Vector3& start, const Vector3& 
     return GetRoot()->CheckSphere(start, end, ci);
 }
 
+// FUNCTION: USA 0x000DE83F
+// NAME: proto-pdb:default.pdb
+template BSPQueryResultObject & std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator::operator[](int)const;
+
 // FUNCTION: USA 0x000DE85E
 // PROTOTYPE: PREVIEW 0x004C9C35 identical
 // NAME: proto-pdb:default.pdb
@@ -470,10 +519,24 @@ Ptr<BSPQueryResultObject> BSPQueryResultObject::Reset()
     return Ptr<BSPQueryResultObject>(this);
 }
 
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x000DE94B
+// NAME: proto-pdb:default.pdb
+template std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator std::copy_backward<std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator>(std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x000DE973
+// NAME: proto-pdb:default.pdb
+template std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator std::copy<std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator>(std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator);
+
 // FUNCTION: USA 0x000DE99B
 // PROTOTYPE: PREVIEW 0x004C9D72 identical
 // NAME: proto-pdb:default.pdb
 template void std::fill<std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,BSPQueryResultObject>(std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,BSPQueryResultObject const &);
+
+// FUNCTION: USA 0x000DE9D9
+// NAME: proto-pdb:default.pdb
+template BSPQueryResultObject & std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::operator[](unsigned int);
 
 // FUNCTION: USA 0x000DEA9F
 // PROTOTYPE: PREVIEW 0x004C9E76 identical
@@ -496,4 +559,11 @@ template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObjec
 #ifdef NON_MATCHING
 // best: match_one objdiff 91.94, bytes mismatch (frame: the erase-result temp at [ebp-8] where retail reuses [ebp+0x44] of _Val); the full VC 7.1 <deque> gives 100 and turns 91.94 again with only _Insert_n decl-only: needs the visible _Insert_n body (row 0x000DEC4E)
 template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::resize(unsigned int,BSPQueryResultObject);
+#endif
+
+// FUNCTION: USA 0x000DE9F6
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); precheck: near-corr pin has no lane near row (pin for T16)
+template std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::erase(std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator);
 #endif

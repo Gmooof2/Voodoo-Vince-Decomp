@@ -29,10 +29,13 @@ inline Vector3 operator*(float f, const Vector3& v) { return Vector3(v.x * f, v.
 #endif
 
 namespace BeepLib {
+unsigned int Random();
 double RandomFloat(float min, float max);
 }
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+class FireFlyNode; // NAME: proto-pdb:default.pdb
 
 // A SwampScript this unit only registers (RegisterMe adds creationFunc to SwampScriptManager); it holds _knockDir
 // and _age.
@@ -60,6 +63,9 @@ public:
         MESSAGE_SET_TARGET = 0x14,
         MESSAGE_SET_RESPONSE_SCRIPT = 0x15
     };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_DELAY = 0x0
+    };
     WhammyProjectileMain(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
@@ -74,7 +80,7 @@ private:
 
     static int _soundCount;
 
-    char field_4C[0x50 - 0x4C];        // 0x4C (_effect; not reached) // src proto-pdb:default.pdb WhammyProjectileMain::_effect
+    FireFlyNode* _effect;              // 0x4C
     Vector3 _p1;                       // 0x50
     Vector3 _p2;                       // 0x5C
     Vector3 _r1;                       // 0x68
@@ -248,6 +254,17 @@ WaitForWhammyProjectileMain::RegisterMe::RegisterMe()
     SwampScriptManager::Instance().Add("WaitForWhammyProjectileMain", creationFunc);
 }
 
+// FUNCTION: USA 0x00133E96
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyProjectileMain::WhammyProjectileMain(SwampSceneNode* node)
+    : SwampScript(node), _effect(0), _age(0.0f), _ageMax(0.0f), _soundNode(0)
+{
+    RegisterTimerEvent(TIMER_DELAY, gSettings._whammyProjectileDelay, false);
+    _node->SetOption(SwampSceneNode::DontDraw, true, false);
+}
+#endif
+
 // FUNCTION: USA 0x00133F16
 // PROTOTYPE: PREVIEW 0x0051E139 identical
 SwampScript* WhammyProjectileMain::creationFunc(SwampSceneNode* node)
@@ -365,6 +382,187 @@ void pin_emit_WhammyResultFrozenMain_dtor(WhammyResultFrozenMain* p)
 {
     p->WhammyResultFrozenMain::~WhammyResultFrozenMain();
 }
+
+class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    enum StandardAnimTypes { // NAME: proto-pdb:default.pdb
+        STANDARD_ANIM_FLATTEN = 0x4,
+        STANDARD_ANIM_FROZEN = 0x5,
+        STANDARD_ANIM_FROZEN_RECOVER = 0x6,
+        STANDARD_ANIM_DISINTEGRATE = 0x7,
+        STANDARD_ANIM_CUT_HORIZONTAL = 0x8,
+        STANDARD_ANIM_CUT_VERTICAL = 0x9,
+        STANDARD_ANIM_TWISTER = 0xA,
+        STANDARD_ANIM_POKE = 0xB,
+        STANDARD_ANIM_TOXIC = 0xC,
+        STANDARD_ANIM_JACKHAMMER = 0xD
+    };
+    enum StandardModelTypes { // NAME: proto-pdb:default.pdb
+        STANDARD_MODEL_DISINTEGRATE = 0x0,
+        STANDARD_MODEL_CUT_HORIZONTAL = 0x1,
+        STANDARD_MODEL_CUT_VERTICAL = 0x2
+    };
+    ResourceHandle<AnimationResource> GetStandardAnimation(int);
+    ResourceHandle<ModelResource> GetStandardModel(int);
+};
+
+// FUNCTION: USA 0x00134299
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyResultFlattenMain::WhammyResultFlattenMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
+    MonsterMain* p = (MonsterMain*)node->GetScript();
+    _animFlatten = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_FLATTEN);
+    ((GatorNode*)node)->StartAnimation(_animFlatten, false, false);
+    if (!_animFlatten.IsValid())
+        RegisterTimerEvent(0, 1.98f, false);
+}
+#endif
+
+// FUNCTION: USA 0x00134309
+WhammyResultCutHorizontalMain::WhammyResultCutHorizontalMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    _modelCutHorizontal = monsterScript->GetStandardModel(MonsterMain::STANDARD_MODEL_CUT_HORIZONTAL);
+    if (_modelCutHorizontal.IsValid()) {
+        _modelRestore = ((GatorNode*)node)->GetModel();
+        ((GatorNode*)node)->SetModel(_modelCutHorizontal);
+        ((GatorNode*)node)->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        _animCutHorizontal = monsterScript->GetStandardAnimation(MonsterMain::STANDARD_ANIM_CUT_HORIZONTAL);
+        ((GatorNode*)node)->StartAnimation(_animCutHorizontal, false, false);
+    }
+    if (!_animCutHorizontal.IsValid())
+        RegisterTimerEvent(1, 1.98f, false);
+}
+
+// FUNCTION: USA 0x001343E1
+WhammyResultCutVerticalMain::WhammyResultCutVerticalMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    _modelCutVertical = monsterScript->GetStandardModel(MonsterMain::STANDARD_MODEL_CUT_VERTICAL);
+    if (_modelCutVertical.IsValid()) {
+        _modelRestore = ((GatorNode*)node)->GetModel();
+        ((GatorNode*)node)->SetModel(_modelCutVertical);
+        ((GatorNode*)node)->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        _animCutVertical = monsterScript->GetStandardAnimation(MonsterMain::STANDARD_ANIM_CUT_VERTICAL);
+        ((GatorNode*)node)->StartAnimation(_animCutVertical, false, false);
+    }
+    if (!_animCutVertical.IsValid())
+        RegisterTimerEvent(1, 1.98f, false);
+}
+
+// FUNCTION: USA 0x001344B6
+WhammyResultCutMain::WhammyResultCutMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    unsigned int v0 = BeepLib::Random() & 1;
+    for (int n = 0; n < 2; n++) {
+        int v1;
+        int animIndex;
+        if (v0 == 0) {
+            v1 = MonsterMain::STANDARD_MODEL_CUT_HORIZONTAL;
+            animIndex = MonsterMain::STANDARD_ANIM_CUT_HORIZONTAL;
+        } else {
+            v1 = MonsterMain::STANDARD_MODEL_CUT_VERTICAL;
+            animIndex = MonsterMain::STANDARD_ANIM_CUT_VERTICAL;
+        }
+        _modelCut = monsterScript->GetStandardModel(v1);
+        if (_modelCut.IsValid()) {
+            _modelRestore = ((GatorNode*)node)->GetModel();
+            ((GatorNode*)node)->SetModel(_modelCut);
+            ((GatorNode*)node)->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+            _animCut = monsterScript->GetStandardAnimation(animIndex);
+            ((GatorNode*)node)->StartAnimation(_animCut, false, false);
+            break;
+        }
+        v0 ^= 1;
+    }
+    if (!_animCut.IsValid())
+        RegisterTimerEvent(1, 1.98f, false);
+}
+
+// FUNCTION: USA 0x001345C7
+WhammyResultDisintegrateMain::WhammyResultDisintegrateMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    _modelDisintegrate = monsterScript->GetStandardModel(MonsterMain::STANDARD_MODEL_DISINTEGRATE);
+    if (_modelDisintegrate.IsValid()) {
+        _modelRestore = ((GatorNode*)node)->GetModel();
+        ((GatorNode*)node)->SetModel(_modelDisintegrate);
+        ((GatorNode*)node)->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        _animDisintegrate = monsterScript->GetStandardAnimation(MonsterMain::STANDARD_ANIM_DISINTEGRATE);
+        ((GatorNode*)node)->StartAnimation(_animDisintegrate, false, false);
+    }
+    if (!_animDisintegrate.IsValid())
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
+}
+
+// FUNCTION: USA 0x0013469C
+WhammyResultFrozenMain::WhammyResultFrozenMain(SwampSceneNode* node) : WhammyResultScript(node), _finished(false)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    _animFrozen = monsterScript->GetStandardAnimation(MonsterMain::STANDARD_ANIM_FROZEN);
+    _animRecover = monsterScript->GetStandardAnimation(MonsterMain::STANDARD_ANIM_FROZEN_RECOVER);
+    ((GatorNode*)node)->StartAnimation(_animFrozen, true, false);
+    RegisterTimerEvent(TIMER_FINISH, gSettings._whammyFrozenEffectDuration, false);
+}
+
+// FUNCTION: USA 0x00134738
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyResultTwisterMain::WhammyResultTwisterMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
+    MonsterMain* p = (MonsterMain*)node->GetScript();
+    _animTwister = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_TWISTER);
+    ((GatorNode*)node)->StartAnimation(_animTwister, false, false);
+    if (!_animTwister.IsValid())
+        RegisterTimerEvent(0, 1.98f, false);
+}
+#endif
+
+// FUNCTION: USA 0x001347A8
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyResultPokeMain::WhammyResultPokeMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
+    MonsterMain* p = (MonsterMain*)node->GetScript();
+    _animPoke = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_POKE);
+    ((GatorNode*)node)->StartAnimation(_animPoke, false, false);
+    if (!_animPoke.IsValid())
+        RegisterTimerEvent(0, 1.98f, false);
+}
+#endif
+
+// FUNCTION: USA 0x00134818
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyResultJackhammerMain::WhammyResultJackhammerMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
+    MonsterMain* p = (MonsterMain*)node->GetScript();
+    _animJackhammer = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_JACKHAMMER);
+    ((GatorNode*)node)->StartAnimation(_animJackhammer, false, false);
+    if (!_animJackhammer.IsValid())
+        RegisterTimerEvent(0, 1.98f, false);
+}
+#endif
+
+// FUNCTION: USA 0x00134888
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
+WhammyResultToxicMain::WhammyResultToxicMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
+    MonsterMain* p = (MonsterMain*)node->GetScript();
+    _animToxic = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_TOXIC);
+    ((GatorNode*)node)->StartAnimation(_animToxic, false, false);
+    if (!_animToxic.IsValid())
+        RegisterTimerEvent(0, 1.98f, false);
+}
+#endif
 
 // FUNCTION: USA 0x001349FC
 // PROTOTYPE: PREVIEW 0x0051EC00 identical

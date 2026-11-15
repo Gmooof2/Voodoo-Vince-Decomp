@@ -15,6 +15,31 @@ struct Matrix { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    Vector2() {}
+
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct DetailVtx { // NAME: proto-pdb:default.pdb
+    DetailVtx();
+
+    Vector4 loc;                       // 0x00
+    unsigned int color;                // 0x10
+    Vector2 tex[2];                    // 0x14
+};
+DECOMP_SIZE_ASSERT(DetailVtx, 0x24);
+
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void ClearScreen(unsigned int, bool, bool, bool) const;
@@ -157,6 +182,12 @@ void VinceLoadScreen::SetToSaving()
 D3DResource* CXBPackedResource::GetResource(const char* strName) const
 {
     return RegisterResource((D3DResource*)GetData(strName));
+}
+
+// FUNCTION: USA 0x00125571
+// NAME: proto-pdb:default.pdb
+DetailVtx::DetailVtx()
+{
 }
 
 // FUNCTION: USA 0x001255DB

@@ -7,12 +7,14 @@
 #include "Libs/Swamp/include/SwampInput.h"
 
 class SoundManager; // NAME: proto-pdb:default.pdb
+class SwampCamera;  // NAME: proto-pdb:default.pdb
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
+    TextureManager& GetTextureManager() const { return *_textureManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
@@ -22,6 +24,9 @@ public:
     ModelManager* _modelManager;       // 0x28
     char field_2C[0x34 - 0x2C];        // 0x2C (_pixelShaderManager, _regionManager; not reached)
     SoundManager* _soundManager;       // 0x34
+    TextureManager* _textureManager;   // 0x38
+    char field_3C[0x40 - 0x3C];        // 0x3C (_vertexShaderManager; not reached)
+    SwampCamera* _currentCamera;       // 0x40
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb

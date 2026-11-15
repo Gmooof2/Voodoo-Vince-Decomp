@@ -7,14 +7,14 @@
 namespace std {
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const char *);
 template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >::_Tidy(bool,unsigned int);
+template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const basic_string<char,std::char_traits<char>,std::allocator<char> >&); // 0x00011753, for _Insert's throw
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >& basic_string<char,std::char_traits<char>,std::allocator<char> >::assign(const basic_string<char,std::char_traits<char>,std::allocator<char> >&,unsigned int,unsigned int);
 }
 #endif
 #include <vector>
 #include <set>
-#ifdef NON_MATCHING
-#include <math.h> // sqrtf for the guarded ConsiderLight draft
-#endif
+#include <math.h> // sqrtf for the guarded ConsiderLight draft; sin for SpotBeam::SpotBeam
+#pragma intrinsic(sin) // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsin in SpotBeam::SpotBeam 0x000CC73E (C0213)
 #pragma intrinsic(memset) // retail inlines memset as stosd/rep stosd (IlluminationInfo::Initialize, C0153)
 
 struct AABox;      // NAME: proto-pdb:default.pdb
@@ -23,6 +23,8 @@ struct Matrix;     // NAME: proto-pdb:default.pdb
 struct UberIlluminationInfo; // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -167,12 +169,28 @@ struct LightDefinition { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(LightDefinition, 0x48);
 
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    void Set(float u_, float v_) { u = u_; v = v_; }
+
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
+struct SpotlightGlowVertex { // NAME: proto-pdb:default.pdb (ti 0xfdeb; LightBeam.cpp's is the 0x1C one)
+    SpotlightGlowVertex() {}           // retail ??_H ctor arg: fold 0x0002DE9D
+
+    Vector3 loc;                       // 0x00
+    Vector2 tex;                       // 0x0C
+};
+DECOMP_SIZE_ASSERT(SpotlightGlowVertex, 0x14);
+
 class SpotBeam { // NAME: proto-pdb:default.pdb
 public:
-    SpotBeam(float, float, float);
+    SpotBeam(float angle, float length, float intensity);
     ~SpotBeam();
 
-    char field_0[0x50];                // 0x00 SpotlightGlowVertex _v[4]
+    SpotlightGlowVertex _v[4];         // 0x00
     ResourceHandle<TextureResource> _spotBeamTexture; // 0x50
     float _intensity;                  // 0x54
 };
@@ -181,6 +199,25 @@ DECOMP_SIZE_ASSERT(SpotBeam, 0x58);
 // FUNCTION: USA 0x000CD859
 // NAME: proto-pdb:default.pdb
 // ??_GLightNode: compiler-generated with the vtable ~LightNode emits (5.3 T6.c10)
+template <class T>
+class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const std::string& name);
+};
+
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    TextureManager& GetTextureManager() const { return *_textureManager; }
+
+    char field_0[0x38];                // 0x00
+    TextureManager* _textureManager;   // 0x38
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
 class LightNode : public SwampSceneNode, public LightDefinition { // NAME: proto-pdb:default.pdb
 public:
     LightNode(const LightDefinition& def);
@@ -332,6 +369,16 @@ protected:
 DECOMP_SIZE_ASSERT(LightManager::LightLocation, 0x8);
 DECOMP_SIZE_ASSERT(LightManager::CachedII, 0x28);
 
+struct SwampDeformation { // NAME: proto-pdb:default.pdb
+    SwampDeformation() {}
+
+    Vector3 scaling;                   // 0x00
+    Vector3 rotation;                  // 0x0C
+    Vector3 translation;               // 0x18
+    float overlayWeight;               // 0x24
+};
+DECOMP_SIZE_ASSERT(SwampDeformation, 0x28);
+
 #ifndef NON_MATCHING
 // !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0154); retail calls these out of line; the
 // header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
@@ -339,11 +386,16 @@ namespace std {
 template <> void vector<IlluminationInfo,allocator<IlluminationInfo> >::_Xlen()const;
 template <> void vector<IlluminationInfo,allocator<IlluminationInfo> >::_Tidy();
 template <> void vector<IlluminationInfo,allocator<IlluminationInfo> >::_Insert_n(iterator,size_type,const IlluminationInfo&);
-template <> vector<IlluminationInfo,allocator<IlluminationInfo> >::iterator vector<IlluminationInfo,allocator<IlluminationInfo> >::erase(iterator,iterator);
-template <> void _Uninitialized_fill_n<IlluminationInfo*,unsigned int,IlluminationInfo,allocator<IlluminationInfo> >(IlluminationInfo*,unsigned int,const IlluminationInfo&,allocator<IlluminationInfo>&);
+template <> void _Uninit_fill_n<IlluminationInfo*,unsigned int,IlluminationInfo,allocator<IlluminationInfo> >(IlluminationInfo*,unsigned int,const IlluminationInfo&,allocator<IlluminationInfo>&,_Nonscalar_ptr_iterator_tag);
+template <> IlluminationInfo* _Uninit_copy<IlluminationInfo*,IlluminationInfo*,allocator<IlluminationInfo> >(IlluminationInfo*,IlluminationInfo*,IlluminationInfo*,allocator<IlluminationInfo>&,_Nonscalar_ptr_iterator_tag);
+template <> void _Uninitialized_fill_n<LightManager::CachedII*,unsigned int,LightManager::CachedII,allocator<LightManager::CachedII> >(LightManager::CachedII*,unsigned int,const LightManager::CachedII&,allocator<LightManager::CachedII>&);
+template <> _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Nodeptr _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Buynode();
+template <> _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Nodeptr _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Buynode(_Nodeptr,_Nodeptr,_Nodeptr,const LightManager::LightLocation&,char); // 0x000CBE45, called by _Insert
 template <> void _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::const_iterator::_Dec();
-template <> _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::iterator _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Insert(bool,_Nodeptr,const LightManager::LightLocation&);
 template <> void vector<LightManager::CachedII,allocator<LightManager::CachedII> >::push_back(const LightManager::CachedII&);
+// insert<CachedII> (row below) calls size (fold 0x0012A4C0, another unit's) and _Insert_n (0x000CD3B0) out of line
+template <> vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size_type vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size() const;
+template <> void vector<LightManager::CachedII,allocator<LightManager::CachedII> >::_Insert_n(iterator,size_type,const LightManager::CachedII&);
 }
 #endif
 
@@ -426,10 +478,18 @@ template unsigned int std::vector<IlluminationInfo,std::allocator<IlluminationIn
 // NAME: proto-pdb:default.pdb
 template unsigned int std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::capacity()const;
 
+// FUNCTION: USA 0x000CB67D
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node::_Node(std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *,std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *,std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *,LightManager::LightLocation const &,char);
+
 // FUNCTION: USA 0x000CB6AF
 // PROTOTYPE: PREVIEW 0x004B8274 identical
 // NAME: proto-pdb:default.pdb
 template void std::fill<IlluminationInfo *,IlluminationInfo>(IlluminationInfo *,IlluminationInfo *,IlluminationInfo const &);
+
+// FUNCTION: USA 0x000CB6D4
+// NAME: proto-pdb:default.pdb
+template void std::fill<SwampDeformation *,SwampDeformation>(SwampDeformation *,SwampDeformation *,SwampDeformation const &);
 
 // FUNCTION: USA 0x000CB6F7
 // PROTOTYPE: PREVIEW 0x004B8299 identical
@@ -440,6 +500,10 @@ template IlluminationInfo * std::_Copy_opt<IlluminationInfo *,IlluminationInfo *
 // PROTOTYPE: PREVIEW 0x004B82C6 identical
 // NAME: proto-pdb:default.pdb
 template IlluminationInfo * std::_Copy_backward_opt<IlluminationInfo *,IlluminationInfo *>(IlluminationInfo *,IlluminationInfo *,IlluminationInfo *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000CB751
+// NAME: proto-pdb:default.pdb
+template SwampDeformation * std::_Copy_backward_opt<SwampDeformation *,SwampDeformation *>(SwampDeformation *,SwampDeformation *,SwampDeformation *,std::_Nonscalar_ptr_iterator_tag);
 
 // FUNCTION: USA 0x000CB7A1
 // PROTOTYPE: PREVIEW 0x004B8343 identical
@@ -620,6 +684,18 @@ template LightManager::LightLocation const & std::reverse_iterator<std::_Tree<st
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node * std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Ubound(LightManager::LightLocation const &)const;
 
+// FUNCTION: USA 0x000CBCE9
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Erase(std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *);
+
+// FUNCTION: USA 0x000CBD1B
+// NAME: proto-pdb:default.pdb
+template IlluminationInfo * std::copy<IlluminationInfo *,IlluminationInfo *>(IlluminationInfo *,IlluminationInfo *,IlluminationInfo *);
+
+// FUNCTION: USA 0x000CBD35
+// NAME: proto-pdb:default.pdb
+template IlluminationInfo * std::copy_backward<IlluminationInfo *,IlluminationInfo *>(IlluminationInfo *,IlluminationInfo *,IlluminationInfo *);
+
 // FUNCTION: USA 0x000CBD4F
 // PROTOTYPE: PREVIEW 0x004B894D identical
 // NAME: proto-pdb:default.pdb
@@ -645,6 +721,10 @@ ResourceHandle<AnimationControl> LightNode::StartPlayback(const ResourceHandle<A
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node * std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Lbound(LightManager::LightLocation const &)const;
 
+// FUNCTION: USA 0x000CBE1F
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::clear();
+
 // FUNCTION: USA 0x000CC2F5
 // PROTOTYPE: PREVIEW 0x004B8EF3 identical
 // NAME: proto-pdb:default.pdb
@@ -658,6 +738,10 @@ void LightManager::CreateShadowBuffers()
     }
 }
 
+// FUNCTION: USA 0x000CC426
+// NAME: proto-pdb:default.pdb
+template IlluminationInfo * std::_Uninitialized_copy<IlluminationInfo *,IlluminationInfo *,std::allocator<IlluminationInfo> >(IlluminationInfo *,IlluminationInfo *,IlluminationInfo *,std::allocator<IlluminationInfo> &);
+
 // FUNCTION: USA 0x000CC4B1
 // PROTOTYPE: PREVIEW 0x004B90AF identical
 // NAME: proto-pdb:default.pdb
@@ -668,6 +752,22 @@ IlluminationInfo& UberIlluminationInfo::GetII(unsigned int i)
     return _iis[i];
 }
 
+// FUNCTION: USA 0x000CC4DB
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::iterator,std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::iterator> std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::equal_range(LightManager::LightLocation const &);
+
+// FUNCTION: USA 0x000CC505
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Init();
+
+// FUNCTION: USA 0x000CC547
+// NAME: proto-pdb:default.pdb
+template IlluminationInfo * std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::_Ucopy<IlluminationInfo *>(IlluminationInfo *,IlluminationInfo *,IlluminationInfo *);
+
+// FUNCTION: USA 0x000CC577
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<IlluminationInfo *,unsigned int,IlluminationInfo,std::allocator<IlluminationInfo> >(IlluminationInfo *,unsigned int,IlluminationInfo const &,std::allocator<IlluminationInfo> &);
+
 // FUNCTION: USA 0x000CC594
 // PROTOTYPE: PREVIEW 0x004B9192 identical
 // NAME: proto-pdb:default.pdb
@@ -676,10 +776,42 @@ IlluminationInfo& UberIlluminationInfo::GetLastII()
     return GetII(GetIICount() - 1);
 }
 
+// FUNCTION: USA 0x000CC5A7
+// NAME: proto-pdb:default.pdb
+template LightManager::CachedII * std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::_Ufill(LightManager::CachedII *,unsigned int,LightManager::CachedII const &);
+
+// FUNCTION: USA 0x000CD613
+// NAME: proto-pdb:default.pdb
+template std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::iterator std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::insert(std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::iterator,LightManager::CachedII const &);
+
+// FUNCTION: USA 0x000CC5CB
+// NAME: proto-pdb:default.pdb
+template std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::iterator std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::erase(std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::iterator,std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::iterator);
+
 // FUNCTION: USA 0x000CC5F7
 // PROTOTYPE: PREVIEW 0x004B91F5 identical
 // NAME: proto-pdb:default.pdb
 template IlluminationInfo * std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::_Ufill(IlluminationInfo *,unsigned int,IlluminationInfo const &);
+
+// FUNCTION: USA 0x000CC713
+// NAME: proto-pdb:default.pdb
+SpotBeam::SpotBeam(float angle, float length, float intensity)
+{
+    // !FAKE: c2 x87 scheduling; stand-in local, double-typed sin call (C0213 b) then *= length; trial 6.5 T18.c6: as one
+    // expression (sin(..) * length) length is held in st and stored by fld/fstp, retail fmul [ebp+0xc] and stores it by mov eax
+    float radius = (float)sin((double)(angle * 0.5f));
+    radius *= length;
+    _v[0].loc.Set(radius, 0.0f, 0.0f);
+    _v[1].loc.Set(radius, 0.0f, length);
+    _v[2].loc.Set(-radius, 0.0f, length);
+    _v[3].loc.Set(-radius, 0.0f, 0.0f);
+    _v[0].tex.Set(1.0f, 0.0f);
+    _v[1].tex.Set(1.0f, 1.0f);
+    _v[2].tex.Set(0.0f, 1.0f);
+    _v[3].tex.Set(0.0f, 0.0f);
+    _spotBeamTexture = g_swamp->GetTextureManager().Load("spotglow");
+    _intensity = intensity;
+}
 
 // FUNCTION: USA 0x000CCA30
 // PROTOTYPE: PREVIEW 0x004B962E identical
@@ -720,6 +852,10 @@ template <> bool std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >
 // PROTOTYPE: PREVIEW 0x004B9D28 identical
 // NAME: proto-pdb:default.pdb
 template std::pair<std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::iterator,bool> std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::insert(LightManager::LightLocation const &);
+
+// FUNCTION: USA 0x000CCA98
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::iterator std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Insert(bool,std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *,LightManager::LightLocation const &);
 
 // FUNCTION: USA 0x000CD586
 // PROTOTYPE: PREVIEW 0x004BA184 identical
@@ -808,6 +944,13 @@ void LightManager::AddLight(const LightNode* light)
 // PROTOTYPE: PREVIEW 0x004BA3DE identical
 // NAME: proto-pdb:default.pdb
 template void std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::resize(unsigned int);
+
+// FUNCTION: USA 0x000CD819
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass)
+template void std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::push_back(LightManager::CachedII const &);
+#endif
 
 // FUNCTION: USA 0x000CD875
 // PROTOTYPE: PREVIEW 0x004BA473 identical

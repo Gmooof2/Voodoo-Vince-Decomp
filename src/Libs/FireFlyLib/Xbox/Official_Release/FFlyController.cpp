@@ -153,6 +153,8 @@ template <> void vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::_
 template <> void vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::reserve(size_type);
 template <> void vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::push_back(const FFlyCubicKey&);
 template <> FFlyCtrlData::Key* _Uninitialized_copy<FFlyCtrlData::Key*,FFlyCtrlData::Key*,allocator<FFlyCtrlData::Key> >(FFlyCtrlData::Key*,FFlyCtrlData::Key*,FFlyCtrlData::Key*,allocator<FFlyCtrlData::Key>&);
+template <> FFlyCubicKey* _Uninit_copy<vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,FFlyCubicKey*,allocator<FFlyCubicKey> >(vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,FFlyCubicKey*,allocator<FFlyCubicKey>&,_Nonscalar_ptr_iterator_tag);
+template <> void _Uninit_fill_n<FFlyCubicKey*,unsigned int,FFlyCubicKey,allocator<FFlyCubicKey> >(FFlyCubicKey*,unsigned int,const FFlyCubicKey&,allocator<FFlyCubicKey>&,_Nonscalar_ptr_iterator_tag);
 }
 #endif
 
@@ -186,6 +188,10 @@ template unsigned int std::vector<DiskQueue::Request,std::allocator<DiskQueue::R
 // PROTOTYPE: PREVIEW 0x0045A185 identical
 // NAME: proto-pdb:default.pdb
 template FFlyCtrlData::Key * std::_Copy_opt<FFlyCtrlData::Key *,FFlyCtrlData::Key *>(FFlyCtrlData::Key *,FFlyCtrlData::Key *,FFlyCtrlData::Key *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x0006E039
+// NAME: proto-pdb:default.pdb
+template FFlyCtrlData::Key * std::copy<FFlyCtrlData::Key *,FFlyCtrlData::Key *>(FFlyCtrlData::Key *,FFlyCtrlData::Key *,FFlyCtrlData::Key *);
 
 // FUNCTION: USA 0x0006DF45
 // PROTOTYPE: PREVIEW 0x0045A212 identical
@@ -304,6 +310,25 @@ void FFlyCubicCurveCtrlV3::Evaluate(double t, Vector3& result) const
 // NAME: proto-pdb:default.pdb
 template void std::_Construct<DiskQueue::Request,DiskQueue::Request>(DiskQueue::Request *,DiskQueue::Request const &);
 
+// FUNCTION: USA 0x0006E7A9
+// NAME: proto-pdb:default.pdb
+template FFlyCubicKey * std::_Uninitialized_copy<std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,FFlyCubicKey *,std::allocator<FFlyCubicKey> >(std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,FFlyCubicKey *,std::allocator<FFlyCubicKey> &);
+
+// FUNCTION: USA 0x0006E883
+// NAME: proto-pdb:default.pdb
+template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Ucopy<std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator>(std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,FFlyCubicKey *);
+
+// FUNCTION: USA 0x0006E8D0
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one bytes match (masked 0), objdiff 92.31: the cut extent runs on over the 5-byte jmp stub at 0x0006E8ED (to 0x000AD5F9), no boundary there
+template FFlyCtrlData::Key * std::_Uninitialized_copy<FFlyCtrlData::Key *,FFlyCtrlData::Key *,std::allocator<FFlyCtrlData::Key> >(FFlyCtrlData::Key *,FFlyCtrlData::Key *,FFlyCtrlData::Key *,std::allocator<FFlyCtrlData::Key> &);
+#endif
+
+// FUNCTION: USA 0x0006E8F2
+// NAME: proto-pdb:default.pdb
+template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Ufill(FFlyCubicKey *,unsigned int,const FFlyCubicKey &);
+
 // FUNCTION: USA 0x0006EBCA
 // PROTOTYPE: PREVIEW 0x0045AE77 identical
 // NAME: proto-pdb:default.pdb
@@ -324,6 +349,14 @@ template <> bool std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key>
     }
     return (true);
 }
+
+// FUNCTION: USA 0x0006ED38
+// NAME: proto-pdb:default.pdb
+template std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::vector();
+
+// FUNCTION: USA 0x0006EC56
+// NAME: proto-pdb:default.pdb
+template std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >& std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::operator=(const std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >&);
 
 // FUNCTION: USA 0x0006EE68
 // PROTOTYPE: PREVIEW 0x0045B115 identical

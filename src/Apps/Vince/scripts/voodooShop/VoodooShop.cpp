@@ -29,11 +29,14 @@ private:
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right); // retail out of line (0x000223D6)
 template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); }
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
 template <class T> class allocator { // VC 7.1 xmemory, the members the rows use
 public:
     typedef T* pointer;
     typedef unsigned int size_type;
     typedef int difference_type;
+    void deallocate(pointer _Ptr, size_type) { operator delete(_Ptr); }
+    void construct(pointer _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
     void destroy(pointer _Ptr) { _Destroy(_Ptr); }
 };
 struct _Nonscalar_ptr_iterator_tag {};
@@ -53,8 +56,39 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch)
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
 template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
-void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al); // retail calls it out of line (0x0013A09C)
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch)
+// retail calls it out of line (0x0013A09C)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class _Ty, class _Ax = allocator<_Ty> > class vector {
 public:
     typedef typename _Ax::size_type size_type;
@@ -82,6 +116,7 @@ public:
 
     ~vector() { _Tidy(); }
     iterator begin() { return (iterator(_Myfirst)); }
+    iterator end() { return (iterator(_Mylast)); }
     size_type capacity() const
     {
         return (_Myfirst == 0 ? 0 : _Myend - _Myfirst);
@@ -90,7 +125,13 @@ public:
     {
         return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
     }
-    void push_back(const _Ty& _Val); // retail calls it out of line
+    void push_back(const _Ty& _Val) // retail calls it out of line
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
+    }
     void clear() { _Tidy(); }
     _Ty& operator[](size_type _Pos) { return (*(begin() + _Pos)); }
     iterator insert(iterator _Where, const _Ty& _Val)
@@ -102,7 +143,19 @@ public:
 
 protected:
     void _Insert_n(iterator _Where, size_type _Count, const _Ty& _Val);
-    void _Tidy();
+    void _Destroy(pointer _First, pointer _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
+    template <class _Iter> pointer _Ucopy(_Iter _First, _Iter _Last, pointer _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
     pointer _Ufill(pointer _Ptr, size_type _Count, const _Ty& _Val)
     {
         _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
@@ -166,6 +219,19 @@ public:
 };
 DECOMP_SIZE_ASSERT(FrontEndMenu::CaptionLine, 0x20);
 DECOMP_SIZE_ASSERT(FrontEndMenu, 0xFC);
+// push_back<CaptionLine> and insert<CaptionLine> call these out of line at their pins (size 0x00138829 and capacity
+// 0x00138816, folds the delink object names size/capacity<ProgressHint>, matched under those names); declared only:
+// their bodies are not emitted here (C0132, C0331)
+template <> std::vector<FrontEndMenu::CaptionLine>::size_type std::vector<FrontEndMenu::CaptionLine>::size() const;
+template <> std::vector<FrontEndMenu::CaptionLine>::size_type std::vector<FrontEndMenu::CaptionLine>::capacity() const;
+
+// FUNCTION: USA 0x0013A0D1
+// NAME: proto-pdb:default.pdb
+template std::vector<FrontEndMenu::CaptionLine>::iterator std::vector<FrontEndMenu::CaptionLine>::insert(std::vector<FrontEndMenu::CaptionLine>::iterator, const FrontEndMenu::CaptionLine&);
+#ifndef NON_MATCHING
+// push_back<CaptionLine> 0x0013A3C0 is guarded below (pin); PushCaption/SetCaption call it out of line at its pin
+template <> void std::vector<FrontEndMenu::CaptionLine>::push_back(const FrontEndMenu::CaptionLine&);
+#endif
 
 class FrontEndUI : public FrontEndMenu { // NAME: proto-pdb:default.pdb
 public:
@@ -298,6 +364,11 @@ DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 // PROTOTYPE: PREVIEW 0x00522A7A identical
 // NAME: proto-pdb:default.pdb
 template unsigned int std::vector<LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >::size()const;
+
+// row capacity<CaptionLine>: the delink object names this fold VA capacity<ProgressHint>
+// FUNCTION: USA 0x00138816
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >::capacity()const;
 
 // FUNCTION: USA 0x0013883C
 // PROTOTYPE: PREVIEW 0x00522A8D identical
@@ -472,6 +543,94 @@ template SavedGamesScreen::SavedGameInfo * std::vector<SavedGamesScreen::SavedGa
 // PROTOTYPE: PREVIEW 0x005242DD identical
 // NAME: proto-pdb:default.pdb
 template std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::iterator std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::insert(std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::iterator,SavedGamesScreen::SavedGameInfo const &);
+
+// FUNCTION: USA 0x00139BDE
+// NAME: proto-pdb:default.pdb
+template void std::allocator<SavedGamesScreen::SavedGameInfo>::construct(SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo const &);
+
+// FUNCTION: USA 0x00139D7D
+// NAME: proto-pdb:default.pdb
+template FrontEndMenu::CaptionLine * std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >::_Ucopy<FrontEndMenu::CaptionLine *>(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *);
+
+// FUNCTION: USA 0x0013A0B9
+// NAME: proto-pdb:default.pdb
+template SavedGamesScreen::SavedGameInfo * std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::_Ucopy<SavedGamesScreen::SavedGameInfo *>(SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *);
+
+// FUNCTION: USA 0x00139A7A
+// NAME: proto-pdb:default.pdb
+template void std::fill<FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine>(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine const &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139A97
+// NAME: proto-pdb:default.pdb
+template FrontEndMenu::CaptionLine * std::copy_backward<FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *>(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139DCC
+// NAME: proto-pdb:default.pdb
+template SavedGamesScreen::SavedGameInfo * std::copy_backward<SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *>(SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *);
+
+// FUNCTION: USA 0x00139B66
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,std::allocator<FrontEndMenu::CaptionLine> &,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139D63
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,std::allocator<FrontEndMenu::CaptionLine> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139D95
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >(SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,std::allocator<SavedGamesScreen::SavedGameInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139B81
+// NAME: proto-pdb:default.pdb
+template FrontEndMenu::CaptionLine * std::_Uninitialized_copy<FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,std::allocator<FrontEndMenu::CaptionLine> >(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,std::allocator<FrontEndMenu::CaptionLine> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139E50
+// NAME: proto-pdb:default.pdb
+template SavedGamesScreen::SavedGameInfo * std::_Uninitialized_copy<SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,std::allocator<SavedGamesScreen::SavedGameInfo> >(SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,SavedGamesScreen::SavedGameInfo *,std::allocator<SavedGamesScreen::SavedGameInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00139D46
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<FrontEndMenu::CaptionLine *,unsigned int,FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >(FrontEndMenu::CaptionLine *,unsigned int,FrontEndMenu::CaptionLine const &,std::allocator<FrontEndMenu::CaptionLine> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0013A09C
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<SavedGamesScreen::SavedGameInfo *,unsigned int,SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >(SavedGamesScreen::SavedGameInfo *,unsigned int,SavedGamesScreen::SavedGameInfo const &,std::allocator<SavedGamesScreen::SavedGameInfo> &);
+
+// FUNCTION: USA 0x00139E6D
+// NAME: proto-pdb:default.pdb
+template FrontEndMenu::CaptionLine * std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >::_Ufill(FrontEndMenu::CaptionLine *,unsigned int,FrontEndMenu::CaptionLine const &);
+
+// FUNCTION: USA 0x00138FC2
+// NAME: proto-pdb:default.pdb
+template FrontEndMenu::CaptionLine * std::_Copy_backward_opt<FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *>(FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,FrontEndMenu::CaptionLine *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x0013A10E
+// NAME: proto-pdb:default.pdb
+template void std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >::_Tidy();
+
+// FUNCTION: USA 0x0013A13B
+// NAME: proto-pdb:default.pdb
+template void std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::_Tidy();
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); precheck refuses: near-corr pin has no lane near row at
+// 0x0013A3C0 in candidates.jsonl (C0011; needs a pin pass)
+// FUNCTION: USA 0x0013A3C0
+// NAME: proto-pdb:default.pdb
+template void std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >::push_back(FrontEndMenu::CaptionLine const &);
+#endif
+
+// FUNCTION: USA 0x0013A4DE
+// NAME: proto-pdb:default.pdb
+template void std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::push_back(SavedGamesScreen::SavedGameInfo const &);
 
 // FUNCTION: USA 0x0013A445
 // PROTOTYPE: PREVIEW 0x00524322 identical

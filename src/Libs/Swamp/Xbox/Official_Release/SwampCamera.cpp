@@ -137,6 +137,7 @@ Vector4 GetPlaneEquation(const Vector3&, const Vector3&, const Vector3&); // NAM
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SwampSceneNode(int);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -156,6 +157,7 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SwampCamera();
     virtual Vector3 GetViewPosition() const;                       // vtable+0x24
     virtual Matrix GetViewMatrix() const;                          // vtable+0x28
     virtual const Matrix& GetProjectionMatrix() const;             // vtable+0x2C
@@ -181,6 +183,25 @@ public:
     mutable Matrix _projection;        // 0xCC
 };
 DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
+
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    SwampRenderer& GetRenderer() const { return *_renderer; }
+
+    char field_0[0x8];                 // 0x00
+    SwampRenderer* _renderer;          // 0x08
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x000CAE66
 // PROTOTYPE: PREVIEW 0x004B60AF identical
@@ -273,6 +294,21 @@ Vector4 SwampCamera::GetFrontClipPlane() const
     result.w = -(viewdir.z * p->z + viewdir.y * p->y + viewdir.x * p->x);
     return result;
 }
+
+// FUNCTION: USA 0x000CB04C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj 123 B vs retail 133 B, first difference +0x38: retail builds _projection with ??_H (Vector4
+// ctor 0x0002DE9D) inline; with a Vector4 ctor (inline or out of line) and Matrix() {} or implicit, cl calls
+// ??0Matrix out of line (/O1 /Oy, /Ob1, /Ob2, /O2 tried); without a Vector4 ctor no ??_H; wall: inliner (cf. Frustum
+// 0x000C133F) (6.5 T18)
+SwampCamera::SwampCamera()
+    : SwampSceneNode(4), _fov(1.3f), _nearPlane(0.01f), _farPlane(100.0f), _up(0.0f, 1.0f, 0.0f), _speed(1.0f),
+      _projectionValid(false)
+{
+    _aspectRatio = (float)g_swamp->GetRenderer().GetScreenWidth() / g_swamp->GetRenderer().GetScreenHeight();
+}
+#endif
 
 // FUNCTION: USA 0x000CB0D1
 // PROTOTYPE: PREVIEW 0x004B631A identical

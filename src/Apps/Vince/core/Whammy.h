@@ -46,6 +46,7 @@ public:
         TIMER_FINISH = 0x0
     };
     WhammyResultFrozenMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
     struct RegisterMe {
@@ -61,10 +62,13 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultFrozenMain, 0x5C);
 
-// No override of its own; beyond WhammyResultScript it holds _animCutHorizontal and _modelCutHorizontal.
+// Overrides TimerEvent and AnimationFinished (retail's shared bodies at 0x001338F3, 0x00133902); beyond
+// WhammyResultScript it holds _animCutHorizontal and _modelCutHorizontal.
 class WhammyResultCutHorizontalMain : public WhammyResultScript {
 public:
     WhammyResultCutHorizontalMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -77,10 +81,13 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultCutHorizontalMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds _animCutVertical and _modelCutVertical.
+// Overrides TimerEvent and AnimationFinished (retail's shared bodies at 0x001338F3, 0x00133902); beyond
+// WhammyResultScript it holds _animCutVertical and _modelCutVertical.
 class WhammyResultCutVerticalMain : public WhammyResultScript {
 public:
     WhammyResultCutVerticalMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -93,10 +100,13 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultCutVerticalMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds _animCut and _modelCut.
+// Overrides TimerEvent and AnimationFinished (retail's shared bodies at 0x001338F3, 0x00133902); beyond
+// WhammyResultScript it holds _animCut and _modelCut.
 class WhammyResultCutMain : public WhammyResultScript {
 public:
     WhammyResultCutMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -119,6 +129,7 @@ public:
     };
     WhammyResultDisintegrateMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };

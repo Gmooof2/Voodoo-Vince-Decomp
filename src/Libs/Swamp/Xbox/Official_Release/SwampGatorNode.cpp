@@ -196,8 +196,19 @@ public:
         float xPos;                    // 0x00
         const class LightNode* light;  // 0x04
     };
+    struct CachedII { // NAME: proto-pdb:default.pdb
+        CachedII();
+
+        Vector3 pos;                   // 0x00
+        float radius;                  // 0x0C
+        const class LightNode* source[4]; // 0x10
+        unsigned int ambientColor;     // 0x20
+        bool valid;                    // 0x24
+        bool anyLights;                // 0x25
+    };
 };
 DECOMP_SIZE_ASSERT(LightManager::LightLocation, 0x8);
+DECOMP_SIZE_ASSERT(LightManager::CachedII, 0x28);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
     operator Vector3() const { return *(const Vector3*)this; }
@@ -523,7 +534,8 @@ template <> unsigned int vector<SwampDeformation,std::allocator<SwampDeformation
 template <> unsigned int vector<SwampDeformation,std::allocator<SwampDeformation> >::size()const;
 template <> unsigned int vector<Vector2,std::allocator<Vector2> >::size()const;
 template <> unsigned int vector<unsigned int,std::allocator<unsigned int> >::size()const;
-template <> void vector<unsigned int,std::allocator<unsigned int> >::resize(unsigned int,unsigned int);
+// was: template <> void vector<unsigned int,std::allocator<unsigned int> >::resize(unsigned int,unsigned int); (6.5 T13.c7: a row)
+template <> void vector<unsigned int,std::allocator<unsigned int> >::_Insert_n(std::vector<unsigned int,std::allocator<unsigned int> >::iterator,unsigned int,unsigned int const &); // 0x000AF3E2, called by resize
 template <> Matrix * _Uninitialized_copy<Matrix *,Matrix *,std::allocator<Matrix> >(Matrix *,Matrix *,Matrix *,std::allocator<Matrix> &);
 template <> Matrix * copy<Matrix *,Matrix *>(Matrix *,Matrix *,Matrix *);
 template <> SwampDeformation * _Uninitialized_copy<SwampDeformation *,SwampDeformation *,std::allocator<SwampDeformation> >(SwampDeformation *,SwampDeformation *,SwampDeformation *,std::allocator<SwampDeformation> &);
@@ -1324,6 +1336,10 @@ template std::vector<SwampDeformation,std::allocator<SwampDeformation> > & std::
 // NAME: proto-pdb:default.pdb
 template std::vector<Matrix,std::allocator<Matrix> > & std::vector<Matrix,std::allocator<Matrix> >::operator=(std::vector<Matrix,std::allocator<Matrix> > const &);
 
+// FUNCTION: USA 0x000AFC2A
+// NAME: proto-pdb:default.pdb
+template void std::vector<unsigned int,std::allocator<unsigned int> >::resize(unsigned int,unsigned int);
+
 // FUNCTION: USA 0x000AFE45
 // PROTOTYPE: PREVIEW 0x0049AC30 identical
 // NAME: proto-pdb:default.pdb
@@ -1368,3 +1384,144 @@ template void std::vector<bool,std::allocator<bool> >::_Insert_n(std::vector<boo
 // PROTOTYPE: PREVIEW 0x0049B280 identical
 // NAME: proto-pdb:default.pdb
 template void std::vector<bool,std::allocator<bool> >::resize(unsigned int,bool);
+
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0024, C0132); the try/catch bodies emit __ehhandler$
+// funclets with no retail name; retail's _Uninitialized_copy/_Uninitialized_fill_n rows call these out of line
+namespace std {
+template <> Vector2 * _Uninit_copy<Vector2 *,Vector2 *,std::allocator<Vector2> >(Vector2 *,Vector2 *,Vector2 *,std::allocator<Vector2> &,std::_Nonscalar_ptr_iterator_tag);
+template <> void _Uninit_fill_n<Vector2 *,unsigned int,Vector2,std::allocator<Vector2> >(Vector2 *,unsigned int,Vector2 const &,std::allocator<Vector2> &,std::_Nonscalar_ptr_iterator_tag);
+template <> void _Uninit_fill_n<SwampDeformation *,unsigned int,SwampDeformation,std::allocator<SwampDeformation> >(SwampDeformation *,unsigned int,SwampDeformation const &,std::allocator<SwampDeformation> &,std::_Nonscalar_ptr_iterator_tag);
+}
+#endif
+
+// FUNCTION: USA 0x000AEF2C
+// NAME: proto-pdb:default.pdb
+template SwampDeformation * std::vector<SwampDeformation,std::allocator<SwampDeformation> >::_Ucopy<SwampDeformation *>(SwampDeformation *,SwampDeformation *,SwampDeformation *);
+
+// FUNCTION: USA 0x000AEF6C
+// NAME: proto-pdb:default.pdb
+template Vector2 * std::vector<Vector2,std::allocator<Vector2> >::_Ucopy<Vector2 *>(Vector2 *,Vector2 *,Vector2 *);
+
+// !FAKE: inliner; stand-in local tmp, hand form of _Ptr_cat in the specialization body below; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000AE535
+// NAME: proto-pdb:default.pdb
+template <> SwampDeformation * std::copy<SwampDeformation *,SwampDeformation *>(SwampDeformation * _First,SwampDeformation * _Last,SwampDeformation * _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 xutility; the declaration-only specialization above keeps callers out of line)
+    std::_Nonscalar_ptr_iterator_tag tmp;
+    return (std::_Copy_opt(_First, _Last, _Dest, tmp));
+}
+
+// FUNCTION: USA 0x000AE54F
+// NAME: proto-pdb:default.pdb
+// fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+template SwampDeformation * std::copy_backward<SwampDeformation *,SwampDeformation *>(SwampDeformation *,SwampDeformation *,SwampDeformation *);
+
+// FUNCTION: USA 0x000AE569
+// NAME: proto-pdb:default.pdb
+template Vector2 * std::copy<Vector2 *,Vector2 *>(Vector2 *,Vector2 *,Vector2 *);
+
+// FUNCTION: USA 0x000AE583
+// NAME: proto-pdb:default.pdb
+template Vector2 * std::copy_backward<Vector2 *,Vector2 *>(Vector2 *,Vector2 *,Vector2 *);
+
+// FUNCTION: USA 0x000AF211
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >(TextureOverrides::Override *,TextureOverrides::Override *,std::allocator<TextureOverrides::Override> &);
+
+// FUNCTION: USA 0x000AED32
+// NAME: proto-pdb:default.pdb
+template Vector2 * std::_Uninitialized_copy<Vector2 *,Vector2 *,std::allocator<Vector2> >(Vector2 *,Vector2 *,Vector2 *,std::allocator<Vector2> &);
+
+// FUNCTION: USA 0x000AEFA1
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<Vector2 *,unsigned int,Vector2,std::allocator<Vector2> >(Vector2 *,unsigned int,Vector2 const &,std::allocator<Vector2> &);
+
+// FUNCTION: USA 0x000AF00E
+// NAME: proto-pdb:default.pdb
+template Vector2 * std::vector<Vector2,std::allocator<Vector2> >::_Ufill(Vector2 *,unsigned int,Vector2 const &);
+
+// FUNCTION: USA 0x000AEFEA
+// NAME: proto-pdb:default.pdb
+template SwampDeformation * std::vector<SwampDeformation,std::allocator<SwampDeformation> >::_Ufill(SwampDeformation *,unsigned int,SwampDeformation const &);
+
+// FUNCTION: USA 0x000AEC75
+// NAME: proto-pdb:default.pdb
+template <> std::vector<bool,std::allocator<bool> >::iterator std::copy<std::vector<bool,std::allocator<bool> >::iterator,std::vector<bool,std::allocator<bool> >::iterator>(std::vector<bool,std::allocator<bool> >::iterator _First,std::vector<bool,std::allocator<bool> >::iterator _Last,std::vector<bool,std::allocator<bool> >::iterator _Dest)
+{
+    return (std::_Copy_opt(_First, _Last, _Dest, std::_Ptr_cat(_First, _Dest)));
+}
+
+// FUNCTION: USA 0x000AEF44
+// NAME: proto-pdb:default.pdb
+template <> std::vector<bool,std::allocator<bool> >::iterator std::copy_backward<std::vector<bool,std::allocator<bool> >::iterator,std::vector<bool,std::allocator<bool> >::iterator>(std::vector<bool,std::allocator<bool> >::iterator _First,std::vector<bool,std::allocator<bool> >::iterator _Last,std::vector<bool,std::allocator<bool> >::iterator _Dest)
+{
+    return (std::_Copy_backward_opt(_First, _Last, _Dest, std::_Ptr_cat(_First, _Dest)));
+}
+
+// FUNCTION: USA 0x000AE74F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff None, bytes match (masked 0), 6.5 T12.c5; wall: fold-name, the delink cut names this VA
+// ?erase@?$vector@PBVCritter@@V?$allocator@PBVCritter@@@std@@@std@@QAE?AViterator@12@V312@0@Z (a fold alias), so objdiff finds no pair for this row's name
+// T12.c26: not claimed under that alias: Critter is a Vince app class this Swamp lib unit never names (D78)
+template <> std::vector<unsigned int,std::allocator<unsigned int> >::iterator std::vector<unsigned int,std::allocator<unsigned int> >::erase(iterator _First, iterator _Last)
+{
+    if (_First != _Last) {
+        pointer _Ptr = std::copy(_ITER_BASE(_Last), _Mylast, _ITER_BASE(_First));
+        _Destroy(_Ptr, _Mylast);
+        _Mylast = _Ptr;
+    }
+    return (_First);
+}
+#endif
+
+// FUNCTION: USA 0x000AEF00
+// NAME: proto-pdb:default.pdb
+template <> std::vector<SwampDeformation,std::allocator<SwampDeformation> >::iterator std::vector<SwampDeformation,std::allocator<SwampDeformation> >::erase(iterator _First, iterator _Last)
+{
+    if (_First != _Last) {
+        pointer _Ptr = std::copy(_ITER_BASE(_Last), _Mylast, _ITER_BASE(_First));
+        _Destroy(_Ptr, _Mylast);
+        _Mylast = _Ptr;
+    }
+    return (_First);
+}
+
+// FUNCTION: USA 0x000AEFBE
+// NAME: proto-pdb:default.pdb
+template <> std::vector<Vector2,std::allocator<Vector2> >::iterator std::vector<Vector2,std::allocator<Vector2> >::erase(iterator _First, iterator _Last)
+{
+    if (_First != _Last) {
+        pointer _Ptr = std::copy(_ITER_BASE(_Last), _Mylast, _ITER_BASE(_First));
+        _Destroy(_Ptr, _Mylast);
+        _Mylast = _Ptr;
+    }
+    return (_First);
+}
+
+// FUNCTION: USA 0x000AF71C
+// NAME: proto-pdb:default.pdb
+template <> void std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::_Tidy()
+{
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
+}
+
+// FUNCTION: USA 0x000AEC4F
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::clear();
+
+// FUNCTION: USA 0x000AE77B
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Node *);
+
+// FUNCTION: USA 0x000AE4F3
+// NAME: proto-pdb:default.pdb
+// fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+template void std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Lrotate(std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::_Node *);

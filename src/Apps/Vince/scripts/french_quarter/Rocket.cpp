@@ -220,6 +220,7 @@ DECOMP_SIZE_ASSERT(RocketMain, 0xCC);
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 96.19, radius copied by mov (retail fld/fst feeding radius + diameter); rocket/radius slot -4 vs -0x10
+// 6.5 T15 M17 trial: E2 embedded radius assignment (fable; plus second GetRadius read): 8 probes, first diff +0x20 -> +0x60, 1 runs, best 96.39
 // 5.2 T12.c19 at-stop 20: radius int-copy vs retail fld/fst survives every decl/stand-in/chain form (cl copy-propagates them)
 void RocketMain::FrameTick()
 {

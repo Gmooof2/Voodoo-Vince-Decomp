@@ -13,9 +13,9 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-class AABox;                 // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
-class Quaternion;            // NAME: proto-pdb:default.pdb
+struct Quaternion;           // NAME: proto-pdb:default.pdb
 class TextureResource;       // NAME: proto-pdb:default.pdb
 
 float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
@@ -39,6 +39,8 @@ struct Vector2 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
 struct WakeVertex { // NAME: proto-pdb:default.pdb
+    WakeVertex() {}                    // retail ??_H ctor arg: fold 0x0002DE9D
+
     Vector3 pos;                       // 0x00
     unsigned long color;               // 0x0C
     Vector2 texcoord;                  // 0x10
@@ -51,7 +53,7 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.
 inline Vector3 operator*(const Vector3& a, float s) { return Vector3(a.x * s, a.y * s, a.z * s); }
 #endif
 
-class AABox { // NAME: proto-pdb:default.pdb
+struct AABox { // NAME: proto-pdb:default.pdb
 public:
     void AddPoint(const Vector3&);
 
@@ -71,7 +73,7 @@ public:
 DECOMP_SIZE_ASSERT(Globals, 0xA0C);
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
 
-class Quaternion { // NAME: proto-pdb:default.pdb
+struct Quaternion { // NAME: proto-pdb:default.pdb
 public:
     Vector3 Apply(const Vector3& v) const { Vector3 r; Apply(v, r); return r; }
     void Apply(const Vector3&, Vector3&) const;
@@ -109,19 +111,26 @@ DECOMP_SIZE_ASSERT(SwampGamePad, 0x98);
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum SwampSceneNodeTypes { Geometry = 0x5 };
+    enum NodeOptions { DeferredButNotSorted = 0x20 };
+
+    SwampSceneNode(int type);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
+protected:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     const Quaternion& GetRotation() const { return _Rotation; }
     const SwampString& GetName() const { return _Name; }
     class SwampScript* GetScript() const;
     void SetScript(const SwampString&);
+    void SetOption(unsigned int option, bool value, bool recursive);
 
     char field_4[0x4];                 // 0x04 (_Type; not reached)
     SwampString _Name;                 // 0x08
@@ -145,11 +154,13 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle()
     {
         if (_Resource)
             _Resource->SubRef();
     }
+    ResourceHandle& operator=(const ResourceHandle& h);
 
     T* _Resource;                      // 0x00
 };
@@ -158,6 +169,20 @@ class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
 class SoundResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class Decal { // NAME: proto-pdb:default.pdb
+private:
+    struct DecalVertex { // NAME: proto-pdb:default.pdb
+        DecalVertex();
+
+        Vector3 loc;                   // 0x00
+        unsigned int color;            // 0x0C
+        short tex[2];                  // 0x10
+    };
 };
 
 class DumbBase { // NAME: proto-pdb:default.pdb
@@ -198,6 +223,9 @@ class VertexShaderManager : public ResourceManager<VertexShaderResource> { // NA
 class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME: proto-pdb:default.pdb
 };
 
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
+};
+
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void SetTexture(unsigned long, const ResourceHandle<TextureResource>&);
@@ -215,13 +243,15 @@ public:
     SwampRenderer& GetRenderer() const { return *_renderer; }
     PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
     VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
+    TextureManager& GetTextureManager() const { return *_textureManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
     char field_C[0x2C - 0xC];          // 0x0C (not reached)
     PixelShaderManager* _pixelShaderManager; // 0x2C
-    char field_30[0x3C - 0x30];        // 0x30 (not reached)
+    char field_30[0x38 - 0x30];        // 0x30 (not reached)
+    TextureManager* _textureManager;   // 0x38
     VertexShaderManager* _vertexShaderManager; // 0x3C
     char field_40[0x68 - 0x40];        // 0x40 (not reached)
 };
@@ -242,7 +272,9 @@ public:
         float _atten;                  // 0x24
     };
 
+    FanBoatWake();
     void AddSegment(Vector3, Vector3);
+    void InitShaders();
     virtual void Update();
     virtual void Render(const Matrix&) const;
 
@@ -278,6 +310,7 @@ template <> basic_string<char,std::char_traits<char>,std::allocator<char> >& bas
 template <> void vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Xlen() const; // 0x00139A45
 template <> void vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::_Tidy(); // 0x000C7B97
 template <> void _Uninit_fill_n<basic_string<char,std::char_traits<char>,std::allocator<char> > *,unsigned int,basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<basic_string<char,std::char_traits<char>,std::allocator<char> > > >(basic_string<char,std::char_traits<char>,std::allocator<char> > *,unsigned int,const basic_string<char,std::char_traits<char>,std::allocator<char> >&,std::allocator<basic_string<char,std::char_traits<char>,std::allocator<char> > >&,_Nonscalar_ptr_iterator_tag); // 0x00030B31
+template <> std::basic_string<char,std::char_traits<char>,std::allocator<char> > * _Uninit_copy<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > &,_Nonscalar_ptr_iterator_tag); // 0x000304DD (try/catch body)
 template <> void _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *); // 0x0003289B, guarded below
 }
 #endif
@@ -391,6 +424,11 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetVehicleName(const SwampString&);
     Critter* GetVehicle() const;
+    void SetWalkInAnimName(const SwampString& name);
+
+    // Retail layout: Critter grew by 0x10 (proto offsets in comments, as Vince.cpp)
+    char field_2C8[0x2D8 - 0x2C8];     // 0x2C8 (not reached)
+    SwampString _walkInName;           // 0x2D8 (proto 0x2C8)
 };
 
 class FanBoat : public Critter { // NAME: proto-pdb:default.pdb
@@ -572,6 +610,15 @@ private:
 };
 DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
 
+// FUNCTION: USA 0x0002DE9D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D (fold of 12 ctor names, C0012 overlap class)
+Decal::DecalVertex::DecalVertex()
+{
+}
+#endif
+
 // FUNCTION: USA 0x0002DEA0
 // PROTOTYPE: PREVIEW 0x0041C911 identical
 // NAME: proto-pdb:default.pdb
@@ -592,6 +639,10 @@ Vector2 SwampGamePad::GetLeftStick() const
     AdjustForDeadzone(result);
     return result;
 }
+
+// FUNCTION: USA 0x0002DF55
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<AnimationResource>::ResourceHandle();
 
 // FUNCTION: USA 0x0002DF5B
 // PROTOTYPE: PREVIEW 0x0041C9CC identical
@@ -691,6 +742,25 @@ template void std::_Construct<FanBoatWake::WakeSegment,FanBoatWake::WakeSegment>
 // NAME: proto-pdb:default.pdb
 template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator std::_Copy_backward_opt<std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator>(std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::_Nonscalar_ptr_iterator_tag);
 
+// FUNCTION: USA 0x0002DE7C
+// NAME: proto-pdb:default.pdb
+template FanBoatWake::WakeSegment const & std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::const_iterator::operator*() const;
+
+// FUNCTION: USA 0x0002E738
+// NAME: proto-pdb:default.pdb
+template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator std::copy_backward<std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator>(std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator);
+
+// FUNCTION: USA 0x0002E760
+// NAME: proto-pdb:default.pdb
+template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator std::copy<std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator>(std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator);
+
+// FUNCTION: USA 0x0002E788
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; pin wall: near-corr pin has no lane near row at 0x0002E788 (precheck; T16)
+template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::erase(std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator);
+#endif
+
 // FUNCTION: USA 0x0002E598
 // PROTOTYPE: PREVIEW 0x0041CE28 identical
 // NAME: proto-pdb:default.pdb
@@ -717,6 +787,7 @@ template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObjec
 // left: in the three `pos = pos = ..; u = u = ..;` pairs cl hoists the two texcoord.u fst above the 2nd pos copy, retail
 // after it; tail add ebx/fadd order (u reversed/split/first, pos split, temp: no change). T12.c7: PDB frame slots 93.80,
 // alpha int copy 94.54; _mm_set_ss 93.11, by-value helper 93.2, operator- vdelta 89.06 (log T12.c7, T12.c29)
+// 6.5 T15 M17 trial: C5 per-row pointers vK=&_wakeVertsK[n] in pairs, fable: 20 probes, first diff +0x511 -> +0x1B8, 1 runs, best 98.89
 void FanBoatWake::Update()
 {
     float wakeLife = gSettings._fanBoatWakeSegmentLife;
@@ -902,6 +973,35 @@ template void std::fill<std::basic_string<char,std::char_traits<char>,std::alloc
 // PROTOTYPE: PREVIEW 0x0041EBF9 identical
 // NAME: proto-pdb:default.pdb
 template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::_Copy_backward_opt<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x0003054B
+// NAME: proto-pdb:default.pdb
+void Vince::SetWalkInAnimName(const SwampString& name)
+{
+    _walkInName = name;
+}
+
+// FUNCTION: USA 0x000306E1
+// NAME: proto-pdb:default.pdb
+FanBoatWake::FanBoatWake()
+    : SwampSceneNode(Geometry), _numVerts(0), _texOffsetNext(0.0f), _deleteWhenEmpty(false), _age(0.0f)
+{
+    SetOption(DeferredButNotSorted, true, true);
+    _wakeTexture = g_swamp->GetTextureManager().Load("fanBoatWake400");
+    InitShaders();
+}
+
+// FUNCTION: USA 0x00030B17
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::copy_backward<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *);
+
+// FUNCTION: USA 0x00030C27
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Ucopy<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *);
+
+// FUNCTION: USA 0x00030D2D
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Ufill(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,unsigned int,std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
 
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1FanBoatWake@@UAE@XZ (no vptr store, so no
 // declared dtor) in this unit and no matched function odr-uses it; this qualified call odr-uses it (matched_set

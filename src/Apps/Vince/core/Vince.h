@@ -6,6 +6,9 @@
 #include "Apps/Vince/core/Critter.h"
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void SetWhammyReady(bool b);
+    void ShowHairPins(bool show);
 };
 
 // src proto-pdb:default.pdb VinceMain base VinceShared, not modelled; only its Messages enum is reached

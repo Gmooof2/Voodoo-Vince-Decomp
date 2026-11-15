@@ -508,6 +508,9 @@ private:
 
 struct Matrix; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x000483A3
+// NAME: proto-pdb:default.pdb
+// ??_GBumperCarHud: compiler-generated with the vtable BumperCarHud's ctor emits (C0024)
 // FUNCTION: USA 0x000483BF
 // PROTOTYPE: PREVIEW 0x00435B92 identical
 // NAME: proto-pdb:default.pdb

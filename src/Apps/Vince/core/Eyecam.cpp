@@ -118,6 +118,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(UINode, 0xD4);
 
+// FUNCTION: USA 0x00136E7C
+// NAME: proto-pdb:default.pdb
+// ??_GEyeUI: compiler-generated with the vtable EyeUI's ctor emits (C0024)
 class EyeUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
     EyeUI();

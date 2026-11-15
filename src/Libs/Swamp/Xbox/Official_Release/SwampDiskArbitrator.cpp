@@ -61,8 +61,18 @@ public:
         if (!empty())
             --_Mylast;
     }
+protected:
+    template<class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 private:
-    char _Alval[4];                    // 0x00
+    allocator<T> _Alval;               // 0x00 (was char _Alval[4])
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -112,6 +122,12 @@ public:
     unsigned int _numRequestsPending;  // 0x78
 };
 DECOMP_SIZE_ASSERT(DiskQueue, 0x7C);
+
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0043); retail calls _Uninit_copy (0x000D2FA0) and _Uninit_fill_n (0x000D3172) out of line; their header bodies would emit __ehhandler$ funclets here
+namespace std {
+template <> DiskQueue::Request* _Uninit_copy<DiskQueue::Request*, DiskQueue::Request*, allocator<DiskQueue::Request> >(DiskQueue::Request*, DiskQueue::Request*, DiskQueue::Request*, allocator<DiskQueue::Request>&, _Nonscalar_ptr_iterator_tag);
+template <> void _Uninit_fill_n<DiskQueue::Request*, unsigned int, DiskQueue::Request, allocator<DiskQueue::Request> >(DiskQueue::Request*, unsigned int, const DiskQueue::Request&, allocator<DiskQueue::Request>&, _Nonscalar_ptr_iterator_tag);
+}
 
 // FUNCTION: USA 0x000D2F41
 // PROTOTYPE: PREVIEW 0x004BE1E8 identical
@@ -244,3 +260,11 @@ void DiskArbitrator::Update()
     }
 }
 #endif
+
+// FUNCTION: USA 0x000D3254
+// NAME: proto-pdb:default.pdb
+template DiskQueue::Request * std::vector<DiskQueue::Request,std::allocator<DiskQueue::Request> >::_Ucopy<DiskQueue::Request *>(DiskQueue::Request *,DiskQueue::Request *,DiskQueue::Request *);
+
+// FUNCTION: USA 0x000D32A7
+// NAME: proto-pdb:default.pdb
+template DiskQueue::Request * std::vector<DiskQueue::Request,std::allocator<DiskQueue::Request> >::_Ufill(DiskQueue::Request *,unsigned int,DiskQueue::Request const &);

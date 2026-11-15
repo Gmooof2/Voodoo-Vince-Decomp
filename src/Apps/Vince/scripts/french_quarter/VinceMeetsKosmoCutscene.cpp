@@ -6,7 +6,27 @@
 class BeepTDF;
 class CollisionResultObject;
 template <class T> class Ptr;
-struct Vector3;
+struct Vector3 {
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion {
+    Quaternion() {}
+    Quaternion(float x, float y, float z, float w_) : v(x, y, z), w(w_) {}
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
+struct AABox;
+class SwampScript;
 class SwampSceneNode {
 public:
     enum NodeOptions {
@@ -16,9 +36,72 @@ public:
         Alpha = 0x0
     };
 
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+
     void SetOption(unsigned int option, bool value, bool recursive);
     void SetRenderingSetting(unsigned int setting, unsigned int value, bool recursive);
+    const Quaternion& SetRotation(const Quaternion& q);
+    void SetScript(SwampScript* script);
+    SwampScript* GetScript() const;
 };
+
+class ResourceBase {
+public:
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00 (not reached)
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class AnimationResource : public ResourceBase {
+};
+class AnimationControl;
+
+template <class T> class ResourceHandle {
+public:
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+
+    T* _Resource;                      // 0x00
+};
+
+template <class T> class ResourceManager {
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> {
+};
+
+class GatorNode : public SwampSceneNode { // (CollidableNode .. SwampSceneNode chain; not reached)
+public:
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool looped, bool reverse);
+};
+
+class Critter : public GatorNode {
+};
+
+class Vince : public Critter {
+};
+
+class CritterManager {
+public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
+};
+extern CritterManager* pManager;
 
 class SwampInput {
 public:
@@ -32,10 +115,13 @@ DECOMP_SIZE_ASSERT(SwampInput, 0x120);
 class Swamp {
 public:
     SwampInput& GetInput() const { return *_input; }
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x68 - 0x8];          // 0x08
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x68 - 0x1C];        // 0x1C
 };
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 extern Swamp* g_swamp;
@@ -148,19 +234,46 @@ void KosmoEnter::TimerEvent(unsigned int timerId)
     RegisterFrameTick();
 }
 
-class CutsceneDriver : public SwampScript {
+class AnimCam;
+class CutsceneAnimationScript;
 
-    char field_4C[0x78 - 0x4C];        // 0x4C (not reached)
+class CutsceneDriver : public SwampScript {
+protected:
+    virtual void AnimationFinished(unsigned int);                  // vtable+0x64
+public:
+    virtual void AnimationTrigger(unsigned int, const SwampString&, float, float, unsigned int); // vtable+0x68
+protected:
+    virtual void Init();                                           // vtable+0x6C
+    virtual void Cleanup();                                        // vtable+0x70
+    virtual void SetState(int);                                    // vtable+0x74
+public:
+    static void BeginPlayback();
+protected:
+    AnimCam* NewCamera(const SwampString&);
+    CutsceneAnimationScript* NewScript(SwampSceneNode*, unsigned int);
+
+    char field_4C[0x54 - 0x4C];        // 0x4C (_cam .. _autostop; not reached)
+    int _state;                        // 0x54
+    char field_58[0x78 - 0x58];        // 0x58 (_cameraShake, _cameraName; not reached)
 };
 DECOMP_SIZE_ASSERT(CutsceneDriver, 0x78);
 
 class FirstVoodooIconCutscene : public CutsceneDriver {
 public:
+    enum States {
+        STATE_V_GETSICON = 0x0,
+        STATE_LAST = 0x1
+    };
     FirstVoodooIconCutscene(SwampSceneNode* node);
+    virtual void AnimationTrigger(unsigned int id, const SwampString& name, float value, float prev, unsigned int bone);
+protected:
+    virtual void Init();
 private:
+    virtual void SetState(int state);
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_78[0x80 - 0x78];        // 0x78 (not reached)
+    Vince* _vince;                     // 0x78
+    Critter* _icon;                    // 0x7C
 public:
     struct RegisterMe {
         RegisterMe();
@@ -168,6 +281,45 @@ public:
     static RegisterMe registerMe;
 };
 DECOMP_SIZE_ASSERT(FirstVoodooIconCutscene, 0x80);
+
+// FUNCTION: USA 0x0007615F
+void FirstVoodooIconCutscene::AnimationTrigger(unsigned int id, const SwampString& name, float value, float prev, unsigned int bone)
+{
+    switch (id) {
+    case 1:
+        if (name == "trigger_pickupicon" && value > 0.0f && _icon) {
+            _icon->GetScript()->Message(this, 0x15, 0);
+            _icon = 0;
+        }
+        break;
+    }
+    CutsceneDriver::AnimationTrigger(id, name, value, prev, bone);
+}
+
+// FUNCTION: USA 0x000761CC
+void FirstVoodooIconCutscene::Init()
+{
+    CutsceneDriver::Init();
+    _vince = pManager->GetVince();
+    _vince->SetScript((SwampScript*)NewScript(_vince, 1));
+    _vince->SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+    _vince->SetRotation(Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+    _icon = pManager->Find("pinPowerIcon");
+    SetState(STATE_V_GETSICON);
+    BeginPlayback();
+}
+
+// FUNCTION: USA 0x000763C0
+void FirstVoodooIconCutscene::SetState(int state)
+{
+    switch (state) {
+    case STATE_V_GETSICON:
+        NewCamera("camera_FVI01");
+        _vince->StartAnimation(g_swamp->GetAnimationManager().Load("vince_absorbPowerIcon"), false, false);
+        break;
+    }
+    _state = state;
+}
 
 // FUNCTION: USA 0x000774AF
 // PROTOTYPE: PREVIEW 0x00463516 identical

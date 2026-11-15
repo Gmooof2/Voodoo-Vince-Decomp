@@ -6,18 +6,33 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
+    basic_string(const basic_string& _Right);
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
+    basic_string& append(const basic_string& _Right) { return append(_Right, 0, (unsigned int)-1); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    const E* c_str() const { return _Myptr(); }
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     float x;                           // 0x00
@@ -253,6 +268,7 @@ public:
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
+    virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -283,6 +299,7 @@ public:
     virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     ResourceHandle<AnimationResource> _arrive;   // 0xBC
     ResourceHandle<AnimationResource> _boarding; // 0xC0
     ResourceHandle<AnimationResource> _depart;   // 0xC4
@@ -411,6 +428,15 @@ void TrolleyMain::Message(SwampScript* source, int message, void* data)
 void TrolleyMain::Load(const BeepTDF& tdf)
 {
     _camName = tdf.GetStringRecord("camera", "camera_trolley");
+}
+
+// FUNCTION: USA 0x001309B0
+// NAME: proto-pdb:default.pdb
+SwampString TrolleyMain::Save()
+{
+    SwampString str = CritterMain::Save();
+    str += format("\t\tcamera = %s;\n", _camName.c_str());
+    return str;
 }
 
 // FUNCTION: USA 0x00130A20

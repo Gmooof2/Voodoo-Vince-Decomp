@@ -47,6 +47,17 @@ public:
     void destroy(pointer _Ptr) { _Destroy(_Ptr); }
     void deallocate(pointer _Ptr, size_type) { operator delete(_Ptr); }
 };
+// VC 7.1 <xmemory> body for the _Uninitialized_copy row; retail calls _Uninit_copy out of line at fold VA 0x000C10ED
+struct _Scalar_ptr_iterator_tag {};
+template <class _Ty1, class _Ty2> _Ty2* _Uninit_copy(_Ty1* _First, _Ty1* _Last, _Ty2* _Dest, allocator<_Ty2>&, _Scalar_ptr_iterator_tag);
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: c1xx front end; hand-inline; VC 7.1's _Ptr_cat has no PDB or symbols name (provenance untagged); the
+    // named local gives retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest)));
+    _Scalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
 template <class _Ty, class _Alloc> class _Deque_map {
 protected:
     typedef typename _Alloc::template rebind<_Ty>::other::pointer _Tptr;
@@ -63,9 +74,47 @@ public:
         _DEQUEMAPSIZ = 8,
         _DEQUESIZ = sizeof(_Ty) <= 1 ? 16 : sizeof(_Ty) <= 2 ? 8 : sizeof(_Ty) <= 4 ? 4 : sizeof(_Ty) <= 8 ? 2 : 1
     };
+    typedef deque<_Ty, _Ax> _Myt;
     typedef unsigned int size_type;
+    typedef int difference_type;
     typedef _Ty* _Tptr;
     typedef _Tptr* _Mapptr;
+    class const_iterator {
+    public:
+        const_iterator(size_type _Off, const _Myt* _Pdeque)
+        {
+            _Mycont = _Pdeque;
+            _Myoff = _Off;
+        }
+        // !FAKE: c1xx front end; declared only; retail calls the named fold VA 0x0005C44F out of line
+        const _Ty& operator*() const;
+        const_iterator& operator+=(difference_type _Off)
+        {
+            _Myoff += _Off;
+            return (*this);
+        }
+
+    protected:
+        const _Myt* _Mycont;
+        size_type _Myoff;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(size_type _Off, const _Myt* _Pdeque) : const_iterator(_Off, _Pdeque) {}
+        _Ty& operator*() const { return ((_Ty&)**(const_iterator*)this); }
+        iterator& operator+=(difference_type _Off)
+        {
+            this->_Myoff += _Off;
+            return (*this);
+        }
+        iterator operator+(difference_type _Off) const
+        {
+            iterator _Tmp = *this;
+            return (_Tmp += _Off);
+        }
+    };
+    iterator begin() { return (iterator(_Myoff, this)); }
+    _Ty& operator[](size_type _Pos) { return (*(begin() + _Pos)); }
     bool empty() const { return (_Mysize == 0); }
     void push_back(const _Ty& _Val)
     {
@@ -749,6 +798,7 @@ SwampScript* WrenchMain::creationFunc(SwampSceneNode* node)
 // before Set; retail's call is ?Set@Quaternion 0xDC99B). Left: newloc += v3 folds y, z as fadd-memory where retail
 // does fld newloc.c; fadd st(1) (+= split/commuted/Set/ctor forms unchanged); string ctors schedule into that block.
 // Earlier: 88.36 (4.4 T13.c3), 90.58 with an inline Quaternion(x,y,z) call; T12.c17 at-stop 20 (logs T12.c17, T12.c29)
+// 6.5 T15 M17 trial: E3 y/z component aliases (both; also float copies, by-value v3, split sums): 7 probes, first diff +0x19 -> +0x19, 0 runs, best 93.74
 void GasPumpMain::TimerEvent(unsigned int timerId)
 {
     switch (timerId) {
@@ -1005,3 +1055,14 @@ CanGas::RegisterMe::RegisterMe()
 {
     SwampNodeManager::Instance().Add("CanGas", creationFunc);
 }
+
+// !FAKE: c1xx front end; hand-inline; _Uninitialized_copy's body above holds the neutral local `tmp` standing in for VC 7.1's _Ptr_cat (no PDB or symbols name)
+// FUNCTION: USA 0x0007F3FD
+// NAME: proto-pdb:default.pdb
+template SwampSceneNode const * * std::_Uninitialized_copy<SwampSceneNode const * *,SwampSceneNode const * *,std::allocator<SwampSceneNode const *> >(SwampSceneNode const * *,SwampSceneNode const * *,SwampSceneNode const * *,std::allocator<SwampSceneNode const *> &);
+
+// FUNCTION: USA 0x0007F681
+// NAME: proto-pdb:default.pdb
+// !FAKE: c1xx front end; explicit instantiation of a single member; retail emits it through a caller in this unit
+// (not matched yet); the instantiation emits it instead
+template ReggieWreckageMain::ReggieTaunt & std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWreckageMain::ReggieTaunt> >::operator[](unsigned int);

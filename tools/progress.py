@@ -261,6 +261,14 @@ def readability_line(src, head):
             f"{k['levers']}, field_ placeholders {k['field']}")
 
 
+def lever_line(src, head):
+    """6.5 T18 (V6.5-K1): the fake-lever figure line for the tree src at commit head, matched set from config/."""
+    matched = set(readability_census.pl.matched_vas())
+    k = readability_census.lever_counts(src, matched)
+    return (f"fake levers (src at {head[:12]}): matched functions holding a lever {k['lever_functions']} of "
+            f"{len(matched)}, lever lines {k['lever_lines']}, scaffold lines {k['scaffold_lines']}")
+
+
 def render(inp, fig, rd=None):
     a, B, c, D = fig["a"], fig["B"], fig["c"], fig["D"]
     p = 100.0 * a / B if B else 0.0
@@ -272,15 +280,15 @@ def render(inp, fig, rd=None):
             f"game, or class in mixed/unidentified and the section's dominant == game + {n} listed gap functions "
             f"({gp})",
             f"bytes denominator: {_rel(inp['summ_path'])} sections[], sum of game + (mixed + unidentified where "
-            f"dominant == game) + {m} bytes"] + ([rd] if rd else []) + [
+            f"dominant == game) + {m} bytes"] + (rd or []) + [
             f"remainder: {B - a} functions, {D - c} bytes",
             f"claim type: gate verdicts (D40), rows with matched_set.is_done in {_rel(inp['last_path'])}",
             f"last.json date: {inp['last'].get('date')}"]
 
 
 def run(last_path, gap_path=None, validate=True, rd=None, **kw):
-    """-> (rc, figures or None, output lines). rd: the readability line (main only). kw: load()'s xdk_dir,
-    check_ingest (self-test controls only)."""
+    """-> (rc, figures or None, output lines). rd: the readability and fake-lever lines (main only; 6.5 T18: was
+    the readability line). kw: load()'s xdk_dir, check_ingest (self-test controls only)."""
     try:
         inp = load(last_path, gap_path, validate, **kw)
     except Refuse as e:
@@ -461,7 +469,7 @@ def main(argv):
         shutil.rmtree(sd, ignore_errors=True)
         try:
             readability_census.extract_src(head, sd)
-            rd = readability_line(sd, head)
+            rd = [readability_line(sd, head), lever_line(sd, head)]  # 6.5 T18: + the lever line
         except readability_census.pl.Refuse as e:
             _print(2, [f"progress: REFUSED readability: {e}"])
             return 2
@@ -471,7 +479,8 @@ def main(argv):
     _print(rc, lines)
     if rc == 0 and not args.last:
         now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M:%S")
-        wrote = write_doc(DOC, lines[-7:], now)  # 6.2 T5: was lines[-6:] (+ the readability line)
+        # 6.2 T5: was lines[-6:] (+ the readability line); 6.5 T18: was lines[-7:] (+ the lever line)
+        wrote = write_doc(DOC, lines[-8:], now)
         print(f"{'wrote' if wrote else 'unchanged (figures equal; not rewritten)'} {_rel(DOC)}")
     return rc
 

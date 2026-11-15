@@ -5,8 +5,12 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string(const basic_string& _Right); // retail ??0?$basic_string@...@QAE@ABV01@@Z 0x00011753
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return (append(_Right)); }
+    basic_string& append(const basic_string& _Right) { return (append(_Right, 0, npos)); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count); // retail 0x00017A9A
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     int compare(const E* _Ptr) const;
@@ -27,9 +31,18 @@ inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 {
     return _Left.compare(_Right) == 0;
 }
+template <class E, class T, class A>
+inline basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right)
+{
+    return (basic_string<E, T, A>(_Left) += _Right);
+}
 template <class E, class T, class A> const unsigned int basic_string<E, T, A>::npos = (unsigned int)(-1);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+
+// FUNCTION: USA 0x0002C2AF
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > std::operator+<char,std::char_traits<char>,std::allocator<char> >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
 
 class BeepTDF; // NAME: proto-pdb:default.pdb
 

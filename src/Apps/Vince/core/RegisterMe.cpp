@@ -3,28 +3,9 @@
 #include "Libs/Swamp/include/SwampScriptManager.h"
 #include "Libs/SwampShared/SwampString.h"
 
-class VinceCarryHeavy {
+class VinceSwitch : public SwampScript {
 public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
-
-class VinceSwitch {
-public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
-};
-
-class VinceCutScene {
-public:
+    VinceSwitch(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -219,6 +200,13 @@ SwampScript* VinceMain::creationFunc(SwampSceneNode* node)
 }
 #endif
 
+// FUNCTION: USA 0x000F2D1E
+SwampScript* VinceSwitch::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceSwitch.h", 11) VinceSwitch(node);
+}
+
 // FUNCTION: USA 0x000F2EB9
 // PROTOTYPE: PREVIEW 0x004DE118 identical
 SwampScript* MusicRegionMain::creationFunc(SwampSceneNode* node)
@@ -257,6 +245,18 @@ void pin_emit_Globals_dtor(Globals* p)
     p->Globals::~Globals();
 }
 
+class CarriedObjectMain : public CritterMain {
+
+    char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
+};
+DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
+
+class CarriedObject : public Critter {
+
+    char field_2C8[0x2E4 - 0x2C8];     // 0x2C8 (not reached)
+};
+DECOMP_SIZE_ASSERT(CarriedObject, 0x2E4);
+
 class BoomerangMain {
 public:
     struct RegisterMe {
@@ -267,25 +267,33 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 
-class VinceDeath {
+class VinceDeath : public SwampScript {
 public:
+    VinceDeath(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class VinceHang {
+    char field_4C[0x54 - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(VinceDeath, 0x54);
+
+class VinceHang : public SwampScript {
 public:
+    VinceHang(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x7C - 0x4C];        // 0x4C (not reached)
 };
+DECOMP_SIZE_ASSERT(VinceHang, 0x7C);
 
 class VinceHardLanding {
 public:
@@ -317,28 +325,23 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 
-class VinceSwing {
+class VinceSwing : public CritterMain {
 public:
+    VinceSwing(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class VinceDrinkjug {
-public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    char field_BC[0x188 - 0xBC];       // 0xBC (not reached)
 };
+DECOMP_SIZE_ASSERT(VinceSwing, 0x188);
 
-class VinceCarryLight {
+class VinceDrinkjug : public CritterMain {
 public:
+    VinceDrinkjug(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -346,29 +349,25 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(VinceDrinkjug, 0xBC);
 
-class CutsceneRegionMain {
+class VinceCarryHeavy : public VinceMain {
 public:
+    VinceCarryHeavy(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class ShimmerRegionMain {
-public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    char field_18C[0x1AC - 0x18C];     // 0x18C (not reached)
 };
+DECOMP_SIZE_ASSERT(VinceCarryHeavy, 0x1AC);
 
-class WaterRegionMain {
+class VinceCutScene : public CritterMain {
 public:
+    VinceCutScene(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -376,56 +375,133 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(VinceCutScene, 0xBC);
 
-class PuddleRegionMain {
+class VinceCarryLight : public VinceMain {
 public:
+    VinceCarryLight(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class PotionOfKnowledgeMain {
-public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    char field_18C[0x1A8 - 0x18C];     // 0x18C (not reached)
 };
+DECOMP_SIZE_ASSERT(VinceCarryLight, 0x1A8);
 
-class AreaLoadRegionMain {
+class CutsceneRegionMain : public SwampScript {
 public:
+    CutsceneRegionMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
-};
 
-class HealthWaypointRegionMain {
-public:
-    struct RegisterMe {
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampScript* creationFunc(SwampSceneNode* node);
+    char field_4C[0x6C - 0x4C];        // 0x4C (not reached)
 };
+DECOMP_SIZE_ASSERT(CutsceneRegionMain, 0x6C);
 
-class WeaponMain {
+class ShimmerRegionMain : public SwampScript {
 public:
+    ShimmerRegionMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x50 - 0x4C];        // 0x4C (not reached)
 };
+DECOMP_SIZE_ASSERT(ShimmerRegionMain, 0x50);
+
+class WaterRegionMain : public SwampScript {
+public:
+    WaterRegionMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x7C - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(WaterRegionMain, 0x7C);
+
+class PuddleRegionMain : public SwampScript {
+public:
+    PuddleRegionMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x7C - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(PuddleRegionMain, 0x7C);
+
+class PotionOfKnowledgeMain : public CritterMain {
+public:
+    PotionOfKnowledgeMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
+};
+DECOMP_SIZE_ASSERT(PotionOfKnowledgeMain, 0xF8);
+
+class AreaLoadRegionMain : public SwampScript {
+public:
+    AreaLoadRegionMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0xC0 - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(AreaLoadRegionMain, 0xC0);
+
+class HealthWaypointRegionMain : public SwampScript {
+public:
+    HealthWaypointRegionMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_4C[0x84 - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(HealthWaypointRegionMain, 0x84);
+
+class WeaponMain : public CarriedObjectMain {
+public:
+    WeaponMain(SwampSceneNode* node);
+    struct RegisterMe {
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+
+    char field_F8[0x180 - 0xF8];       // 0xF8 (not reached)
+};
+DECOMP_SIZE_ASSERT(WeaponMain, 0x180);
 
 class DustClusterMain {
 public:
@@ -437,21 +513,153 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 
-class SwingHookTarget {
+class SwingHookTarget : public Critter {
 public:
+    SwingHookTarget();
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampSceneNode* creationFunc();
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x2D8); the PDB says 0x2C8, not reached
+    char field_2C8[0x2D8 - 0x2C8];     // 0x2C8 (not reached)
 };
+DECOMP_SIZE_ASSERT(SwingHookTarget, 0x2D8); // was 0x2C8 (prototype PDB size)
 
 class SwampNodeManager {
 public:
     static SwampNodeManager& Instance();
     void Add(const SwampString& name, SwampSceneNode* (*creationFunc)());
 };
+
+// FUNCTION: USA 0x000F2B89
+SwampSceneNode* SwingHookTarget::creationFunc()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\common\\SwingHook.h", 13) SwingHookTarget;
+}
+
+// FUNCTION: USA 0x000F2C67
+// PROTOTYPE: PREVIEW 0x004DDEC6 identical
+SwampScript* VinceCarryHeavy::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceCarryHeavy.h", 14) VinceCarryHeavy(node);
+}
+
+// FUNCTION: USA 0x000F2C8E
+// PROTOTYPE: PREVIEW 0x004DDEED identical
+SwampScript* VinceDeath::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceDeath.h", 11) VinceDeath(node);
+}
+
+// FUNCTION: USA 0x000F2CB2
+// PROTOTYPE: PREVIEW 0x004DDF11 identical
+SwampScript* VinceHang::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceHang.h", 11) VinceHang(node);
+}
+
+// FUNCTION: USA 0x000F2D66
+// PROTOTYPE: PREVIEW 0x004DDFC5 identical
+SwampScript* VinceSwing::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceSwing.h", 15) VinceSwing(node);
+}
+
+// FUNCTION: USA 0x000F2D8D
+// PROTOTYPE: PREVIEW 0x004DDFEC identical
+SwampScript* VinceDrinkjug::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\VinceDrinkjug.h", 5) VinceDrinkjug(node);
+}
+
+// FUNCTION: USA 0x000F2DB4
+// PROTOTYPE: PREVIEW 0x004DE013 identical
+SwampScript* VinceCarryLight::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("./scripts/common\\VinceCarryLight.h", 9) VinceCarryLight(node);
+}
+
+// FUNCTION: USA 0x000F2DDB
+// PROTOTYPE: PREVIEW 0x004DE03A identical
+SwampScript* VinceCutScene::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("./scripts/common\\VinceCutScene.h", 8) VinceCutScene(node);
+}
+
+// FUNCTION: USA 0x000F2E02
+// PROTOTYPE: PREVIEW 0x004DE061 identical
+SwampScript* CutsceneRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\Cutscene.h", 84) CutsceneRegionMain(node);
+}
+
+// FUNCTION: USA 0x000F2E26
+// PROTOTYPE: PREVIEW 0x004DE085 identical
+SwampScript* ShimmerRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\EffectRegions.h", 18) ShimmerRegionMain(node);
+}
+
+// FUNCTION: USA 0x000F2E4A
+// PROTOTYPE: PREVIEW 0x004DE0A9 identical
+SwampScript* WaterRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\WaterRegion.h", 18) WaterRegionMain(node);
+}
+
+// FUNCTION: USA 0x000F2E6E
+// PROTOTYPE: PREVIEW 0x004DE0CD identical
+SwampScript* PuddleRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\WaterRegion.h", 53) PuddleRegionMain(node);
+}
+
+// FUNCTION: USA 0x000F2E92
+// PROTOTYPE: PREVIEW 0x004DE0F1 identical
+SwampScript* PotionOfKnowledgeMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\PotionOfKnowledge.h", 12) PotionOfKnowledgeMain(node);
+}
+
+// FUNCTION: USA 0x000F2EDD
+// PROTOTYPE: PREVIEW 0x004DE13C identical
+SwampScript* WeaponMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\Weapon.h", 19) WeaponMain(node);
+}
+
+// FUNCTION: USA 0x000F2FAC
+// PROTOTYPE: PREVIEW 0x004DE20B identical
+SwampScript* AreaLoadRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\GameRegions.h", 11) AreaLoadRegionMain(node);
+}
+
+// FUNCTION: USA 0x000F2FD3
+// PROTOTYPE: PREVIEW 0x004DE232 identical
+SwampScript* HealthWaypointRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\GameRegions.h", 40) HealthWaypointRegionMain(node);
+}
 
 // FUNCTION: USA 0x000F2FFA
 SwingHookTarget::RegisterMe::RegisterMe()
@@ -465,15 +673,27 @@ SwingHookTargetMain::RegisterMe::RegisterMe()
     SwampScriptManager::Instance().Add("SwingHookTargetMain", creationFunc);
 }
 
-class Boomerang {
+class Boomerang : public CarriedObject {
 public:
+    Boomerang();
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampSceneNode* creationFunc();
+
+    // !FAKE: opaque tail; size from the retail creationFunc push (0x2F4); the PDB says 0x2E4, not reached
+    char field_2E4[0x2F4 - 0x2E4];     // 0x2E4 (not reached)
 };
+DECOMP_SIZE_ASSERT(Boomerang, 0x2F4); // was 0x2E4 (prototype PDB size)
+
+// FUNCTION: USA 0x000F2BD2
+SwampSceneNode* Boomerang::creationFunc()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("./scripts/common\\Boomerang.h", 11) Boomerang;
+}
 
 // FUNCTION: USA 0x000F3072
 Boomerang::RegisterMe::RegisterMe()

@@ -405,6 +405,7 @@ SwampScript* FloorSwitchMain::creationFunc(SwampSceneNode* node)
 // best: match_one objdiff 87.85, bytes mismatch (masked 0); one _Tidy now (shared `return false` after the else); retail lays the _Tidy block after the size test (jne to the loop test), ours after the loop (13 drafts)
 // T10.c1 also tried: bool result local (stack slot, 85.43), function-scope result (81.06), size() == 0, if/else, while/do loops, !empty() block, single branch first (43.39): <= 87.85
 // T12.c17: scope-exit `return true` after the if/else keeps the _Tidy at the size test but no bl merge (84.72); at-stop 20
+// 6.5 T15 M17 trial: E4 one-return goto layout (opus; also return in the if block, goto loop): 3 probes, first diff +0x51 -> +0x51, 0 runs, best 87.85
 bool SwitchMain::NotifyTarget(int message)
 {
     if (_target.empty())
@@ -438,6 +439,7 @@ bool SwitchMain::NotifyTarget(int message)
 // best: match_one objdiff 89.77, bytes mismatch (masked 0); one _Tidy now (shared `return false` after the else); retail lays the _Tidy block after the size test (jne to the loop test), ours after the loop (11 drafts)
 // T10.c1: same layout wall as NotifyTarget (its forms tried there, none moved the _Tidy block)
 // T12.c17: 13 loop/return forms compile identical (89.77); scope-exit `return true` lays the _Tidy at the size test, no bl merge (88.86); at-stop 20
+// 6.5 T15 M17 trial: E5 one-return goto layout (opus): 1 probes, first diff +0x52 -> +0x52, 0 runs, best 89.77
 bool SwitchMain::ActivateTarget()
 {
     if (_target.empty())

@@ -9,6 +9,11 @@
 // <xstring>, before <stdexcept> instantiates them (C2908 otherwise)
 template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const char*);
 template <> void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Tidy(bool, unsigned int);
+// the _Insert length_error throw reaches the string copy ctor (0x00011753, matched in init.cpp): it, its _Copy
+// (0x000112F5, __ehhandler$ funclet) and assign (0x00011655, a VA another object defines) stay out of line (6.5 T13.c8)
+template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+template <> void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Copy(unsigned int, unsigned int);
+template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >& std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, unsigned int, unsigned int);
 #endif
 
 #include <string>
@@ -124,11 +129,18 @@ template std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandl
 
 #ifndef NON_MATCHING
 // !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0154); retail calls these out of line; the
-// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
+// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090); _Lrotate/_Rrotate sit at
+// fold VAs another object defines (C0039), _Buynode(5) holds a try/catch funclet (C0049)
 namespace std {
-template <> std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::iterator _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *,std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > const &);
+template <> std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node * _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Buynode(std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *,std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > const &,char);
+template <> void _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Lrotate(std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *);
+template <> void _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Rrotate(std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *);
 }
 #endif
+
+// FUNCTION: USA 0x0011589F
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::iterator std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *,std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > const &);
 
 // FUNCTION: USA 0x001150D9
 // PROTOTYPE: PREVIEW 0x004FF907 identical
@@ -144,6 +156,42 @@ template void std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHand
 // PROTOTYPE: PREVIEW 0x0050023F identical
 // NAME: proto-pdb:default.pdb
 template std::pair<std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::insert(std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > const &);
+
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0043); retail calls these out of line
+// (named VAs 0x0011522A, 0x0011534C, _Buynode() 0x001151A2); their bodies would emit try/catch funclets here
+namespace std {
+template <> ResourceHandle<SoundResource> * _Uninit_copy<std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,ResourceHandle<SoundResource> *,std::allocator<ResourceHandle<SoundResource> > >(std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,ResourceHandle<SoundResource> *,std::allocator<ResourceHandle<SoundResource> > &,std::_Nonscalar_ptr_iterator_tag);
+template <> void _Uninit_fill_n<ResourceHandle<SoundResource> *,unsigned int,ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >(ResourceHandle<SoundResource> *,unsigned int,ResourceHandle<SoundResource> const &,std::allocator<ResourceHandle<SoundResource> > &,std::_Nonscalar_ptr_iterator_tag);
+template <> std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node * _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Buynode();
+}
+#endif
+
+// implicit pair copy ctor (0x00115787) and _Tree::find (0x00115168, odr-used by PlayASound): compiler-emitted,
+// already byte-equal here (C0024)
+// FUNCTION: USA 0x00115787
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x00115168
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0011532F
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<SoundResource> * std::_Uninitialized_copy<std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,ResourceHandle<SoundResource> *,std::allocator<ResourceHandle<SoundResource> > >(std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,ResourceHandle<SoundResource> *,std::allocator<ResourceHandle<SoundResource> > &);
+
+// FUNCTION: USA 0x001153EA
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<ResourceHandle<SoundResource> *,unsigned int,ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >(ResourceHandle<SoundResource> *,unsigned int,ResourceHandle<SoundResource> const &,std::allocator<ResourceHandle<SoundResource> > &);
+
+// FUNCTION: USA 0x001153D2
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<SoundResource> * std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::_Ucopy<std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator>(std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::const_iterator,ResourceHandle<SoundResource> *);
+
+// FUNCTION: USA 0x0011541F
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<SoundResource> * std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::_Ufill(ResourceHandle<SoundResource> *,unsigned int,ResourceHandle<SoundResource> const &);
+
+// FUNCTION: USA 0x0011530A
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Init();
 
 // FUNCTION: USA 0x00115A82
 // PROTOTYPE: PREVIEW 0x005002D0 identical

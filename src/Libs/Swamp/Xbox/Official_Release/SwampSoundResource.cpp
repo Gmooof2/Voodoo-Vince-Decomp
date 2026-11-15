@@ -31,6 +31,7 @@ template <class K, class Pr, class A, bool Mfl> class _Tset_traits {
 public:
     typedef K key_type;
     typedef K value_type;
+    static const K& _Kfn(const value_type& _Val) { return (_Val); }
     Pr comp;
 };
 // _Tree: VC 7.1 <xtree> const_iterator::_Inc body
@@ -63,6 +64,54 @@ protected:
         while (!_Isnil(_Left(_Pnode)))
             _Pnode = _Left(_Pnode);
         return (_Pnode);
+    }
+    typedef typename Tr::key_type key_type;
+    static const key_type& _Key(_Nodeptr _Pnode) { return (Tr::_Kfn((*_Pnode)._Myval)); }
+    _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
+    _Nodeptr& _Lmost() const { return (_Left(_Myhead)); }
+    _Nodeptr& _Rmost() const { return (_Right(_Myhead)); }
+    _Nodeptr _Buynode(); // retail ?_Buynode@...SoundStreamer...@IAEPAU_Node@...@XZ 0x000B9586
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
+    _Nodeptr _Lbound(const key_type& _Keyval) const
+    {
+        _Nodeptr _Pnode = _Root();
+        _Nodeptr _Wherenode = _Myhead;
+
+        while (!_Isnil(_Pnode))
+            if (this->comp(_Key(_Pnode), _Keyval))
+                _Pnode = _Right(_Pnode);
+            else {
+                _Wherenode = _Pnode;
+                _Pnode = _Left(_Pnode);
+            }
+
+        return (_Wherenode);
+    }
+    void _Rrotate(_Nodeptr _Wherenode)
+    {
+        _Nodeptr _Pnode = _Left(_Wherenode);
+        _Left(_Wherenode) = _Right(_Pnode);
+
+        if (!_Isnil(_Right(_Pnode)))
+            _Parent(_Right(_Pnode)) = _Wherenode;
+        _Parent(_Pnode) = _Parent(_Wherenode);
+
+        if (_Wherenode == _Root())
+            _Root() = _Pnode;
+        else if (_Wherenode == _Right(_Parent(_Wherenode)))
+            _Right(_Parent(_Wherenode)) = _Pnode;
+        else
+            _Left(_Parent(_Wherenode)) = _Pnode;
+
+        _Right(_Pnode) = _Wherenode;
+        _Parent(_Wherenode) = _Pnode;
     }
 
 public:
@@ -262,6 +311,7 @@ template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
 public:
     HottieRawData GetDataInBundle(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, Ptr<BundleWrapper>& bundle);
     ResourceHandle<T> Load(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+    void CollectGarbage();
 
     char field_0[0x58];                // 0x00
 };
@@ -292,13 +342,17 @@ public:
 
 class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SoundNode(const ResourceHandle<SoundResource>& sh, unsigned int flags, float minDist3D, float maxDist3D);
+    void Play();
     void SetVolume(float);
     void UpdatePosition();
     void Stop();
 
     char field_pad[0xB0 - sizeof(SwampSceneNode)]; // after SwampSceneNode (members unread here)
     float _volume;                     // 0xB0
+    char field_B4[0xD0 - 0xB4];        // 0xB4 (_pitch .. _owner; not reached)
 };
+DECOMP_SIZE_ASSERT(SoundNode, 0xD0);
 
 class SoundStreamer { // NAME: proto-pdb:default.pdb
 public:
@@ -348,6 +402,7 @@ public:
     void SetMusicVolume(float);
     void SetCinematicVolume(float);
     void SetAllVolumes(float sound, float music, float cinematic, float nomute);
+    void CollectGarbage();
     void StopAllSounds();
     void StopAllStreams();
     void SetVolumeSuppression(bool);
@@ -469,6 +524,11 @@ long __stdcall IDirectSoundBuffer::SetPosition(float x, float y, float z, unsign
     return IDirectSoundBuffer_SetPosition(this, x, y, z, dwApply);
 }
 
+// FUNCTION: USA 0x000B8FF3
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut names the SoundStreamer* alias (C0043)
+template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Rrotate(std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Node *);
+
 // FUNCTION: USA 0x000B9037
 // PROTOTYPE: PREVIEW 0x004A3DCB identical
 // NAME: proto-pdb:default.pdb
@@ -497,6 +557,11 @@ bool SoundManager::BufferMgr::ResetBuffer(bool is3D, IDirectSoundBuffer* buffer,
     return (bool)(IDirectSoundBuffer_SetMixBins(buffer, &dsmb) >= 0);
 }
 
+// FUNCTION: USA 0x000B93E6
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut names the SoundStreamer* alias (C0043)
+template std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Node * std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Lbound(SoundStreamer * const &)const;
+
 // FUNCTION: USA 0x000B940F
 // PROTOTYPE: PREVIEW 0x004A4174 identical
 // NAME: proto-pdb:default.pdb
@@ -524,6 +589,19 @@ void SoundManager::BufferMgr::Clean()
                 IDirectSoundBuffer_SetBufferData(*it, 0, 0);
         }
     } while (!v0);
+}
+
+// FUNCTION: USA 0x000B947E
+// NAME: proto-pdb:default.pdb
+void SoundManager::CollectGarbage()
+{
+    _monoVoices.StopFreeList();
+    _stereoVoices.StopFreeList();
+    _3DVoices.StopFreeList();
+    _monoVoices.Clean();
+    _stereoVoices.Clean();
+    _3DVoices.Clean();
+    ResourceManager<SoundResource>::CollectGarbage();
 }
 
 // FUNCTION: USA 0x000B94CB
@@ -594,6 +672,10 @@ void SoundManager::SetAllVolumes(float sound, float music, float cinematic, floa
     ResetVolumes();
 }
 
+// FUNCTION: USA 0x000B9F08
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Init();
+
 // FUNCTION: USA 0x000B9F40
 // PROTOTYPE: PREVIEW 0x004A4C60 identical
 // NAME: proto-pdb:default.pdb
@@ -622,6 +704,7 @@ public:
 DECOMP_SIZE_ASSERT(BeepFile, 0x20);
 
 void* operator new[](unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
+void* operator new(unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
 bool SwampSound_GetWaveData(const unsigned char* filedata, unsigned int filesize, tWAVEFORMATEX** format, unsigned int* dataoffset, unsigned int* datalen);
 
 // FUNCTION: USA 0x000B9F6F
@@ -696,6 +779,32 @@ void SoundManager::PrepareSound(SoundNode* psound, const ResourceHandle<SoundRes
     psound->UpdatePosition();
 }
 
+// FUNCTION: USA 0x000BA3DB
+// NAME: proto-pdb:default.pdb
+void SoundManager::PlaySound(const ResourceHandle<SoundResource>& sh, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D)
+{
+    if (!parent)
+        flags &= ~8;
+    // !FAKE: c2 register allocation; stand-in-local pointer; the PDB lists no local for the new node (retail holds it in esi)
+    SoundNode* p = new("SwampSoundResource.cpp", 1169) SoundNode(sh, flags | 2, minDist3D, maxDist3D);
+    PrepareSound(p, sh, name, parent, bAttach);
+    p->Play();
+}
+
+// FUNCTION: USA 0x000BA447
+// NAME: proto-pdb:default.pdb
+SoundNode* SoundManager::CreateSound(const ResourceHandle<SoundResource>& sh, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, unsigned int flags, SwampSceneNode* parent, bool bAttach)
+{
+    if (!parent)
+        flags &= ~8;
+    // !FAKE: c2 register allocation; stand-in-local pointer; the PDB lists no local for the new node (retail holds it in esi)
+    SoundNode* p = new("SwampSoundResource.cpp", 1195) SoundNode(sh, flags & ~4, 0.0f, 0.0f);
+    PrepareSound(p, sh, name, parent, bAttach);
+    if (flags & 4)
+        p->Play();
+    return p;
+}
+
 // FUNCTION: USA 0x000BA4FC
 // PROTOTYPE: PREVIEW 0x004A5217 identical
 // NAME: proto-pdb:default.pdb
@@ -709,6 +818,7 @@ void SoundManager::BufferMgr::Release(IDirectSoundBuffer* buffer)
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 94.88, bytes mismatch (retail false paths jump past the handle dtor test to leave; ours join it)
+// 6.5 T15 M17 trial: visible handle callees, both: skipped (0xBA3DB already live; Load body only in SwampResourceManager.cpp, GetScript out of unit: new structure, D78), 0 runs, best 94.88
 void SoundManager::PlaySound(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D)
 {
     ResourceHandle<SoundResource> sh = g_swamp->_soundManager->Load(name);

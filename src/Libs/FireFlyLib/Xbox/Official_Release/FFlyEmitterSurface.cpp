@@ -359,6 +359,7 @@ int FFlyEllipseSurf::Spawn(FFlyEmitter& emitter, FFlyParticle* p, float param1, 
 // FFlyRingSurf::Spawn, 6.4 T14.c4 (M17 lever, 2 runs): `double s` scale on x/z only (Sphere's form minus y) gives
 // retail's scale block and fstp st(0); left only ApplyNormal's `lea eax`/`push eax` above fld/fcos (+0x135):
 // v.Set + operator- 98.17, Ellipse velocity form 94.37; x87-lifetime wall, stop sign hit
+// 6.5 T15 M17 trial: C2 r/len x/z no named scale, both: 6 probes, first diff +0xDE -> +0x135 (double r), 1 runs, best 98.17
 #ifdef NON_MATCHING
 // FUNCTION: USA 0x0006F61F
 // NAME: proto-pdb:default.pdb

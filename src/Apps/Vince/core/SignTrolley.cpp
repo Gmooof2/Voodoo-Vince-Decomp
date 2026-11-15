@@ -1,4 +1,13 @@
 #include "../../../include/decomp.h"
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+extern "C" double __cdecl fabs(double);
+// !FAKE: c1xx front end; file-scope #pragma intrinsic before the first FUNCTION line (D138); the unit has no /Oi, retail inlines fabs (as VinceCam.cpp)
+#pragma intrinsic(fabs)
+// math.h fabs(float) overload (as VinceCam.cpp)
+inline float fabs(float _X) { return ((float)fabs((double)_X)); }
+#endif
+
+#pragma warning(disable: 4530) // no /EH in the unit flags; as LevelLoader.cpp
 
 class exception { // NAME: proto-pdb:default.pdb
 public:
@@ -30,6 +39,7 @@ public:
     basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& append(const E* _Ptr);
     const E* c_str() const { return _Myptr(); }
+    int compare(const basic_string& _Right) const;
     bool empty() const { return (_Mysize == 0); }
     const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
     static const unsigned int npos = (unsigned int)(-1);
@@ -56,6 +66,8 @@ public:
         const T& operator*() const { return *_Myptr; }
         const_iterator& operator++() { ++_Myptr; return *this; }
         bool operator!=(const const_iterator& _Right) const { return _Myptr != _Right._Myptr; }
+        int operator-(const const_iterator& _Right) const { return (_Myptr - _Right._Myptr); }
+        const_iterator operator+(int _Off) const { const_iterator _Tmp = *this; _Tmp._Myptr += _Off; return (_Tmp); }
         T* _Myptr;
     };
     class iterator : public const_iterator {
@@ -64,25 +76,148 @@ public:
         T& operator*() const { return *this->_Myptr; }
         T* operator->() const { return (&**this); }
         iterator& operator++() { ++this->_Myptr; return *this; }
+        iterator operator+(int _Off) const { iterator _Tmp = *this; _Tmp._Myptr += _Off; return (_Tmp); }
     };
+#ifdef NON_MATCHING // TrolleyScreen ctor draft: VC 7.1 vector() calls _Buy(0); retail keeps _Buy<MapInfo> out of line (0x0012DFEB) and inlines _Buy<Sprite>
+    vector() { _Buy(0); }
+#else
     vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
+#endif
+    unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
     iterator begin() { return iterator(_Myfirst); }
     const_iterator begin() const { return const_iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
     const_iterator end() const { return const_iterator(_Mylast); }
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
+    bool empty() const { return (size() == 0); }
+    const T& operator[](unsigned int _Pos) const { return (*(begin() + _Pos)); }
     ~vector() { _Tidy(); }
-    void push_back(const T& _Val);
+    void push_back(const T& _Val)
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
+    }
+    iterator insert(iterator _Where, const T& _Val)
+    {
+        unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+        _Insert_n(_Where, (unsigned int)1, _Val);
+        return (begin() + _Off);
+    }
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            T* _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
 
 protected:
-    void _Tidy();
+#ifdef NON_MATCHING // try/catch: the rows' catch funclet __ehhandler$ has no retail name (needs a pin); C4530 off by the pragma above
+    unsigned int max_size() const { return (_Alval.max_size()); }
+    void _Xlen() const;
+    bool _Buy(unsigned int _Capacity)
+    {
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+        if (_Capacity == 0)
+            return (false);
+        else if (max_size() < _Capacity)
+            _Xlen(), __assume(0); // decl-only _Xlen hides noreturn (C0268)
+        else {
+            _Myfirst = this->_Alval.allocate(_Capacity);
+            _Mylast = _Myfirst;
+            _Myend = _Myfirst + _Capacity;
+        }
+        return (true);
+    }
+    void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val)
+    {
+        T _Tmp = _Val;
+        unsigned int _Capacity = capacity();
+
+        if (_Count == 0)
+            ;
+        else if (max_size() - size() < _Count)
+            _Xlen();
+        else if (_Capacity < size() + _Count) {
+            _Capacity = max_size() - _Capacity / 2 < _Capacity ? 0 : _Capacity + _Capacity / 2;
+            if (_Capacity < size() + _Count)
+                _Capacity = size() + _Count;
+            T* _Newvec = this->_Alval.allocate(_Capacity);
+            T* _Ptr = _Newvec;
+
+            try {
+                _Ptr = _Ucopy(_Myfirst, _Where._Myptr, _Newvec);
+                _Ptr = _Ufill(_Ptr, _Count, _Tmp);
+                _Ucopy(_Where._Myptr, _Mylast, _Ptr);
+            } catch (...) {
+                _Destroy(_Newvec, _Ptr);
+                this->_Alval.deallocate(_Newvec, _Capacity);
+                throw;
+            }
+
+            _Count += size();
+            if (_Myfirst != 0) {
+                _Destroy(_Myfirst, _Mylast);
+                this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+            }
+            _Myend = _Newvec + _Capacity;
+            _Mylast = _Newvec + _Count;
+            _Myfirst = _Newvec;
+        } else if ((unsigned int)(_Mylast - _Where._Myptr) < _Count) {
+            _Ucopy(_Where._Myptr, _Mylast, _Where._Myptr + _Count);
+
+            try {
+                _Ufill(_Mylast, _Count - (_Mylast - _Where._Myptr), _Tmp);
+            } catch (...) {
+                _Destroy(_Where._Myptr + _Count, _Mylast + _Count);
+                throw;
+            }
+
+            _Mylast += _Count;
+            fill(_Where._Myptr, _Mylast - _Count, _Tmp);
+        } else {
+            T* _Oldend = _Mylast;
+            _Mylast = _Ucopy(_Oldend - _Count, _Oldend, _Mylast);
+            copy_backward(_Where._Myptr, _Oldend - _Count, _Oldend);
+            fill(_Where._Myptr, _Where._Myptr + _Count, _Tmp);
+        }
+    }
+#else
+    void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
+#endif
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _Alval;                       // 0x00
+    A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
 };
+// FUNCTION: USA 0x0012D142
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0012D317
+// NAME: proto-pdb:default.pdb
 template <class T1, class T2> struct pair {
     pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
     T1 first;                          // 0x00
@@ -90,6 +225,8 @@ template <class T1, class T2> struct pair {
 };
 template <class E, class T, class A>
 bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right);
 template <class T> inline void swap(T& _Left, T& _Right)
 {
     T _Tmp = _Left;
@@ -115,6 +252,7 @@ public:
     virtual ~out_of_range() {}
 };
 template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); }
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
 template <class T> class allocator { // VC 7.1 xmemory, the members the _Tree rows use
 public:
     typedef T* pointer;
@@ -122,7 +260,16 @@ public:
     template <class U> struct rebind {
         typedef allocator<U> other;
     };
+#ifdef NON_MATCHING // only the guarded _Buynode draft calls it
+    pointer allocate(size_type _Count)
+    {
+        // !FAKE: inliner; hand form of _Allocate; std::_Allocate has no PDB, public or symbols name (provenance untagged); no before/after recorded
+        // Stands in for: return (_Allocate(_Count, (pointer)0)); (VC 7.1 xmemory)
+        return ((pointer)operator new(_Count * sizeof(T)));
+    }
+#endif
     void deallocate(pointer _Ptr, size_type) { operator delete(_Ptr); }
+    void construct(pointer _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
     void destroy(pointer _Ptr) { _Destroy(_Ptr); }
     unsigned int max_size() const
     {
@@ -153,6 +300,78 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (probe rc 0; a _Nonscalar_ptr_iterator_tag() temporary pushes edi, rc 1)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (probe rc 0; a _Nonscalar_ptr_iterator_tag() temporary pushes edi, rc 1)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (probe rc 0; a _Nonscalar_ptr_iterator_tag() temporary pushes edi, rc 1)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+#ifdef NON_MATCHING // try/catch: the rows' catch funclet __ehhandler$ has no retail name (needs a pin); C4530 off by the pragma above
+template <class _InIt, class _FwdIt, class _Alloc> inline
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    _FwdIt _Next = _Dest;
+    try {
+        for (; _First != _Last; ++_Dest, ++_First)
+            _Al.construct(_Dest, *_First);
+    } catch (...) {
+        for (; _Next != _Dest; ++_Next)
+            _Al.destroy(_Next);
+        throw;
+    }
+    return (_Dest);
+}
+#else
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+#endif
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (probe rc 0; a _Nonscalar_ptr_iterator_tag() temporary pushes edi, rc 1)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+#ifdef NON_MATCHING // try/catch: the rows' catch funclet __ehhandler$ has no retail name (needs a pin); C4530 off by the pragma above
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    _FwdIt _Next = _First;
+    try {
+        for (; 0 < _Count; --_Count, ++_First)
+            _Al.construct(_First, _Val);
+    } catch (...) {
+        for (; _Next != _First; ++_Next)
+            _Al.destroy(_Next);
+        throw;
+    }
+}
+#else
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+#endif
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (probe rc 0; a _Nonscalar_ptr_iterator_tag() temporary pushes edi, rc 1)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class T> struct less {
     bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
 };
@@ -174,6 +393,8 @@ protected:
 public:
     struct _Node;
     typedef _Node* _Genptr;
+    // FUNCTION: USA 0x0012D222
+    // NAME: proto-pdb:default.pdb
     struct _Node {
         _Node(_Genptr _Larg, _Genptr _Parg, _Genptr _Rarg, const value_type& _Val, char _Carg)
             : _Left(_Larg), _Parent(_Parg), _Right(_Rarg), _Myval(_Val), _Color(_Carg), _Isnil(false)
@@ -292,6 +513,12 @@ public:
             ++(*(const_iterator*)this);
             return (*this);
         }
+        iterator operator++(int)
+        {
+            iterator _Tmp = *this;
+            ++*this;
+            return (_Tmp);
+        }
         iterator& operator--()
         {
             --(*(const_iterator*)this);
@@ -305,9 +532,20 @@ public:
     ~_Tree() { _Tidy(); }
     iterator begin() { return (iterator(_Lmost())); }
     iterator end() { return (iterator(_Myhead)); }
+    size_type size() const { return (_Mysize); }
     size_type max_size() const { return (this->_Alval.max_size()); }
-    void clear();
-    iterator find(const key_type& _Keyval);
+    void clear()
+    {
+        _Erase(_Root());
+        _Root() = _Myhead, _Mysize = 0;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+    }
+    iterator find(const key_type& _Keyval)
+    {
+        iterator _Where = lower_bound(_Keyval);
+        return (_Where == end() || this->comp(_Keyval, _Key(_Where._Mynode())) ? end() : _Where);
+    }
+    iterator lower_bound(const key_type& _Keyval) { return (iterator(_Lbound(_Keyval))); }
 
     _Pairib insert(const value_type& _Val)
     {
@@ -472,6 +710,18 @@ public:
         return (_Where);
     }
 
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First == begin() && _Last == end()) {
+            clear();
+            return (begin());
+        } else {
+            while (_First != _Last)
+                erase(_First++);
+            return (_First);
+        }
+    }
+
 protected:
     void _Erase(_Nodeptr _Rootnode)
     {
@@ -629,9 +879,56 @@ protected:
         _Parent(_Wherenode) = _Pnode;
     }
 
+#ifdef NON_MATCHING // try/catch: the rows' catch funclet __ehhandler$ has no retail name (needs a pin); C4530 off by the pragma above
+    _Nodeptr _Buynode()
+    {
+        _Nodeptr _Wherenode = this->_Alnod.allocate(1);
+        int _Linkcnt = 0;
+        try {
+            this->_Alptr.construct(&_Left(_Wherenode), 0);
+            ++_Linkcnt;
+            this->_Alptr.construct(&_Parent(_Wherenode), 0);
+            ++_Linkcnt;
+            this->_Alptr.construct(&_Right(_Wherenode), 0);
+        } catch (...) {
+            if (0 < _Linkcnt)
+                this->_Alptr.destroy(&_Left(_Wherenode));
+            if (1 < _Linkcnt)
+                this->_Alptr.destroy(&_Parent(_Wherenode));
+            this->_Alnod.deallocate(_Wherenode, 1);
+            throw;
+        }
+        _Color(_Wherenode) = _Black;
+        _Isnil(_Wherenode) = false;
+        return (_Wherenode);
+    }
+#else
     _Nodeptr _Buynode();
+#endif
+#ifdef NON_MATCHING // try/catch: the rows' catch funclet __ehhandler$ has no retail name (needs a pin); C4530 off by the pragma above
+    _Nodeptr _Buynode(_Nodeptr _Larg, _Nodeptr _Parg, _Nodeptr _Rarg, const value_type& _Val, char _Carg)
+    {
+        _Nodeptr _Wherenode = this->_Alnod.allocate(1);
+        try {
+            new (_Wherenode) _Node(_Larg, _Parg, _Rarg, _Val, _Carg);
+        } catch (...) {
+            this->_Alnod.deallocate(_Wherenode, 1);
+            throw;
+        }
+        return (_Wherenode);
+    }
+#else
     _Nodeptr _Buynode(_Nodeptr _Larg, _Nodeptr _Parg, _Nodeptr _Rarg, const value_type& _Val, char _Carg);
-    void _Tidy();
+#endif
+    void _Tidy()
+    {
+        erase(begin(), end());
+        this->_Alptr.destroy(&_Left(_Myhead));
+        this->_Alptr.destroy(&_Parent(_Myhead));
+        this->_Alptr.destroy(&_Right(_Myhead));
+        this->_Alnod.deallocate(_Myhead, 1);
+        _Myhead = 0, _Mysize = 0;
+    }
 
     _Nodeptr _Myhead;                  // 0x04
     size_type _Mysize;                 // 0x08
@@ -664,6 +961,7 @@ Vector2 Normalize(const Vector2& vec)
 }
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
     float x;                           // 0x00
@@ -673,10 +971,19 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 #ifdef NON_MATCHING // D78, D117: default.pdb records no free Vector3 operator (5.2 T20)
 inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+// TrolleyScreen Update draft: same status as operator- above (no PDB record)
+inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+inline Vector3 operator*(const Vector3& a, float b) { return Vector3(a.x * b, a.y * b, a.z * b); }
 #endif
 
 struct AABox; // NAME: proto-pdb:default.pdb
-struct Quaternion; // NAME: proto-pdb:default.pdb
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(const Vector3& axis, float angle) { Set(axis, angle); }
+    void Set(const Vector3& axis, float angle);
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+struct Matrix; // NAME: proto-pdb:default.pdb
 class SwampScript;
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -687,16 +994,44 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
+#ifdef NON_MATCHING // TrolleyScreen ctor draft
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+#endif
     SwampScript* GetScript() const;
+    const Vector3& SetLocation(const Vector3& v1);
+    const Quaternion& SetRotation(const Quaternion& v1);
+    const Quaternion& SetFacing(const Vector3& v1);
+    void AddChild(SwampSceneNode* v1);
+    void SetScale(float v1)
+    {
+        _Scale.x = _Scale.y = _Scale.z = v1;
+        InvalidateCachedWorldPos();
+    }
+protected:
+    void InvalidateCachedWorldPos();
+public:
+    void SetOption(unsigned int option, bool v1, bool v2);
     void RemoveTreeFromScene();
     void Destroy();
 
-    char field_4[0xA4 - 0x4];          // 0x04
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+    const Vector3& GetLocation() const { return _Location; }
+#endif
+    char field_4[0x34 - 0x4];          // 0x04
+    Vector3 _Location;                 // 0x34
+    char field_40[0x50 - 0x40];        // 0x40
+    Vector3 _Scale;                    // 0x50
+    char field_5C[0xA4 - 0x5C];        // 0x5C
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
+    BeepTDF(const SwampString& filename);
+    ~BeepTDF();
+    bool IsValid() const { return _valid; }
     const SwampString GetBlockName() const { return _blockname; }
     const std::vector<BeepTDF*>& GetBlocks() const { return _blocklist; }
     const BeepTDF* FindBlock(const SwampString& blockname, bool canfail) const;
@@ -704,7 +1039,8 @@ public:
     bool GetBoolRecord(const SwampString& id, bool def) const;
 
     SwampString _blockname;            // 0x00
-    char field_1C[0x3C - 0x1C];        // 0x1C
+    bool _valid;                       // 0x1C
+    char field_1D[0x3C - 0x1D];        // 0x1D
     std::vector<BeepTDF*> _blocklist;  // 0x3C
     char field_4C[0x58 - 0x4C];        // 0x4C
 };
@@ -812,12 +1148,108 @@ public:
 
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class SwampGamePad { // NAME: proto-pdb:default.pdb
+public:
+    Vector2 GetLeftStick() const;
+    bool WasButtonPressed(int v1) const;
+};
+
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    void PauseGame() { _pauseGame = true; }
+    void ResumeGame();
+    float GetGameTime() const { return _gameTimePublic; }
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+    bool IsPadPresent(int v1) const;
+    const SwampGamePad* GetPad(int v1) const;
+    float GetElapsedRealTime() const { return _actualElapsed; }
+#endif
+    float _elapsed;                    // 0x00
+    float _actualElapsed;              // 0x04
+    float _gameTimePublic;             // 0x08
+    char field_C[0x34 - 0xC];          // 0x0C
+    bool _pauseGame;                   // 0x34
+};
+
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    void ClearScreen(unsigned int color, bool v1, bool v2, bool v3) const;
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+    int _screenSafeWidth;              // 0x34
+    int _screenSafeHeight;             // 0x38
+    int _screenSafeWidthMargin;        // 0x3C
+};
+class RootNode;
+class SwampCamera;
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    RootNode* SetCurrentTree(RootNode* root);
+    float RenderScene();
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+    float UpdateScene();
+#endif
+    RootNode* CreateNewTree() const;
+};
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long GetTextExtent(const unsigned short* str, float* v1, float* v2, int v3) const;
+    long DrawText(float v1, float v2, unsigned long v3, const unsigned short* str, unsigned long v4, float v5);
+};
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    Vector4() {}
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+struct Matrix { // NAME: proto-pdb:default.pdb
+    Matrix() {}
+    void FullInvert();
+    Matrix FullInverse() const
+    {
+        Matrix m = *this;
+        m.FullInvert();
+        return m;
+    }
+    Vector4 row[4];                    // 0x00
+};
+class ModelResource; // NAME: proto-pdb:default.pdb
+class FontManager { // NAME: proto-pdb:default.pdb
+public:
+    CXBFont* Load(const char* name);
+};
+FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x18];                // 0x00
+    SwampInput& GetInput() const { return *_input; }
+    SwampRenderer& GetRenderer() const { return *_renderer; }
+    SwampScene& GetScene() const { return *_scene; }
+    SwampCamera* SetCamera(SwampCamera* cam)
+    {
+        SwampCamera* old = _currentCamera;
+        _currentCamera = cam;
+        return old;
+    }
+    char field_0[0x4];                 // 0x00
+    SwampInput* _input;                // 0x04
+    SwampRenderer* _renderer;          // 0x08
+    SwampScene* _scene;                // 0x0C
+    char field_10[0x18 - 0x10];        // 0x10
     AnimationManager* GetAnimationManager() { return _animationManager; }
     AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
+    char field_2C[0x40 - 0x2C];        // 0x2C
+    SwampCamera* _currentCamera;       // 0x40
+    ModelManager& GetModelManager() const { return *_modelManager; }
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -832,6 +1264,10 @@ class Sprite { // NAME: proto-pdb:default.pdb
 public:
     Sprite();
     void SetTexture(const SwampString& name);
+    void Render() const;
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+    void SetLocation(int x, int y) { _loc.u = (float)x; _loc.v = (float)y; }
+#endif
 
     Vector2 _loc;                      // 0x00
     int _w;                            // 0x08
@@ -927,6 +1363,10 @@ public:
     void Add(const SwampString& stopname, const SwampString& levelname, const SwampString& zonename, const SwampString& trolleyname);
     void Load(const BeepTDF& tdf);
     SwampString Save();
+    int GetActiveStopCount() { return _activeStops.size(); }
+    void StartTrolleyMap();
+    void SetTrolleyStop(const SwampString& stopname);
+    void Reset();
 
 protected:
     void ReadTDF();
@@ -957,13 +1397,20 @@ DECOMP_SIZE_ASSERT(TrolleyManager::MapStop, 0x40);
 
 class UINode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    UINode();
     char field_A4[0xD4 - 0xA4];        // 0xA4
 };
 DECOMP_SIZE_ASSERT(UINode, 0xD4);
 
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SwampCamera();
     virtual ~SwampCamera();
+#ifdef NON_MATCHING // TrolleyScreen ctor draft
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+    virtual Matrix GetViewMatrix() const;                          // vtable+0x28
+#endif
+    void SetFOV(float fov);
     char field_A4[0x10C - 0xA4];       // 0xA4
 };
 DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
@@ -980,6 +1427,8 @@ class MusicManager { // NAME: proto-pdb:default.pdb
 public:
     void PlayTrack(const SwampString&);
     void EndTrack();
+    char field_0[0x20];                // 0x00
+    SwampString _playSong;             // 0x20
 };
 extern MusicManager* g_MusicManager; // NAME: proto-pdb:default.pdb
 
@@ -987,20 +1436,31 @@ class TrolleyScreen : public UINode { // NAME: proto-pdb:default.pdb
 public:
     struct MapInfo;                    // NAME: proto-pdb:default.pdb
 
+    TrolleyScreen();
     void AddLocation(const SwampString& name, const Vector2& loc, const SwampString& spritename, bool current);
     virtual void Invalidate();
+#ifdef NON_MATCHING
+    virtual void Render(const Matrix& m) const;
+    virtual void Update();
+#endif
 
-    char field_D4[0xE0 - 0xD4];        // 0xD4
+    CXBFont* _font;                    // 0xD4
+    float _textWidth;                  // 0xD8
+    float _textHeight;                 // 0xDC
     std::vector<MapInfo> _locations;   // 0xE0
     Sprite _mapTexture;                // 0xF0
     std::vector<Sprite> _areaSelect;   // 0x13C
     int _startLoc;                     // 0x14C
     int _curLoc;                       // 0x150
-    char field_154[0x164 - 0x154];     // 0x154
+    float _destX;                      // 0x154
+    float _mapY;                       // 0x158
+    Vector2 _mapSize;                  // 0x15C
     GatorNode* _trolley;               // 0x164
     RootNode* _rootNode;               // 0x168
     SwampCamera _cam;                  // 0x16C
-    char field_278[0x2BC - 0x278];     // 0x278
+    Matrix _inverseView;               // 0x278
+    bool _trolleyMoving;               // 0x2B8
+    bool _firstFrame;                  // 0x2B9
     SwampString _curTrack;             // 0x2BC
 };
 DECOMP_SIZE_ASSERT(TrolleyScreen, 0x2D8);
@@ -1018,6 +1478,11 @@ struct TrolleyScreen::MapInfo { // NAME: proto-pdb:default.pdb
     Sprite _sprite;                    // 0x40
 };
 DECOMP_SIZE_ASSERT(TrolleyScreen::MapInfo, 0x8C);
+
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0132, C0331); push_back calls insert out of line as retail (0x0012EBA9), its header body would emit here and reach _Insert_n 0x0012E691, which has no retail name (match_one 100.0, provisional masked 1)
+template <> std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::iterator std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::insert(std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::iterator,TrolleyScreen::MapInfo const &);
+#endif
 
 enum CritterType { // NAME: proto-pdb:default.pdb
     CRITTER_TYPE_STATIC = 0x4
@@ -1047,16 +1512,30 @@ public:
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool a, bool b);
+#ifdef NON_MATCHING // TrolleyScreen ctor draft
+    GatorNode(const ResourceHandle<ModelResource>& model);
+    void SetEdgeGlowParams(const ResourceHandle<ModelResource>& model, const Vector3& color, float v1, float v2, float v3);
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xC5 - 0xB8];        // 0xB8
+    bool _edgeGlow;                    // 0xC5
+    char field_C6[0x200 - 0xC6];       // 0xC6
+#endif
 };
 
 // Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
+#ifdef NON_MATCHING // TrolleyScreen ctor draft
+    char field_200[0x268 - 0x200];     // 0x200
+#else
     char field_B4[0x268 - 0xB4];       // 0xB4
+#endif
     CritterType _CritterType;          // 0x268
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void SetTargetLocation(const SwampString& v1, bool v2);
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -1088,6 +1567,7 @@ public:
     };
 
     static LevelLoader& Instance();
+    void RequestArea(const SwampString&, const SwampString&, bool, float, bool);
     Level* GetCurLevel() { return _curLevel; }
 
     char field_0[0x4];                 // 0x00
@@ -1156,6 +1636,7 @@ public:
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 const SwampString format(const char* fmt, ...); // NAME: proto-pdb:default.pdb
+extern "C" int __cdecl _stricmp(const char*, const char*); // NAME: proto-pdb:default.pdb
 
 class LocalizedStrings { // NAME: proto-pdb:default.pdb
 public:
@@ -1166,6 +1647,24 @@ public:
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
+
+class HUDUI : public UINode { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+    void SetQuickMessage(const unsigned short* ptr, int fontsize);
+    void SetOverrideUI(UINode* ui) { _overrideUI = ui; }
+#ifdef NON_MATCHING // TrolleyScreen Update draft
+    void DisplayMissingControllerMessageThisFrame();
+#endif
+
+    char field_D4[0xE4 - 0xD4];        // 0xD4
+    bool _letterboxEnabled;            // 0xE4
+    char field_E5[0x290 - 0xE5];       // 0xE5
+    UINode* _overrideUI;               // 0x290 (proto PDB 0x288; retail StartTrolleyMap stores at 0x290)
+
+private:
+    static HUDUI* _self;
 };
 
 // FUNCTION: USA 0x0012CDB0
@@ -1353,6 +1852,13 @@ TrolleyManager::~TrolleyManager()
     g_TrolleyManager = 0;
 }
 
+// FUNCTION: USA 0x0012E512
+// NAME: proto-pdb:default.pdb
+void TrolleyManager::Reset()
+{
+    _activeStops.clear();
+}
+
 // FUNCTION: USA 0x0012F05E
 // PROTOTYPE: PREVIEW 0x00517A97 identical
 // NAME: proto-pdb:default.pdb
@@ -1524,6 +2030,507 @@ template TrolleyManager::MapStop * std::_Copy_backward_opt<TrolleyManager::MapSt
 // PROTOTYPE: PREVIEW 0x00516AF7 identical
 // NAME: proto-pdb:default.pdb
 template void std::fill<TrolleyManager::MapStop *,TrolleyManager::MapStop>(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop const &);
+
+// FUNCTION: USA 0x0012DEB6
+// NAME: proto-pdb:default.pdb
+template void std::allocator<TrolleyScreen::MapInfo>::construct(TrolleyScreen::MapInfo *,TrolleyScreen::MapInfo const &);
+
+// FUNCTION: USA 0x0012DECA
+// NAME: proto-pdb:default.pdb
+template void std::allocator<TrolleyManager::MapStop>::construct(TrolleyManager::MapStop *,TrolleyManager::MapStop const &);
+
+// FUNCTION: USA 0x0012E4FA
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::_Ucopy<TrolleyManager::MapStop *>(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop *);
+
+// FUNCTION: USA 0x0012DE47
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >(TrolleyScreen::MapInfo *,TrolleyScreen::MapInfo *,std::allocator<TrolleyScreen::MapInfo> &,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x0012CDE0
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<LevelLoader::Slot,std::allocator<LevelLoader::Slot> >::capacity()const;
+
+// FUNCTION: USA 0x0012D1ED
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<Sprite,std::allocator<Sprite> >(Sprite *,Sprite *,std::allocator<Sprite> &,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012D208
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<Sprite,std::allocator<Sprite> >(Sprite *,Sprite *,std::allocator<Sprite> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E0DD
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::copy<TrolleyManager::MapStop *,TrolleyManager::MapStop *>(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E0F7
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >(TrolleyManager::MapStop *,TrolleyManager::MapStop *,std::allocator<TrolleyManager::MapStop> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E111
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >(TrolleyScreen::MapInfo *,TrolleyScreen::MapInfo *,std::allocator<TrolleyScreen::MapInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E182
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::copy_backward<TrolleyManager::MapStop *,TrolleyManager::MapStop *>(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E293
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::_Uninitialized_copy<TrolleyManager::MapStop *,TrolleyManager::MapStop *,std::allocator<TrolleyManager::MapStop> >(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop *,std::allocator<TrolleyManager::MapStop> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E4A8
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<TrolleyScreen::MapInfo *,unsigned int,TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >(TrolleyScreen::MapInfo *,unsigned int,TrolleyScreen::MapInfo const &,std::allocator<TrolleyScreen::MapInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x0012E4C5
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<TrolleyManager::MapStop *,unsigned int,TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >(TrolleyManager::MapStop *,unsigned int,TrolleyManager::MapStop const &,std::allocator<TrolleyManager::MapStop> &);
+
+// FUNCTION: USA 0x0012E61F
+// NAME: proto-pdb:default.pdb
+template TrolleyScreen::MapInfo * std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::_Ufill(TrolleyScreen::MapInfo *,unsigned int,TrolleyScreen::MapInfo const &);
+
+// FUNCTION: USA 0x0012E66F
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::_Ufill(TrolleyManager::MapStop *,unsigned int,TrolleyManager::MapStop const &);
+
+// FUNCTION: USA 0x0012DABB
+// NAME: proto-pdb:default.pdb
+template void std::vector<Sprite,std::allocator<Sprite> >::_Tidy();
+
+// FUNCTION: USA 0x0012E2B0
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::clear();
+
+// FUNCTION: USA 0x0012E428
+// NAME: proto-pdb:default.pdb
+template void std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::_Tidy();
+
+// FUNCTION: USA 0x0012E5F2
+// NAME: proto-pdb:default.pdb
+template void std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::_Tidy();
+
+// FUNCTION: USA 0x0012E644
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Tidy();
+
+// FUNCTION: USA 0x0012E5B8
+// NAME: proto-pdb:default.pdb
+template std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::iterator std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::erase(std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::iterator,std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::iterator);
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): the call to _Insert_n 0x0012E691 has no retail name (needs a pin)
+// FUNCTION: USA 0x0012EBA9
+// NAME: proto-pdb:default.pdb
+template std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::iterator std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::insert(std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::iterator,TrolleyScreen::MapInfo const &);
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); gate pin_rows I10: its call relocates through insert 0x0012EBA9, a site-corr pin row (claim waits on insert, which waits on an _Insert_n 0x0012E691 pin)
+// FUNCTION: USA 0x0012EFDE
+// NAME: proto-pdb:default.pdb
+template void std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::push_back(TrolleyScreen::MapInfo const &);
+#endif
+
+// FUNCTION: USA 0x0012D2A7
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::find(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
+
+// FUNCTION: USA 0x0012E455
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::erase(std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::iterator,std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::iterator);
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x001533F2 has no retail name (needs a pin; C4530 off by the file pragma)
+// FUNCTION: USA 0x0012D04E
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Buynode();
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153410 has no retail name (needs a pin; C4530 off by the file pragma)
+// FUNCTION: USA 0x0012E06F
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Buynode(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,LocInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,LocInfo> const &,char);
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x0015341A has no retail name (needs a pin; C4530 off by the file pragma)
+// FUNCTION: USA 0x0012E19C
+// NAME: proto-pdb:default.pdb
+template void std::_Uninit_fill_n<TrolleyScreen::MapInfo *,unsigned int,TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >(TrolleyScreen::MapInfo *,unsigned int,TrolleyScreen::MapInfo const &,std::allocator<TrolleyScreen::MapInfo> &,std::_Nonscalar_ptr_iterator_tag);
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153424 has no retail name (needs a pin; C4530 off by the file pragma)
+// FUNCTION: USA 0x0012E20C
+// NAME: proto-pdb:default.pdb
+template void std::_Uninit_fill_n<TrolleyManager::MapStop *,unsigned int,TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >(TrolleyManager::MapStop *,unsigned int,TrolleyManager::MapStop const &,std::allocator<TrolleyManager::MapStop> &,std::_Nonscalar_ptr_iterator_tag);
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153406 has no retail name (needs a pin; C4530 off by the file pragma)
+// FUNCTION: USA 0x0012DF56
+// NAME: proto-pdb:default.pdb
+template TrolleyManager::MapStop * std::_Uninit_copy<TrolleyManager::MapStop *,TrolleyManager::MapStop *,std::allocator<TrolleyManager::MapStop> >(TrolleyManager::MapStop *,TrolleyManager::MapStop *,TrolleyManager::MapStop *,std::allocator<TrolleyManager::MapStop> &,std::_Nonscalar_ptr_iterator_tag);
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 3) with the call written to a placeholder member (the provenance lint refuses a placeholder name at a VA with no function start, so the draft leaves the call as a comment): +0x1C call 0x000E82D5 (HUDUI member, one bool, no retail name), literals "notrolleys" 0x001F8408 and "intswitch" 0x001F83FC unnamed (needs pins)
+// FUNCTION: USA 0x0012D503
+// NAME: proto-pdb:default.pdb
+void SignTrolleyMain::Activate()
+{
+    if (g_TrolleyManager->GetActiveStopCount() <= 1) {
+        // retail calls a HUDUI member at 0x000E82D5 here (ecx HUDUI::_self, one bool false, ret 4): no retail name, not in the proto PDB (needs a pin)
+        HUDUI::Instance().SetQuickMessage(LocalizedStrings::Instance().GetGameString("notrolleys"), 0);
+    } else {
+        _trolley->GetScript()->Message(this, MESSAGE_ACTIVATESTOP, 0);
+        SoundManager::PlaySound("intswitch", 0x20, _node, true, 0.0f, 0.0f);
+    }
+}
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); gate pin_rows I10 would fail: +0x3A call ??0TrolleyScreen 0x0012EC47 is a site-corr pin (needs that pin raised)
+// FUNCTION: USA 0x0012F771
+// NAME: proto-pdb:default.pdb
+void TrolleyManager::StartTrolleyMap()
+{
+    if (_mapStops.empty())
+        ReadTDF();
+    _screen = new("scripts\\common\\SignTrolley.cpp", 267) TrolleyScreen;
+    _screen->SetOption(2, false, false);
+    HUDUI::Instance().SetOverrideUI(_screen);
+    g_swamp->GetInput().PauseGame();
+    HUDUI::Instance()._letterboxEnabled = false;
+    // !FAKE: c1xx front end; neutral stand-in local; the iterator has no PDB local name
+    for (std::vector<MapStop>::iterator it = _mapStops.begin(); it != _mapStops.end(); ++it) {
+        std::map<SwampString, LocInfo>::iterator ait = _activeStops.find(BeepLib::MakeLower(it->_name));
+        if (ait != _activeStops.end()) {
+            Level* level = LevelLoader::Instance().GetCurLevel();
+            SwampString levelname = BeepLib::StripPath(level->_levelName);
+            SwampString areaname = level->_areaName;
+            bool b = _stricmp(levelname.c_str(), ait->second._levelName.c_str()) == 0 && _stricmp(areaname.c_str(), ait->second._areaName.c_str()) == 0;
+            _screen->AddLocation(it->_name, it->_screenLoc, it->_spriteName, b);
+        }
+    }
+}
+#endif
+
+class TrolleyMain { // NAME: proto-pdb:default.pdb
+public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_CALLTROLLEY = 0x14,
+        MESSAGE_READYTOROLL = 0x15,
+        MESSAGE_DROPOFFVINCE = 0x16,
+        MESSAGE_DROPPEDOFF = 0x17
+    };
+};
+extern "C" unsigned int __cdecl wcstombs(char*, const unsigned short*, unsigned int); // NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0012F8E8
+// NAME: proto-pdb:default.pdb
+void TrolleyManager::SetTrolleyStop(const SwampString& stopname)
+{
+    std::map<SwampString, LocInfo>::iterator ait = _activeStops.find(BeepLib::MakeLower(stopname));
+    LocInfo info = ait->second;
+    // !FAKE: c1xx front end; stand-in local; the PDB records no local here, retail reads pManager->_vinceCache once into edi for both branches (probe without it: first diff +0x16, a reload per branch; with it bytes equal)
+    Vince* p = pManager->GetVince();
+    SwampString fulllevel = "d:\\levels\\" + info._levelName;
+    // !FAKE: inliner; hand form of operator==; std::operator==(const string&, const string&) has no PDB, public or symbols name (provenance untagged); no before/after recorded
+    // Stands in for: if (fulllevel == LevelLoader::Instance().GetCurLevel()->_levelName && info._areaName == LevelLoader::Instance().GetCurLevel()->_areaName) { (VC 7.1 xstring)
+    if (fulllevel.compare(LevelLoader::Instance().GetCurLevel()->_levelName) == 0 && info._areaName.compare(LevelLoader::Instance().GetCurLevel()->_areaName) == 0) {
+        p->SetOption(2, true, false);
+        pManager->Find(info._trolleyName)->GetScript()->Message(0, TrolleyMain::MESSAGE_DROPOFFVINCE, 0);
+    } else {
+        p->SetTargetLocation(info._trolleyName, true);
+        LevelLoader::Instance().RequestArea(fulllevel, info._areaName, true, g_swamp->GetInput().GetGameTime(), false);
+        char SX_levelName[256];
+        char SX_areaName[256];
+        wcstombs(SX_levelName, LocalizedStrings::Instance().GetGameString(info._levelName), 255);
+        wcstombs(SX_areaName, LocalizedStrings::Instance().GetGameString(info._areaName), 255);
+    }
+    HUDUI::Instance().SetOverrideUI(0);
+    _screen->Invalidate();
+    _screen = 0;
+    g_swamp->GetInput().ResumeGame();
+}
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 5): +0x1A3 call push_back<MapStop> 0x0012F01E unnamed; literals "d:\trolleymap.tdf" 0x001F84FC, "Stops" 0x001F84F4, "%f %f" 0x001EC2FC, "sprite" 0x001F84E0 unnamed (needs pins)
+void ReadErrorHalt(); // NAME: proto-pdb:default.pdb
+extern "C" int __cdecl sscanf(const char*, const char*, ...); // NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0012F07B
+// NAME: proto-pdb:default.pdb
+void TrolleyManager::ReadTDF()
+{
+    _mapStops.erase(_mapStops.begin(), _mapStops.end());
+    BeepTDF stringfile("d:\\trolleymap.tdf");
+    if (!stringfile.IsValid()) {
+        ReadErrorHalt();
+    } else {
+        const BeepTDF* stops = stringfile.FindBlock("Stops", false);
+        // !FAKE: c1xx front end; neutral stand-in local; the iterator has no PDB local name
+        for (std::vector<BeepTDF*>::const_iterator it = stops->GetBlocks().begin(); it != stops->GetBlocks().end(); ++it) {
+            SwampString stopName = (*it)->GetBlockName();
+            SwampString locstr = (*it)->GetStringRecord("location", "");
+            Vector2 loc;
+            sscanf(locstr.c_str(), "%f %f", &loc.u, &loc.v);
+            MapStop newstop;
+            newstop._name = stopName;
+            newstop._screenLoc = loc;
+            newstop._spriteName = (*it)->GetStringRecord("sprite", "");
+            _mapStops.push_back(newstop);
+        }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153438 has no retail name (needs a pin; bytes equal to the catch label); measured with _Xlen declared __declspec(noreturn), removed (no before/after recorded)
+// FUNCTION: USA 0x0012E8D5
+// NAME: proto-pdb:default.pdb
+template void std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::_Insert_n(std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::iterator,unsigned int,TrolleyManager::MapStop const &);
+#endif
+
+#ifdef NON_MATCHING
+// best: probe (va_dis obj at 0x0012E691) bytes equal to the catch label, masked 3: own name unpinned (retail-only), funclet 0x0015342E and _Ucopy<MapInfo> 0x0012E4E2 unnamed (needs pins)
+// T16: retail 0x0012E691 (unnamed, _Insert_n<MapInfo> by the probe); no FUNCTION line until a pin names it
+template void std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::_Insert_n(std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::iterator,unsigned int,TrolleyScreen::MapInfo const &);
+#endif
+
+#ifdef NON_MATCHING
+// best: probe (va_dis obj at 0x0012D814) bytes equal, masked 3: own name (boundary_0012D814 = TrolleyScreen::Render, proto 0x005161A0 +0x0), __real@42960000 0x001ED798, __real@41700000 0x001CBB8C, "aselect" 0x001F8460 unpinned; CXBFont::GetTextExtent 0x000FFD8C and DrawText 0x000FFE41 are site-corr pins
+// FUNCTION: USA 0x0012D814
+// NAME: proto-pdb:default.pdb
+void TrolleyScreen::Render(const Matrix& m) const
+{
+    g_swamp->GetRenderer().ClearScreen(0, true, true, true);
+    _mapTexture.Render();
+    // !FAKE: c1xx front end; neutral stand-in local; the iterator has no PDB local name
+    for (std::vector<MapInfo>::const_iterator it = _locations.begin(); it != _locations.end(); ++it)
+        (*it)._sprite.Render();
+    SwampCamera* oldcam = g_swamp->SetCamera((SwampCamera*)&_cam);
+    RootNode* oldroot = g_swamp->GetScene().SetCurrentTree(_rootNode);
+    g_swamp->GetScene().RenderScene();
+    g_swamp->SetCamera(oldcam);
+    g_swamp->GetScene().SetCurrentTree(oldroot);
+    int textx;
+    int texty;
+    float fh;
+    float fw;
+    if (_curLoc > -1) {
+        MapInfo info = _locations[_curLoc];
+        SwampWString s = info._screenName;
+        _font->GetTextExtent(s.c_str(), &fw, &fh, 0);
+        textx = (int)((g_swamp->GetRenderer()._screenSafeWidth - fw) * 0.5f + g_swamp->GetRenderer()._screenSafeWidthMargin);
+        _font->DrawText((float)textx, 75.0f, 0xFFFFFFFF, s.c_str(), 0, 0.0f);
+    }
+    texty = (int)(_mapSize.v + _mapY + 15.0f);
+    SwampWString s = LocalizedStrings::Instance().GetGameString("aselect");
+    _font->GetTextExtent(s.c_str(), &fw, &fh, 0);
+    textx = (int)((g_swamp->GetRenderer()._screenWidth - fw) * 0.5f);
+    _font->DrawText((float)textx, (float)texty, 0xFFFFFFFF, s.c_str(), 0, 0.0f);
+    texty += fh;
+    s = LocalizedStrings::Instance().GetGameString("bgoback");
+    _font->DrawText((float)textx, (float)texty, 0xFFFFFFFF, s.c_str(), 0, 0.0f);
+    g_swamp->SetCamera(oldcam);
+}
+#endif
+
+#ifdef NON_MATCHING
+// best: probe (va_dis obj at 0x0012EC47, T9.c4) ours 0x38D vs retail 0x397, instruction match 0.985 (268 of 270/274), first diff +0x5F: retail inlines Matrix() for _inverseView (push Vector4 ctor, 4, 0x10, this+0x278, call ??_H: 5 insns + call) where our cl keeps ??0Matrix out of line (inlining decision; __forceinline barred, D117); + one order-only store (_font after the "maplong" push). _Buy(0) and FullInverse now equal (VC 7.1 vector(), hand form). Callee pin site-corr (needs-pin). ??_GTrolleyScreen 0x0012F261 byte-equal with it compiled
+// was: same size 0x385, instruction match 0.91, first diff +0x18 (T9.c3)
+class RootNode;
+// FUNCTION: USA 0x0012EC47
+// NAME: proto-pdb:default.pdb
+TrolleyScreen::TrolleyScreen() : _startLoc(-1), _curLoc(-1), _trolleyMoving(false), _firstFrame(true)
+{
+    _cam.SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+    _cam.SetFacing(Vector3(0.0f, 0.0f, 1.0f));
+    _cam.SetFOV(1.0f);
+    Matrix vm = _cam.GetViewMatrix();
+    // !FAKE: inliner; hand form of Matrix::FullInverse (retail inlines it: two rep movsd around FullInvert); neutral local v1
+    // Stands in for: _inverseView = vm.FullInverse();
+    Matrix v1 = vm;
+    v1.FullInvert();
+    _inverseView = v1;
+    _rootNode = g_swamp->GetScene().CreateNewTree();
+    _font = GetFontManager().Load("pausecounters");
+    // !FAKE: c2 register choice; const-ref alias v2; keeps &_mapTexture in esi across SetTexture and the two fild (retail)
+    // Stands in for: _mapTexture.SetTexture("maplong"); _mapSize = Vector2((float)_mapTexture._w, (float)_mapTexture._h);
+    Sprite& v2 = _mapTexture;
+    v2.SetTexture("maplong");
+    _mapSize = Vector2((float)v2._w, (float)v2._h);
+    _mapY = (g_swamp->GetRenderer()._screenHeight - _mapSize.v) * 0.5f;
+    _trolley = new("scripts\\common\\SignTrolley.cpp", 405) GatorNode(g_swamp->GetModelManager().Load("trolley_base"));
+    _trolley->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
+    _trolley->SetRotation(Quaternion(Vector3(0.0f, 1.0f, 0.0f), 1.5707964f));
+    _trolley->StartAnimation(g_swamp->GetAnimationManager()->Load("trolley_boarding"), true, false);
+    _trolley->SetOption(0x200, true, true);
+    _trolley->SetOption(0x1000, true, true);
+    _trolley->SetOption(2, false, false);
+    _trolley->_edgeGlow = true;
+    _trolley->SetEdgeGlowParams(_trolley->_model, Vector3(1.0f, 1.0f, 0.0f), 0.025f, 0.025f, 0.0f);
+    _trolley->SetScale(0.2f);
+    _rootNode->AddChild(_trolley);
+    _curTrack = g_MusicManager->_playSong;
+    g_MusicManager->PlayTrack("trolley");
+}
+#endif
+
+#ifdef NON_MATCHING
+// best: probe (va_dis obj at 0x0012FA69, T9.c4) ours 0x8E0 vs retail 0x8EB, instruction match 0.821 (684 vs 687), first diff +0x5: frame 0x110 vs 0x104 (one extra 12-byte slot shifts the locals below 0x3C, ~60 insns differ by ebp offset only); rest: x87 operand forms in the two nearest-stop loops (n.v * -1 folded to fsub), the trolley-move temp stores, the final loop's &_alpha induction pointer. Masked: data 0x00222F84/88/8C and function-static 0x00239BC0/C4 + guard 0x00239BC8 unnamed (needs pins)
+// Unnamed retail data 0x00222F84/88/8C (0.005f, 0.005f, 3.0f; no PDB public, no symbols.txt name): referenced by a neutral
+// stand-in name until a pin names it (D78)
+extern const Vector3 data_00222F84;
+// FUNCTION: USA 0x0012FA69
+// NAME: proto-pdb:default.pdb
+void TrolleyScreen::Update()
+{
+    if (!g_swamp->GetInput().IsPadPresent(0))
+        HUDUI::Instance().DisplayMissingControllerMessageThisFrame();
+    if (_curLoc == -1)
+        return;
+    SwampCamera* oldcam = g_swamp->SetCamera(&_cam);
+    RootNode* oldroot = g_swamp->GetScene().SetCurrentTree(_rootNode);
+    g_swamp->GetScene().UpdateScene();
+    g_swamp->SetCamera(oldcam);
+    g_swamp->GetScene().SetCurrentTree(oldroot);
+    const SwampGamePad* pad = g_swamp->GetInput().GetPad(0);
+    // function-static 0x00239BC0/C4, guard bit 0x00239BC8: no PDB name (neutral v1)
+    static Vector2 v1(0.0f, 0.0f);
+    Vector2 newstick = pad->GetLeftStick();
+    float elapsed = g_swamp->GetInput().GetElapsedRealTime();
+    MapInfo info = _locations[_curLoc];
+    int screenw = g_swamp->GetRenderer()._screenSafeWidth;
+    // !FAKE: c2 x87 temps; neutral locals v5, v6; the float clamps live on the x87 stack in retail (no PDB slot)
+    float v5 = info._loc.u - screenw * 0.5f;
+    if (0.0f > v5)
+        v5 = 0.0f;
+    _destX = g_swamp->GetRenderer()._screenSafeWidthMargin - v5;
+    if (_destX + _mapSize.u < g_swamp->GetRenderer()._screenSafeWidthMargin + g_swamp->GetRenderer()._screenSafeWidth)
+        _destX = screenw - _mapSize.u;
+    float v6 = elapsed * 3.0f;
+    if (1.0f < v6)
+        v6 = 1.0f;
+    v5 = _mapTexture._loc.u + (_destX - _mapTexture._loc.u) * v6;
+    if (_firstFrame)
+        v5 = _destX;
+    // Sprite::SetLocation(int, int) is PDB-recorded; retail converts both ints (right to left) before the two fild
+    _mapTexture.SetLocation((int)v5, (int)_mapY);
+    Vector3 newloc((info._loc.u + _destX - 30.0f - screenw * 0.5f) * data_00222F84.y, -((info._loc.v - _mapSize.v * 0.5f) * data_00222F84.x), data_00222F84.z);
+    if (_firstFrame) {
+        _firstFrame = false;
+        _trolley->SetLocation(newloc);
+    }
+    Vector3 diff = newloc - _trolley->GetLocation();
+    float dot = diff.y * diff.y + diff.z * diff.z + diff.x * diff.x;
+    if (FastReciprocalSquareRoot(dot) * dot < 0.05f)
+        _trolleyMoving = false;
+    else
+        _trolleyMoving = true;
+    v6 = elapsed * 5.0f;
+    if (1.0f < v6)
+        v6 = 1.0f;
+    // free Vector3 operator* / operator+ have no PDB record (as operator- above): hand forms of the move step
+    _trolley->SetLocation(diff * v6 + _trolley->GetLocation());
+    if (pad->WasButtonPressed(8)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        SoundManager::PlaySound("inttroldep", 0, 0, false, 0.0f, 0.0f);
+        SwampString stopname = _locations[_curLoc]._name;
+        g_TrolleyManager->SetTrolleyStop(stopname);
+    } else if (pad->WasButtonPressed(9)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        SoundManager::PlaySound("inttroldep", 0, 0, false, 0.0f, 0.0f);
+        SwampString stopname = _locations[_startLoc]._name;
+        g_TrolleyManager->SetTrolleyStop(stopname);
+    } else if (!_trolleyMoving) {
+        if (pad->WasButtonPressed(1) || (newstick.v < -0.5f && v1.v > -0.5f)) {
+            SoundManager::PlaySound("inttrolcur", 0, 0, false, 0.0f, 0.0f);
+            int v7 = _curLoc;
+            Vector2 curloc = _locations[_curLoc]._loc;
+            float bestdist = 3.4028235e38f;
+            for (int i = 0; i < _locations.size(); i++) {
+                if (i != _curLoc) {
+                    Vector2 diff(_locations[i]._loc.u - curloc.u, _locations[i]._loc.v - curloc.v);
+                    // !FAKE: c2 operand; pointer local v8 to the call (C0191); retail reads the returned Vector2 through eax
+                    const Vector2* v8 = &Normalize(diff);
+                    // !FAKE: hand-inline; stand-in local v3 for the direction (retail keeps fmul by its components; a literal -1.0f folds to fsub)
+                    Vector2 v3(0.0f, 1.0f);
+                    float dot = v8->u * v3.u + v8->v * v3.v - 1.0f;
+                    // !FAKE: inliner; hand-inline of Vector2::Length, neutral local v2; retail inlines FastReciprocalSquareRoot(l) * l
+                    float v2 = diff.u * diff.u + diff.v * diff.v;
+                    v2 = FastReciprocalSquareRoot(v2) * v2;
+                    if (fabs(dot) < 0.2f && v2 < bestdist) {
+                        v7 = i;
+                        bestdist = v2;
+                    }
+                }
+            }
+            _curLoc = v7;
+        } else if (pad->WasButtonPressed(0) || (newstick.v > 0.5f && v1.v < 0.5f)) {
+            SoundManager::PlaySound("inttrolcur", 0, 0, false, 0.0f, 0.0f);
+            int v7 = _curLoc;
+            Vector2 curloc = _locations[_curLoc]._loc;
+            float bestdist = 3.4028235e38f;
+            for (int i = 0; i < _locations.size(); i++) {
+                if (i != _curLoc) {
+                    Vector2 diff(_locations[i]._loc.u - curloc.u, _locations[i]._loc.v - curloc.v);
+                    // !FAKE: c2 operand; pointer local v8 to the call (C0191); retail reads the returned Vector2 through eax
+                    const Vector2* v8 = &Normalize(diff);
+                    // !FAKE: hand-inline; stand-in local v3 for the direction (retail keeps fmul by its components; a literal -1.0f folds to fsub)
+                    Vector2 v3(0.0f, -1.0f);
+                    float dot = v8->u * v3.u + v8->v * v3.v - 1.0f;
+                    // !FAKE: inliner; hand-inline of Vector2::Length, neutral local v2; retail inlines FastReciprocalSquareRoot(l) * l
+                    float v2 = diff.u * diff.u + diff.v * diff.v;
+                    v2 = FastReciprocalSquareRoot(v2) * v2;
+                    if (fabs(dot) < 0.2f && v2 < bestdist) {
+                        v7 = i;
+                        bestdist = v2;
+                    }
+                }
+            }
+            _curLoc = v7;
+        } else if (pad->WasButtonPressed(3) || (newstick.u > 0.5f && v1.u < 0.5f)) {
+            SoundManager::PlaySound("inttrolcur", 0, 0, false, 0.0f, 0.0f);
+            if (++_curLoc == _locations.size())
+                _curLoc = 0;
+        } else if (pad->WasButtonPressed(2) || (newstick.u < -0.5f && v1.u > -0.5f)) {
+            SoundManager::PlaySound("inttrolcur", 0, 0, false, 0.0f, 0.0f);
+            if (--_curLoc < 0)
+                _curLoc = _locations.size() - 1;
+        }
+    }
+    v1 = newstick;
+    Vector2 mapxy = _mapTexture._loc;
+    int i = 0;
+    for (std::vector<MapInfo>::iterator it = _locations.begin(); it != _locations.end(); ++it, ++i) {
+        it->_sprite._loc = Vector2(mapxy.u + it->_loc.u, mapxy.v + it->_loc.v);
+        if (i == _curLoc) {
+            // !FAKE: c2 x87 temp; neutral local v4; one store of the clamped alpha (retail)
+            float v4 = elapsed + it->_sprite._alpha;
+            if (v4 > 1.0f)
+                v4 = 1.0f;
+            it->_sprite._alpha = v4;
+        } else {
+            float v4 = it->_sprite._alpha - elapsed;
+            if (v4 < 0.0f)
+                v4 = 0.0f;
+            it->_sprite._alpha = v4;
+        }
+    }
+}
+#endif
 
 // FUNCTION: USA 0x0012F559
 // NAME: proto-pdb:default.pdb

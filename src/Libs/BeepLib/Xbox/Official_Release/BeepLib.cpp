@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(memset) // !FAKE: preprocessor; #pragma intrinsic(memset) compiler directive; retail char_traits<char>::assign has the inline rep-stos memset form (match_one 19.78 -> 100.0); /Oi control also matches
+#pragma intrinsic(strlen) // !FAKE: preprocessor; #pragma intrinsic(strlen) compiler directive; retail find_last_of(const char*, size_type) inlines the strlen loop (C0043)
 
 extern "C" wchar_t* __cdecl wmemset(wchar_t* _S, wchar_t _C, unsigned int _N); // NAME: proto-pdb:default.pdb
 
@@ -12,6 +13,7 @@ template <> struct char_traits<char> {
     static void __cdecl assign(_Elem& _Left, const _Elem& _Right) { _Left = _Right; } // src proto-pdb:default.pdb assign
     // VC 7.1 iosfwd body; body-less, the copy ctor's _Tidy made cl 13.10 ICE (C1001)
     static _Elem* __cdecl copy(_Elem* _First1, const _Elem* _First2, size_t _Count) { return ((_Elem*)::memcpy(_First1, _First2, _Count)); } // src proto-pdb:default.pdb copy
+    static size_t __cdecl length(const _Elem* _First) { return (::strlen(_First)); } // src proto-pdb:default.pdb length
     static const _Elem* __cdecl find(const _Elem* _First, size_t _Count, const _Elem& _Ch) { return ((const _Elem*)::memchr(_First, _Ch, _Count)); } // src proto-pdb:default.pdb find
     static _Elem* __cdecl assign(_Elem* _First, size_t _Count, _Elem _Ch) { return ((_Elem*)::memset(_First, _Ch, _Count)); } // src proto-pdb:default.pdb assign
 };
@@ -73,13 +75,28 @@ public:
     _Myt& operator=(const _Myt& _Right) { return (assign(_Right)); }
     _Myt& assign(const _Myt& _Right) { return (assign(_Right, 0, npos)); }
     _Myt& assign(const _Myt& _Right, size_type _Roff, size_type _Count); // src proto-pdb:default.pdb assign
+    iterator begin() { return (iterator(_Myptr())); }
+    // !FAKE: c1xx front end; declaration-only end() (VC 7.1 defines it inline); retail calls it at the end() const fold 0x0003559F
+    // (defined below), so a body would emit a second COMDAT at that VA (C0039 relink overlap)
+    iterator end();
     const_iterator end() const { return (const_iterator(_Myptr() + _Mysize)); } // src proto-pdb:default.pdb end
     const _Elem& operator[](size_type _Off) const;
     const _Elem* c_str() const { return _Myptr(); }
     size_type size() const { return _Mysize; }
     void resize(size_type _Newsize) { resize(_Newsize, _Elem()); } // src proto-pdb:default.pdb resize
-    void resize(size_type _Newsize, _Elem _Ch); // src proto-pdb:default.pdb resize
-    size_type find_first_of(const _Myt& _Right, size_type _Off = 0) const; // src proto-pdb:default.pdb find_first_of
+    void resize(size_type _Newsize, _Elem _Ch) // src proto-pdb:default.pdb resize
+    {
+        if (_Newsize <= _Mysize)
+            erase(_Newsize);
+        else
+            append(_Newsize - _Mysize, _Ch);
+    }
+    _Myt& erase(size_type _Off = 0, size_type _Count = npos); // src proto-pdb:default.pdb erase
+    size_type find_first_of(const _Myt& _Right, size_type _Off = 0) const // src proto-pdb:default.pdb find_first_of
+    {
+        return (find_first_of(_Right._Myptr(), _Off, _Right.size()));
+    }
+    size_type find_first_of(const _Elem* _Ptr, size_type _Off, size_type _Count) const; // src proto-pdb:default.pdb find_first_of
     size_type find_first_not_of(const _Myt& _Right, size_type _Off = 0) const; // src proto-pdb:default.pdb find_first_not_of
     size_type find_last_of(const _Elem* _Ptr, size_type _Off, size_type _Count) const // src proto-pdb:default.pdb find_last_of
     {
@@ -92,7 +109,10 @@ public:
 
         return (npos);
     }
-    size_type find_last_of(const _Elem* _Ptr, size_type _Off = npos) const; // src proto-pdb:default.pdb find_last_of
+    size_type find_last_of(const _Elem* _Ptr, size_type _Off = npos) const // src proto-pdb:default.pdb find_last_of
+    {
+        return (find_last_of(_Ptr, _Off, _Traits::length(_Ptr)));
+    }
     _Myt substr(size_type _Off = 0, size_type _Count = npos) const { return _Myt(*this, _Off, _Count); } // src proto-pdb:default.pdb substr
 
     static const size_type npos;
@@ -145,6 +165,9 @@ template <> void basic_string<char, char_traits<char>, allocator<char> >::_Tidy(
 // !FAKE: c1xx front end; decl-only specialization; the dtor's wide _Tidy body is Onion's row (0x000184CB), keep it unemitted here (C0215)
 template <> void basic_string<unsigned short, char_traits<unsigned short>, allocator<unsigned short> >::_Tidy(bool _Built, size_type _Newsize);
 
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al); // src proto-pdb:default.pdb _Uninitialized_copy
+
 template <class _Ty, class _Ax = allocator<_Ty> >
 class vector { // NAME: proto-pdb:default.pdb
 public:
@@ -153,7 +176,16 @@ public:
     ~vector() { _Tidy(); } // src proto-pdb:default.pdb ~vector
     void push_back(const _Ty& _Val); // src proto-pdb:default.pdb push_back
 
+    class const_iterator { // NAME: proto-pdb:default.pdb
+    public:
+        _Ty* _Myptr;
+    };
+
 protected:
+    template <class _Iter> _Ty* _Ucopy(_Iter _First, _Iter _Last, _Ty* _Ptr) // src proto-pdb:default.pdb _Ucopy
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
     void _Tidy(); // src proto-pdb:default.pdb _Tidy
 
     _Ax _Alval;    // 0x00
@@ -177,6 +209,14 @@ _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterato
         *_Dest = *_First;
     return (_Dest);
 }
+template <class _InIt, class _OutIt> inline
+_OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest) // src proto-pdb:default.pdb copy
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp:312)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
 }
 
 // FUNCTION: USA 0x0003556D
@@ -198,6 +238,14 @@ template unsigned int std::basic_string<char,std::char_traits<char>,std::allocat
 // NAME: proto-pdb:default.pdb
 template void std::replace<std::basic_string<char,std::char_traits<char>,std::allocator<char> >::iterator,char>(std::basic_string<char,std::char_traits<char>,std::allocator<char> >::iterator,std::basic_string<char,std::char_traits<char>,std::allocator<char> >::iterator,char const &,char const &);
 
+// FUNCTION: USA 0x0003564A
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_first_of(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,unsigned int)const;
+
+// FUNCTION: USA 0x0003566D
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_last_of(char const *,unsigned int)const;
+
 // FUNCTION: USA 0x000356CA
 // PROTOTYPE: PREVIEW 0x00423E35 identical
 // NAME: proto-pdb:default.pdb
@@ -207,6 +255,14 @@ template std::basic_string<char,std::char_traits<char>,std::allocator<char> > & 
 // PROTOTYPE: PREVIEW 0x00423E95 identical
 // NAME: proto-pdb:default.pdb
 template std::basic_string<unsigned short,std::char_traits<unsigned short>,std::allocator<unsigned short> > & std::basic_string<unsigned short,std::char_traits<unsigned short>,std::allocator<unsigned short> >::append(unsigned int,unsigned short);
+
+// FUNCTION: USA 0x000357B1
+// NAME: proto-pdb:default.pdb
+template void std::basic_string<char,std::char_traits<char>,std::allocator<char> >::resize(unsigned int,char);
+
+// FUNCTION: USA 0x000357D5
+// NAME: proto-pdb:default.pdb
+template void std::basic_string<unsigned short,std::char_traits<unsigned short>,std::allocator<unsigned short> >::resize(unsigned int,unsigned short);
 
 // FUNCTION: USA 0x0003578B
 // PROTOTYPE: PREVIEW 0x00423EF6 identical
@@ -226,6 +282,15 @@ template std::basic_string<unsigned short,std::char_traits<unsigned short>,std::
 // PROTOTYPE: PREVIEW 0x0042401A identical
 // NAME: proto-pdb:default.pdb
 template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::_Copy_opt<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (probe rc 0)
+// FUNCTION: USA 0x00035B4A
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::copy<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *>(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *);
+
+// FUNCTION: USA 0x00035CBC
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > * std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Ucopy<std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::const_iterator>(std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::const_iterator,std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::const_iterator,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *);
 
 typedef std::basic_string<char> BeepString;
 typedef std::basic_string<unsigned short> BeepWString;
@@ -250,11 +315,13 @@ DECOMP_SIZE_ASSERT(BeepState, 0xC58);
 
 extern BeepState beepState; // NAME: proto-pdb:default.pdb
 extern "C" unsigned long __stdcall GetTickCount(); // NAME: proto-pdb:default.pdb
+extern "C" int __cdecl tolower(int); // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double GetTime();
 bool HasExtension(const BeepString& s);
 BeepString StripExtension(const BeepString& s);
+BeepString MakeLower(const BeepString& s);
 BeepString StripPath(const BeepString& s);
 BeepString StripDigits(const BeepString& s);
 BeepWString MakeWide(const BeepString& s);
@@ -298,6 +365,16 @@ bool BeepLib::HasExtension(const BeepString& s)
 {
     unsigned int pos = s.find_last_of("/\\:.");
     return pos != BeepString::npos && s[pos] == '.' && pos != s.size() - 1;
+}
+
+// FUNCTION: USA 0x000357F9
+// NAME: proto-pdb:default.pdb
+BeepString BeepLib::MakeLower(const BeepString& s)
+{
+    BeepString result(s);
+    for (BeepString::iterator i = result.begin(); i != result.end(); ++i)
+        *i = tolower(*i);
+    return result;
 }
 
 // FUNCTION: USA 0x000358D7

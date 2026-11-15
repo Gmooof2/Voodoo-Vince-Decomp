@@ -182,6 +182,10 @@ DECOMP_SIZE_ASSERT(OvenMain, 0xE4);
 // (C0212) -- lifted 5.3 T2.c1 (C0369)
 template Vector3 const & std::deque<Vector3,std::allocator<Vector3> >::const_iterator::operator*()const;
 
+// FUNCTION: USA 0x0007B297
+// NAME: proto-pdb:default.pdb
+template Vector3 & std::deque<Vector3,std::allocator<Vector3> >::front();
+
 // FUNCTION: USA 0x0007B602
 // PROTOTYPE: PREVIEW 0x00467609 identical
 // NAME: proto-pdb:default.pdb

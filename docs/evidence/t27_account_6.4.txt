@@ -1,0 +1,249 @@
+# I85's 247 open T27 creationFunc rows (342 - 95 matched at 5.5 T27), one line per row: VA, unit main, T1 class, 6.4 status.
+# Written at 6.4 T16 (scratch account.py over T1's t27 rows and the matched set), landed by 6.4 T17; validation.md V6.4-C8 totals it. Names and VAs only (D46).
+0x00017EF4 DockTextRegionMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor SwampGamePad:)
+0x0001C71D JimmyChallengeCutscene gap open:gap (inter-unit, no unit range)
+0x0001C747 JimmyEvilPlanCutscene gap open:gap (inter-unit, no unit range)
+0x0001C8F3 GrinderFunnelRegionMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CBAC ConveyorA delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CBDC ConveyorB delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CC0C ConveyorC delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CC3C ConveyorD delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CC6C ConveyorE delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CC9C ConveyorF delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CCCC ConveyorG delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001CE0E ConveyorH delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001D497 SausageConveyorMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001D4BE SausageConveyorBeltMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001D4E5 SausageMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001D50F SausageGibletsMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001ED00 SwitchSausageMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001ED27 PistonLineMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001ED51 VinceSpitFromGrinder delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001ED7B ConveyorAMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EDA2 ConveyorBMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EDC9 ConveyorCMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EDF0 ConveyorDMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EE17 ConveyorEMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EE3E ConveyorFMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EE65 ConveyorGMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EE8C BucketLineMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EEB3 TrayLineMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001EEDA ConveyorHMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x0001F17E SausageMakerMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor SausageCr)
+0x000204CF SausageGrinderMain gap open:gap (inter-unit, no unit range)
+0x000204F9 SausageCritterMain gap open:gap (inter-unit, no unit range)
+0x00020539 MouseMain gap open:gap (inter-unit, no unit range)
+0x00020577 RaccoonMain gap open:gap (inter-unit, no unit range)
+0x000205A1 BeaverMain gap open:gap (inter-unit, no unit range)
+0x000205CB Raccoon gap open:gap (inter-unit, no unit range)
+0x000205FE Beaver gap open:gap (inter-unit, no unit range)
+0x00020631 Mouse gap open:gap (inter-unit, no unit range)
+0x0002067E TheSausageWorksRegionMain gap open:gap (inter-unit, no unit range)
+0x000217DB Activator_DockAMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021805 Activator_DockBMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021AEA Switch_GateBigMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021B11 ElevatorEWWMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021B3B Switch_ElevatorEWWMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021C40 DoorSausageMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021C84 GateBigMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021CAB EarthWoodandWaterRegionMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x00021F77 SausageGatorMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor ElevatorEWWMain)
+0x0002240F SwitchBoatMain not-written open:not-written | 0x0002240F ?creationFunc@SwitchBoatMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z | other-coder-unit | unit Xbox\OfficialRelease\SwitchBoat.obj belongs to T16.c2/c3 rows; not touched
+0x00022610 BoatgateRegionMain ctor-reloc matched
+0x00022CB5 DoorOuthouseMain written+guarded open:written+guarded | guarded (T16.c4) i10: site-corr pin 0x00022C0F ??0DoorOuthouseMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x00023205 RightWayRegionMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor GateRegistration:)
+0x00023EA9 SwitchGateRaceRegionMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor GateRegistration:)
+0x000242EA SwampBirdMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor GateRegistration:)
+0x00026064 RacingOpponent delink-false open:unit-kept (edge start unpinned-ambiguous; searched: anchor std::deque<s)
+0x0002C027 Crawdaddy written+guarded open:written+guarded | census: gen_creationfunc: REFUSED 0x0002C027 Crawdaddy: no ctor reloc and no unnamed ctor or vtable target
+0x00033B8D FanBoat written+guarded open:written+guarded | 0x00033B8D ?creationFunc@FanBoat@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit Xbox\OfficialRelease\FanBoat.obj belongs to T16.c2/c3 rows; not touched
+0x0003C6A1 FortuneCoinMain delink-false open:unit-kept (range 0x0003C67D-0x0003D1B5; searched: widened part 0x0003C7)
+0x0003D044 FortuneTellerDoorMain gap open:gap (inter-unit, no unit range)
+0x0003D06E FortuneCoin gap open:gap (inter-unit, no unit range)
+0x0003D09E FortuneTellerMain gap open:gap (inter-unit, no unit range)
+0x0003D8F0 HiStrkerWeight delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor HiStrikerMain)
+0x0003E014 BowlingBall gap open:gap (inter-unit, no unit range)
+0x0003F9DC NeedleHat not-written open:not-written | census: gen_creationfunc: REFUSED 0x0003F9DC NeedleHat: no ctor reloc and no unnamed ctor or vtable target
+0x0004216A DoorCMain ctor-reloc matched
+0x000430D3 EvilVinceBeginRegionMain literal-in-cut matched
+0x00043D29 MirrorMonsterRegionMain literal-in-cut matched
+0x00043D4D Switch_GeneratorMain literal-in-cut matched
+0x00043F5B BattleDoorsMain literal-in-cut matched
+0x00043FFE HouseOMirrorsRegionMain literal-in-cut matched
+0x00046A9A EvilVinceMain literal-in-cut open:literal-in-cut | 0x00046A9A ?creationFunc@EvilVinceMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z | build-wall | EvilVince /EHa: placement new(file,line) -> C4291 (no matching operator delete) as error; retail has no ??3@YAXPAXPBDH@Z (D78); reverted
+0x00048429 VinceExitBumperCar written+guarded matched
+0x00048C09 BumperSwitchMain written+guarded open:written+guarded | 0x00048C09 ?creationFunc@BumperSwitchMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z | other-coder-unit | unit Xbox\OfficialRelease\BumperCar.obj belongs to T16.c2/c3 rows; not touched
+0x000499AE BumperBlockMain written+guarded matched
+0x0004BA43 ControlRoomMain literal-in-cut open:literal-in-cut | 0x0004BA43 ?creationFunc@ControlRoomMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z | other-coder-unit | unit Xbox\OfficialRelease\Kosmo.obj belongs to T16.c2/c3 rows; not touched
+0x0004CA5E KosmoBotHeadMain literal-in-cut matched
+0x0004D8F9 KosmoBotMidriffMain literal-in-cut matched
+0x0004DB38 KosmoBotLegsMain literal-in-cut open:literal-in-cut | 0x0004DB38 ?creationFunc@KosmoBotLegsMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z | other-coder-unit | unit Xbox\OfficialRelease\Kosmo.obj belongs to T16.c2/c3 rows; not touched
+0x0004FCCA CannonB not-written open:not-written | census: gen_creationfunc: REFUSED 0x0004FCCA CannonB: no ctor reloc and no unnamed ctor or vtable target
+0x0004FCFD CannonC not-written open:not-written | census: gen_creationfunc: REFUSED 0x0004FCFD CannonC: no ctor reloc and no unnamed ctor or vtable target
+0x0004FD30 CannonD not-written open:not-written | census: gen_creationfunc: REFUSED 0x0004FD30 CannonD: no ctor reloc and no unnamed ctor or vtable target
+0x0004FD63 CannonE not-written open:not-written | census: gen_creationfunc: REFUSED 0x0004FD63 CannonE: no ctor reloc and no unnamed ctor or vtable target
+0x0004FEE1 LandORidesLightsMain not-written matched
+0x0005013B SwingCatsMain not-written matched
+0x00050165 ZipperMain not-written matched
+0x0005018F FerrisWheelMain not-written matched
+0x000501B9 SlingShotMain not-written matched
+0x000501E3 ShrimpBoatMain not-written open:not-written | guarded (T16.c4) i10: site-corr pin 0x000500A7 ??0ShrimpBoatMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0005020D TrucksMain not-written matched
+0x00050237 RoundAMain not-written matched
+0x0005224C InslicerRegionMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00052299 KosmobotHead_KJDMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00052461 HammersMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x0005248B CymbalMonkeyMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00052532 WeavingBridgeMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x0005255C DollSlicerMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00053026 TrickLiftMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00053050 FloatingPlatMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x0005307A FloatingSinglePlatMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x000530A4 SwingingBusMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x000530CE SwingingFridgeMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x000530F8 SwingingOutHouseMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x00053122 SwingingPickleJarMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x0005314C SwingingTireMain delink-false open:unit-kept (edge end unpinned-absent; searched: anchor MainBrainMain::`s)
+0x0005329D MainBrainMain gap open:gap (inter-unit, no unit range)
+0x00053336 FinalBridgeMain gap open:gap (inter-unit, no unit range)
+0x0005337A InsideKosmobotRegionMain gap open:gap (inter-unit, no unit range)
+0x00053EB2 CircusCannon gap open:gap (inter-unit, no unit range)
+0x00053F4E CircusCannonMain gap open:gap (inter-unit, no unit range)
+0x00054652 VinceCircusCannon delink-false open:unit-kept (edge start unpinned-near-identical; searched: anchor CircusC)
+0x00057D09 ZombieBaker not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057D09 ZombieBaker: no ctor reloc and no unnamed ctor or vtable target
+0x00057D39 ZombieClown not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057D39 ZombieClown: no ctor reloc and no unnamed ctor or vtable target
+0x00057D69 ZombieBelle not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057D69 ZombieBelle: no ctor reloc and no unnamed ctor or vtable target
+0x00057D9C ZombieFootball not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057D9C ZombieFootball: no ctor reloc and no unnamed ctor or vtable target
+0x00057DCF CryptHula not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057DCF CryptHula: no ctor reloc and no unnamed ctor or vtable target
+0x00057E02 CryptBaker not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057E02 CryptBaker: no ctor reloc and no unnamed ctor or vtable target
+0x00057E35 CryptClown not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057E35 CryptClown: no ctor reloc and no unnamed ctor or vtable target
+0x00057E68 CryptBelle not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057E68 CryptBelle: no ctor reloc and no unnamed ctor or vtable target
+0x00057E9B CryptFootball not-written open:not-written | census: gen_creationfunc: REFUSED 0x00057E9B CryptFootball: no ctor reloc and no unnamed ctor or vtable target
+0x00057ECE ZGCImp not-written open:not-written | 0x00057ECE ?creationFunc@ZGCImp@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit Xbox\OfficialRelease\ZombieGuidanceCounselor.obj belongs to T16.c2/c3 rows; not touched
+0x0005B9B4 Gbcml not-written open:not-written | 0x0005B9B4 ?creationFunc@Gbcml@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit Xbox\OfficialRelease\ZombieGuidanceCounselor.obj belongs to T16.c2/c3 rows; not touched
+0x0005C3A7 Spring not-written open:not-written | census: gen_creationfunc: REFUSED 0x0005C3A7 Spring: no ctor reloc and no unnamed ctor or vtable target
+0x0005E363 VinceCannon not-written open:not-written | guarded (T16.c4) i10: site-corr pin 0x0005E2E4 ??0VinceCannon@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0005FC5F MoleTomb_GMain matched-before-T27 matched-before-T27
+0x00063BF4 TheGatesOpenCutscene delink-false open:unit-kept (range 0x00062BFB-0x00063C96; searched: widened part 0x00062B)
+0x00069E08 Net written+guarded open:written+guarded | 0x00069E08 ?creationFunc@Net@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit Xbox\OfficialRelease\Net.obj belongs to T16.c2/c3 rows; not touched
+0x0006A511 FireFlies gap open:gap (inter-unit, no unit range)
+0x0006A533 FireFliesMain gap open:gap (inter-unit, no unit range)
+0x0006CA03 BellRingerLeftMain ctor-reloc matched
+0x0006CA2D BellRingerRightMain ctor-reloc matched
+0x00071769 DialogueJazzRegionMain matched-before-T27 matched-before-T27
+0x00071793 DialoguePawnRegionMain matched-before-T27 matched-before-T27
+0x000717BD DialogueCostumeRegionMain matched-before-T27 matched-before-T27
+0x000717E7 DialogueBurlesqueRegionMain matched-before-T27 matched-before-T27
+0x000743F5 Money written+guarded open:written+guarded | census: gen_creationfunc: REFUSED 0x000743F5 Money: no ctor reloc and no unnamed ctor or vtable target
+0x00074425 Popcorn written+guarded open:written+guarded | census: gen_creationfunc: REFUSED 0x00074425 Popcorn: no ctor reloc and no unnamed ctor or vtable target
+0x0007447F MasqueradeMask written+guarded open:written+guarded | census: gen_creationfunc: REFUSED 0x0007447F MasqueradeMask: no ctor reloc and no unnamed ctor or vtable target
+0x00075D2F DoorsCourtyardMain delink-false matched
+0x00075DB8 DoorsHallwayMain delink-false matched
+0x00076057 TrainingFrogBAltMain gap matched
+0x00077488 KosmoEnter delink-false matched
+0x000774D6 VinceMeetsKosmoCutscene delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x000774D6 VinceMeetsKosmoCutscene: pushed size 0
+0x000791B7 BlenderWeapon not-written open:not-written | 0x000791B7 ?creationFunc@BlenderWeapon@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit Xbox\OfficialRelease\Blender.obj belongs to T16.c2/c3 rows; not touched
+0x000792E6 DoorStorageRoom not-written matched
+0x0007B275 Conveyor not-written open:not-written | 0x0007B275 ?creationFunc@Conveyor@@CAPAVSwampSceneNode@@XZ | merge-wall | Oven.cpp Critter is a flat class (no SwampSceneNode/GatorNode chain): node-form Conveyor::creationFunc fails C2440/C2118; needs hand chain merge; reverted, not attempted further
+0x0007DC4D bigPigExitDoorsMain gap open:gap (inter-unit, no unit range)
+0x0007DD43 NocymbaldropRegionMain gap matched
+0x0007E1FA Cymbals delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x0007E1FA Cymbals: no ctor reloc and no unnamed ctor or vtable target
+0x00081355 CanGas not-written open:not-written | census: gen_creationfunc: REFUSED 0x00081355 CanGas: no ctor reloc and no unnamed ctor or vtable target
+0x00083CD0 VinceSteamrollerCutscene delink-false matched
+0x00084013 ClockPlatform delink-false matched
+0x00084035 ClockHandBig delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x00084035 ClockHandBig: no ctor reloc and no unnamed ctor or vtable target
+0x0008408F ClockHandBigMain delink-false matched
+0x00084261 ClockHandLittle delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x00084261 ClockHandLittle: no ctor reloc and no unnamed ctor or vtable target
+0x000842B9 ClockFigureDay delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x000842B9 ClockFigureDay needs pin: FUN_00084131 (ctor)
+0x000842EC ClockFigureNight delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x000842EC ClockFigureNight needs pin: FUN_00084131 (ctor)
+0x00086988 Apple gap open:gap (inter-unit, no unit range)
+0x00087505 GatekeeperIntroDinoBossCutscene delink-false matched
+0x00088B66 DinoBossMain literal-in-cut open:literal-in-cut | guarded (T16.c4) i10: site-corr pin 0x00087C32 ??0DinoBossMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0008A4FF VinceMeetsDinoCutscene gap open:gap (inter-unit, no unit range)
+0x0008A526 VinceBeatsDinoCutscene gap open:gap (inter-unit, no unit range)
+0x0008A5B2 DoorEntranceMain gap open:gap (inter-unit, no unit range)
+0x0008C678 ZapHat gap open:gap (inter-unit, no unit range)
+0x0008CAC3 BellCMain gap open:gap (inter-unit, no unit range)
+0x0008CD54 BellTrophyMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008CD7E GhostBridge delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008D037 HWThirdFloorBRegionMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008D061 HWThirdFloorDRegionMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008D0EF BellTrophyHungMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008D299 GhostBridgeMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008DCBF AreaLoadTumblerLocatorMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008DDAD VincePullCord delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008DE7F PullCordMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008DF8C WindowToPlayroomMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008E032 BellTrophy delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008E065 DoorFoyerMain delink-false open:unit-kept (edge start unpinned-excluded; searched: anchor TumblerRoomFl)
+0x0008FEFB PathHidden delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x0008FDEE ??0PathHidden@@QAE@XZ; retag (C0436) needs a pin pass + re-cut
+0x000923EB DollThanksVinceCutscene gap open:gap (inter-unit, no unit range)
+0x0009411D RecordAlbum gap open:gap (inter-unit, no unit range)
+0x000946FA TrainCollideRegionMain delink-false matched
+0x0009593B Train_AaMain delink-false matched
+0x00095962 Train_AbMain delink-false matched
+0x00095A7F TrainSwitchAMain delink-false matched
+0x00095AA9 TrainSwitchBMain delink-false matched
+0x00095AD3 TrainSwitchCMain delink-false matched
+0x00095BBD EntryHatchMain delink-false matched
+0x00099537 DollyDestructionCutscene delink-false open:unit-kept (edge start unpinned-identical; searched: anchor DollyDestruc)
+0x0009AE50 VinceBlowedUp delink-false open:unit-kept (edge start unpinned-absent; searched: anchor KosmoEggHud::Re)
+0x0009C097 Switch_bathroomMain delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x0009BEA5 ??0Switch_bathroomMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0009C1A0 ChandelierMain gap matched
+0x0009C1CA TinToyTerrorRegionMain gap matched
+0x0009C42F AreaLoad_Playroom2TumblerRoomRegionMain delink-false matched
+0x0009CE79 DynamiteMain delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x0009CCAD ??0DynamiteMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0009CF0B VinceCrossBow delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x0009CEA3 ??0VinceCrossBow@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0009D215 Dynamite delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x0009D215 Dynamite: no ctor reloc and no unnamed ctor or vtable target
+0x0009D262 PlayroomRegionMain delink-false matched
+0x000A4D6E EntranceDebrisMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor VinceExit)
+0x000A56F4 BridgeStealthRoomMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor VinceExit)
+0x000A571B BridgeMainTunnelMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor VinceExit)
+0x000A575F ArenaMainBridgeMain delink-false open:unit-kept (edge end unpinned-near-identical; searched: anchor VinceExit)
+0x000A6B2F VinceJaniceTrampoline delink-false open:unit-kept (range 0x000A5FB5-0x000A82A9; searched: widened part 0x000A5F)
+0x000A72DA NailBoxMain delink-false open:unit-kept (range 0x000A5FB5-0x000A82A9; searched: widened part 0x000A5F)
+0x000E8680 UIHealth not-written open:not-written | 0x000E8680 ?creationFunc@UIHealth@@CAPAVSwampSceneNode@@XZ | other-coder-unit | unit core\XBox\OfficialRelease\HUDUI.obj belongs to T16.c2/c3 rows; not touched
+0x000F2B89 SwingHookTarget gap open:gap (inter-unit, no unit range)
+0x000F2BD2 Boomerang gap open:gap (inter-unit, no unit range)
+0x000F2BF4 BoomerangMain gap open:gap (inter-unit, no unit range)
+0x000F2C1B Vince gap open:gap (inter-unit, no unit range)
+0x000F2C3D VinceMain gap open:gap (inter-unit, no unit range)
+0x000F2F2B DustMote delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x0012C49A ??0DustMote@@QAE@XZ; retag (C0436) needs a pin pass + re-cut
+0x000F594A VinceCelebrate delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x000F57E2 ??0VinceCelebrate@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x000F5974 VinceFallOfDoom delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x000F58CA ??0VinceFallOfDoom@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x000F82B5 HeadslamWeaponMain delink-false matched
+0x000FBB2C HeadslamWeapon delink-false open:delink-false | census: gen_creationfunc: REFUSED 0x000FBB2C HeadslamWeapon needs pin: FUN_00067fe7 (ctor)
+0x0010F4AD BasicWallSwitchMain switch-obj matched
+0x0010F4D4 FloorSwitchMain switch-obj matched
+0x0011AE0D BrackishCrabMain gap open:gap (inter-unit, no unit range)
+0x0011AE34 BrackishCrabJrMain gap open:gap (inter-unit, no unit range)
+0x0011AF0A FireBug delink-false open:unit-kept (edge start unpinned-ambiguous; searched: anchor FireBugFireM)
+0x0011D82D VinceFlying gap open:gap (inter-unit, no unit range)
+0x0011D943 Airplane delink-false open:unit-kept (edge start unpinned-absent; searched: anchor AirplaneMain::A)
+0x0011DB43 AirplaneMain delink-false open:unit-kept (edge start unpinned-absent; searched: anchor AirplaneMain::A)
+0x001260FC Bead2 not-written matched
+0x0012611E Bead3 not-written matched
+0x0012C0C6 DustCluster gap open:gap (inter-unit, no unit range)
+0x0013131E CharmPage gap open:gap (inter-unit, no unit range)
+0x001331C5 RoachBombMain delink-false open:delink-false | guarded (T16.c4) i10: site-corr pin 0x00132CFB ??0RoachBombMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x00138876 Camera_NewGameMain literal-in-cut matched
+0x0013889A Camera_NewGameAMain literal-in-cut matched
+0x001388C1 Camera_NewGameBMain literal-in-cut matched
+0x001388E8 Camera_NewGameCMain literal-in-cut matched
+0x0013890F Camera_NewGameDMain literal-in-cut matched
+0x00138936 Camera_SavedGameMain literal-in-cut matched
+0x0013895D Camera_SavedGameAMain literal-in-cut matched
+0x00138984 Camera_SavedGameBMain literal-in-cut matched
+0x001389AB Camera_SavedGameCMain literal-in-cut matched
+0x001389D2 Camera_SavedGameDMain literal-in-cut matched
+0x001389F9 Camera_ChaptersMain literal-in-cut matched
+0x00138A20 Camera_OptionsMain literal-in-cut matched
+0x00138A47 Camera_GameABMain literal-in-cut matched
+0x00138A6E Camera_GameBCMain literal-in-cut matched
+0x00138A95 Camera_GameCDMain literal-in-cut matched
+0x00138ABC Camera_chaptersCloseUpMain literal-in-cut matched
+0x0013D3E8 VinceCredits literal-in-cut open:literal-in-cut | guarded (T16.c4) i10: site-corr pin 0x0013CF48 ??0VinceCredits@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+0x0014B9F6 ShrimpSub gap open:gap (inter-unit, no unit range)
+0x0014C882 VinceEnterSub gap open:gap (inter-unit, no unit range)
+0x0014C8A6 VinceExitSub gap open:gap (inter-unit, no unit range)
+0x0014DDAE ShrimpSubMain gap open:gap (inter-unit, no unit range)

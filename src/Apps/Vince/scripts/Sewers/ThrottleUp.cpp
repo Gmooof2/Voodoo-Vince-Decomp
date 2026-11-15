@@ -68,6 +68,10 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+protected:
+    SwampScript(SwampSceneNode*);
+    void RegisterSaveLoadVar(const SwampString&, float*, float);
+public:
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -90,6 +94,7 @@ public:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+    void SetOption(unsigned int, bool, bool);
 
     char field_4[0xA4 - 0x4];          // 0x04
 };
@@ -255,6 +260,7 @@ DECOMP_SIZE_ASSERT(IrisCityMain, 0xBC);
 
 class ThrottleUpObstacleMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    ThrottleUpObstacleMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
 
     float _idleOffset;                 // 0x4C
@@ -294,6 +300,17 @@ SwampScript* ThrottleUpAirplaneMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\sewers\\throttleup\\ThrottleUp.h", 11) ThrottleUpAirplaneMain(node);
 }
+
+// FUNCTION: USA 0x000AA7B5
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 2: vptr ??_7ThrottleUpObstacleMain@@6B@ retail 0x001EABA8, literal ??_C@_0L@IMFFHGCG@idleoffset?$AA@ retail 0x001EAC0C unpinned)
+ThrottleUpObstacleMain::ThrottleUpObstacleMain(SwampSceneNode* node) : SwampScript(node)
+{
+    RegisterSaveLoadVar("idleoffset", &_idleOffset, 0.0f);
+    node->SetOption(0x400, false, true);
+}
+#endif
 
 // FUNCTION: USA 0x000AA812
 // PROTOTYPE: PREVIEW 0x004955FA identical

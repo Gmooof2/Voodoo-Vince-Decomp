@@ -67,6 +67,10 @@ template void std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned _
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::_Erase(std::_Tree_nod<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::_Node *);
 
+// FUNCTION: USA 0x00038337
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::clear();
+
 // FUNCTION: USA 0x000383E5
 // PROTOTYPE: PREVIEW 0x00426ADC identical
 // NAME: proto-pdb:default.pdb
@@ -76,3 +80,11 @@ template void std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned _
 // PROTOTYPE: PREVIEW 0x00426B01 identical
 // NAME: proto-pdb:default.pdb
 template std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::iterator std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::erase(std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::iterator);
+
+// FUNCTION: USA 0x0003867A
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::iterator std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::erase(std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::iterator, std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::iterator);
+
+// FUNCTION: USA 0x000386CD
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<unsigned __int64,std::less<unsigned __int64>,std::allocator<unsigned __int64>,0> >::_Tidy();

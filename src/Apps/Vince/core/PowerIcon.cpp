@@ -269,6 +269,7 @@ public:
 
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
 };
 DECOMP_SIZE_ASSERT(RewardPowerIconMain, 0xD8);
 
@@ -320,6 +321,13 @@ void RewardPowerIconMain::Load(const BeepTDF& tdf)
     // !FAKE: EH state; stand-in local (absent from the PDB); retail destroys the "state" temporary before the SetState call
     int state = tdf.GetIntRecord("state", 0);
     SetState(state);
+}
+
+// FUNCTION: USA 0x00121C5E
+// NAME: proto-pdb:default.pdb
+SwampString RewardPowerIconMain::Save()
+{
+    return PowerIconMain::Save() + format("\t\tstate = %i;\n", _state);
 }
 
 // FUNCTION: USA 0x00121CB3

@@ -56,6 +56,13 @@ template <class T, class A> inline void _Destroy_range(T* _First, T* _Last, A& _
     for (; _First != _Last; ++_First)
         _Al.destroy(_First);
 }
+template <class T, class A> inline void _Destroy_range(T* _First, T* _Last, A& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E*);
@@ -120,10 +127,18 @@ public:
     iterator end() { return _Mylast; }
 
 protected:
-    void _Tidy();
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
 
 private:
-    char _Alval;                       // 0x00
+    A _Alval;                          // 0x00 (was char, C0024: A for the _Alloc& mangling)
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -131,12 +146,32 @@ private:
 template <class T, class A = allocator<T> > class deque { // src proto-pdb:default.pdb deque
 public:
     ~deque() { _Tidy(); }
+    bool empty() const { return (_Mysize == 0); }
+    void pop_back();
 
 protected:
-    void _Tidy();
+    void _Tidy()
+    {
+        while (!empty())
+            pop_back();
+        for (unsigned int _Count = _Mapsize; 0 < _Count;) {
+            if (*(_Map + --_Count) != 0)
+                this->_Alval.deallocate(*(_Map + _Count),
+                                        sizeof(T) <= 1 ? 16 : sizeof(T) <= 2 ? 8 : sizeof(T) <= 4 ? 4 : sizeof(T) <= 8 ? 2 : 1); // _DEQUESIZ
+        }
+        if (_Map != 0)
+            this->_Almap.deallocate(_Map, _Mapsize);
+        _Mapsize = 0;
+        _Map = 0;
+    }
 
 private:
-    char _pad00[0x14];
+    allocator<T*> _Almap;              // 0x00 (was char _pad00[0x14])
+    A _Alval;                          // 0x01
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
 public:
@@ -202,7 +237,36 @@ protected:
             this->_Alnod.deallocate(_Rootnode, 1);
         }
     }
-    void _Init();
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
+    _Nodeptr& _Lmost() { return (_Left(_Myhead)); }
+    _Nodeptr& _Rmost() { return (_Right(_Myhead)); }
+    _Nodeptr& _Root() { return (_Parent(_Myhead)); }
+    void _Rrotate(_Nodeptr _Wherenode)
+    {
+        _Nodeptr _Pnode = _Left(_Wherenode);
+        _Left(_Wherenode) = _Right(_Pnode);
+
+        if (!_Isnil(_Right(_Pnode)))
+            _Parent(_Right(_Pnode)) = _Wherenode;
+        _Parent(_Pnode) = _Parent(_Wherenode);
+
+        if (_Wherenode == _Root())
+            _Root() = _Pnode;
+        else if (_Wherenode == _Right(_Parent(_Wherenode)))
+            _Right(_Parent(_Wherenode)) = _Pnode;
+        else
+            _Left(_Parent(_Wherenode)) = _Pnode;
+
+        _Right(_Pnode) = _Wherenode;
+        _Parent(_Wherenode) = _Pnode;
+    }
     void _Tidy();
 
 private:
@@ -215,6 +279,51 @@ private:
 template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > >
 class map : public _Tree<_Tmap_traits<K, T, Pr, A, false> > {
 };
+}
+// VC 7.1 <exception>/<stdexcept> (as SignTrolley.cpp:12-21, 235-248)
+class exception { // NAME: proto-pdb:default.pdb
+public:
+    exception(const exception& v0); // out of line in retail (logic_error copy ctor calls it)
+    virtual ~exception();
+    virtual const char* what() const;
+
+private:
+    const char* _m_what;               // 0x04
+    int _m_doFree;                     // 0x08
+};
+namespace std {
+class logic_error : public exception { // NAME: proto-pdb:default.pdb
+public:
+    explicit logic_error(const basic_string<char, char_traits<char>, allocator<char> >& v1);
+    logic_error(const logic_error& v1); // in the PDB; out of line in retail (0x00011A7B), as SwampScript.cpp
+    virtual ~logic_error();
+    virtual const char* what() const;
+
+private:
+    basic_string<char, char_traits<char>, allocator<char> > _Str; // 0x0C
+};
+// FUNCTION: USA 0x00018796
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x000187A1
+// NAME: proto-pdb:default.pdb
+class length_error : public logic_error { // NAME: proto-pdb:default.pdb
+public:
+    explicit length_error(const basic_string<char, char_traits<char>, allocator<char> >& v1) : logic_error(v1) {}
+    virtual ~length_error() {}
+};
+}
+// !FAKE: c1xx front end; scaffold call; retail emits ??1length_error@std@@UAE@XZ and the implicit copy ctor in this unit
+// through a throwing caller not drafted here; this qualified call odr-uses the dtor instead (matched_set [[emitter]] row)
+void pin_emit_length_error_dtor(std::length_error* p)
+{
+    p->std::length_error::~length_error();
+}
+
+// !FAKE: c1xx front end; scaffold call; this placement new odr-uses the implicit ??0length_error@std@@QAE@ABV01@@Z
+// (retail: the throw info of the undrafted caller) (matched_set [[emitter]] row)
+void pin_emit_length_error_copy(void* p, const std::length_error& src)
+{
+    new (p) std::length_error(src);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -432,6 +541,21 @@ public:
 };
 DECOMP_SIZE_ASSERT(ModelResource, 0x60);
 
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0132); this unit's deques call _Tidy out of line at
+// the 0x000185BB fold, claimed below under its delinked name; keeps two more copies of the fold unemitted
+namespace std {
+template <> void deque<ResourceHandle<AnimationResource>, allocator<ResourceHandle<AnimationResource> > >::_Tidy();
+template <> void deque<ResourceHandle<ModelResource>, allocator<ResourceHandle<ModelResource> > >::_Tidy();
+}
+
+class SoundResource; // NAME: proto-pdb:default.pdb
+
+// fold alias: the delinked Onion object names 0x000185BB by the SoundResource instance (the fold's other names are
+// the AnimationResource and ModelResource instances this unit's SwampShuffleQueues use)
+// FUNCTION: USA 0x000185BB
+// NAME: proto-pdb:default.pdb
+template void std::deque<ResourceHandle<SoundResource>, std::allocator<ResourceHandle<SoundResource> > >::_Tidy();
+
 class VertexShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     char field_24[0x30 - 0x24];        // 0x24
@@ -550,6 +674,15 @@ void pin_emit_AreaStats_delete(AreaStats* p)
 // NAME: proto-pdb:default.pdb
 template void std::_Destroy_range<AreaStats, std::allocator<AreaStats> >(AreaStats*, AreaStats*, std::allocator<AreaStats>&,
                                                                         std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00018B6E
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<AreaStats, std::allocator<AreaStats> >(AreaStats*, AreaStats*, std::allocator<AreaStats>&);
+
+// FUNCTION: USA 0x00019214
+// NAME: proto-pdb:default.pdb
+template void std::vector<AreaStats, std::allocator<AreaStats> >::_Tidy();
 
 // FUNCTION: USA 0x00018696
 // PROTOTYPE: PREVIEW 0x004078ED identical
@@ -737,12 +870,29 @@ typedef std::_Tmap_traits<SwampString, SwampSceneNode* (*)(), std::less<SwampStr
                           std::allocator<std::pair<const SwampString, SwampSceneNode* (*)()> >, false>
     NodeMapTraits;
 
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0132); retail _Init calls _Buynode out of line
+// (0x0001850E, guarded below: unnamed funclet); keeps its EH body unemitted in the normal build
+namespace std {
+template <> _Tree<NodeMapTraits>::_Nodeptr _Tree<NodeMapTraits>::_Buynode();
+}
+#endif
+
 // FUNCTION: USA 0x0001850E
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes provisional (masked 1): only masked target is its own __ehhandler$ funclet (retail 0x00152AF6), unnamed; needs the funclet pinned (C0331), not a source lever
 template std::_Tree<NodeMapTraits>::_Nodeptr std::_Tree<NodeMapTraits>::_Buynode();
 #endif
+
+// FUNCTION: USA 0x00018596
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<NodeMapTraits>::_Init();
+
+// fold alias: the delinked Onion object names 0x000181B7 by this map<string,string> instance (the fold's other name is map<string,DamageInfo>'s)
+// FUNCTION: USA 0x000181B7
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<TexRemapTraits>::_Rrotate(std::_Tree<TexRemapTraits>::_Nodeptr);
 
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1OnionMain@@UAE@XZ in this unit (no matched
 // function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
@@ -954,6 +1104,12 @@ DECOMP_SIZE_ASSERT(Sprite, 0x4C);
 void pin_emit_Sprite_dtor(Sprite* p)
 {
     p->Sprite::~Sprite();
+}
+
+// !FAKE: c1xx front end; decl-only specialization (C0132); retail calls this _Tidy out of line at the 0x000AD5F9 fold
+// (Swamp.cpp owns it), so it stays unemitted here now that the vector shell has the _Tidy body
+namespace std {
+template <> void vector<Critter*, allocator<Critter*> >::_Tidy();
 }
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -1290,6 +1446,13 @@ public:
 DECOMP_SIZE_ASSERT(LevelLoader::Slot, 0x8C);
 DECOMP_SIZE_ASSERT(LevelLoader, 0x1CC);
 
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0132); retail vector<Slot>::_Tidy calls it out of
+// line (0x00019B18, not a row here); keeps it and its tagged callee unemitted
+namespace std {
+template <> void _Destroy_range<LevelLoader::Slot, allocator<LevelLoader::Slot> >(LevelLoader::Slot*, LevelLoader::Slot*,
+                                                                                  allocator<LevelLoader::Slot>&);
+}
+
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1Slot@LevelLoader@@QAE@XZ in this unit (no
 // matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_Slot_dtor(LevelLoader::Slot* p)
@@ -1362,6 +1525,20 @@ DECOMP_SIZE_ASSERT(LevelStats, 0x2C);
 template void std::_Destroy_range<LevelStats, std::allocator<LevelStats> >(LevelStats*, LevelStats*,
                                                                           std::allocator<LevelStats>&,
                                                                           std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00019A79
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<LevelStats, std::allocator<LevelStats> >(LevelStats*, LevelStats*,
+                                                                          std::allocator<LevelStats>&);
+
+// FUNCTION: USA 0x00019AEB
+// NAME: proto-pdb:default.pdb
+template void std::vector<LevelStats, std::allocator<LevelStats> >::_Tidy();
+
+// FUNCTION: USA 0x00019B32
+// NAME: proto-pdb:default.pdb
+template void std::vector<LevelLoader::Slot, std::allocator<LevelLoader::Slot> >::_Tidy();
 
 // FUNCTION: USA 0x000194FB
 // NAME: proto-pdb:default.pdb
@@ -1472,14 +1649,20 @@ void Vince::SetVehicleName(const SwampString& name)
     _vehicleName = name;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1); wall: callee ~pair<string,string> folds at 0x00018696
-// (pins ~DamageSourceInfo, ~BeepTDF::Record) with no retail name of its own: needs a pin alias (config)
+// callee ~pair<string,string> at the 0x00018696 fold now pinned (6.5 T12.c4: was guarded, masked 1)
 // FUNCTION: USA 0x00018B88
 // PROTOTYPE: PREVIEW 0x00407DCD identical
 // NAME: proto-pdb:default.pdb
 template void std::_Destroy_range<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > &,std::_Nonscalar_ptr_iterator_tag);
-#endif
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x00018ECB
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > &);
+
+// FUNCTION: USA 0x00019478
+// NAME: proto-pdb:default.pdb
+template void std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Tidy();
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

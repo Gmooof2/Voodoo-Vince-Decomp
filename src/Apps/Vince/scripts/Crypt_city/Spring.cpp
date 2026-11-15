@@ -13,8 +13,47 @@ protected:
 private:
     char _pad00[0x1C];
 };
+// VC 7.1 <deque> const_iterator::operator* (C0132); the rest of deque is not reached here
+template <class _Ty, class _Ax = allocator<_Ty> > class deque {
+public:
+    enum {
+        _DEQUESIZ = sizeof(_Ty) <= 1 ? 16 : sizeof(_Ty) <= 2 ? 8 : sizeof(_Ty) <= 4 ? 4 : sizeof(_Ty) <= 8 ? 2 : 1
+    };
+    typedef unsigned int size_type;
+    typedef _Ty* _Tptr;
+    typedef _Tptr* _Mapptr;
+    typedef deque<_Ty, _Ax> _Myt;
+    class const_iterator {
+    public:
+        const _Ty& operator*() const
+        {
+            size_type _Block = _Myoff / _DEQUESIZ;
+            size_type _Off = _Myoff - _Block * _DEQUESIZ;
+            if (_Mycont->_Mapsize <= _Block)
+                _Block -= _Mycont->_Mapsize;
+            return ((_Mycont->_Map)[_Block][_Off]);
+        }
+
+    protected:
+        const _Myt* _Mycont;
+        size_type _Myoff;
+    };
+
+    char _pad00[0x4];                  // 0x00 (_Almap, _Alval; not reached)
+    _Mapptr _Map;                      // 0x04
+    size_type _Mapsize;                // 0x08
+    size_type _Myoff;                  // 0x0C
+    size_type _Mysize;                 // 0x10
+};
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+
+class ReggieWreckageMain { // NAME: proto-pdb:default.pdb
+public:
+    struct ReggieTaunt { // NAME: proto-pdb:default.pdb
+        char field_0[0x8];             // 0x00 (_anim, _sound; not reached)
+    };
+};
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
@@ -139,3 +178,8 @@ Spring::RegisterMe::RegisterMe()
 {
     SwampNodeManager::Instance().Add("Spring", creationFunc);
 }
+
+// FUNCTION: USA 0x0005C44F
+// NAME: proto-pdb:default.pdb
+// fold-alias: the cut names this VA operator*<ReggieTaunt>; the row's own name is operator*<HeightSample> (C0043)
+template const ReggieWreckageMain::ReggieTaunt& std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWreckageMain::ReggieTaunt> >::const_iterator::operator*() const;

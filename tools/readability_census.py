@@ -4,7 +4,8 @@ delta: the list, the counts, and the classes
 
 readability_census (3.6 T5). CLI: readability_census.py [--src DIR | --rev REV] [--label NAME] [--out P] [--self-test]
 Library: census(src, pdb, xbe, matched) -> dict (raises provenance_lint.Refuse); form_counts(src) -> dict (no PDB, no
-compile; progress.py imports it); extract_src(rev, dst) -> files written.
+compile; progress.py imports it); extract_src(rev, dst) -> files written; lever_counts(src, matched) -> dict (6.5 T18:
+the V6.5-F4 kind test; matched functions holding a lever, lever lines, scaffold lines; progress.py, public_walk.py).
 6.2 T5: the ruled forms (docs/matching/readability_standard.md §1.1, §1.2, §1.5, §3, §6): NAMES/HEADER/Partial lines and
 `Stands in for:` are annotations; class `params` (signature parameter names vs the PDB proc's); unit-file forms, `!FAKE`
 levers and `field_` placeholders (form_counts). --rev REV: census of REV's src as committed blob bytes (C0165), extracted
@@ -394,6 +395,140 @@ def form_counts(src):
     return out
 
 
+# 6.5 T18 (V6.5-F3, F4, K1): the fake-lever kind test, ported from 6.5 T4's scratch census (.run/6.5/fakes/census.py);
+# first match wins, on field 2 (else the whole label text), field 1 and the code line the label heads.
+NOT_LEVER_KINDS = ("retail-string-literal", "scaffold")
+FUNC_VA = re.compile(r"^\s*//\s*FUNCTION:\s+\w+\s+(0x[0-9A-Fa-f]+)")
+K_SCAF = re.compile(r"pin_emit_|^scaffold\b|\bscaffold (call|delete|address-of|copy)", re.I)
+K_CREF = re.compile(r"ref-bound|reference (local|alias|to the)|const[- ]ref|\balias|C0359|component reference", re.I)
+K_SPEC = re.compile(r"copy ctor|copy constructor|explicit (member )?instantiation|type instantiation|specializations?\b|"
+                    r"decl(aration)?-only|declared only|ctors? dropped|-declared \w+\(\) omitted|"
+                    r"dummy (member|definition|function|declaration|out-of-line|use)|implicit member|"
+                    r"compiler-generated|odr-use|user-declared|out-of-line definition", re.I)
+K_NORET = re.compile(r"noreturn|__assume", re.I)
+K_ATTR = re.compile(r"\binline keyword|__forceinline|__inline\b|^inline\b|\binline specifier|\bnoinline|declspec|"
+                    r"\bmutable\b|pragma|\bvolatile\b|\bfriend\b|`inline`|out-of-class inline", re.I)
+K_HAND = re.compile(r"hand[- ]form|hand[- ]inlin|inline copy|inlines? .* here|hand copy|hand expansion|expanded by hand|"
+                    r"hand-written|written out|open-coded|spelled out|manual(ly)? inlin|retail inlines|long-hand|"
+                    r"struct-copy|verbatim .* body|direct member read", re.I)
+K_LOCAL = re.compile(r"\blocals?\b|\bneutral\b|loop (index|counter|variable)|stand-in|dummy|\bhome\b|\bv\d+\b", re.I)
+K_EVAL = re.compile(r"evaluation order|order of evaluation|evaluated", re.I)
+K_ORDER = re.compile(r"block[- ]scope|inner block|scope block|block-scoped|nested block|extra braces|\bscoped? block|"
+                     r"own block|braces|\b(else|bare|one) block\b|sibling|evaluation order|order of evaluation|evaluated|"
+                     r"declared (before|after)", re.I)
+K_REORDER = re.compile(r"reorder|\border\b|swapped|split expression|split (statement|condition|assignment)|"
+                       r"statement|argument|terms?\b|operand", re.I)
+K_CAST = re.compile(r"\bcast|temporar", re.I)
+
+
+def label_kind(f1, f2, text, code):
+    """-> the V6.5-F4 kind of one label: text is the whole label text after `!FAKE:`, f1/f2 its first two `;` fields,
+    code the line it heads."""
+    ins = f2 if f2 else text
+    if re.match(r"retail string literal\b", f1):
+        return "retail-string-literal"
+    if K_SCAF.search(ins) or "pin_emit_" in text or "pin_emit_" in code:
+        return "scaffold"
+    if K_CREF.search(ins):
+        return "const-ref-alias"
+    if K_SPEC.search(ins):
+        return "special-member"
+    if K_NORET.search(ins) or K_NORET.search(f1) or K_ATTR.search(ins):
+        return "attribute"
+    if K_HAND.search(ins) or ((re.match(r"inliner\b", f1) or re.match(r"hand form", text)) and K_HAND.search(text)):
+        return "hand-inline"
+    if re.match(r"provenance\b", f1):
+        return "provenance"
+    if re.match(r"opaque tail\b", f1) or re.search(r"size from the retail", text, re.I):
+        return "retail-size"
+    if K_ORDER.search(ins) or K_EVAL.search(f1):
+        return "ordering"
+    if K_LOCAL.search(ins):
+        return "stand-in-local"
+    if K_REORDER.search(ins) or re.match(r"c2 block layout\b", f1):
+        return "ordering"
+    if K_CAST.search(ins):
+        return "cast-temporary"
+    return "other"
+
+
+def func_ranges(ls):
+    """-> [(annotation index, end index, va)]: a FUNCTION annotation's function runs from the annotation to the `}`
+    that brings the brace depth of its first body `{` back to 0 (masked code); a `;` at paren depth 0 before any `{`
+    ends a bodiless declaration there."""
+    masked, _only = mask(ls)
+    out = []
+    for a, line in enumerate(ls):
+        m = FUNC_VA.match(line)
+        if not m:
+            continue
+        end, depth, paren, opened = None, 0, 0, False
+        for j in range(a + 1, len(ls)):
+            for ch in masked[j]:
+                if ch == "(":
+                    paren += 1
+                elif ch == ")":
+                    paren -= 1
+                elif ch == ";" and not opened and paren == 0:
+                    end = j
+                    break
+                elif ch == "{":
+                    depth, opened = depth + 1, True
+                elif ch == "}" and opened:
+                    depth -= 1
+                    if depth == 0:
+                        end = j
+                        break
+            if end is not None:
+                break
+        out.append((a, len(ls) - 1 if end is None else end, int(m.group(1), 16)))
+    return out
+
+
+def lever_counts(src, matched):
+    """-> {lever_functions, lever_lines, scaffold_lines} of the tree src (V6.5-K1): lever = a `!FAKE` label of any kind
+    but retail-string-literal and scaffold; lever_functions = VAs in matched (a VA set) whose `// FUNCTION:` body holds
+    one (nearest annotation above the label) or whose annotation the label's comment block runs down to (T7's 443 counts
+    both: 441 in bodies + 2 heading); lines count labels anywhere in src."""
+    src = Path(src).resolve()
+    out, fns = {"lever_lines": 0, "scaffold_lines": 0}, set()
+    for p in sorted(src.rglob("*"), key=lambda p: p.relative_to(src).as_posix()):
+        if not p.is_file() or p.suffix.lower() not in pl.EXTS:
+            continue
+        ls = pl.lines_of(p)
+        if not any("!FAKE" in x for x in ls):
+            continue
+        ranges = None
+        for i, t in sorted(pl.comment_spans(ls).items()):
+            m = LABEL.match(t) if "!FAKE" in ls[i] else None
+            if not m:
+                continue
+            text = m.group(1).strip()
+            f1, f2 = ([x.strip() for x in text.split(";", 2)] + [""])[:2]
+            head = ls[i].split("//")[0]
+            j = i + 1
+            while not head.strip() and j < len(ls) and (not ls[j].strip() or ls[j].strip().startswith("//")):
+                j += 1
+            code = head.strip() or (ls[j].split("//")[0].strip() if j < len(ls) else "")
+            kind = label_kind(f1, f2, text, code)
+            if kind == "scaffold":
+                out["scaffold_lines"] += 1
+            if kind in NOT_LEVER_KINDS:
+                continue
+            out["lever_lines"] += 1
+            ranges = func_ranges(ls) if ranges is None else ranges
+            inside = [(a, va) for a, e, va in ranges if a <= i <= e]
+            va = max(inside)[1] if inside else None
+            j = i + 1
+            while va is None and j < len(ls) and ls[j].strip().startswith("//"):
+                va = int(m2.group(1), 16) if (m2 := FUNC_VA.match(ls[j])) else None
+                j += 1
+            if va in matched:
+                fns.add(va)
+    out["lever_functions"] = len(fns)
+    return out
+
+
 def extract_src(rev, dst):
     """Write REV's src tree under dst (dst = the src root) as its committed blob bytes: `git ls-tree` + `git cat-file
     --batch`, no autocrlf or attribute filter (C0165); -> files written."""
@@ -551,6 +686,7 @@ def census(src, pdb, xbe, matched):
     c["coverage"], umap = coverage(src, files)
     c["neutral"], c["reach"], c["sites"], c["params"] = neutral_locals(src, scoped, pdb, matched, umap)
     c["forms"] = form_counts(src)
+    c["lever_kinds"] = lever_counts(src, matched)  # 6.5 T18 (V6.5-K1)
     for k in ("comments", "labels", "casts", "places", "d66"):
         c[k].sort()
     if sum(sum(r[2] == n for r in c["labels"]) for n, _r in LABEL_CLASSES) != len(c["labels"]):
@@ -705,6 +841,9 @@ def print_counts(c):
     fm = c["forms"]
     print(f"forms: unit files {fm['unit_files']}, UNIT line {fm['unit_line']}, NAMES line {fm['names_line']}, ruled form "
           f"{fm['ruled']}; levers {fm['levers']}; field_ placeholders {fm['field']}")
+    lk = c["lever_kinds"]
+    print(f"lever kinds: matched functions holding a lever {lk['lever_functions']}, lever lines {lk['lever_lines']}, "
+          f"scaffold lines {lk['scaffold_lines']}")
 
 
 def retail_string(xbe):

@@ -92,6 +92,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
+// FUNCTION: USA 0x000D8478
+// NAME: proto-pdb:default.pdb
+// ??_GSwampSky: compiler-generated with the vtable SwampSky's ctor emits (C0024)
 class SwampSky : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     SwampSky(const ResourceHandle<ModelResource>& mh, const ResourceHandle<ModelResource>& mhCloudTop, const ResourceHandle<ModelResource>& mhCloudBottom);

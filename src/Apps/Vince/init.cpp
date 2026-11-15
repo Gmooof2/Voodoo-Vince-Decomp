@@ -5,14 +5,12 @@
 
 #ifndef NON_MATCHING
 // !FAKE: c1xx front end; declaration-only explicit specializations (C0231 lever 1); the string rows call these out of line (named VAs
-// 0x000112F5, 0x00011289, 0x00011779); _Copy's body would emit an __ehhandler$ funclet; declared after <xstring>,
+// 0x000112F5, 0x00011289; 0x00011779 instantiated below since 6.5 T12.c9); _Copy's body would emit an __ehhandler$ funclet; declared after <xstring>,
 // before <stdexcept> instantiates them (C2908 otherwise)
 template <> void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Copy(unsigned int,
                                                                                              unsigned int);
 template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >&
 std::basic_string<char, std::char_traits<char>, std::allocator<char> >::erase(unsigned int, unsigned int);
-template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >&
-std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(const char*);
 #endif
 
 #include <string>
@@ -213,11 +211,12 @@ typedef std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,
 // !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0154); retail calls _Init, the list ctor and _Tidy out of
 // line (named VAs); their header bodies would emit _Buynode/_Copy __ehhandler$ funclets here (gate objects extra,
 // relink .text$x interleave refusal)
-template <> void ScriptTree::_Init();
-template <> void TimerTree::_Init();
-template <> std::list<SwampScriptManager::ScriptTimerEvent>::list();
+// 6.5 T12.c9: _Init x2, the list ctor and TimerTree::_Tidy now instantiated below; their _Buynode() callees stay
+// declaration-only (try/catch bodies, funclets unpinned; C0043)
+template <> ScriptTree::_Nodeptr ScriptTree::_Buynode();
+template <> TimerTree::_Nodeptr TimerTree::_Buynode();
+template <> std::list<SwampScriptManager::ScriptTimerEvent>::_Nodeptr std::list<SwampScriptManager::ScriptTimerEvent>::_Buynode();
 template <> void ScriptTree::_Tidy();
-template <> void TimerTree::_Tidy();
 template <> void std::list<SwampScriptManager::ScriptTimerEvent>::_Tidy();
 template <> void std::deque<SwampScript*>::_Tidy();
 #endif
@@ -387,6 +386,10 @@ template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,
 // NAME: proto-pdb:default.pdb
 template std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::erase(std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator);
 
+// FUNCTION: USA 0x00011ABA
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::erase(std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator,std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator);
+
 // FUNCTION: USA 0x00011A7B
 // PROTOTYPE: PREVIEW 0x00400EE8 identical
 // NAME: proto-pdb:default.pdb
@@ -395,6 +398,35 @@ template std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::
 // NAME: proto-pdb:default.pdb
 // best: match_one 100, bytes match (masked 0) (4.4 T4.c5); was walled (5.1 T5.c2): relink refuses `our cameramanager.obj: external ?erase@...GameCam... 0x00011B38 lies in a replaced range`: CameraManager calls the GameCam alias of this fold VA (C0233; lift: CameraManager emits its alias body) -- lifted 5.2 T13.c1: callers emit their alias inline (C0233, C0270)
 template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,void *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,void *> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,void *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,void *> >,0> >::erase(std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,void *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,void *> >,0> >::iterator);
+
+// out_of_range's dtor and copy ctor: emitted through the same throw (vtable, throw-info) as above
+// FUNCTION: USA 0x00011A70
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x00011AA2
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0001158B
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::string, SwampScriptManager::CreationFunc, std::less<std::string>, std::allocator<std::pair<const std::string, SwampScriptManager::CreationFunc> >, false> >::_Init();
+
+// FUNCTION: USA 0x000115B0
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent, std::less<SwampScriptManager::ScriptTimerEvent>, std::allocator<SwampScriptManager::ScriptTimerEvent>, true> >::_Init();
+
+// FUNCTION: USA 0x000115D5
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent, std::less<SwampScriptManager::ScriptTimerEvent>, std::allocator<SwampScriptManager::ScriptTimerEvent>, true> >::clear();
+
+// FUNCTION: USA 0x00011B0D
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent, std::less<SwampScriptManager::ScriptTimerEvent>, std::allocator<SwampScriptManager::ScriptTimerEvent>, true> >::_Tidy();
+
+// FUNCTION: USA 0x00011642
+// NAME: proto-pdb:default.pdb
+template std::list<SwampScriptManager::ScriptTimerEvent>::list();
+
+// FUNCTION: USA 0x00011779
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > & std::basic_string<char,std::char_traits<char>,std::allocator<char> >::assign(char const *);
 
 // FUNCTION: USA 0x00011DEC
 // NAME: proto-pdb:default.pdb

@@ -2,7 +2,25 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+struct _Nonscalar_ptr_iterator_tag {};
+template <class T1, class T2> inline void _Construct(T1* _Ptr, const T2& _Val)
+{
+    new ((void*)_Ptr) T1(_Val);
+}
+template <class T> class allocator {
+public:
+    template <class U> struct rebind {
+        typedef allocator<U> other;
+    };
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
+    void destroy(T* _Ptr)
+    {
+        // !FAKE: inliner; hand form of std::_Destroy; std::_Destroy has no PDB, public or symbols name (provenance untagged)
+        // Stands in for: _Destroy(_Ptr); (VC 7.1 xmemory)
+        (_Ptr)->~T();
+    }
+};
 template <class E, class T, class A> class basic_string {
 public:
     // !FAKE: inliner; hand form of the VC 7.1 ctor with _Tidy() inlined; _Tidy(true) stays out of line (C0245)
@@ -35,12 +53,45 @@ private:
     unsigned int _Mysize;              // 0x14
     unsigned int _Myres;               // 0x18
 };
-template <class T, class A = allocator<T> > class list {
+// FUNCTION: USA 0x000ABA08
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template <class T, class A> class _List_nod {
+protected:
+    struct _Node {
+        _Node(_Node* _Nextarg, _Node* _Prevarg, const T& _Myvalarg) : _Next(_Nextarg), _Prev(_Prevarg), _Myval(_Myvalarg) {}
+
+        _Node* _Next;                  // 0x00
+        _Node* _Prev;                  // 0x04
+        T _Myval;                      // 0x08
+    };
+    typename A::template rebind<_Node>::other _Alnod; // 0x00
+};
+template <class T, class A> class _List_ptr : public _List_nod<T, A> {
+protected:
+    typedef typename _List_nod<T, A>::_Node _Node;
+    typename A::template rebind<_Node*>::other _Alptr; // 0x01
+};
+template <class T, class A> class _List_val : public _List_ptr<T, A> {
+protected:
+    A _Alval;                          // 0x02
+};
+#endif
+template <class T, class A = allocator<T> > class list
+#ifdef NON_MATCHING
+    : public _List_val<T, A>
+#endif
+{
+#ifdef NON_MATCHING
+    typedef typename _List_nod<T, A>::_Node _Node;
+#else
     struct _Node {
         _Node* _Next;                  // 0x00
         _Node* _Prev;                  // 0x04
         T _Myval;                      // 0x08
     };
+#endif
 public:
     class iterator {
     public:
@@ -49,6 +100,8 @@ public:
         T& operator*() const { return _Ptr->_Myval; }
         T* operator->() const { return &**this; }
         iterator& operator++() { _Ptr = _Ptr->_Next; return *this; }
+        iterator operator++(int) { iterator _Tmp = *this; ++*this; return _Tmp; }
+        _Node* _Mynode() const { return _Ptr; }
         bool operator==(const iterator& _Right) const { return _Ptr == _Right._Ptr; }
         bool operator!=(const iterator& _Right) const { return !(*this == _Right); }
 
@@ -59,35 +112,51 @@ public:
     void push_back(const T& _Val) { _Insert(end(), _Val); }
     void _Insert(iterator _Where, const T& _Val);
     iterator erase(iterator _Where);
+    iterator erase(iterator _First, iterator _Last);
     void clear();
     list();
     ~list() { _Tidy(); }
 
 protected:
+    static _Node*& _Nextnode(_Node* _Pnode) { return _Pnode->_Next; }
+    static _Node*& _Prevnode(_Node* _Pnode) { return _Pnode->_Prev; }
+    _Node* _Buynode();
+    _Node* _Buynode(_Node* _Next, _Node* _Prev, const T& _Val);
     void _Tidy();
     void _Incsize(unsigned int _Count);
     unsigned int max_size() const;
 
 private:
+#ifndef NON_MATCHING
     char _Alval;                       // 0x00
+#endif
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
+template <class T, class A> void _Destroy_range(T* _First, T* _Last, A& _Al); // body not modelled
+template <class F, class D, class T, class A> void _Uninitialized_fill_n(F _First, D _Count, const T& _Val, A& _Al); // body not modelled
 template <class T, class A = allocator<T> > class vector {
 public:
     typedef T* iterator;
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     ~vector() { _Tidy(); }
+    unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
     iterator begin() { return _Myfirst; }
     iterator end() { return _Mylast; }
     void push_back(const T& _Val);
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
 
 protected:
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
     void _Tidy();
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _Alval;                       // 0x00
+    A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -182,8 +251,13 @@ protected:
             _Pnode = _Pnode->_Left;
         return _Pnode;
     }
+    enum _Redbl { _Red, _Black };
+    unsigned int max_size() const;
     _Node* _Ubound(const typename Tr::value_type& _Keyval) const;
     iterator _Insert(bool _Addleft, _Node* _Wherenode, const typename Tr::value_type& _Val);
+    void _Lrotate(_Node* _Wherenode);
+    void _Rrotate(_Node* _Wherenode);
+    _Node* _Buynode(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const typename Tr::value_type& _Val, char _Carg);
 
 private:
     char _Alval;                       // 0x00
@@ -203,6 +277,30 @@ public:
 };
 template <class T, class A = allocator<T> > class deque {
 public:
+    class const_iterator {
+    public:
+        const_iterator(unsigned int _Off, const deque* _Pdeque)
+        {
+            _Mycont = _Pdeque;
+            _Myoff = _Off;
+        }
+        const T& operator*() const;
+        const_iterator& operator+=(int _Off)
+        {
+            _Myoff += _Off;
+            return (*this);
+        }
+        const_iterator& operator-=(int _Off) { return (*this += -_Off); }
+        const_iterator operator-(int _Off) const
+        {
+            const_iterator _Tmp = *this;
+            return (_Tmp -= _Off);
+        }
+
+        const deque* _Mycont;
+        unsigned int _Myoff;
+    };
+    const_iterator end() const { return (const_iterator(_Myoff + _Mysize, this)); }
     void push_back(const T& _Val);
     const T& back() const;
     bool empty() const { return _Mysize == 0; }
@@ -1064,9 +1162,266 @@ template <class T, class A> void list<T, A>::_Incsize(unsigned int _Count)
         throw length_error("list<T> too long");
     _Mysize += _Count;
 }
+template <class Tr> inline unsigned int _Tree<Tr>::max_size() const
+{
+    unsigned int _Count = (unsigned int)(-1) / sizeof(typename Tr::value_type);
+    return 0 < _Count ? _Count : 1;
+}
+template <class Tr>
+typename _Tree<Tr>::iterator _Tree<Tr>::_Insert(bool _Addleft, _Node* _Wherenode, const typename Tr::value_type& _Val)
+{
+    if (max_size() - 1 <= _Mysize)
+        throw length_error("map/set<T> too long");
+    _Node* _Newnode = _Buynode(_Myhead, _Wherenode, _Myhead, _Val, _Red);
+
+    ++_Mysize;
+    if (_Wherenode == _Myhead) {
+        _Myhead->_Parent = _Newnode;
+        _Myhead->_Left = _Newnode, _Myhead->_Right = _Newnode;
+    } else if (_Addleft) {
+        _Wherenode->_Left = _Newnode;
+        if (_Wherenode == _Myhead->_Left)
+            _Myhead->_Left = _Newnode;
+    } else {
+        _Wherenode->_Right = _Newnode;
+        if (_Wherenode == _Myhead->_Right)
+            _Myhead->_Right = _Newnode;
+    }
+
+    for (_Node* _Pnode = _Newnode; _Pnode->_Parent->_Color == _Red;)
+        if (_Pnode->_Parent == _Pnode->_Parent->_Parent->_Left) {
+            _Wherenode = _Pnode->_Parent->_Parent->_Right;
+            if (_Wherenode->_Color == _Red) {
+                _Pnode->_Parent->_Color = _Black;
+                _Wherenode->_Color = _Black;
+                _Pnode->_Parent->_Parent->_Color = _Red;
+                _Pnode = _Pnode->_Parent->_Parent;
+            } else {
+                if (_Pnode == _Pnode->_Parent->_Right) {
+                    _Pnode = _Pnode->_Parent;
+                    _Lrotate(_Pnode);
+                }
+                _Pnode->_Parent->_Color = _Black;
+                _Pnode->_Parent->_Parent->_Color = _Red;
+                _Rrotate(_Pnode->_Parent->_Parent);
+            }
+        } else {
+            _Wherenode = _Pnode->_Parent->_Parent->_Left;
+            if (_Wherenode->_Color == _Red) {
+                _Pnode->_Parent->_Color = _Black;
+                _Wherenode->_Color = _Black;
+                _Pnode->_Parent->_Parent->_Color = _Red;
+                _Pnode = _Pnode->_Parent->_Parent;
+            } else {
+                if (_Pnode == _Pnode->_Parent->_Left) {
+                    _Pnode = _Pnode->_Parent;
+                    _Rrotate(_Pnode);
+                }
+                _Pnode->_Parent->_Color = _Black;
+                _Pnode->_Parent->_Parent->_Color = _Red;
+                _Lrotate(_Pnode->_Parent->_Parent);
+            }
+        }
+
+    _Myhead->_Parent->_Color = _Black;
+    return (iterator(_Newnode));
+}
 } // namespace std
+
+// FUNCTION: USA 0x000ABDD1
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::iterator std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::_Insert(bool,std::_Tree_nod<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::_Node *,SwampScriptManager::ScriptTimerEvent const &);
 
 // FUNCTION: USA 0x000ABD81
 // PROTOTYPE: PREVIEW 0x00496BF8 identical
 // NAME: proto-pdb:default.pdb
 template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Incsize(unsigned int);
+
+namespace std {
+#ifdef NON_MATCHING
+template <class T, class A> list<T, A>::list() : _Myhead(_Buynode()), _Mysize(0)
+{
+}
+template <class T, class A> void list<T, A>::_Insert(iterator _Where, const T& _Val)
+{
+    _Node* _Pnode = _Where._Mynode();
+    _Node* _Newnode = _Buynode(_Pnode, _Prevnode(_Pnode), _Val);
+    _Incsize(1);
+    _Prevnode(_Pnode) = _Newnode;
+    _Nextnode(_Prevnode(_Newnode)) = _Newnode;
+}
+#endif
+#ifdef NON_MATCHING
+template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iterator _Where)
+{
+    _Node* _Pnode = (_Where++)._Mynode();
+    if (_Pnode != _Myhead) {
+        _Nextnode(_Prevnode(_Pnode)) = _Nextnode(_Pnode);
+        _Prevnode(_Nextnode(_Pnode)) = _Prevnode(_Pnode);
+        this->_Alnod.destroy(_Pnode);
+        this->_Alnod.deallocate(_Pnode, 1);
+        --_Mysize;
+    }
+    return (_Where);
+}
+#endif
+template <class T, class A> typename list<T, A>::iterator list<T, A>::erase(iterator _First, iterator _Last)
+{
+    if (_First == begin() && _Last == end())
+        clear();
+    else
+        while (_First != _Last)
+            _First = erase(_First);
+    return (_Last);
+}
+#ifdef NON_MATCHING
+template <class T, class A> void list<T, A>::clear()
+{
+    _Node* _Pnext;
+    _Node* _Pnode = _Nextnode(_Myhead);
+    _Nextnode(_Myhead) = _Myhead;
+    _Prevnode(_Myhead) = _Myhead;
+    _Mysize = 0;
+    for (; _Pnode != _Myhead; _Pnode = _Pnext) {
+        _Pnext = _Nextnode(_Pnode);
+        this->_Alnod.destroy(_Pnode);
+        this->_Alnod.deallocate(_Pnode, 1);
+    }
+}
+template <class T, class A> void list<T, A>::_Tidy()
+{
+    clear();
+    this->_Alptr.destroy(&_Nextnode(_Myhead));
+    this->_Alptr.destroy(&_Prevnode(_Myhead));
+    this->_Alnod.deallocate(_Myhead, 1);
+    _Myhead = 0;
+}
+#endif
+template <class T, class A> void vector<T, A>::_Tidy()
+{
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
+}
+template <class T, class A> const T& deque<T, A>::back() const
+{
+    return (*(end() - 1));
+}
+template <class F, class T> inline void fill(F _First, F _Last, const T& _Val)
+{
+    for (; _First != _Last; ++_First)
+        *_First = _Val;
+}
+template <class B1, class B2> inline B2 _Copy_backward_opt(B1 _First, B1 _Last, B2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
+    return (_Dest);
+}
+template <class B1, class B2> inline B2 copy_backward(B1 _First, B1 _Last, B2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+} // namespace std
+
+// FUNCTION: USA 0x000AB5B7
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<SwampScript::SaveLoadVar,std::allocator<SwampScript::SaveLoadVar> >::capacity()const;
+
+// FUNCTION: USA 0x000AB5E3
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node::_Node(std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node *,std::_List_nod<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Node *,SwampScriptManager::ScriptTimerEvent const &);
+#endif
+
+// FUNCTION: USA 0x000AB843
+// NAME: proto-pdb:default.pdb
+template SwampScript * const & std::deque<SwampScript *,std::allocator<SwampScript *> >::back()const;
+
+// FUNCTION: USA 0x000AB9BB
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::list();
+#endif
+
+// FUNCTION: USA 0x000ABF23
+// NAME: proto-pdb:default.pdb
+template void std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Incsize(unsigned int);
+
+// FUNCTION: USA 0x000ABF73
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node::_Node(std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node *,std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node *,SwampScript::QueuedMessage const &);
+#endif
+
+// FUNCTION: USA 0x000ABFBA
+// NAME: proto-pdb:default.pdb
+template SwampScript::SaveLoadVar * std::_Copy_backward_opt<SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *>(SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000ABFE1
+// NAME: proto-pdb:default.pdb
+template void std::allocator<SwampScript::SaveLoadVar>::construct(SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar const &);
+
+// FUNCTION: USA 0x000AC063
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::erase(std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator);
+#endif
+
+// FUNCTION: USA 0x000AC0A1
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::clear();
+#endif
+
+// FUNCTION: USA 0x000AC0D9
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Tidy();
+#endif
+
+// FUNCTION: USA 0x000AC14F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template void std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Insert(std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::iterator,SwampScriptManager::ScriptTimerEvent const &);
+#endif
+
+// FUNCTION: USA 0x000AC24E
+// NAME: proto-pdb:default.pdb
+template void std::fill<SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar>(SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar const &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000AC26B
+// NAME: proto-pdb:default.pdb
+template SwampScript::SaveLoadVar * std::copy_backward<SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *>(SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *);
+
+// FUNCTION: USA 0x000AC345
+// NAME: proto-pdb:default.pdb
+template std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::erase(std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator,std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator);
+
+// FUNCTION: USA 0x000AC39F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall needs _List_nod layout; provenance_accepted.txt:433-435 shrink is LISTED -> T17
+template void std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Insert(std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::iterator,SwampScript::QueuedMessage const &);
+#endif
+
+// FUNCTION: USA 0x000AC865
+// NAME: proto-pdb:default.pdb
+template void std::vector<SwampScript::SaveLoadVar,std::allocator<SwampScript::SaveLoadVar> >::_Tidy();
+
+// FUNCTION: USA 0x000AC892
+// NAME: proto-pdb:default.pdb
+template SwampScript::SaveLoadVar * std::vector<SwampScript::SaveLoadVar,std::allocator<SwampScript::SaveLoadVar> >::_Ufill(SwampScript::SaveLoadVar *,unsigned int,SwampScript::SaveLoadVar const &);

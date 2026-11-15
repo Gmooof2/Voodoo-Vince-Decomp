@@ -33,6 +33,7 @@ DECOMP_SIZE_ASSERT(Vector2, 0x8);
 class GatorNode : public SwampSceneNode {
 public:
     void StartUVScroll();
+    void SetAnimSpeed(float);
     void StopUVScroll() { _uvScrolling = false; }
     void SetUVScrollSpeed(float u, float v) { _uvScrollingSpeed.Set(u, v); }
 
@@ -115,6 +116,7 @@ public:
     };
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void AnimationFinished();
+    virtual void Activate();
 protected:
     virtual void SetState(int state);
     void NotifySwitches(int msg);
@@ -132,6 +134,7 @@ public:
     ChandelierMain(SwampSceneNode* node);
     virtual void SetState(int state);
     virtual void AnimationFinished();
+    virtual void Activate();
     virtual void Message(SwampScript* source, int message, void* data);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
@@ -177,6 +180,20 @@ void ChandelierMain::Message(SwampScript* source, int message, void* data)
     BasicDoorMain::Message(source, message, data);
     if (message == MESSAGE_READY)
         NotifySwitches(MESSAGE_READY);
+}
+
+// FUNCTION: USA 0x0009BD7D
+// NAME: proto-pdb:default.pdb
+void ChandelierMain::Activate()
+{
+    if (_state == STATE_CLOSING) {
+        ((GatorNode*)_node)->SetAnimSpeed(-4.0f);
+        ((GatorNode*)_node)->SetUVScrollSpeed(_uvSpeed.u * 4.0f, _uvSpeed.v * 4.0f);
+        _state = STATE_OPENING;
+    } else {
+        BasicDoorMain::Activate();
+    }
+    NotifySwitches(MESSAGE_READY);
 }
 
 // FUNCTION: USA 0x0009BDD8

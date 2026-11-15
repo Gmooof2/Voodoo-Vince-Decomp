@@ -376,3 +376,5 @@ D145 | Comments: one class summary of at most three lines, function comments onl
 D146 | Parameter names: the PDB's name or a neutral form wherever the prototype PDB has the function's proc, on a shrink-only accepted list | provenance,naming,readability,ratified | active | 6.2 T3 sitting point 3 (developer 2026-11-12, R750, R757); filed 6.2 T10.1
 
 D147 | The readability standard is the form of a source file, below every rule: readability_standard.md, held by its tools, rolled out in three stages | readability,ratified | active | 6.2 T3 sitting, all 13 points (developer 2026-11-12, R750); filed 6.2 T10.1
+
+D148 | Controls freeze to the end of Gen 6: no new or changed control without a recorded failure or a requiring rule; match checks never loosened | controls,freeze,ratified | active | developer picker 2026-11-14 after deep-thinker review; ratified at the 6.5 plan approval 2026-11-14

@@ -5,8 +5,12 @@ template <class E> struct char_traits;
 template <class T> class allocator {};
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string(const basic_string& _Right);
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return (append(_Right)); }
+    basic_string& append(const basic_string& _Right) { return (append(_Right, 0, (unsigned int)-1)); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     int compare(const E* _Ptr) const;
     const E& operator[](unsigned int _Off) const { return (_Myptr()[_Off]); }
 
@@ -32,6 +36,11 @@ template <class E, class T, class A>
 inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 {
     return _Left.compare(_Right) == 0;
+}
+template <class E, class T, class A>
+inline basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right)
+{
+    return (basic_string<E, T, A>(_Left) += _Right);
 }
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -215,6 +224,10 @@ void SwitchBoatMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, con
             Activate();
     }
 }
+
+// FUNCTION: USA 0x000223D6
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char, std::char_traits<char>, std::allocator<char> > std::operator+(const char*, const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
 
 // FUNCTION: USA 0x00022610
 // NAME: proto-pdb:default.pdb

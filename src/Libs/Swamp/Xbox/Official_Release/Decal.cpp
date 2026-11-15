@@ -1,5 +1,25 @@
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
+extern "C" void* __cdecl memset(void*, int, unsigned int);
+#pragma intrinsic(memset) // !FAKE: c2 intrinsics; file-scope pragma; retail inlines the ctor's memset of _verts as rep stosd (Decal::Decal 0x0014FB3B, C0153)
+
+namespace std { // NAME: proto-pdb:default.pdb
+template <class E> struct char_traits;
+template <class T> class allocator;
+template <class E, class T, class A> class basic_string {
+public:
+    basic_string(const char* s);
+    ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const basic_string& r) { return assign(r, 0, (unsigned int)-1); }
+    basic_string& assign(const basic_string& r, unsigned int pos, unsigned int n);
+
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+
+private:
+    char _pad00[0x1C];
+};
+}
 
 struct _D3DVERTEXSHADERINPUT { // NAME: proto-pdb:default.pdb
     unsigned long StreamIndex;         // 0x00
@@ -42,16 +62,26 @@ DECOMP_SIZE_ASSERT(Swamp, 0x68);
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
-struct AABox;      // NAME: proto-pdb:default.pdb
+struct AABox { // NAME: proto-pdb:default.pdb
+    Vector3 low;                       // 0x00
+    Vector3 high;                      // 0x0C
+};
+DECOMP_SIZE_ASSERT(AABox, 0x18);
+
 struct Quaternion; // NAME: proto-pdb:default.pdb
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { ++_RefCount; }
     void SubRef() { --_RefCount; }
 
     char field_0[0x1C];                // 0x00
@@ -80,6 +110,7 @@ DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
 
     T* _Resource;                      // 0x00
@@ -112,8 +143,11 @@ public:
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum SwampSceneNodeTypes { Effect = 0xD }; // NAME: proto-pdb:default.pdb (enumerators not reached omitted)
+    enum NodeOptions { SortedRender = 0x10 }; // NAME: proto-pdb:default.pdb (enumerators not reached omitted)
     enum NodeRenderingSettings { Alpha = 0, TotalRenderingSettings = 1 }; // NAME: proto-pdb:default.pdb
 
+    SwampSceneNode(int type);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -127,8 +161,15 @@ protected:
 
 public:
     unsigned int GetRenderingSetting(unsigned int setting) const { return _RenderingSetting[setting]; }
+    void SetRenderingSetting(unsigned int setting, unsigned int value, bool recursive);
+    void SetOption(unsigned int option, bool value, bool recursive);
+    void SetName(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name) { _Name = name; }
 
-    char field_4[0x8C - 0x4];          // 0x04
+    int _Type;                         // 0x04
+    std::basic_string<char, std::char_traits<char>, std::allocator<char> > _Name; // 0x08
+    char field_24[0x6C - 0x24];        // 0x24
+    AABox _BoundingBox;                // 0x6C
+    char field_84[0x8C - 0x84];        // 0x84
     unsigned int _RenderingSetting[1]; // 0x8C
     char field_90[0xA4 - 0x90];        // 0x90
 };
@@ -136,6 +177,7 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class Decal : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    Decal(const ResourceHandle<TextureResource>& tex, float duration, float ialpha);
     virtual ~Decal();                                              // vtable+0x00
 
 protected:
@@ -146,6 +188,8 @@ private:
     static void InitShaders();
 
     struct DecalVertex { // NAME: proto-pdb:default.pdb
+        DecalVertex() {}               // retail ??_H ctor arg: fold 0x0002DE9D
+
         Vector3 loc;                   // 0x00
         unsigned int color;            // 0x0C
         short tex[2];                  // 0x10
@@ -227,6 +271,37 @@ void Decal::Render(const Matrix& m) const
     r.SetEmptyTexture(0);
     D3DDevice_SetRenderState_Simple(0x4035C, 1);
     D3DDevice_SetRenderState_Simple(0x40304, 0);
+}
+
+// FUNCTION: USA 0x0014FA4E
+// NAME: proto-pdb:default.pdb
+Decal::Decal(const ResourceHandle<TextureResource>& tex, float duration, float ialpha)
+    : SwampSceneNode(Effect), _duration(duration), _timeRemaining(duration), _tex(tex)
+{
+    _BoundingBox.high.x = 0.5f;
+    _BoundingBox.high.y = 0.5f;
+    _BoundingBox.high.z = 0.0f;
+    // !FAKE: stand-in-local reference; h for _BoundingBox.high (no PDB local); trial 6.5 T18.c6: read through the member
+    // the 0.5/0.5/0 stores forward and the negation folds to fld -0.5 (+0x6A), retail reloads each and fchs
+    const Vector3& h = _BoundingBox.high;
+    _BoundingBox.low = Vector3(-h.x, -h.y, -h.z);
+    SetOption(SortedRender, true, false);
+    unsigned int alpha = (unsigned int)(ialpha * 255.0f);
+    SetRenderingSetting(Alpha, alpha, false);
+    SetName("Decal");
+    InitShaders();
+    memset(_verts, 0, sizeof(_verts));
+    _verts[0].loc.Set(0.5f, 0.5f, 0.0f);
+    _verts[1].loc.Set(-0.5f, 0.5f, 0.0f);
+    _verts[2].loc.Set(-0.5f, -0.5f, 0.0f);
+    _verts[3].loc.Set(0.5f, -0.5f, 0.0f);
+    unsigned int color = (alpha << 24) | 0xFFFFFF;
+    for (int i = 0; i < 4; i++)
+        _verts[i].color = color;
+    _verts[1].tex[0] = 1;
+    _verts[2].tex[0] = 1;
+    _verts[2].tex[1] = 1;
+    _verts[3].tex[1] = 1;
 }
 
 // FUNCTION: USA 0x0014FBC5

@@ -1,9 +1,7 @@
 #include "../../../include/decomp.h"
-#ifdef NON_MATCHING
 extern "C" double __cdecl fabs(double);
 // !FAKE: c1xx front end; file-scope #pragma intrinsic before the overload body; the unit has no /Oi, retail inlines fabs (match_one 87.38 -> 95.92)
 #pragma intrinsic(fabs)
-#endif
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
@@ -380,9 +378,7 @@ inline float fabs(float _X)
 // FUNCTION: USA 0x0010B763
 // PROTOTYPE: PREVIEW 0x004F6079 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 96.08 at /O1 /Oy (T12.c5b, 20 attempts), bytes mismatch at +0xFC: frame 0x40 and every slot match retail; retail keeps the radius on x87 for the z product (fld; fmul st(1); fstp st(0)), ours folds fmul [dir.z]; then v1 add operand order and pop edi/fcom scheduling
-// T12.c26 lever A (`const float& v` on v4 or _orbitRadius, member stores, z-product stand-in) neutral: 96.08, +0xFC
+// 6.5 T15 M17 trial (Opus lever): double radius stand-in + lookat-first add: match_one 96.08 -> 100.0, bytes match
 void VinceCam::ResetLocation(bool behind)
 {
     Critter* vince = pManager->GetVince();
@@ -390,7 +386,7 @@ void VinceCam::ResetLocation(bool behind)
     // !FAKE: c2 stack packing; sibling blocks; retail shares lookat/flatvect and dir/myloc slots (PDB), our cl shares named slots only across sibling blocks (frame 0x4C -> 0x40, match_one 95.92 -> 96.08)
     {
         Vector3 lookat = _holdTarget ? _heldTargetPos : vince->GetWorldPosition();
-        // !FAKE: inliner; hand form of the inlined Vector3 operators (no PDB record); stand-ins v5, v4, v0, v1, p as pointers to temporaries carried into the sibling block (C0191)
+        // !FAKE: inliner; hand form of the inlined Vector3 operators (no PDB record); stand-ins v5, v0, v1, p as pointers to temporaries carried into the sibling block (C0191)
         const Vector3* v5;
         const Vector3* v1;
         {
@@ -408,9 +404,12 @@ void VinceCam::ResetLocation(bool behind)
             _rampUp = 1.0f;
             _vinceFloatTimer = 0.0f;
             v5 = &Vector3(0.0f, _elevation, 0.0f);
-            float v4 = _orbitRadius;
-            Vector3 v0(dir.x * v4, dir.y * v4, dir.z * v4);
-            v1 = &Vector3(lookat.x + v0.x, lookat.y + v0.y, lookat.z + v0.z);
+            // !FAKE: c2 register allocation; dummy local; radius kept on x87 for z product (match_one 96.08 -> 100.0 with the add order below)
+            double v6 = _orbitRadius;
+            // !FAKE: inliner; hand form of the inlined Vector3 operator*; stand-in v0 for the scaled direction temporary (C0191)
+            Vector3 v0(dir.x * v6, dir.y * v6, dir.z * v6);
+            // !FAKE: c2 x87 operand order; reordered statement; retail fld lookat.x / fadd v0.x (pack +0x106 -> equal)
+            v1 = &Vector3(v0.x + lookat.x, v0.y + lookat.y, v0.z + lookat.z);
         }
         {
             Vector3 myloc = Vector3(v1->x + v5->x, v1->y + v5->y, v1->z + v5->z);
@@ -427,7 +426,7 @@ void VinceCam::ResetLocation(bool behind)
         float dist = flatvect.x * flatvect.x + flatvect.z * flatvect.z;
         dist = dist * FastReciprocalSquareRoot(dist);
         // !FAKE: c2 expression reassociation; stand-ins v3, v2; one expression sinks the 0.05f factor past the divide
-        float v3 = (fabs(viewvect.y) > 0.001f) ? fabs(viewvect.y) : 0.001f;
+        float v3 = ((float)fabs(viewvect.y) > 0.001f) ? (float)fabs(viewvect.y) : 0.001f;
         float v2 = _lookAhead * 0.05f;
         dist = v2 / v3 * dist * 0.75f;
         const Vector3* p = &Normalize(flatvect);
@@ -436,7 +435,6 @@ void VinceCam::ResetLocation(bool behind)
     viewvect.Normalize();
     SetFacing(viewvect);
 }
-#endif
 
 
 class SwampScript { // NAME: proto-pdb:default.pdb

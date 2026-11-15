@@ -13,6 +13,12 @@ public:
     typedef unsigned int size_type;
 
     allocator() {}
+    void destroy(_Ty* _Ptr)
+    {
+        // !FAKE: inliner; hand form of _Destroy; std::_Destroy has no PDB, public or symbols name (provenance untagged), VC 7.1 <xmemory> body
+        // Stands in for: _Destroy(_Ptr); (VC 7.1 header; _Destroy not in the PDB)
+        _Ptr->~_Ty();
+    }
 };
 
 template<class _Ty, class _Alloc>
@@ -43,7 +49,46 @@ public:
 
     void _Construct_n(size_type _Count, const _Ty& _Val); // retail 0x000B26D4, called out of line
 
+    class const_iterator {
+    public:
+        const_iterator(_Ty* _Ptr) { _Myptr = _Ptr; }
+        bool operator==(const const_iterator& _Right) const { return (_Myptr == _Right._Myptr); }
+        bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
+        _Ty* _Myptr;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(_Ty* _Ptr) : const_iterator(_Ptr) {}
+    };
+
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            _Ty* _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
+
 protected:
+    void _Destroy(_Ty* _First, _Ty* _Last)
+    {
+        _Destroy_range(_First, _Last, this->_Alval);
+    }
+
+    template<class _Iter>
+    _Ty* _Ucopy(_Iter _First, _Iter _Last, _Ty* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+
+    _Ty* _Ufill(_Ty* _Ptr, size_type _Count, const _Ty& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
+
     _Ty* _Myfirst;
     _Ty* _Mylast;
     _Ty* _Myend;
@@ -58,6 +103,56 @@ _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterato
     for (; _First != _Last; ++_Dest, ++_First)
         *_Dest = *_First;
     return (_Dest);
+}
+
+template<class _InIt, class _OutIt> inline
+_OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+
+template<class _Ty, class _Alloc> inline
+void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_First)
+        _Al.destroy(_First);
+}
+
+template<class _Ty, class _Alloc> inline
+void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+
+// retail calls _Uninit_copy (0x000B218A) and _Uninit_fill_n (0x000B240E) out of line; declared only
+template<class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+
+template<class _InIt, class _FwdIt, class _Alloc> inline
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
+void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
 }
 }
 
@@ -373,3 +468,30 @@ template CollidableInfo * std::_Copy_opt<CollidableInfo *,CollidableInfo *>(Coll
 // PROTOTYPE: PREVIEW 0x0049D59E identical
 // NAME: proto-pdb:default.pdb
 template std::vector<BSP *,std::allocator<BSP *> >::vector<BSP *,std::allocator<BSP *> >(unsigned int);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000B1EE1
+// NAME: proto-pdb:default.pdb
+template CollidableInfo * std::copy<CollidableInfo *,CollidableInfo *>(CollidableInfo *,CollidableInfo *,CollidableInfo *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000B245C
+// NAME: proto-pdb:default.pdb
+template CollidableInfo * std::_Uninitialized_copy<CollidableInfo *,CollidableInfo *,std::allocator<CollidableInfo> >(CollidableInfo *,CollidableInfo *,CollidableInfo *,std::allocator<CollidableInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000B2479
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<CollidableInfo *,unsigned int,CollidableInfo,std::allocator<CollidableInfo> >(CollidableInfo *,unsigned int,CollidableInfo const &,std::allocator<CollidableInfo> &);
+
+// FUNCTION: USA 0x000B2496
+// NAME: proto-pdb:default.pdb
+template CollidableInfo * std::vector<CollidableInfo,std::allocator<CollidableInfo> >::_Ucopy<CollidableInfo *>(CollidableInfo *,CollidableInfo *,CollidableInfo *);
+
+// FUNCTION: USA 0x000B24AE
+// NAME: proto-pdb:default.pdb
+template std::vector<CollidableInfo,std::allocator<CollidableInfo> >::iterator std::vector<CollidableInfo,std::allocator<CollidableInfo> >::erase(std::vector<CollidableInfo,std::allocator<CollidableInfo> >::iterator,std::vector<CollidableInfo,std::allocator<CollidableInfo> >::iterator);
+
+// FUNCTION: USA 0x000B24DA
+// NAME: proto-pdb:default.pdb
+template CollidableInfo * std::vector<CollidableInfo,std::allocator<CollidableInfo> >::_Ufill(CollidableInfo *,unsigned int,CollidableInfo const &);

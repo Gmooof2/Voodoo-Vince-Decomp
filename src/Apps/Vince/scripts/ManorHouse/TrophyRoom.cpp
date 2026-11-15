@@ -1,20 +1,48 @@
 // NAMES: proto-pdb:default.pdb
 #include "include/decomp.h"
 #include "Libs/SwampShared/SwampString.h"
+#include "Libs/Swamp/include/Swamp.h"
 
 class BeepTDF;
 class CollisionResultObject;
 template <class T> class Ptr;
-struct Vector3;
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
 
 class SwampSceneNode {
 public:
+    unsigned int GetZone() const;
+    void SetScript(const SwampString&);
+    const Quaternion& GetRotation() const { return _Rotation; }
+
     char field_0[0x8];                 // 0x00 (vtable, _Type; not reached)
     SwampString _Name;                 // 0x08
+    SwampSceneNode* _Parent;           // 0x24
+    char field_28[0x40 - 0x28];        // 0x28 (not reached)
+    Quaternion _Rotation;              // 0x40
 };
 
-// Critter base GatorNode : ... : SwampSceneNode, all at 0x0; not modelled
-class Critter : public SwampSceneNode {
+// GatorNode base CollidableCylinder : ... : SwampSceneNode, all at 0x0; not modelled
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+
+    char field_50[0x200 - 0x50];       // 0x50 (not reached)
+};
+
+class Critter : public GatorNode {
+public:
+    float _MaxSpeed;                   // 0x200
+    float _CurSpeed;                   // 0x204
 };
 
 class Vince : public Critter {
@@ -24,10 +52,18 @@ public:
 
 class CritterManager {
 public:
+    Critter* Find(const SwampString&);
+    Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species, ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
+
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
 };
 extern CritterManager* pManager;
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D);
+};
 
 class AnimCam {
 public:
@@ -65,6 +101,8 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void UnregisterTimerEvent(unsigned int);
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -109,8 +147,13 @@ public:
     enum States {
         STATE_IDLE = 0
     };
+    enum Messages {
+        MESSAGE_PICKUP = 0x14
+    };
+    virtual void Message(SwampScript*, int, void*);
 
-    char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
+    ResourceHandle<AnimationResource> _animCarry; // 0xBC
+    char field_C0[0xF8 - 0xC0];        // 0xC0 (not reached)
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
@@ -120,6 +163,7 @@ public:
         STATE_DROPPING = 3
     };
     virtual void AnimationFinished();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr);
 private:
     void Kerboom();
@@ -162,6 +206,10 @@ private:
 public:
     VinceCrossBow(SwampSceneNode* node);
 private:
+    virtual void SetState(int state);
+    void StartAiming();
+    Vince* GetVince() { return (Vince*)_node; }
+
     // !FAKE: opaque tail; size from the retail creationFunc push (0x150); the PDB says 0x14C, not reached
     char field_14C[0x150 - 0x14C];     // 0x14C (not reached)
 };
@@ -205,12 +253,22 @@ public:
 DECOMP_SIZE_ASSERT(AreaLoad_Playroom2TumblerRoomRegionMain, 0xC0);
 
 class SwitchMain : public CritterMain {
+public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_OFF = 0x0,
+        STATE_TURNINGON = 0x1,
+        STATE_ON = 0x2,
+        STATE_TURNINGOFF = 0x3
+    };
+    virtual void TimerEvent(unsigned int);
 
     char field_BC[0x13C - 0xBC];       // 0xBC (not reached)
 };
 DECOMP_SIZE_ASSERT(SwitchMain, 0x13C);
 
 class BasicWallSwitchMain : public SwitchMain {
+public:
+    virtual void Activate();
 };
 DECOMP_SIZE_ASSERT(BasicWallSwitchMain, 0x13C);
 
@@ -219,8 +277,15 @@ private:
     LeverTNTMain(SwampSceneNode* node);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void TimerEvent(unsigned int id);
+    virtual void SetState(int state);
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CHECKTNT = 0x1
+    };
 
-    char field_13C[0x148 - 0x13C];     // 0x13C (not reached)
+    Vector3 _dynamiteLoc;              // 0x13C
 public:
     struct RegisterMe {
         RegisterMe();
@@ -293,6 +358,86 @@ void CrossBowMain::Message(SwampScript* source, int message, void* data)
 {
     if (message == 7)
         _activator = source->_node->_Name;
+}
+
+// FUNCTION: USA 0x0009C9BE
+bool LeverTNTMain::TestActivate() const
+{
+    if (pManager->Find("dynamite"))
+        return false;
+    return true;
+}
+
+// FUNCTION: USA 0x0009C9F7
+void LeverTNTMain::Activate()
+{
+    BasicWallSwitchMain::Activate();
+    SoundManager::PlaySound("bmtr_dyndis", 0x20, _node, true, 0.0f, 0.0f);
+}
+
+// FUNCTION: USA 0x0009CA41
+#ifdef NON_MATCHING
+// best: match_one objdiff 94.49, bytes mismatch +0x16 (6.5 T11.c5); wall: codegen class (argument evaluation order), retail reads pManager before the GetZone call (spilled to the state slot, PDB tnt shares it) and forms &_node->_Rotation after it; ours reads pManager after the arguments and the rotation address first; a pManager stand-in local loads it before the string temporaries (worse)
+// NAME: proto-pdb:default.pdb
+void LeverTNTMain::SetState(int state)
+{
+    _state = state;
+    if (state == STATE_ON) {
+        Critter* tnt = pManager->Create("dynamite", "dynamite", "tnt", g_swamp->GetModelManager().Load("dynamite_base"), _dynamiteLoc, _node->GetRotation(), _node->GetZone());
+        tnt->StartAnimation(g_swamp->GetAnimationManager().Load("dynamite_falls"), false, false);
+        RegisterTimerEvent(TIMER_CHECKTNT, 0.5f, true);
+    }
+}
+#endif
+
+// FUNCTION: USA 0x0009CB4A
+void LeverTNTMain::TimerEvent(unsigned int id)
+{
+    switch (id) {
+    case 1:
+        if (pManager->Find("dynamite"))
+            return;
+        UnregisterTimerEvent(1);
+        break;
+    default:
+        BasicWallSwitchMain::TimerEvent(id);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0009CD35
+void DynamiteMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_PICKUP: {
+        // !FAKE: c2 register allocation; neutral stand-in local v; before: pManager reloaded after the string ctor, after: held in edi as retail
+        Vince* v = pManager->_vinceCache;
+        if (v == _node->_Parent) {
+            v->SetScript("VinceCarryLight");
+            CarriedObjectMain::Message(source, MESSAGE_PICKUP, data);
+            ((Critter*)_node)->StartAnimation(_animCarry, false, false);
+        }
+        break;
+    }
+    default:
+        CarriedObjectMain::Message(source, message, data);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0009CDFF
+void VinceCrossBow::SetState(int state)
+{
+    switch (state) {
+    case STATE_GETTINGON:
+        GetVince()->_CurSpeed = 0.0f;
+        GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_startcrossbowfire"), false, false);
+        break;
+    case STATE_AIMING:
+        StartAiming();
+        break;
+    }
+    _state = state;
 }
 
 // FUNCTION: USA 0x0009CE79

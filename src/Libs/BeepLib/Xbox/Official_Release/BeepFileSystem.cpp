@@ -78,6 +78,9 @@ public:
     iterator end();
     const E* c_str() const { return _Myptr(); }
     unsigned int find(const E* _Ptr, unsigned int _Off = 0) const;
+    unsigned int find(const basic_string& _Right, unsigned int _Off = 0) const { return (find(_Right._Myptr(), _Off, _Right.size())); }
+    unsigned int find(const E* _Ptr, unsigned int _Off, unsigned int _Count) const;
+    unsigned int size() const { return (_Mysize); }
     static const unsigned int npos = (unsigned int)(-1);
 
 protected:
@@ -285,3 +288,7 @@ FileSystem::FileSystem() : _DiskFilesAllowed(true)
 {
     _Dirs.push_back("");
 }
+
+// FUNCTION: USA 0x00037ACF
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,unsigned int)const;

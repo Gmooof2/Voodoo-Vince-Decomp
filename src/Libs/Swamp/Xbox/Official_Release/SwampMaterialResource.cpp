@@ -1,8 +1,38 @@
 #include "../../../../include/decomp.h"
 
+inline void* operator new(unsigned int, void* _Where) { return _Where; }
+
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator {
+};
+struct _Nonscalar_ptr_iterator_tag {
+};
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val)
+{
+    new ((void*)_Ptr) _T1(_Val);
+}
+// retail calls _Uninit_copy (0x000D5230) and _Uninit_fill_n (0x000D51C5) out of line; declared only
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+template <class _InIt, class _FwdIt, class _Alloc> inline
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
+void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class E, class T, class A> class basic_string {
 public:
     basic_string();
@@ -32,6 +62,10 @@ private:
 template <class T, class A = allocator<T> > class vector {
 public:
     typedef T* iterator;
+    class const_iterator {
+    public:
+        const T* _Myptr;
+    };
 
     vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
 #ifdef NON_MATCHING
@@ -48,9 +82,18 @@ public:
 
 protected:
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _Alval;                       // 0x00
+    allocator<T> _Alval;               // 0x00 (was char _Alval)
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -414,6 +457,7 @@ MaterialResource::MaterialResource()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 95.27749, bytes mismatch (this esi/edi swapped; cl cross-jumps the two find() calls into one, retail keeps them apart with fit in edi; frame 0xD0 vs 0xCC)
+// 6.5 T15 M17 trial: C8 vector copy ctor visible + fit init by 1st find, both: 6 probes, first diff +0x5 -> +0x5, 3 runs, best 95.28
 void MaterialManager::FixupEnvmaps(const BeepTDF* indexfile)
 {
     // !FAKE: c2 register allocation; dummy local; the "EnvMaps" temp dies before the vector copy, block in ebx
@@ -610,3 +654,26 @@ MaterialManager::MaterialManager()
     Add(p);
     _defaultMaterial = ResourceHandle<MaterialResource>(p);
 }
+
+// FUNCTION: USA 0x000D515D
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut object names it by the FixupInfo alias; the CollidableInfo alias shares these bytes (C0043)
+template void std::_Construct<MaterialManager::FixupInfo,MaterialManager::FixupInfo>(MaterialManager::FixupInfo *,MaterialManager::FixupInfo const &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000D5283
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<MaterialManager::FixupInfo *,unsigned int,MaterialManager::FixupInfo,std::allocator<MaterialManager::FixupInfo> >(MaterialManager::FixupInfo *,unsigned int,MaterialManager::FixupInfo const &,std::allocator<MaterialManager::FixupInfo> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000D52B8
+// NAME: proto-pdb:default.pdb
+template BeepTDF * * std::_Uninitialized_copy<std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator,BeepTDF * *,std::allocator<BeepTDF *> >(std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator,std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator,BeepTDF * *,std::allocator<BeepTDF *> &);
+
+// FUNCTION: USA 0x000D52D5
+// NAME: proto-pdb:default.pdb
+template MaterialManager::FixupInfo * std::vector<MaterialManager::FixupInfo,std::allocator<MaterialManager::FixupInfo> >::_Ufill(MaterialManager::FixupInfo *,unsigned int,MaterialManager::FixupInfo const &);
+
+// FUNCTION: USA 0x000D52F9
+// NAME: proto-pdb:default.pdb
+template BeepTDF * * std::vector<BeepTDF *,std::allocator<BeepTDF *> >::_Ucopy<std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator>(std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator,std::vector<BeepTDF *,std::allocator<BeepTDF *> >::const_iterator,BeepTDF * *);

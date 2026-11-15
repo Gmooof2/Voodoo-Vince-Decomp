@@ -83,6 +83,8 @@ public:
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
     ~vector() { _Tidy(); }
     void push_back(const T& _Val);
+    iterator erase(iterator _First, iterator _Last);
+    void clear() { erase(begin(), end()); }
 
 protected:
     void _Tidy();
@@ -314,12 +316,18 @@ public:
     typedef pair<iterator, bool> _Pairib;
 
     _Tree() { _Init(); }
+    _Tree(const _Tree& _Right);
     ~_Tree() { _Tidy(); }
     iterator begin() { return (iterator(_Lmost())); }
     iterator end() { return (iterator(_Myhead)); }
     size_type size() const { return (_Mysize); }
     size_type max_size() const { return (this->_Alval.max_size()); }
-    void clear();
+    void clear()
+    {
+        _Erase(_Root());
+        _Root() = _Myhead, _Mysize = 0;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+    }
     // VC 7.1 body visible, still called out of line (fold alias 0x000EEA2C); with only the declaration cl kept
     // GetDamageInfo's attackType temp in [ebp+0x10] instead of reusing [ebp+0xc] (C0222, C0244; T12.c27)
     iterator find(const key_type& _Keyval)
@@ -434,7 +442,14 @@ protected:
         }
     }
 
-    void _Init();
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
 
     iterator _Insert(bool _Addleft, _Nodeptr _Wherenode, const value_type& _Val)
     {
@@ -629,8 +644,33 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
+
+    void Normalize();
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+#ifdef NON_MATCHING // D78: no PDB record for these operators; only the guarded CollidedWith draft uses them
+// !FAKE: inliner; hand forms of the inlined Vector3 free operators; retail CollidedWith shows them (no PDB record), no before/after recorded
+inline Vector3 operator-(const Vector3& v) { return Vector3(-v.x, -v.y, -v.z); }
+inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.y * f, v.z * f); }
+#endif
+
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(float x, float y, float z, float _w) : v(x, y, z), w(_w) {}
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class DumbBase { // NAME: proto-pdb:default.pdb
 public:
@@ -655,11 +695,20 @@ public:
             _Object->SubRef();
     }
     Ptr<T>& operator=(const Ptr<T>& p);
+    T* operator->() const { return _Object; }
 
     T* _Object;                        // 0x00
 };
 
-class CollisionResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    const Vector4& ImpactPlane() const { return _plane; }
+
+    char field_4[0x10 - 0x4];          // 0x04
+    Vector4 _plane;                    // 0x10
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
 };
 
 // FUNCTION: USA 0x000ED080
@@ -708,6 +757,8 @@ public:
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
     const SwampString& GetName() const { return _Name; }
+    Vector3 GetFacing() const;
+    const Quaternion& SetRotation(const Quaternion&);
     enum NodeOptions { // NAME: proto-pdb:default.pdb
         Invalid = 0x1,
         DontDraw = 0x2
@@ -718,6 +769,7 @@ public:
     void SetOption(unsigned int option, bool value, bool recursive);
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetRenderingOption(Invalid); }
+    bool IsVisible() const { return !GetRenderingOption(DontDraw); }
 
     enum SwampSceneNodeTypes { // NAME: proto-pdb:default.pdb
         Sound = 0x8
@@ -791,7 +843,11 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_AC[0xB4 - 0xAC];        // 0xAC
+    float GetHeight() const { return _height; }
+    float GetRadius() const { return _radius; }
+
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
@@ -809,12 +865,18 @@ public:
     ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
     ResourceHandle<AnimationControl> GetSecondaryAnimation() const { return _secondaryAnim; }
 
-    char field_B4[0xC0 - 0xB4];        // 0xB4
+    bool HasCollisionBSP() const { return _hasCollisionBSP; }
+
+    char field_B4[0xBE - 0xB4];        // 0xB4
+    bool _hasCollisionBSP;             // 0xBE
+    char field_BF[0xC0 - 0xBF];        // 0xBF
     bool _movingPlatform;              // 0xC0
     char field_C1[0x140 - 0xC1];       // 0xC1
     ResourceHandle<AnimationControl> _currentAnim; // 0x140
     ResourceHandle<AnimationControl> _secondaryAnim; // 0x144
-    char field_148[0x200 - 0x148];     // 0x148
+    char field_148[0x1A0 - 0x148];     // 0x148
+    Vector3 _platformPosLast;          // 0x1A0
+    char field_1AC[0x200 - 0x1AC];     // 0x1AC
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
@@ -826,8 +888,11 @@ public:
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     float GetElapsedTime() const { return _elapsed; }
+    float GetGameTime() const { return _gameTimePublic; }
 
     float _elapsed;                    // 0x00
+    char field_4[0x8 - 0x4];           // 0x04
+    float _gameTimePublic;             // 0x08
 };
 
 class Swamp { // NAME: proto-pdb:default.pdb
@@ -871,18 +936,26 @@ public:
     Vector3 GetVelocityToTarget(const Vector3& start, const Vector3& target, float gravity, float lobfactor);
     void MakeDead(bool);
     bool IsDead() const { return _dead; }
+    void SetHomePosition(const Vector3& p) { _homePosition = p; }
+    void SetHomeRotation(const Quaternion& p) { _homeRotation = p; }
     bool GetPauseDuringWhammy() const { return _pauseDuringWhammy; }
 
     float _MaxSpeed;                   // 0x200
     float _CurSpeed;                   // 0x204
     float _stunTimer;                  // 0x208
-    char field_20C[0x260 - 0x20C];     // 0x20C
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x234 - 0x218];     // 0x218
+    Vector3 _homePosition;             // 0x234
+    Quaternion _homeRotation;          // 0x240
+    char field_250[0x260 - 0x250];     // 0x250
     bool _deathTemporary;              // 0x260 proto 0x252
     bool _dead;                        // 0x261 proto 0x253
-    char field_262[0x268 - 0x262];     // 0x262
+    char field_262[0x264 - 0x262];     // 0x262
+    float _wallThreshold;              // 0x264 proto 0x254
     CritterType _CritterType;          // 0x268 proto 0x258
     char field_26C[0x2C5 - 0x26C];     // 0x26C
     bool _pauseDuringWhammy;           // 0x2C5 proto 0x2B5
+    bool _nonRandomIdle;               // 0x2C6 proto 0x2B6
 };
 
 // FUNCTION: USA 0x000ECE3A
@@ -972,8 +1045,20 @@ void Critter::StopSounds()
 
 class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
+    struct Record { // NAME: proto-pdb:default.pdb
+        SwampString name;              // 0x00
+        SwampString stringdata;        // 0x1C
+        int intdata;                   // 0x38
+        double floatdata;              // 0x40
+        bool booldata;                 // 0x48
+    };
+    const Record* FindRecord(const SwampString&, bool) const;
     double GetFloatRecord(const SwampString& id, double def) const;
+    bool GetBoolRecord(const SwampString&, bool) const;
 };
+DECOMP_SIZE_ASSERT(BeepTDF::Record, 0x50);
+
+extern "C" int __cdecl sscanf(const char*, const char*, ...); // NAME: proto-pdb:default.pdb
 
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
@@ -1030,6 +1115,12 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 // NAME: proto-pdb:default.pdb
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    enum WanderModes { // NAME: proto-pdb:default.pdb
+        WANDER_NONE = 0x0,
+        WANDER_PATROL = 0x1,
+        WANDER_CHASE = 0x2,
+        WANDER_GOTO = 0x3
+    };
     CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     CritterCollision MoveMe(float gravity);
@@ -1083,6 +1174,42 @@ CritterCollision CritterMain::MoveMe(float gravity)
 {
     return GetCritter()->MoveMyFatAss(gravity, 0);
 }
+
+// FUNCTION: USA 0x000EEACE
+// PROTOTYPE: PREVIEW 0x004D9D37 near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.69, bytes mismatch +0x145: the two home copies set lea edi (member) before lea esi (loc/rot); retail sets esi first (the moving-platform copy matches edi first)
+// T11.c7: 5 forms (SetHomePosition/SetHomeRotation PDB setters, direct assign, Vector3 temp) leave this order
+void Critter::Load(const BeepTDF& tdf)
+{
+    Vector3 loc(0.0f, 0.0f, 0.0f);
+    Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
+    // !FAKE: provenance; neutral stand-in local p; the PDB records only this, tdf, loc and rot (record pointer in esi)
+    const BeepTDF::Record* p = tdf.FindRecord("Location", true);
+    if (p) {
+        sscanf(p->stringdata.c_str(), "%f %f %f", &loc.x, &loc.y, &loc.z);
+        SetWorldPosition(loc);
+    }
+    p = tdf.FindRecord("Rotation", true);
+    if (p) {
+        sscanf(p->stringdata.c_str(), "%f %f %f %f", &rot.v.x, &rot.v.y, &rot.v.z, &rot.w);
+        SetRotation(rot);
+    }
+    p = tdf.FindRecord("homePosition", true);
+    if (p)
+        sscanf(p->stringdata.c_str(), "%f %f %f", &loc.x, &loc.y, &loc.z);
+    SetHomePosition(loc);
+    p = tdf.FindRecord("homeRotation", true);
+    if (p)
+        sscanf(p->stringdata.c_str(), "%f %f %f %f", &rot.v.x, &rot.v.y, &rot.v.z, &rot.w);
+    SetHomeRotation(rot);
+    _movingPlatform = tdf.GetBoolRecord("MovingPlatform", false);
+    if (_movingPlatform)
+        _platformPosLast = loc;
+    _nonRandomIdle = tdf.GetBoolRecord("NonRandomIdle", false);
+}
+#endif
 
 // FUNCTION: USA 0x000EEF82
 // PROTOTYPE: PREVIEW 0x004DA1EB identical
@@ -1156,6 +1283,8 @@ public:
     Critter* Find(const SwampString& s);
     void SetSleepMatching(const SwampString& s, bool sleep, unsigned int zone);
     void ActivateMatching(const SwampString& s, unsigned int zone);
+    void FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone);
+    void FindNearestCritters(const Vector3& point, float radius, std::vector<Critter*>& returnlist);
 
     NameMap _Critters;                // 0x00
     bool _disableScripts;              // 0x0C
@@ -1345,6 +1474,44 @@ bool Critter::CanJorgeCollideWithMe(const SwampSceneNode* jorgeNode, const Vecto
 }
 #endif
 
+// FUNCTION: USA 0x000ED493
+// PROTOTYPE: PREVIEW 0x004D8754 near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.97, bytes mismatch +0x129: reflected dir lands in vel's dead slot [ebp-0x18], retail reuses normal's [ebp-0xc] (stack packing)
+// T11.c7: 14 probe forms (dir/vel declaration forms, normal reused (+0x28 B), dot term/symbol mixes) leave this slot
+void CritterMain::CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr)
+{
+    if ((_wanderMode == WANDER_PATROL || _wanderMode == WANDER_CHASE) && pManager->_vinceCache != critterHit) {
+        if (type == HorizontalCollision || cr->ImpactPlane().y < cos(GetCritter()->_wallThreshold)) {
+            // !FAKE: cast-temporary; the plane's xyz read as a Vector3; retail copies 3 dwords (movsd x3) from _plane
+            Vector3 normal = (const Vector3&)cr->ImpactPlane();
+            if (normal.x == 0.0f && normal.z == 0.0f)
+                normal = -GetCritter()->GetFacing();
+            normal.y = 0.0f;
+            normal.Normalize();
+            Vector3 vel = GetCritter()->_Velocity;
+            if (vel.y * normal.y + vel.z * normal.z + vel.x * normal.x < 0.0f) {
+                // !FAKE: stand-in-local reference; v0 aliases _wanderDir, retail reads it through edi (direct member: [ebx+0x70]); partial sum sets retail's y, z, x term order (C0341; one expression: y, x, z)
+                const Vector3& v0 = _wanderDir;
+                float dot = normal.y * v0.y + normal.z * v0.z;
+                dot += normal.x * v0.x;
+                if (dot < 0.0f) {
+                    Vector3 dir = v0 - normal * 2.0f * dot;
+                    dir.y = 0.0f;
+                    dir.Normalize();
+                    _wanderDir = dir;
+                    _wanderTurnAdjusting = true;
+                    if (_wanderLostTimeStart == 0.0f && (!critterHit || ((GatorNode*)critterHit)->HasCollisionBSP()) &&
+                        _wanderMode == WANDER_CHASE && dot < -0.7f)
+                        _wanderLostTimeStart = g_swamp->GetInput().GetGameTime();
+                }
+            }
+        }
+    }
+}
+#endif
+
 enum { // NAME: proto-pdb:default.pdb
     MESSAGE_WHAMMY_START = 0x9,
     MESSAGE_WHAMMY_FINISH = 0xA,
@@ -1459,6 +1626,58 @@ void CritterManager::ActivateMatching(const SwampString& s, unsigned int zone)
         }
     }
 }
+
+// FUNCTION: USA 0x000F0EA9
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe differs only in frame slots: retail keeps next in the dead s slot [ebp+0xC] and pcritter at [ebp-4]
+// (PDB bprel 0xC / -0x4); every form tried swaps them (12 probes: declaration order and scope, while/for, pcritter
+// before ++next, a const-ref binding); C0345 free probes only, ledger 0
+void CritterManager::FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone)
+{
+    SwampString lookup = BeepLib::MakeLower(s);
+    NameMap::iterator next;
+    // !FAKE: c2 register allocation; neutral stand-in local; the PDB records only next, retail walks the current node in esi
+    for (NameMap::iterator v0 = _Critters.begin(); v0 != _Critters.end(); v0 = next) {
+        next = v0;
+        ++next;
+        Critter* pcritter = (*v0).second;
+        if (pcritter->IsValid() && pcritter->GetName().find(lookup) == 0 && !pcritter->IsDead()) {
+            if (zone == 0 || pcritter->GetZone() == zone)
+                v.push_back(pcritter);
+        }
+    }
+}
+#endif
+
+// FUNCTION: USA 0x000F0F38
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one 90.69, first diff +0x5; x87 sequence equal, differs only in register choice: retail keeps point in
+// ebx, returnlist in edi, this then pcritter in esi (this spilled to [ebp-8], pcritter homed in point's slot +8, PDB
+// bprel 0x8); ours keeps this in ebx and pcritter in memory only; 17 probes (declaration order and scope, if/continue
+// nesting, member vs getter, compare forms) leave it; same wall as FindAllMatching above
+void CritterManager::FindNearestCritters(const Vector3& point, float radius, std::vector<Critter*>& returnlist)
+{
+    returnlist.erase(returnlist.begin(), returnlist.end());
+    for (NameMap::iterator it = _Critters.begin(); it != _Critters.end(); ++it) {
+        Critter* pcritter = (*it).second;
+        if (pcritter->IsValid() && pcritter->IsVisible() && !pcritter->IsDead()) {
+            // !FAKE: c2 register allocation; pointer stand-in to the return temp; retail reads it through eax
+            const Vector3* v0 = &pcritter->GetWorldPosition();
+            Vector3 diff(point.x - v0->x, point.y - v0->y, point.z - v0->z);
+            if (diff.y > -radius && diff.y < (radius > pcritter->GetHeight() ? radius : pcritter->GetHeight())) {
+                // !FAKE: c2 register allocation; neutral stand-in local; the PDB records no local for the squared xz length
+                float v1 = diff.x * diff.x + diff.z * diff.z;
+                // !FAKE: c2 register allocation; neutral stand-in local; the PDB records no local for the xz distance
+                float v2 = v1 * FastReciprocalSquareRoot(v1);
+                if (v2 <= radius + pcritter->GetRadius())
+                    returnlist.push_back(pcritter);
+            }
+        }
+    }
+}
+#endif
 
 // FUNCTION: USA 0x000EE9CF
 // PROTOTYPE: PREVIEW 0x004D9C38 near-identical
@@ -1638,23 +1857,6 @@ CritterManager::CritterManager()
     _disableScripts = false;
 }
 
-namespace std {
-// !FAKE: c1xx front end; decl-only explicit specialization; retail calls this pair ctor out of line (0x000F1441) and it
-// copies the map through the unnamed map copy ctor 0x000F13B5; ours copied bitwise (precheck .text 32 bytes at 0x000F1441)
-template <> pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > const &);
-}
-
-#ifndef NON_MATCHING
-// !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0154); retail calls these out of line; the
-// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
-namespace std {
-template <> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::iterator _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &);
-template <> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::iterator _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> const &);
-template <> std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::iterator,bool> _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &);
-template <> std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::iterator,bool> _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> const &);
-}
-#endif
-
 class FontManager { // NAME: proto-pdb:default.pdb
 public:
     struct LangInfo; // NAME: proto-pdb:default.pdb
@@ -1719,3 +1921,88 @@ template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<ch
 // PROTOTYPE: PREVIEW 0x004DD7FE identical
 // NAME: proto-pdb:default.pdb
 template std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > & std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > > >::operator[](std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
+
+// FUNCTION: USA 0x000ED12F
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > > > >,0> >::_Lrotate(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > > > >,0> >::_Node *);
+
+// FUNCTION: USA 0x000ED171
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::_Lrotate(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::_Node *);
+
+// FUNCTION: USA 0x000EDA1B
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,Critter *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,Critter *> >,0> >::_Init();
+
+// FUNCTION: USA 0x000EDA40
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Init();
+
+// FUNCTION: USA 0x000EDA65
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Init();
+
+// FUNCTION: USA 0x000EEA2C
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::find(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &);
+
+// FUNCTION: USA 0x000EF490
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0) (6.5 T12.c8); wall: pin, the row's pin status is site-corr (precheck refuses the add; needs a disasm-verified pin at 0x000EF490)
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,Critter *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,Critter *> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,Critter *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,Critter *> >,0> >::_Node *);
+#endif
+
+// FUNCTION: USA 0x000EF4CB
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node::_Node(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> const &,char);
+
+// FUNCTION: USA 0x000F003E
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0) (6.5 T12.c8); wall: pin, the row's pin status is site-corr (precheck refuses the add; needs a disasm-verified pin at 0x000F003E)
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,0> >::_Node *);
+#endif
+
+// FUNCTION: USA 0x000F0906
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> const &);
+
+// FUNCTION: USA 0x000F0CE2
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> const &);
+
+// FUNCTION: USA 0x000F1408
+// NAME: proto-pdb:default.pdb
+template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >::~pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >();
+
+// FUNCTION: USA 0x000F1420
+// NAME: proto-pdb:default.pdb
+template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &);
+
+// FUNCTION: USA 0x000F1441
+// NAME: proto-pdb:default.pdb
+template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > const &);
+
+// FUNCTION: USA 0x000F145F
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node::_Node(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &,char);
+
+// FUNCTION: USA 0x000F1D6F
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::iterator std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &);
+
+// FUNCTION: USA 0x000F22C0
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *);
+
+// FUNCTION: USA 0x000F22FB
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &);
+
+// ??_G of map<string,map<string,DamageInfo>>'s _Node: compiler-generated, already emitted byte-equal here (C0024)
+// FUNCTION: USA 0x000F1492
+// NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x000F239C
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::clear();

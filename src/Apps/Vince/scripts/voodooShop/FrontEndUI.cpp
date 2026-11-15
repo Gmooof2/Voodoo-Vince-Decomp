@@ -6,16 +6,34 @@ struct Quaternion;                     // NAME: proto-pdb:default.pdb
 struct Matrix;                         // NAME: proto-pdb:default.pdb
 
 namespace std { // NAME: proto-pdb:default.pdb
+template <class T> inline void _Destroy(T* _Ptr) // NAME: proto-pdb:default.pdb
+{
+    (_Ptr)->~T();
+}
 template <class T> class allocator {
 public:
 	void deallocate(T *_Ptr, unsigned int)
 		{	// deallocate object at _Ptr, ignore size
 		operator delete(_Ptr);
 		}
+    void destroy(T* _Ptr) { _Destroy(_Ptr); }
 };
+struct _Nonscalar_ptr_iterator_tag {
+};
+template <class T, class A> inline void _Destroy_range(T* _First, T* _Last, A& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_First)
+        _Al.destroy(_First);
+}
 template<class _Ty,
-	class _Alloc>
-	void _Destroy_range(_Ty *_First, _Ty *_Last, _Alloc& _Al); // retail calls it out of line (0x0001A5FD)
+	class _Alloc> inline
+	void _Destroy_range(_Ty *_First, _Ty *_Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
 template<class _InIt,
 	class _FwdIt,
 	class _Alloc>
@@ -24,6 +42,12 @@ template<class _InIt,
 template<class _InIt,
 	class _OutIt>
 	_OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest); // retail calls it out of line (0x00035B4A)
+template<class _FwdIt,
+	class _Diff,
+	class _Tval,
+	class _Alloc>
+	void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count,
+		const _Tval& _Val, _Alloc& _Al); // retail calls it out of line (0x0013E846)
 template <class E> struct char_traits;
 template <class E, class T = char_traits<E>, class A = allocator<E> > class basic_string {
 public:
@@ -69,6 +93,7 @@ public:
         iterator operator+(int _Off) const { iterator _Tmp = *this; return (_Tmp += _Off); }
         iterator& operator+=(int _Off) { _Myptr += _Off; return (*this); }
         bool operator!=(const iterator& _Right) const { return _Myptr != _Right._Myptr; }
+        int operator-(const iterator& _Right) const { return (_Myptr - _Right._Myptr); }
         T* _Myptr;
     };
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
@@ -80,6 +105,13 @@ public:
     unsigned int capacity() const;
     T& operator[](unsigned int _Pos) { return (*(begin() + _Pos)); }
     void push_back(const T& _Val);
+    iterator insert(iterator _Where, const T& _Val)
+    {
+        unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+        _Insert_n(_Where, (unsigned int)1, _Val);
+        return (begin() + _Off);
+    }
+    void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val); // retail 0x0013E8B7, no retail name
     void clear() { _Tidy(); }
 	vector& operator=(const vector& _Right)
 		{	// assign _Right
@@ -123,12 +155,24 @@ protected:
 		{	// destroy [_First, _Last) using allocator
 		_Destroy_range(_First, _Last, this->_Alval);
 		}
-    void _Tidy();
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
 	template<class _Iter>
 		T *_Ucopy(_Iter _First, _Iter _Last, T *_Ptr)
 		{	// copy initializing [_First, _Last), using allocator
 		return (_Uninitialized_copy(_First, _Last,
 			_Ptr, this->_Alval));
+		}
+	T *_Ufill(T *_Ptr, unsigned int _Count, const T &_Val)
+		{	// copy initializing _Count * _Val, using allocator
+		_Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+		return (_Ptr + _Count);
 		}
 
 private:
@@ -137,6 +181,10 @@ private:
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
 };
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0132); other units own the SwampString instances
+// (retail calls them out of line: _Destroy_range 0x0001A5FD); keeps them unemitted now that the templates have bodies
+template <> void _Destroy_range<basic_string<char>, allocator<basic_string<char> > >(basic_string<char>* _First, basic_string<char>* _Last, allocator<basic_string<char> >& _Al);
+template <> void vector<basic_string<char>, allocator<basic_string<char> > >::_Tidy();
 }
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -469,6 +517,7 @@ void FrontEndUI::Render(const Matrix& m) const
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 98.59, bytes mismatch (entry ptr in edi, curArea in ebx; retail swaps them)
+// 6.5 T15 M17 trial: F5 entry via vector iterator local begin() + _curLevel, area local first, both: 5 probes, first diff +0x51 -> +0x51, 0 runs, best 98.59
 void ChaptersMenu::UpdatePic()
 {
     _oldPic = _newPic;
@@ -552,6 +601,34 @@ ChaptersMenu::LevelEntry::~LevelEntry()
 {
 }
 
+// FUNCTION: USA 0x0013E599
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,std::allocator<ChaptersMenu::LevelEntry> &,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0013E863
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,std::allocator<ChaptersMenu::LevelEntry> &);
+
+// FUNCTION: USA 0x0013E895
+// NAME: proto-pdb:default.pdb
+template ChaptersMenu::LevelEntry * std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::_Ufill(ChaptersMenu::LevelEntry *,unsigned int,ChaptersMenu::LevelEntry const &);
+
+// FUNCTION: USA 0x0013EB15
+// NAME: proto-pdb:default.pdb
+template void std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::_Tidy();
+
+// FUNCTION: USA 0x0013EAD3
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): callee _Insert_n at retail 0x0013E8B7 has no retail name;
+// needs that pin (T16); the row's own pin line is status site-corr
+template std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::iterator std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::insert(std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::iterator,ChaptersMenu::LevelEntry const &);
+#endif
+
+// FUNCTION: USA 0x0013E262
+// NAME: proto-pdb:default.pdb
+// ??_GFrontEndUI: compiler-generated with the vtable FrontEndUI's ctor emits (C0024)
 // FUNCTION: USA 0x0013E236
 // PROTOTYPE: PREVIEW 0x00526B8E identical
 // NAME: proto-pdb:default.pdb

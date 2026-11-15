@@ -12,6 +12,7 @@ public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc creationFunc);
+    SwampScript* Create(const SwampString& name, SwampSceneNode* node) const;
 };
 
 #endif

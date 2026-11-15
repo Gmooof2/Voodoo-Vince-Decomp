@@ -3,8 +3,11 @@
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); }
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
 template <class T> class allocator {
 public:
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
     void destroy(T* _Ptr) { _Destroy(_Ptr); }
 };
 template <class _InIt, class _OutIt> _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest);
@@ -31,6 +34,45 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
     while (_First != _Last)
         *--_Dest = *--_Last;
     return (_Dest);
+}
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
 }
 template <class E, class T, class A> class basic_string {
 public:
@@ -98,8 +140,24 @@ public:
     }
 
 protected:
-    void _Tidy();
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
     A _Alval;                          // 0x00
@@ -244,6 +302,8 @@ DECOMP_SIZE_ASSERT(PuddleRegionMain, 0x7C);
 // FUNCTION: USA 0x0012B449
 // PROTOTYPE: PREVIEW 0x00513E6E identical
 // NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x0012A587
+// NAME: proto-pdb:default.pdb
 struct PuddleRegionMain::Splasher { // NAME: proto-pdb:default.pdb
     SwampString name;                  // 0x00
     unsigned int id;                   // 0x1C
@@ -294,6 +354,13 @@ void pin_emit_Splasher_copy(void* p, const PuddleRegionMain::Splasher& v)
 void pin_emit_Splasher_assign(PuddleRegionMain::Splasher* p, const PuddleRegionMain::Splasher& v)
 {
     *p = v;
+}
+
+// !FAKE: c1xx front end; scaffold call; retail emits the Splasher scalar deleting dtor in this unit (no matched
+// function odr-uses it); this delete odr-uses it instead (matched_set [[emitter]] row)
+void pin_emit_Splasher_delete(PuddleRegionMain::Splasher* p)
+{
+    delete p;
 }
 
 // FUNCTION: USA 0x0012BD02
@@ -700,3 +767,44 @@ template PuddleRegionMain::Splasher * std::_Copy_backward_opt<PuddleRegionMain::
 // PROTOTYPE: PREVIEW 0x00513FB5 identical
 // NAME: proto-pdb:default.pdb
 template void std::fill<PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher>(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher const &);
+
+// FUNCTION: USA 0x0012B4DA
+// NAME: proto-pdb:default.pdb
+template void std::allocator<PuddleRegionMain::Splasher>::construct(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher const &);
+
+// FUNCTION: USA 0x0012B698
+// NAME: proto-pdb:default.pdb
+template PuddleRegionMain::Splasher * std::vector<PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >::_Ucopy<PuddleRegionMain::Splasher *>(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x0012B55C
+// NAME: proto-pdb:default.pdb
+template PuddleRegionMain::Splasher * std::copy<PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *>(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x0012B576
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,std::allocator<PuddleRegionMain::Splasher> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x0012B5AD
+// NAME: proto-pdb:default.pdb
+template PuddleRegionMain::Splasher * std::copy_backward<PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *>(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x0012B631
+// NAME: proto-pdb:default.pdb
+template PuddleRegionMain::Splasher * std::_Uninitialized_copy<PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,std::allocator<PuddleRegionMain::Splasher> >(PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,PuddleRegionMain::Splasher *,std::allocator<PuddleRegionMain::Splasher> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x0012B67B
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<PuddleRegionMain::Splasher *,unsigned int,PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >(PuddleRegionMain::Splasher *,unsigned int,PuddleRegionMain::Splasher const &,std::allocator<PuddleRegionMain::Splasher> &);
+
+// FUNCTION: USA 0x0012B6E5
+// NAME: proto-pdb:default.pdb
+template PuddleRegionMain::Splasher * std::vector<PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >::_Ufill(PuddleRegionMain::Splasher *,unsigned int,PuddleRegionMain::Splasher const &);
+
+// FUNCTION: USA 0x0012B64E
+// NAME: proto-pdb:default.pdb
+template void std::vector<PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >::_Tidy();

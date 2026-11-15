@@ -201,6 +201,7 @@ SwampSceneNode* CreateFlameHeatShimmer()
 // 5.5 T8.c1: match_one PASS (objdiff 100, masked 0) with the vtable pin; precheck gate_check rc 2 "relink: our ranges
 // overlap at 0x000E2D89": the emitted vtable's slot 0 ??_GPipeGasMain@@UAEPAXI@Z lands on the fold VA 0x000E2D89
 // (40 ??_E fold-alias pins there, none for ??_GPipeGasMain); needs that fold-alias pin (C0250)
+// 6.5 T13.c8: match_one PASS (100, masked 0) with the ??_G fold-alias pin; precheck still overlaps at 0x000E2D89 (C0039)
 // FUNCTION: USA 0x000816C8
 // PROTOTYPE: PREVIEW 0x0046D5BA near-identical
 // NAME: proto-pdb:default.pdb

@@ -2,14 +2,43 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator {};
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val)
+{
+    void* _Vptr = _Ptr;
+    ::new (_Vptr) _T1(_Val);
+}
+template <class T> class allocator {
+public:
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
+};
 template <class _InIt, class _OutIt> _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest); // retail 0x001133C6
 template <class _Ty, class _Alloc> void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al); // retail 0x001133E0
+template <class _InIt, class _FwdIt, class _Alloc> _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al); // retail 0x0011347E
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al); // retail 0x0011349B
 struct _Nonscalar_ptr_iterator_tag {};
 template <class _InIt, class _OutIt> inline _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterator_tag)
 {
     for (; _First != _Last; ++_Dest, ++_First)
         *_Dest = *_First;
+    return (_Dest);
+}
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: c1xx front end; hand-inline of _Ptr_cat (no PDB/public name, C0024); the named uninitialised tag gives
+    // retail's push [ebp-4]
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest)));
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+template <class _FwdIt, class _Ty> inline void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
+{
+    for (; _First != _Last; ++_First)
+        *_First = _Val;
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
     return (_Dest);
 }
 template <class E, class T, class A> class basic_string {
@@ -95,6 +124,15 @@ public:
 protected:
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
     A _Alval;                          // 0x00
@@ -261,6 +299,7 @@ public:
     void Suspend();
     void Resume();
     void Reset();
+    void LeavingLevel(const SwampString&);
     void EndTrack();
     void PlayTrack(const SwampString&);
     void PlayTransition(const SwampString&, const SwampString&, Vector4, float);
@@ -360,6 +399,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(RegionTrigger, 0x124);
 
+// FUNCTION: USA 0x00112BA5
+// NAME: proto-pdb:default.pdb
+// ??_GMusicRegion: compiler-generated with the vtable MusicRegion's ctor emits (C0024)
 class MusicRegion : public RegionTrigger { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -751,6 +793,13 @@ void MusicManager::Reset()
     g_swamp->_soundManager->SetVolumeSuppression(false);
 }
 
+// FUNCTION: USA 0x001138C8
+// NAME: proto-pdb:default.pdb
+void MusicManager::LeavingLevel(const SwampString& areaname)
+{
+    Reset();
+}
+
 // FUNCTION: USA 0x001138D0
 // PROTOTYPE: PREVIEW 0x004FE138 identical
 // NAME: proto-pdb:default.pdb
@@ -758,6 +807,7 @@ void MusicManager::Reset()
 // best: match_one objdiff 46.5 (47.1 with the else-if state chain), bytes mismatch +0x39 (5.2 T12.c22): the inverted state
 // if/else gives retail's state block (setne, no xor); left: retail chains the pop branch into the notify tail and lays the
 // name search after the idle/track jmp; cl keeps source order in 20 forms (bool/size tests, loop shapes, goto, early return)
+// 6.5 T15 M17 trial: notify + state tail repeated in each branch, both: 3 probes, first diff +0x38 -> +0x19 (c2 keeps the last copy; layout unchanged), 0 runs, best 46.5
 void MusicManager::PopOverlay(const SwampString& name)
 {
     if (_overlay.size()) {
@@ -800,6 +850,31 @@ void MusicManager::PopOverlay(const SwampString& name)
 // PROTOTYPE: PREVIEW 0x004FD993 identical
 // NAME: proto-pdb:default.pdb
 template MusicManager::Overlay * std::_Copy_opt<MusicManager::Overlay *,MusicManager::Overlay *>(MusicManager::Overlay *,MusicManager::Overlay *,MusicManager::Overlay *,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: c1xx front end; hand-inline of _Ptr_cat; the copy body above passes a named uninitialised tag local (C0024)
+// FUNCTION: USA 0x001133C6
+// NAME: proto-pdb:default.pdb
+template MusicManager::Overlay * std::copy<MusicManager::Overlay *,MusicManager::Overlay *>(MusicManager::Overlay *,MusicManager::Overlay *,MusicManager::Overlay *);
+
+// FUNCTION: USA 0x00113106
+// NAME: proto-pdb:default.pdb
+template void std::fill<MusicManager::Overlay *,MusicManager::Overlay>(MusicManager::Overlay *,MusicManager::Overlay *,MusicManager::Overlay const &);
+
+// FUNCTION: USA 0x00113162
+// NAME: proto-pdb:default.pdb
+template MusicManager::Overlay * std::_Copy_backward_opt<MusicManager::Overlay *,MusicManager::Overlay *>(MusicManager::Overlay *,MusicManager::Overlay *,MusicManager::Overlay *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x00113189
+// NAME: proto-pdb:default.pdb
+template void std::allocator<MusicManager::Overlay>::construct(MusicManager::Overlay *,MusicManager::Overlay const &);
+
+// FUNCTION: USA 0x001134B8
+// NAME: proto-pdb:default.pdb
+template MusicManager::Overlay * std::vector<MusicManager::Overlay,std::allocator<MusicManager::Overlay> >::_Ucopy<MusicManager::Overlay *>(MusicManager::Overlay *,MusicManager::Overlay *,MusicManager::Overlay *);
+
+// FUNCTION: USA 0x00113528
+// NAME: proto-pdb:default.pdb
+template MusicManager::Overlay * std::vector<MusicManager::Overlay,std::allocator<MusicManager::Overlay> >::_Ufill(MusicManager::Overlay *,unsigned int,MusicManager::Overlay const &);
 
 // FUNCTION: USA 0x00114FC7
 // PROTOTYPE: PREVIEW 0x004FF7F5 identical

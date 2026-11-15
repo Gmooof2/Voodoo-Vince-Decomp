@@ -29,8 +29,11 @@ private:
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
 };
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
@@ -356,6 +359,13 @@ void BasicDoorMain::SetState(int state)
         }
         break;
     }
+}
+
+// FUNCTION: USA 0x00107BDE
+// NAME: proto-pdb:default.pdb
+SwampString BasicDoorMain::Save()
+{
+    return CritterMain::Save() + format("\t\tstate = %i;\n", _state);
 }
 
 // FUNCTION: USA 0x00107CBA

@@ -2,6 +2,7 @@
 #include <string.h>
 #pragma intrinsic(memcpy) // src proto-pdb:default.pdb memcpy
 #pragma intrinsic(memcmp) // !FAKE: preprocessor; #pragma intrinsic(memcmp) compiler directive; retail basic_string::rfind inlines char_traits<char>::compare as repe cmpsb (match_one 57.93 -> 100.0)
+#pragma intrinsic(strlen) // !FAKE: preprocessor; #pragma intrinsic(strlen) compiler directive; retail basic_string::append(const char*) inlines char_traits<char>::length as the strlen loop, without it a call to strlen (probe rc 1 -> 0)
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -11,6 +12,7 @@ template <> struct char_traits<char> { // NAME: proto-pdb:default.pdb
     {
         return ::memcmp(_First1, _First2, _Count);
     }
+    static unsigned int length(const char* _First) { return ::strlen(_First); }
     static char* copy(char* _First1, const char* _First2, unsigned int _Count);
 };
 template <class T> class allocator;
@@ -28,6 +30,8 @@ public:
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& append(const E* _Ptr, unsigned int _Count);
+    basic_string& append(const E* _Ptr) { return append(_Ptr, T::length(_Ptr)); }
+    basic_string& operator+=(const E* _Ptr) { return append(_Ptr); }
     unsigned int rfind(const E* _Ptr, unsigned int _Off, unsigned int _Count) const;
     const E* c_str() const { return _Myptr(); }
     E* _Myptr() { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
@@ -81,7 +85,10 @@ unsigned int basic_string<E, T, A>::rfind(const E* _Ptr, unsigned int _Off, unsi
     return (unsigned int)(-1); // npos
 }
 template <class E, class T, class A>
-basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right)
+{
+    return (basic_string<E, T, A>(_Left) += _Right);
+}
 template <class T, class A = allocator<T> > class deque { // src proto-pdb:default.pdb deque
 public:
     ~deque() { _Tidy(); }
@@ -106,6 +113,14 @@ template unsigned int std::basic_string<char,std::char_traits<char>,std::allocat
 // NAME: proto-pdb:default.pdb
 template std::basic_string<char,std::char_traits<char>,std::allocator<char> > & std::basic_string<char,std::char_traits<char>,std::allocator<char> >::append(char const *,unsigned int);
 
+// FUNCTION: USA 0x0002958C
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > & std::basic_string<char,std::char_traits<char>,std::allocator<char> >::append(char const *);
+
+// FUNCTION: USA 0x00029ABD
+// NAME: proto-pdb:default.pdb
+template std::basic_string<char,std::char_traits<char>,std::allocator<char> > std::operator+<char,std::char_traits<char>,std::allocator<char> >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,char const *);
+
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
 
@@ -114,10 +129,27 @@ void* operator new(unsigned int size, const char* file, int line);
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
+class AnimationResource;     // NAME: proto-pdb:default.pdb
+class AnimationControl;      // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-template <class T> class ResourceHandle; // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
+    {
+        if (_Resource)
+            _Resource->AddRef();
+    }
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+
+    T* _Resource;                      // 0x00
+};
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
@@ -200,8 +232,11 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     void GetBoneOrientation(const SwampString&, Quaternion&, Vector3&) const;
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
-    char field_B4[0x200 - 0xB4];       // 0xB4
+    char field_B4[0x140 - 0xB4];       // 0xB4
+    ResourceHandle<AnimationControl> _currentAnim; // 0x140
+    char field_144[0x200 - 0x144];     // 0x144
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
@@ -276,6 +311,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
     void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
     SwampSceneNode* GetNode() { return _node; }
@@ -299,7 +335,12 @@ DECOMP_SIZE_ASSERT(HannahStartBattleRegionMain, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
@@ -378,24 +419,23 @@ public:
 };
 DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 
-template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
-public:
-    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
-    {
-        if (_Resource)
-            _Resource->AddRef();
-    }
-    ~ResourceHandle()
-    {
-        if (_Resource)
-            _Resource->SubRef();
-    }
-
-    T* _Resource;                      // 0x00
-};
-
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x2C - 0x24];        // 0x24
+    float _length;                     // 0x2C
 };
+
+class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef();
+    float GetAnimationLength() const { return _anim._Resource->_length; }
+
+    ResourceHandle<AnimationResource> _anim; // 0x24
+    char field_28[0x38 - 0x28];        // 0x28
+    float _time;                       // 0x38
+    char field_3C[0x68 - 0x3C];        // 0x3C
+};
+DECOMP_SIZE_ASSERT(AnimationControl, 0x68);
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
@@ -406,6 +446,9 @@ public:
 };
 
 class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
 class SwampInput { // NAME: proto-pdb:default.pdb
@@ -422,12 +465,15 @@ public:
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x28 - 0x8];          // 0x08
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
     char field_2C[0x30 - 0x2C];        // 0x2C
     RegionManager* _regionManager;     // 0x30
@@ -801,6 +847,68 @@ long SwampRenderer::SetStreamSource(D3DVertexBuffer* vb, unsigned int stride)
         D3DDevice_SetStreamSource(0, vb, stride);
     }
     return 0;
+}
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+    char field_C[0x48 - 0xC];          // 0x0C
+};
+DECOMP_SIZE_ASSERT(Locator, 0x48);
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString& s) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000295AF
+// NAME: proto-pdb:default.pdb
+VinceBlowBack::VinceBlowBack(SwampSceneNode* node) : CritterMain(node)
+{
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_flip"), true, true);
+    Critter* hannah = pManager->Find("hannah");
+    ResourceHandle<AnimationControl> ach = hannah->_currentAnim;
+    _time = 0.0f;
+    _totalTime = (ach._Resource->GetAnimationLength() - ach._Resource->_time) * 0.8f;
+    RegisterFrameTick();
+    _controlPoint[0] = _node->GetWorldPosition();
+    // !FAKE: stand-in-local; p holds the Find result (no PDB local); trial 6.5 T18.c7: one expression copies endPos before the string dtor (probe rc 1)
+    // Stands in for: Vector3 endPos = g_locatorManager->Find("locator_blowback")->GetLocation();
+    Locator* p = g_locatorManager->Find("locator_blowback");
+    Vector3 endPos = p->GetLocation();
+    Vector3 hannaPos = hannah->GetWorldPosition();
+    {
+        // !FAKE: inliner; v0, v1 (neutral names) are hand forms of the inlined Vector3 free operators (no PDB record, D78); ref-bound temporaries as FrameTick, no before/after recorded
+        const Vector3& cp0 = _controlPoint[0];
+        const Vector3& v1 = Vector3(cp0.x - endPos.x, cp0.y - endPos.y, cp0.z - endPos.z);
+        const Vector3& v0 = Vector3(hannaPos.x - endPos.x, hannaPos.y - endPos.y, hannaPos.z - endPos.z);
+        // !FAKE: ordering; else-side first; trial 6.5 T18.c7: `> 0.0f` with the arms swapped selects endPos first (probe rc 1)
+        if (v0.x * v1.x + v0.y * v1.y + v0.z * v1.z <= 0.0f)
+            _controlPoint[3] = cp0;
+        else
+            _controlPoint[3] = endPos;
+    }
+    {
+        // !FAKE: inliner; v2, v3 (neutral names) are hand forms of the inlined Vector3 free operators (no PDB record, D78); no before/after recorded
+        const Vector3& cp0 = _controlPoint[0];
+        const Vector3& cp3 = _controlPoint[3];
+        Vector3 diff(cp3.x - cp0.x, cp3.y - cp0.y, cp3.z - cp0.z);
+        const Vector3& v2 = Vector3(diff.x * 0.33f, diff.y * 0.33f, diff.z * 0.33f);
+        _controlPoint[1] = Vector3(v2.x + cp0.x, v2.y + cp0.y, v2.z + cp0.z);
+        const Vector3& v3 = Vector3(diff.x * 0.67f, diff.y * 0.67f, diff.z * 0.67f);
+        _controlPoint[2] = Vector3(v3.x + cp0.x, v3.y + cp0.y, v3.z + cp0.z);
+    }
+    _controlPoint[1].y = _controlPoint[2].y = _controlPoint[3].y + 2.0f;
+    _vincecam = g_CameraManager->Find("vincecam");
 }
 
 // FUNCTION: USA 0x00029068

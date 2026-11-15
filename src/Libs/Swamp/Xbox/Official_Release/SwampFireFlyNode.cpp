@@ -122,12 +122,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(FFlyEmitter, 0x260);
 
+inline void* operator new(unsigned int, void* _Where) { return (_Where); }
+
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 struct _Nonscalar_ptr_iterator_tag {};
 template <class _Ty> inline void _Destroy(_Ty* _Ptr) { (_Ptr)->~_Ty(); }
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
 template <class T> class allocator {
 public:
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
     void destroy(T* _Ptr) { _Destroy(_Ptr); }
 };
 template <class _Ty, class _Alloc>
@@ -135,6 +140,13 @@ inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al, _Nonscalar_ptr_
 {
     for (; _First != _Last; ++_First)
         _Al.destroy(_First);
+}
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
 }
 template <class _FwdIt, class _Ty> inline void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
 {
@@ -155,6 +167,38 @@ inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, 
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class E, class T, class A> class basic_string {
 private:
     char _pad00[0x1C];
@@ -168,6 +212,7 @@ public:
         const T* operator->() const { return _Myptr; }
         const_iterator& operator++() { ++_Myptr; return *this; }
         bool operator!=(const const_iterator& right) const { return _Myptr != right._Myptr; }
+        int operator-(const const_iterator& right) const { return _Myptr - right._Myptr; }
         T* _Myptr;
     };
     class iterator : public const_iterator {
@@ -183,11 +228,22 @@ public:
     vector(const vector& _Right);
     ~vector() { _Tidy(); }
     vector& operator=(const vector& _Right);
+    unsigned int capacity() const;
     iterator begin() { return iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
     const T& operator[](unsigned int _Pos) const { return *(_Myfirst + _Pos); }
     T& operator[](unsigned int _Pos) { return *(_Myfirst + _Pos); }
+#ifdef NON_MATCHING // push_back<ResourceHandle<TextureResource>> 0x000C8203: near-corr pin has no lane near row (C0011), see its row below
+    void push_back(const T& _Val)
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
+    }
+#else
     void push_back(const T& _Val);
+#endif
     void clear() { _Tidy(); }
     void resize(unsigned int _Newsize) { resize(_Newsize, T()); }
     void resize(unsigned int _Newsize, T _Val)
@@ -198,11 +254,42 @@ public:
             erase(begin() + _Newsize, end());
     }
     unsigned int size() const;
-    iterator erase(iterator _First, iterator _Last);
+    iterator insert(iterator _Where, const T& _Val)
+    {
+        unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+        _Insert_n(_Where, (unsigned int)1, _Val);
+        return (begin() + _Off);
+    }
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            T* _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
 
 protected:
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy()
+    {
+        if (_Myfirst != 0) {
+            _Destroy(_Myfirst, _Mylast);
+            this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+        }
+        _Myfirst = 0, _Mylast = 0, _Myend = 0;
+    }
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
     void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
-    void _Tidy();
 
 private:
     A _Alval;                          // 0x00
@@ -212,6 +299,8 @@ private:
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0132, C0331); ~vector<SwampString> calls _Tidy out of line as retail (0x0001A63E), its header body would emit here with this file's dtor-less basic_string shell (wrong bytes for 0x0001A63E, 0x0001A5FD, 0x0001A50A)
+template <> void std::vector<SwampString>::_Tidy();
 
 struct FFlyBinFile; // NAME: proto-pdb:default.pdb
 class BeepTDF; // NAME: proto-pdb:default.pdb
@@ -441,6 +530,17 @@ void SwampRenderer::DrawPrimitiveUP(_D3DPRIMITIVETYPE PrimitiveType, unsigned in
         D3DPRIMITIVETOVERTEXCOUNT[PrimitiveType][0] * PrimitiveCount + D3DPRIMITIVETOVERTEXCOUNT[PrimitiveType][1],
         pVertexStreamZeroData, VertexStreamZeroStride);
 }
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall: pin, the ctor makes the object emit the abstract base's
+// ??_7FFlyRenderer (no retail name or VA): precheck relink `data section .rdata: 0 VAs from its symbols by name`
+// FUNCTION: USA 0x000C62C7
+// NAME: proto-pdb:default.pdb
+ParticleRenderer::ParticleRenderer(const FireFlyNode& node, const FireFlyNode::TextureList& txts, const Matrix* mats, float fogFactor)
+    : _ffNode(node), _txts(txts), _mats(mats), _fogFactor(fogFactor), _applyFog(fogFactor < 1.0f)
+{
+}
+#endif
 
 // FUNCTION: USA 0x000C6274
 // PROTOTYPE: PREVIEW 0x004B155A identical
@@ -780,6 +880,108 @@ template void std::vector<std::vector<ResourceHandle<TextureResource>,std::alloc
 // PROTOTYPE: PREVIEW 0x004B397D identical
 // NAME: proto-pdb:default.pdb
 template void std::_Destroy_range<FFlyEffect::Entry,std::allocator<FFlyEffect::Entry> >(FFlyEffect::Entry *,FFlyEffect::Entry *,std::allocator<FFlyEffect::Entry> &,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000C81EF
+// NAME: proto-pdb:default.pdb
+template void std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > >::construct(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > const &);
+
+// FUNCTION: USA 0x000C78CB
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<TextureResource> * std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Ucopy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,ResourceHandle<TextureResource> *);
+
+// FUNCTION: USA 0x000C836B
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::_Ucopy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C819E
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::copy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C81D5
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::copy_backward<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C8351
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C86E5
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<FFlyEffect::Entry,std::allocator<FFlyEffect::Entry> >(FFlyEffect::Entry *,FFlyEffect::Entry *,std::allocator<FFlyEffect::Entry> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C7841
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<TextureResource> * std::_Uninitialized_copy<ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > >(ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C785E
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<TextureResource> * std::_Uninitialized_copy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > >(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C7896
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<ResourceHandle<TextureResource> *,unsigned int,ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >(ResourceHandle<TextureResource> *,unsigned int,ResourceHandle<TextureResource> const &,std::allocator<ResourceHandle<TextureResource> > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C82CA
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::_Uninitialized_copy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C8383
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,unsigned int,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,unsigned int,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > const &,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > &);
+
+// FUNCTION: USA 0x000C83A0
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::_Ufill(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,unsigned int,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > const &);
+
+// FUNCTION: USA 0x000C78FD
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<TextureResource> * std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Ufill(ResourceHandle<TextureResource> *,unsigned int,ResourceHandle<TextureResource> const &);
+
+// FUNCTION: USA 0x000C83E1
+// NAME: proto-pdb:default.pdb
+template void std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::_Tidy();
+
+// FUNCTION: USA 0x000C889E
+// NAME: proto-pdb:default.pdb
+template void std::vector<FFlyEffect::Entry,std::allocator<FFlyEffect::Entry> >::_Tidy();
+
+// FUNCTION: USA 0x000C840E
+// NAME: proto-pdb:default.pdb
+template std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::erase(std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator,std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator);
+
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall: pin, the row's near-corr pin has no lane near row
+// at 0x000C8203 in candidates.jsonl (precheck ADD FAIL, C0011); body guarded in the vector shell above
+// FUNCTION: USA 0x000C8203
+// NAME: proto-pdb:default.pdb
+template void std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::push_back(ResourceHandle<TextureResource> const &);
+#endif
+
+// FUNCTION: USA 0x000C787B
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >(ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > &,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000C78E3
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >(ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,std::allocator<ResourceHandle<TextureResource> > &);
+
+// FUNCTION: USA 0x000C7B97
+// NAME: proto-pdb:default.pdb
+template void std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Tidy();
+
+// FUNCTION: USA 0x000C8161
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::iterator std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::insert(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::iterator,ResourceHandle<TextureResource> const &);
 
 // FUNCTION: USA 0x000C86FF
 // NAME: proto-pdb:default.pdb

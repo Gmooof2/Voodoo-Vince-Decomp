@@ -20,8 +20,14 @@ private:
     unsigned int _Mysize;              // 0x14
     unsigned int _Myres;               // 0x18
 };
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+SwampString AddExtension(const SwampString& s, const SwampString& ext); // NAME: proto-pdb:default.pdb
+}
 
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 class BeepTDF { // NAME: proto-pdb:default.pdb
@@ -90,6 +96,8 @@ public:
     void Update();
     void Play();
     void Stop();
+    bool Set(const SwampString& fname, unsigned int flags);
+    void SetVolume(float);
     bool IsValid() const { return field_DC != 0; }
     bool IsValidData() const { return IsValid() && field_11A != 0; }
 
@@ -207,6 +215,9 @@ private:
     friend class CutsceneDriver;
 };
 
+// FUNCTION: USA 0x001089F9
+// NAME: proto-pdb:default.pdb
+// ??_GCutsceneDriver: compiler-generated with the vtable CutsceneDriver's ctor emits (fold VA, cut alias of ??_ECameraHelperRegionMain)
 class CutsceneDriver : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CutsceneDriver(SwampSceneNode* node);
@@ -232,6 +243,7 @@ protected:
 public:
     static void BeginPlayback();
     static void StopStream();
+    static void SetStream(const SwampString& wav, bool looped);
 
     AnimCam* _cam;                     // 0x4C
     bool _cancelled;                   // 0x50
@@ -410,16 +422,11 @@ void CutsceneRegionMain::Message(SwampScript* source, int message, void* data)
 
 // FUNCTION: USA 0x001089BD
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0) (5.5 T8.c4; 5.4 T6.c4 with ??_GCutsceneDriver 0x001089F9);
-// wall: precheck relink `external ?AnimationFinished@CutsceneDriver@@UAEXI@Z does not resolve by name` (??_7CutsceneDriver
-// slot +0x64, no name pinned). The earlier SetState slot wall is lifted (pin 0x000946F7, SetState protected)
 CutsceneDriver::CutsceneDriver(SwampSceneNode* node)
     : SwampScript(node), _cam(0), _cancelled(false), _autostop(true), _state(-1), _cameraShake(0.0f)
 {
     RegisterFrameTick();
 }
-#endif
 
 // FUNCTION: USA 0x00108B62
 // PROTOTYPE: PREVIEW 0x004F34C8 identical
@@ -438,6 +445,20 @@ void CutsceneRegionMain::Load(const BeepTDF& tdf)
     SwampScript::Load(tdf);
     if (_cutsceneName.empty())
         _cutsceneName = tdf.GetStringRecord("cutscene", "");
+}
+
+// FUNCTION: USA 0x00108C5E
+// NAME: proto-pdb:default.pdb
+void CutsceneDriver::SetStream(const SwampString& wav, bool looped)
+{
+    SwampString fname = "d:/music/" + BeepLib::AddExtension(wav, ".wav");
+    // !FAKE: c2 codegen; stand-in local; retail mov eax,0x440 / je / inc eax, the ternary gives setne/add (probe_form rc 0)
+    // Stands in for: _stream->Set(fname, looped ? 0x441 : 0x440);
+    unsigned int v0 = 0x440;
+    if (looped)
+        v0++;
+    _stream->Set(fname, v0);
+    _stream->SetVolume(1.0f);
 }
 
 // FUNCTION: USA 0x00108CE6

@@ -151,6 +151,9 @@ public:
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x000DC273
+// NAME: proto-pdb:default.pdb
+// ??_GLoadScreen: compiler-generated with the vtable LoadScreen's ctor emits (C0024)
 class LoadScreen { // NAME: proto-pdb:default.pdb
 public:
     LoadScreen();

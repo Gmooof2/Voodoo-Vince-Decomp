@@ -17,18 +17,47 @@ private:
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
-class SwampScript;           // NAME: proto-pdb:default.pdb
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 
-class BakeryRegionMain { // NAME: proto-pdb:default.pdb
+class SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~SwampScript();                                        // vtable+0x00
+
+    char field_4[0x48];                // 0x04
+};
+DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
+
+class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    bool _isZone;                      // 0x4C
+    bool _inRegion;                    // 0x4D
+    char field_4E[0x64 - 0x4E];        // 0x4E (_progressHintLevel, _progressHints; not reached)
+};
+DECOMP_SIZE_ASSERT(LevelScript, 0x64);
+
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+class BakeryRegionMain : public LevelScript { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
+    BakeryRegionMain(SwampSceneNode* node);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+
+// FUNCTION: USA 0x00070263
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1) (6.5 T12.c24); wall: needs pin, file literal 0x001DB35C unnamed
+SwampScript* BakeryRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("bakery\\bakeryMain.cpp", 19) BakeryRegionMain(node);
+}
+#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

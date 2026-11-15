@@ -262,6 +262,9 @@ public:
     T* _Resource;                      // 0x00
 };
 
+// FUNCTION: USA 0x000C6222
+// NAME: proto-pdb:default.pdb
+// ??_GSoundNode: compiler-generated with the vtable SoundNode's ctor emits (C0024)
 class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     enum { // NAME: proto-pdb:default.pdb
@@ -595,13 +598,7 @@ template <> inline void _Tree<_Tset_traits<SoundNode*, less<SoundNode*>, allocat
         _Ptr = _Pnode;
     }
 }
-#ifndef NON_MATCHING
-// !FAKE: c1xx front end; declaration-only (C0231 lever 1); retail calls _Distance by name from erase(key) 0x000C6110
-template <> void _Distance(_Tree<_Tset_traits<SoundNode*, less<SoundNode*>, allocator<SoundNode*>, false> >::iterator,
-    _Tree<_Tset_traits<SoundNode*, less<SoundNode*>, allocator<SoundNode*>, false> >::iterator, unsigned int&);
-#endif
-#ifdef NON_MATCHING // erase(key) row guarded: neither body may be emitted (equal_range reaches _Lbound, unnamed FUN_000B93E6) (4.3 T12.c44)
-// visible VC 7.1 body (retail 0x000C5E01): with it cl packs erase(key)'s erase(it,it) return temp over _Where (8-byte frame; 93.9 declared only)
+// VC 7.1 bodies (retail 0x000C5E01, 0x000C6110); _Lbound 0x000B93E6 is pinned now (fold-alias), lifting the 4.3 T12.c44 guard
 template <class Tr> pair<typename _Tree<Tr>::iterator, typename _Tree<Tr>::iterator> _Tree<Tr>::equal_range(const typename Tr::key_type& _Keyval)
 {
     return (pair<iterator, iterator>(lower_bound(_Keyval), upper_bound(_Keyval)));
@@ -614,7 +611,6 @@ template <class Tr> unsigned int _Tree<Tr>::erase(const typename Tr::key_type& _
     erase(_Where.first, _Where.second);
     return (_Num);
 }
-#endif
 template <class Tr> typename _Tree<Tr>::_Node* _Tree<Tr>::_Ubound(const typename Tr::key_type& _Keyval) const
 {
     _Node* _Pnode = _Myhead->_Parent;
@@ -642,6 +638,12 @@ template void std::_Distance2<std::_Tree<std::_Tset_traits<SoundNode *,std::less
 // FUNCTION: USA 0x000C6110
 // PROTOTYPE: PREVIEW 0x004B1412 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING // wall: match_one 100 needs visible equal_range, whose _Lbound callee is unnamed in retail (FUN_000B93E6, fold, no pin; 93.9 declared only) (4.3 T12)
 template unsigned int std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::erase(SoundNode * const &);
-#endif
+
+// FUNCTION: USA 0x000C5DE7
+// NAME: proto-pdb:default.pdb
+template void std::_Distance<std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::iterator,unsigned int>(std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::iterator,std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::iterator,unsigned int &);
+
+// FUNCTION: USA 0x000C5E01
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::iterator,std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::iterator> std::_Tree<std::_Tset_traits<SoundNode *,std::less<SoundNode *>,std::allocator<SoundNode *>,0> >::equal_range(SoundNode * const &);

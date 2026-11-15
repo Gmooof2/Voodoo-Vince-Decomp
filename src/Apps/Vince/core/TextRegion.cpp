@@ -2,6 +2,8 @@
 #include "include/decomp.h"
 #include "Libs/SwampShared/SwampString.h"
 
+const SwampString format(const char*, ...);
+
 class BeepTDF {
 public:
     const SwampString GetStringRecord(const SwampString& id, const SwampString& def) const;
@@ -65,11 +67,27 @@ private:
 };
 DECOMP_SIZE_ASSERT(TextRegionMain, 0x68);
 
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+// FUNCTION: USA 0x000F2A21
+// PROTOTYPE: PREVIEW 0x004DDC19 identical
+SwampScript* TextRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\TextRegion.h", 16) TextRegionMain(node);
+}
+
 // FUNCTION: USA 0x000F2A45
 void TextRegionMain::Load(const BeepTDF& tdf)
 {
     _onscreenText = tdf.GetStringRecord("onscreentext", "");
     SwampScript::Load(tdf);
+}
+
+// FUNCTION: USA 0x000F2ABC
+SwampString TextRegionMain::Save()
+{
+    return SwampScript::Save() + format("\t\tonscreentext = %s;\n", _onscreenText.c_str()) + SwampScript::Save();
 }
 
 class SwampScriptManager {

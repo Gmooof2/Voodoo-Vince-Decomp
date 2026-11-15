@@ -13,6 +13,8 @@ class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Vince* GetVince() const { return _vinceCache; }
     Critter* Find(const SwampString& s);
+    void InvalidateMatching(const char* s, unsigned int zone);
+    void NotifyMatchingCritters(const char* match, SwampScript* from, unsigned int message, void* data);
     Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species, ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
 
     char field_0[0x28];                // 0x00

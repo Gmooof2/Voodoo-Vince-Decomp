@@ -147,10 +147,12 @@ public:
     pair<iterator, bool> insert(const typename Tr::value_type& _Val);
     iterator lower_bound(const typename Tr::key_type& _Keyval) { return (iterator(_Lbound(_Keyval))); }
     iterator upper_bound(const typename Tr::key_type& _Keyval) { return (iterator(_Ubound(_Keyval))); }
+    void clear();
 
 protected:
     _Tree() { _Init(); }
     void _Init();
+    _Node* _Buynode();
     void _Lrotate(_Node* _Wherenode);
     _Node* _Lbound(const typename Tr::key_type& _Keyval) const;
     _Node* _Ubound(const typename Tr::key_type& _Keyval) const;
@@ -353,6 +355,9 @@ public:
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x000C9029
+// NAME: proto-pdb:default.pdb
+// ??_GRegionTrigger: compiler-generated with the vtable RegionTrigger's ctor emits (C0024)
 class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     RegionTrigger();
@@ -401,6 +406,7 @@ public:
     void NotifyMatchingRegions(const char* match, SwampScript* source, int message, void* data);
 
     void SaveRegions(SwampString& str);
+    void DestroyAll();
 
     std::multimap<SwampString, RegionTrigger*> _regions; // 0x00
 };
@@ -687,6 +693,7 @@ void RegionManager::NotifyMatchingRegions(const char* match, SwampScript* source
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.90, bytes mismatch (frame 0x34 vs 0x38: retail gives the Save() temp typeStrings' dead slot, ours shares the format temps' slot; 6 drafts; 5.2 T12.c3: blocks do not split the pooled temp; a named SwampString local in a sibling block gets -0x1C but adds a lea, 99.43)
+// 6.5 T15 M17 trial: F3 reference-bound Save() temp (block and function scope), both: 3 probes, first diff +0x3 -> +0x208, 1 run, best 99.43
 void RegionTrigger::Save(SwampString& s)
 {
     const char* typeStrings[6] = { "Cube", "Plane", "Sphere", "Cube", "Cylinder", "Other" };
@@ -735,6 +742,7 @@ RegionTrigger::RegisterMe::RegisterMe()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.39, bytes mismatch +0x114 (loop GetZone order: retail calls trigger's first into ebx, cl always calls it->second's first, either operand order; 11 drafts; 5.2 T12.c3: if/else CanCreate form fixed the branch layout)
+// 6.5 T15 M17 trial: F4 trigger->GetZone() into a neutral local before the compare, both: 9 probes, first diff +0x113 -> +0x3, 1 run, best 98.27
 RegionTrigger* RegionManager::Create(const SwampString& classname, const SwampString& instancename, BeepTDF* tdf)
 {
     // !FAKE: c1xx front end; neutral stand-in local; retail calls SwampNodeManager::Instance once and holds it in edi (no PDB local)
@@ -797,6 +805,15 @@ void RegionManager::Load(const BeepTDF& summary)
 }
 
 namespace std {
+template <class Tr> void _Tree<Tr>::_Init()
+{
+    _Myhead = _Buynode();
+    _Myhead->_Isnil = true;
+    _Myhead->_Parent = _Myhead;
+    _Myhead->_Left = _Myhead;
+    _Myhead->_Right = _Myhead;
+    _Mysize = 0;
+}
 template <class Tr> void _Tree<Tr>::_Lrotate(_Node* _Wherenode)
 {
     _Node* _Pnode = _Wherenode->_Right;
@@ -855,3 +872,17 @@ template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_trai
 // PROTOTYPE: PREVIEW 0x004B4212 identical
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Ubound(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &)const;
+
+// FUNCTION: USA 0x000C8FE2
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Init();
+
+// FUNCTION: USA 0x000C9FDF
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (6.5 T12.c20); precheck: near-corr pin has no lane near row -> pin pass
+void RegionManager::DestroyAll()
+{
+    _regions.clear();
+}
+#endif

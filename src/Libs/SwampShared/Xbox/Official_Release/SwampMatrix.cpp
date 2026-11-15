@@ -497,6 +497,7 @@ inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 98.09, bytes mismatch +0xDA (T12.c26): every x87 op matches; row[1]/row[2] stores: retail mov [esi+0x14] before fldz/fstp w, ours fldz first (Set, member stores, aliases tried; schedule tie)
+// 6.5 T15 M17 trial: A2 row1 x,y,w,z / row2 w,x,y,z member stores, both: 15 probes, first diff +0xDA -> +0xDA, 0 runs, best 98.09
 void Matrix::View(const Vector3& from, const Vector3& to, const Vector3& up)
 {
     // !FAKE: hand to - from in the Normalize argument (operator- stays out of line at /O1); v4 partial-sum stand-in sets the dot order z, x, y (match_one 94.08 -> 96.02)

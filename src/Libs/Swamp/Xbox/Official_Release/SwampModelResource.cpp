@@ -1,10 +1,58 @@
 #include "../../../../include/decomp.h"
 
+inline void* operator new(unsigned int, void* _Where) { return _Where; }
+
 namespace std { // NAME: proto-pdb:default.pdb
-template <class T> class allocator {};
+struct _Nonscalar_ptr_iterator_tag { // NAME: proto-pdb:default.pdb
+};
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val)
+{
+    new ((void*)_Ptr) _T1(_Val);
+}
+template <class T> class allocator {
+public:
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
+};
 template <class E> struct char_traits;
-template <class _InIt, class _OutIt> _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest);
+// out of line in retail (0x000BAB11 for Override)
+template <class _InIt, class _OutIt> _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterator_tag);
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+// out of line in retail (0x000BAB59 for Override)
+template <class _BidIt1, class _BidIt2> _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag);
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
 template <class _Ty, class _Alloc> void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al);
+// out of line in retail (0x000BB470, 0x000BB4C3, 0x000BB530; try/catch bodies)
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+// out of line in retail (0x000BB960, 0x000BB9C9; try/catch bodies)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class E, class T, class A> class basic_string {
 public:
     basic_string();
@@ -77,13 +125,30 @@ public:
         --_Mylast;
         return (_Where);
     }
-    iterator erase(iterator _First, iterator _Last);
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            T* _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     ~vector() { _Tidy(); }
 
 protected:
     void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
 
 private:
@@ -279,6 +344,8 @@ struct GatorStrip { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(GatorStrip, 0x30);
 
 struct GatorFile;
+struct GatorVertex;
+struct GatorVertexEx; // NAME: proto-pdb:default.pdb
 
 struct GatorReference { // NAME: proto-pdb:default.pdb
     unsigned int index;                // 0x00
@@ -299,6 +366,8 @@ struct GatorFile { // NAME: proto-pdb:default.pdb
     {
         return ((const GatorBoneTable*)((const char*)this + offsetBoneTables))[i];
     }
+    const GatorVertex* GetVertices() const { return (const GatorVertex*)((const char*)this + offsetVertices); }
+    const GatorVertexEx* GetVerticesEx() const { return (const GatorVertexEx*)((const char*)this + offsetVertices); }
     const unsigned short* GetIndices() const { return (const unsigned short*)((const char*)this + offsetIndices); }
     const GatorStrip* GetStrips() const { return (const GatorStrip*)((const char*)this + offsetStrips); }
     const GatorReference* GetReferences() const
@@ -408,6 +477,12 @@ public:
 DECOMP_SIZE_ASSERT(MaterialResource, 0x58);
 // !FAKE: linker fold; decl-only explicit specialization; one template arg per fold VA 0x1819A (C0154)
 template <> ResourceHandle<MaterialResource>& ResourceHandle<MaterialResource>::operator=(const ResourceHandle<MaterialResource>& h);
+// !FAKE: scaffold; linker fold; decl-only explicit specialization (C0132); erase (0x000BBC99) calls copy out of line at fold VA 0x000C6768;
+// its body here would emit copy and the unnamed _Copy_opt it calls (precheck relink: external _Copy_opt does not resolve by name) (6.5 T12.c10)
+namespace std {
+template <> ResourceHandle<MaterialResource>* copy(ResourceHandle<MaterialResource>* _First, ResourceHandle<MaterialResource>* _Last,
+                                                   ResourceHandle<MaterialResource>* _Dest);
+}
 
 class VertexShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -737,6 +812,14 @@ public:
 };
 DECOMP_SIZE_ASSERT(TextureOverrides, 0x10);
 
+// the cut names fold row 0x000BAD46 by this element type's allocator::construct (C0043); its element type only
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    struct DelayedDrawRef { // NAME: proto-pdb:default.pdb
+        unsigned int _index;           // 0x00
+    };
+};
+
 // FUNCTION: USA 0x000BAC9E
 // PROTOTYPE: PREVIEW 0x004A59C0 identical
 // NAME: proto-pdb:default.pdb
@@ -750,6 +833,25 @@ ResourceHandle<TextureResource> TextureOverrides::GetOverride(const ResourceHand
 }
 
 void BuildTransformation(float*, const float*, const float*, const float*); // NAME: proto-pdb:default.pdb
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BACE1
+// NAME: proto-pdb:default.pdb
+template TextureOverrides::Override * std::copy<TextureOverrides::Override *,TextureOverrides::Override *>(TextureOverrides::Override *,TextureOverrides::Override *,TextureOverrides::Override *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BAD18
+// NAME: proto-pdb:default.pdb
+template TextureOverrides::Override * std::copy_backward<TextureOverrides::Override *,TextureOverrides::Override *>(TextureOverrides::Override *,TextureOverrides::Override *,TextureOverrides::Override *);
+
+// FUNCTION: USA 0x000BAD32
+// NAME: proto-pdb:default.pdb
+template void std::allocator<TextureOverrides::Override>::construct(TextureOverrides::Override *,TextureOverrides::Override const &);
+
+// FUNCTION: USA 0x000BAD46
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut names it by the SwampScene::DelayedDrawRef alias (the BSP* and BeepTDF* aliases share these bytes)
+template void std::allocator<SwampScene::DelayedDrawRef>::construct(SwampScene::DelayedDrawRef *,SwampScene::DelayedDrawRef const &);
 
 // FUNCTION: USA 0x000BAD59
 // PROTOTYPE: PREVIEW 0x004A5A95 identical
@@ -998,6 +1100,21 @@ void ModelResource::GetStripUVRate2(unsigned int stripIndex, Vector2& uvRate) co
 // NAME: proto-pdb:default.pdb
 template bool std::vector<bool,std::allocator<bool> >::operator[](unsigned int)const;
 
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BB909
+// NAME: proto-pdb:default.pdb
+template BSP * * std::_Uninitialized_copy<std::vector<BSP *,std::allocator<BSP *> >::iterator,BSP * *,std::allocator<BSP *> >(std::vector<BSP *,std::allocator<BSP *> >::iterator,std::vector<BSP *,std::allocator<BSP *> >::iterator,BSP * *,std::allocator<BSP *> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BB926
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<MaterialResource> * std::_Uninitialized_copy<ResourceHandle<MaterialResource> *,ResourceHandle<MaterialResource> *,std::allocator<ResourceHandle<MaterialResource> > >(ResourceHandle<MaterialResource> *,ResourceHandle<MaterialResource> *,ResourceHandle<MaterialResource> *,std::allocator<ResourceHandle<MaterialResource> > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BB943
+// NAME: proto-pdb:default.pdb
+template TextureOverrides::Override * std::_Uninitialized_copy<TextureOverrides::Override *,TextureOverrides::Override *,std::allocator<TextureOverrides::Override> >(TextureOverrides::Override *,TextureOverrides::Override *,TextureOverrides::Override *,std::allocator<TextureOverrides::Override> &);
+
 // FUNCTION: USA 0x000BBA33
 // PROTOTYPE: PREVIEW 0x004A678A identical
 // NAME: proto-pdb:default.pdb
@@ -1028,10 +1145,48 @@ void ModelResource::SetStripControl(std::vector<bool>& stripControl, const Swamp
     }
 }
 
+// FUNCTION: USA 0x000BBB66
+// NAME: proto-pdb:default.pdb
+template BSP * * std::vector<BSP *,std::allocator<BSP *> >::_Ucopy<std::vector<BSP *,std::allocator<BSP *> >::iterator>(std::vector<BSP *,std::allocator<BSP *> >::iterator,std::vector<BSP *,std::allocator<BSP *> >::iterator,BSP * *);
+
+// FUNCTION: USA 0x000BBB7E
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<MaterialResource> * std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::_Ucopy<ResourceHandle<MaterialResource> *>(ResourceHandle<MaterialResource> *,ResourceHandle<MaterialResource> *,ResourceHandle<MaterialResource> *);
+
+// FUNCTION: USA 0x000BBB96
+// NAME: proto-pdb:default.pdb
+template TextureOverrides::Override * std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::_Ucopy<TextureOverrides::Override *>(TextureOverrides::Override *,TextureOverrides::Override *,TextureOverrides::Override *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BBBAE
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<ResourceHandle<MaterialResource> *,unsigned int,ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >(ResourceHandle<MaterialResource> *,unsigned int,ResourceHandle<MaterialResource> const &,std::allocator<ResourceHandle<MaterialResource> > &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000BBBCB
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<TextureOverrides::Override *,unsigned int,TextureOverrides::Override,std::allocator<TextureOverrides::Override> >(TextureOverrides::Override *,unsigned int,TextureOverrides::Override const &,std::allocator<TextureOverrides::Override> &);
+
+// FUNCTION: USA 0x000BBBE8
+// NAME: proto-pdb:default.pdb
+template std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::iterator std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::erase(std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::iterator,std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::iterator);
+
+// FUNCTION: USA 0x000BBC22
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<MaterialResource> * std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::_Ufill(ResourceHandle<MaterialResource> *,unsigned int,ResourceHandle<MaterialResource> const &);
+
+// FUNCTION: USA 0x000BBC43
+// NAME: proto-pdb:default.pdb
+template TextureOverrides::Override * std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::_Ufill(TextureOverrides::Override *,unsigned int,TextureOverrides::Override const &);
+
 // FUNCTION: USA 0x000BBC64
 // PROTOTYPE: PREVIEW 0x004A69BB identical
 // NAME: proto-pdb:default.pdb
 template std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::iterator std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::erase(std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::iterator);
+
+// FUNCTION: USA 0x000BBC99
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::iterator std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::erase(std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::iterator,std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::iterator);
 
 // FUNCTION: USA 0x000BCB8B
 // PROTOTYPE: PREVIEW 0x004A78E2 identical
@@ -1123,7 +1278,7 @@ ModelResource::~ModelResource()
 // PROTOTYPE: PREVIEW 0x004A8170 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.17, bytes mismatch (masked 1): C0192 wall, _XPhysicalFree@4 0x0001785A has only the ghidra name; frame 0x34 vs 0x30 (new-temp slot apart from offset)
+// best: match_one objdiff 99.92, bytes +0x5 (masked 0): frame/stack wall, frame 0x34 vs 0x30 (retail shares offset's slot with both push_back temps; 8 probes)
 ModelResource::ModelResource(const SwampString& name)
     : ResourceBase(name), _gator(0), _hasBSPs(false), _usesAlpha(false), _hasMirrors(false), _myGator(0)
 {
@@ -1141,7 +1296,10 @@ ModelResource::ModelResource(const SwampString& name)
             _gator = 0;
         } else {
             XGSetVertexBufferHeader(0, 0, 0, 0, &_vertexBuffer, 0);
-            D3DResource_Register(&_vertexBuffer, (char*)_gator + _gator->offsetVertices);
+            if (_gator->usesExVerts)
+                D3DResource_Register(&_vertexBuffer, (void*)_gator->GetVerticesEx());
+            else
+                D3DResource_Register(&_vertexBuffer, (void*)_gator->GetVertices());
             LoadMaterials();
             _bsps.reserve(_gator->numBones);
             for (unsigned int b = 0; b < _gator->numBones; b++) {

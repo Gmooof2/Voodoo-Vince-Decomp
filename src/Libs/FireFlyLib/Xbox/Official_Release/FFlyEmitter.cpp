@@ -1,5 +1,9 @@
 #include "../../../../include/decomp.h"
 #include <xmmintrin.h>
+#ifdef NON_MATCHING
+extern "C" void* __cdecl memset(void*, int, unsigned int);
+#pragma intrinsic(memset) // retail inlines Matrix::Zero's memset as rep stosd (FFlyEmitter::FFlyEmitter 0x0006DDD5, C0153)
+#endif
 
 class FFlyController { // NAME: proto-pdb:default.pdb
 public:
@@ -23,6 +27,9 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+    Vector4() {}                       // retail ??_H ctor arg: fold 0x0002DE9D (guarded FFlyEmitter ctor draft)
+#endif
     unsigned int GetARGB() const;
 
     float x;                           // 0x00
@@ -33,6 +40,11 @@ struct Vector4 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector4, 0x10);
 
 struct Matrix { // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+    Matrix() {}
+    void Zero() { memset(this, 0, sizeof(*this)); }
+    void Identity() { Zero(); row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }
+#endif
     void TransformationAboutPivot(float, float, float, const Vector3&, const Vector3&);
 
     Vector4 row[4];                    // 0x00
@@ -40,6 +52,12 @@ struct Matrix { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
 struct AABox { // NAME: proto-pdb:default.pdb
+    AABox() { Clear(); }
+    void Clear()
+    {
+        low.x = low.y = low.z = 3.402823466e+38F;
+        high.x = high.y = high.z = -3.402823466e+38F;
+    }
     void AddPoint(const Vector3& pt);
 
     Vector3 low;                       // 0x00
@@ -58,6 +76,8 @@ public:
 DECOMP_SIZE_ASSERT(FFlyControllerV3, 0xC);
 
 struct FFlyData { // NAME: proto-pdb:default.pdb
+    FFlyData();
+
     char field_0[0x4];                 // 0x00
     float _param1[2];                  // 0x04
     float _param2[2];                  // 0x0C
@@ -65,7 +85,8 @@ struct FFlyData { // NAME: proto-pdb:default.pdb
     Vector3 _rotation[2];              // 0x2C
     Vector3 _pivot;                    // 0x44
     unsigned int _renderEffects;       // 0x50
-    char field_54[0x70 - 0x54];        // 0x54
+    AABox _bounds;                     // 0x54
+    float _sizeBound;                  // 0x6C
     unsigned int _maxParticles;        // 0x70
     unsigned int _spawnParticles;      // 0x74
     float _rate[2];                    // 0x78
@@ -95,6 +116,7 @@ template <class T> class allocator;
 template <class T, class A = allocator<T> > class vector {
 public:
     typedef T* iterator;
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     iterator begin() { return _Myfirst; }
     iterator end() { return _Mylast; }
     unsigned int size() const;
@@ -150,6 +172,8 @@ DECOMP_SIZE_ASSERT(FFlyRenderer, 0x4);
 
 class FFlyEmitter { // NAME: proto-pdb:default.pdb
 public:
+    FFlyEmitter(const FFlyData& data, float timestep);
+    void Set(const FFlyData& data);
     void Render(FFlyRenderer* renderer) const;
     void SetSurface(FFlyEmitterSurface* surface);
     void SetParam1Ctrl(FFlyController* ctrl);
@@ -218,7 +242,7 @@ public:
     FFlyController* _renderSize;       // 0x80
     std::vector<FFlyForce*> _forces;   // 0x84
     Matrix _matrix;                    // 0x94
-    char field_D4[0x114 - 0xD4];       // 0xD4
+    Matrix _worldMatrix;               // 0xD4
     FFlyData _data;                    // 0x114
 };
 DECOMP_SIZE_ASSERT(FFlyEmitter, 0x260);
@@ -493,6 +517,17 @@ float FFlyEmitter::GetRenderSize(float life, float size) const
     float v2 = _data._renderSize[0];
     return v2 + (size - v2) * life;
 }
+
+// FUNCTION: USA 0x0006D042
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj 84 B vs retail 106 B, first difference +0x25; wall: inliner, /O1 keeps the inline AABox() of
+// _bounds out of line (call ??0AABox; retail inlines its six stores between the _rotation and _color ??_H calls);
+// forms tried: Clear() call, ctor body x/y/z and z/y/x chains, separate stores, Vector3 member inits (C0005, C0284)
+FFlyData::FFlyData()
+{
+}
+#endif
 
 // FUNCTION: USA 0x0006D0AC
 // PROTOTYPE: PREVIEW 0x0045933F identical
@@ -822,3 +857,22 @@ FFlyEmitter::~FFlyEmitter()
     delete _renderTex;
     delete _renderSize;
 }
+
+// FUNCTION: USA 0x0006DD31
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj 182 B vs retail 241 B, first difference +0x10; wall: inliner, /O1 (/Os) keeps the inline
+// Matrix() (??_H of 4 Vector4) and Matrix::Identity() out of line for _matrix, _worldMatrix; retail inlines both
+// (as SwampCamera 0x000CB04C, TrolleyScreen 0x0012EC47); probes 6.5 T18.c6: __forceinline on both = byte-equal
+// (barred, D116/D117), implicit Matrix(), /Ob1 /Ob2 /Oi = same; /Ot or /O2 inline but change the prologue (xor ebx)
+FFlyEmitter::FFlyEmitter(const FFlyData& data, float timestep)
+    : _spawning(true), _timeStep(timestep), _timeStepSqr(timestep * timestep), _timeStepScale(0.0f), _pool(0),
+      _surface(0), _param1(0), _param2(0), _location(0), _rotation(0), _rate(0), _lifeSpan(0), _angle(0), _speed(0),
+      _color(0), _alpha(0), _texId(0), _size(0), _renderColor(0), _renderAlpha(0), _renderTex(0), _renderSize(0)
+{
+    _matrix.Identity();
+    _worldMatrix.Identity();
+    Reset();
+    Set(data);
+}
+#endif

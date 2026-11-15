@@ -9,12 +9,20 @@ template <class T> inline void _Destroy(T* _Ptr)
 }
 template <class T> class allocator {
 public:
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
     void destroy(T* _Ptr) { _Destroy(_Ptr); }
 };
 template <class T, class A> inline void _Destroy_range(T* _First, T* _Last, A& _Al, _Nonscalar_ptr_iterator_tag)
 {
     for (; _First != _Last; ++_First)
         _Al.destroy(_First);
+}
+template <class T, class A> inline void _Destroy_range(T* _First, T* _Last, A& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
 }
 template <class E, class T, class A> class basic_string {
 public:
@@ -89,11 +97,24 @@ public:
     ~vector() { _Tidy(); }
 
 protected:
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
     void _Tidy();
 
 private:
-    char _pad00[0x10];
+    A _Alval;                          // 0x00
+    T* _Myfirst;                       // 0x04
+    T* _Mylast;                        // 0x08
+    T* _Myend;                         // 0x0C
 };
+// VC 7.1 <vector> body, out of class so cl keeps it out of line as retail calls it
+template <class T, class A> void vector<T, A>::_Tidy()
+{
+    if (_Myfirst != 0) {
+        _Destroy(_Myfirst, _Mylast);
+        this->_Alval.deallocate(_Myfirst, _Myend - _Myfirst);
+    }
+    _Myfirst = 0, _Mylast = 0, _Myend = 0;
+}
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -111,6 +132,15 @@ template bool std::operator< <char,std::char_traits<char>,std::allocator<char> >
 // PROTOTYPE: PREVIEW 0x00409787 identical
 // NAME: proto-pdb:default.pdb
 template void std::_Destroy_range<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > &,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0001A5FD
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > &);
+
+// FUNCTION: USA 0x0001A63E
+// NAME: proto-pdb:default.pdb
+template void std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Tidy();
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb

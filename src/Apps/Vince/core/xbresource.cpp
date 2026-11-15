@@ -48,6 +48,7 @@ DECOMP_SIZE_ASSERT(XBRESOURCE, 0x8);
 class CXBPackedResource { // NAME: proto-pdb:default.pdb
 public:
     CXBPackedResource();
+    ~CXBPackedResource();
     long Create(const void* mem, unsigned long dwNumResourceTags, XBRESOURCE* pResourceTags);
     long Create(const char* strFilename, unsigned long dwNumResourceTags, XBRESOURCE* pResourceTags);
     void Destroy();
@@ -154,6 +155,13 @@ void CXBPackedResource::Destroy()
     m_dwVidMemDataSize = 0;
     m_pResourceTags = 0;
     m_dwNumResourceTags = 0;
+}
+
+// FUNCTION: USA 0x001253D7
+// NAME: proto-pdb:default.pdb
+CXBPackedResource::~CXBPackedResource()
+{
+    Destroy();
 }
 
 // FUNCTION: USA 0x001253DC

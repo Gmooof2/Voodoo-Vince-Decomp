@@ -2,18 +2,141 @@
 #include "include/decomp.h"
 #include "Libs/SwampShared/SwampString.h"
 
-class BeepTDF;
+namespace std {
+// VC 7.1 <xutility>/<xmemory>/<memory>/<vector> bodies for the vector<unsigned char> rows (C0132); retail calls
+// _Copy_backward_opt, _Uninit_copy and vector::_Insert_n out of line (0x00060677, 0x000606AD, 0x00061E4E): declared only
+struct _Scalar_ptr_iterator_tag {};
+template <class _BidIt1, class _BidIt2> _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Scalar_ptr_iterator_tag);
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: c1xx front end; hand-inline; VC 7.1's _Ptr_cat(unsigned char*, unsigned char*) has no PDB or symbols name
+    // (provenance untagged); its body inline here gives the same uninitialized tag slot (match_one 100.0 both ways)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest)));
+    _Scalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _OutIt, class _Diff, class _Ty> inline void fill_n(_OutIt _First, _Diff _Count, const _Ty& _Val)
+{
+    for (; 0 < _Count; --_Count, ++_First)
+        *_First = _Val;
+}
+template <class _Ty> class allocator {
+};
+template <class _Ty1, class _Ty2> _Ty2* _Uninit_copy(_Ty1* _First, _Ty1* _Last, _Ty2* _Dest, allocator<_Ty2>&, _Scalar_ptr_iterator_tag);
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: c1xx front end; hand-inline; VC 7.1's _Ptr_cat(unsigned char*, unsigned char*) has no PDB or symbols name
+    // (provenance untagged); its body inline here gives the same uninitialized tag slot (match_one 100.0 both ways)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest)));
+    _Scalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _Ty, class _Diff, class _Tval> inline void _Uninit_fill_n(_Ty* _First, _Diff _Count, const _Tval& _Val, allocator<_Ty>&, _Scalar_ptr_iterator_tag)
+{
+    fill_n(_First, _Count, _Val);
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: c1xx front end; hand-inline; VC 7.1's _Ptr_cat(unsigned char*, unsigned char*) has no PDB or symbols name
+    // (provenance untagged); its body inline here gives the same code (match_one 100.0 both ways)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First));
+    _Scalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
+template <class _Ty, class _Ax = allocator<_Ty> > class vector {
+public:
+    typedef _Ty* pointer;
+    typedef unsigned int size_type;
+    class const_iterator {
+    public:
+        const_iterator(pointer _Ptr) { _Myptr = _Ptr; }
+        int operator-(const const_iterator& _Right) const { return (_Myptr - _Right._Myptr); }
+        pointer _Myptr;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(pointer _Ptr) : const_iterator(_Ptr) {}
+        iterator& operator+=(int _Off)
+        {
+            this->_Myptr += _Off;
+            return (*this);
+        }
+        iterator operator+(int _Off) const
+        {
+            iterator _Tmp = *this;
+            return (_Tmp += _Off);
+        }
+        int operator-(const const_iterator& _Right) const { return ((const_iterator) * this - _Right); }
+    };
+    size_type capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
+    iterator begin() { return (iterator(_Myfirst)); }
+    iterator end() { return (iterator(_Mylast)); }
+    size_type size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
+    void push_back(const _Ty& _Val)
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
+    }
+    iterator insert(iterator _Where, const _Ty& _Val)
+    {
+        size_type _Off = size() == 0 ? 0 : _Where - begin();
+        _Insert_n(_Where, (size_type)1, _Val);
+        return (begin() + _Off);
+    }
+
+protected:
+    template <class _Iter> pointer _Ucopy(_Iter _First, _Iter _Last, pointer _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    void _Insert_n(iterator _Where, size_type _Count, const _Ty& _Val);
+    pointer _Ufill(pointer _Ptr, size_type _Count, const _Ty& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
+
+    _Ax _Alval;                        // 0x00
+    pointer _Myfirst;                  // 0x04
+    pointer _Mylast;                   // 0x08
+    pointer _Myend;                    // 0x0C
+};
+}
+
+class BeepTDF { // NAME: proto-pdb:default.pdb
+public:
+    int GetIntRecord(const SwampString& id, int def) const;
+};
 class CollisionResultObject;
 template <class T> class Ptr;
-struct Vector3;
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
 class SwampScript;
 
 class AABox;
 class Matrix;
-struct Quaternion;
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+    Quaternion(float x, float y, float z) { Set(x, y, z); }
+    void Set(float, float, float);
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -24,12 +147,57 @@ public:
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
     SwampScript* GetScript() const;
+    const Quaternion& SetFacing(const Vector3& facing);
+    void SetOption(unsigned int option, bool value, bool recursive);
+    unsigned int GetZone() const;
+    void RemoveNodeFromScene();
+    void AddChild(SwampSceneNode*);
 };
 
-class AnimationControl;
 class AnimationResource;
 class ModelResource;
-template <class T> class ResourceHandle;
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+    T& operator()() { return *_Resource; }
+
+    T* _Resource;                      // 0x00
+};
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef();
+    void SetAnimationTime(float time) { _time = time; }
+
+    ResourceHandle<AnimationResource> _anim; // 0x24
+    char field_28[0x38 - 0x28];        // 0x28 (_owner .. _lightEnabled; not reached)
+    float _time;                       // 0x38
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x10];               // 0x24
+};
+DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -46,6 +214,11 @@ public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     void SetAnimSpeed(float);
+    ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
+    const AnimationResource* GetCurAnimPtr() const { return _currentAnim._Resource ? _currentAnim._Resource->_anim._Resource : 0; }
+
+    char field_4[0x140 - 0x4];         // 0x04 (not reached)
+    ResourceHandle<AnimationControl> _currentAnim; // 0x140
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
@@ -57,12 +230,18 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Vince* GetVince() const { return _vinceCache; }
+    Critter* Find(const SwampString&);
+    Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species, ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
+extern "C" int __cdecl sprintf(char*, const char*, ...); // NAME: proto-pdb:default.pdb
+extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int); // NAME: proto-pdb:default.pdb
 
 class SwampGamePad { // NAME: proto-pdb:default.pdb
 public:
@@ -83,15 +262,77 @@ public:
     bool _pauseGame;                   // 0x34
 };
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
+    char field_8[0x28 - 0x8];          // 0x08 (not reached)
+    ModelManager* _modelManager;       // 0x28
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+    const Vector3& GetBasisVector(int i) const { return _basis[i]; }
+
+    Vector3 _pos;                      // 0x00
+    char field_C[0x1C - 0xC];          // 0x0C (_rot; not reached)
+    Vector3 _basis[3];                 // 0x1C
+    char field_40[0x48 - 0x40];        // 0x40 (_zone, _script; not reached)
+};
+DECOMP_SIZE_ASSERT(Locator, 0x48);
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString& s) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+
+    char field_0[0xE4];                // 0x00 (not reached)
+    bool _letterboxEnabled;            // 0xE4
+
+private:
+    static HUDUI* _self;
+};
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
+};
+
+class GameCam; // NAME: proto-pdb:default.pdb
+class VinceCam { // NAME: proto-pdb:default.pdb
+public:
+    void CopyCamera(GameCam* pcam);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+    const SwampString& GetCurCamName() const { return _curCamName; }
+
+    char field_0[0xC];                 // 0x00
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
@@ -129,6 +370,8 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
+    void RegisterFrameTick();
 
     SwampString _name;                 // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -149,24 +392,51 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
-template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
-public:
-    T* _Resource;                      // 0x00
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+class LevelScript : public SwampScript {
+
+    char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
 };
+DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
 class SkeletonJazzGuyCCMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    SkeletonJazzGuyCCMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_TRIGGERSTART = 0x15,
+        MESSAGE_SETSTAGECOUNTER = 0x16,
+        MESSAGE_ANNOUNCESTAGE = 0x17,
+        MESSAGE_BADNOTE = 0x18,
+        MESSAGE_PUZZLESOLVED = 0x19,
         MESSAGE_PUZZLESOLVED_FINISHED = 0x1A,
         MESSAGE_MENU_TRYAGAIN = 0x1B,
         MESSAGE_MENU_EXIT = 0x1C
     };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_PLAY_STAGE_SAMPLE = 0x0,
+        TIMER_PUZZLESOLVED = 0x1,
+        TIMER_BADNOTE = 0x2,
+        TIMER_ANNOUNCESTAGE = 0x3
+    };
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_IDLE = 0x0,
+        STATE_COLLAPSED = 0x1,
+        STATE_COMEONBACK = 0x2,
+        STATE_TRYAGAIN = 0x3
+    };
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     virtual void Activate();
+    virtual void SoundFinished(const SwampString& name);
+    virtual void SetState(int state);
 
-    char field_BC[0xD8 - 0xBC];        // 0xBC (_noteTimings .. _noteTimer; not reached)
+    char field_BC[0xCC - 0xBC];        // 0xBC (_noteTimings; not reached)
+    int _noteIndex;                    // 0xCC
+    int _stageIndex;                   // 0xD0
+    float _noteTimer;                  // 0xD4
     bool _solved;                      // 0xD8
-    char field_D9[0xE0 - 0xD9];        // 0xD9 (_collapsedGuy; not reached)
+    Critter* _collapsedGuy;            // 0xDC
 public:
     struct RegisterMe {
         RegisterMe();
@@ -177,8 +447,11 @@ private:
 };
 DECOMP_SIZE_ASSERT(SkeletonJazzGuyCCMain, 0xE0);
 
+// FUNCTION: USA 0x000617CD
+// NAME: proto-pdb:default.pdb
 class BarMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    BarMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_PLUCK = 0x14,
         MESSAGE_SILENT_PLUCK = 0x15,
@@ -195,6 +468,7 @@ public:
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void SetState(int state);
     virtual void AnimationFinished();
+    virtual void Load(const BeepTDF& tdf);
     Critter* GetBar() { return (Critter*)_node; }
 
     ResourceHandle<AnimationResource> _animIdle; // 0xBC
@@ -216,6 +490,7 @@ DECOMP_SIZE_ASSERT(BarMain, 0xF4);
 
 class VincePinHitMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    VincePinHitMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_PLAY = 0x14
     };
@@ -228,8 +503,13 @@ public:
     };
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void TimerEvent(unsigned int timerId);
+    Critter* GetVincePinHit() { return (Critter*)_node; }
+private:
+    virtual void SetState(int state);
 
-    char field_BC[0xC4 - 0xBC];        // 0xBC (_animIdle, _animHit; not reached)
+public:
+    ResourceHandle<AnimationResource> _animIdle; // 0xBC
+    ResourceHandle<AnimationResource> _animHit; // 0xC0
     Critter* _barHit;                  // 0xC4
 public:
     struct RegisterMe {
@@ -243,7 +523,9 @@ DECOMP_SIZE_ASSERT(VincePinHitMain, 0xC8);
 
 class SkeletonJazzGuyCCCollapseMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    SkeletonJazzGuyCCCollapseMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void SoundFinished(const SwampString& name);
 
     SwampScript* _parent;              // 0x4C
 public:
@@ -262,12 +544,18 @@ enum { // NAME: proto-pdb:default.pdb
 
 class GateHarpMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    GateHarpMain(SwampSceneNode* node);
     enum States { // NAME: proto-pdb:default.pdb
         STATE_CLOSED = 0x0,
         STATE_OPENING = 0x1,
         STATE_OPEN = 0x2
     };
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_OPEN = 0x14,
+        MESSAGE_OPEN_INSTANT = 0x15
+    };
     Critter* GetGateHarp() { return (Critter*)_node; }
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void AnimationFinished();
 private:
     virtual void SetState(int state);
@@ -285,6 +573,7 @@ DECOMP_SIZE_ASSERT(GateHarpMain, 0xC0);
 
 class VinceGatekeeperJam : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    VinceGatekeeperJam(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_BEGINPUZZLE = 0x14,
         MESSAGE_CONTINUE = 0x15,
@@ -293,17 +582,27 @@ public:
     enum States { // NAME: proto-pdb:default.pdb
         STATE_IDLE = 0x0,
         STATE_READY = 0x1,
+        STATE_PLAYNOTE = 0x2,
+        STATE_MOVELEFT = 0x3,
+        STATE_MOVERIGHT = 0x4,
+        STATE_LISTENING = 0x5,
         STATE_WAITNOTEHIT = 0x6
     };
     virtual void Message(SwampScript* source, int message, void* data);
+    Vince* GetVince() const { return (Vince*)_node; }
 private:
     Critter* GetCurrentBar() const;
     void Setup();
     void SetNoteIndex(int ni);
+    virtual void SetState(int state);
 
-    char field_BC[0x10C - 0xBC];       // 0xBC (_animIdle .. _notePositions; not reached)
+    ResourceHandle<AnimationResource> _animIdle; // 0xBC
+    ResourceHandle<AnimationResource> _animPlayNote; // 0xC0
+    Vector3 _notePositions[6];         // 0xC4
     int _noteIndex;                    // 0x10C
-    char field_110[0x120 - 0x110];     // 0x110 (_noteIndexLast .. _stageCounter; not reached)
+    int _noteIndexLast;                // 0x110
+    float _sideInterp;                 // 0x114
+    char field_118[0x120 - 0x118];     // 0x118 (_sequenceCounter, _stageCounter; not reached)
 public:
     struct RegisterMe {
         RegisterMe();
@@ -360,6 +659,14 @@ void VincePinHitMain::Message(SwampScript* source, int message, void* data)
     }
 }
 
+// FUNCTION: USA 0x000606CB
+// PROTOTYPE: PREVIEW 0x0044CCB3 identical
+SwampScript* SkeletonJazzGuyCCCollapseMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("GatekeeperJam\\GatekeeperJam.cpp", 515) SkeletonJazzGuyCCCollapseMain(node);
+}
+
 // FUNCTION: USA 0x00060703
 // PROTOTYPE: PREVIEW 0x0044CCFA identical
 // NAME: proto-pdb:default.pdb
@@ -390,6 +697,34 @@ void GateHarpMain::SetState(int state)
         GetGateHarp()->SetAnimSpeed(0.0f);
         break;
     }
+}
+
+// FUNCTION: USA 0x0006088A
+// NAME: proto-pdb:default.pdb
+void VincePinHitMain::SetState(int state)
+{
+    _state = state;
+    switch (state) {
+    case STATE_IDLE:
+        GetVincePinHit()->StartAnimation(_animIdle, false, false);
+        break;
+    case STATE_PLAY: {
+        GetVincePinHit()->StartAnimation(_animHit, false, false);
+        ResourceHandle<AnimationControl> tmp = GetVincePinHit()->GetCurrentAnimation();
+        tmp().SetAnimationTime(0.0f);
+        RegisterTimerEvent(TIMER_STRIKEBAR, 0.132f, false);
+        break;
+    }
+    }
+}
+
+// FUNCTION: USA 0x00060918
+// NAME: proto-pdb:default.pdb
+Critter* VinceGatekeeperJam::GetCurrentBar() const
+{
+    // !FAKE: c2 register allocation; dummy local; pManager loaded into esi before the format call only with it (probe va_dis obj: +0xD differs without, no difference with)
+    CritterManager* tmp = pManager;
+    return tmp->Find(format("bar%i", _noteIndex));
 }
 
 // FUNCTION: USA 0x000609CE
@@ -491,6 +826,143 @@ void GatekeeperTryAgainMenu::Update()
     }
 }
 
+// FUNCTION: USA 0x00060C24
+// NAME: proto-pdb:default.pdb
+void SkeletonJazzGuyCCMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_PLAY_STAGE_SAMPLE:
+        if (_noteTimer == 0.0f) {
+            char buffer[32];
+            sprintf(buffer, "ccgj_horn0%i", _stageIndex + 1);
+            SoundManager::PlaySound(buffer, 0x20, _collapsedGuy, true, 0.0f, 0.0f);
+            _noteIndex = 0;
+            RegisterFrameTick();
+        }
+        break;
+    case TIMER_PUZZLESOLVED:
+        Message(this, MESSAGE_PUZZLESOLVED, 0);
+        break;
+    case TIMER_BADNOTE:
+        Message(this, MESSAGE_BADNOTE, 0);
+        break;
+    case TIMER_ANNOUNCESTAGE:
+        Message(this, MESSAGE_ANNOUNCESTAGE, 0);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00060CD6
+// NAME: proto-pdb:default.pdb
+void SkeletonJazzGuyCCMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_COMEONBACK: {
+        SetState(STATE_COLLAPSED);
+        Vince* vince = pManager->GetVince();
+        vince->GetScript()->InvalidateScript();
+        vince->SetOption(2, false, false);
+        AnimCam::Return(0.0f);
+        AnimCam::SwitchTo("camera_harpPuzzleEnd", 0.0f, false, 0.0f);
+        VinceCam* cam = (VinceCam*)g_CameraManager->Find("vincecam");
+        cam->CopyCamera(g_CameraManager->Find(g_CameraManager->GetCurCamName()));
+        AnimCam::Return(1.0f);
+        break;
+    }
+    case STATE_TRYAGAIN:
+        SetState(STATE_COLLAPSED);
+        AnimCam::SwitchTo("camera_harpPuzzle", 0.0f, false, 0.0f);
+        HUDUI::Instance()._letterboxEnabled = false;
+        _stageIndex = 0;
+        Message(this, MESSAGE_ANNOUNCESTAGE, 0);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00061379
+#ifdef NON_MATCHING
+// best: match_one objdiff 81.45, bytes mismatch at +0x5 (frame 0x84 vs retail 0x88): inlining decision, our /O1 build
+// keeps Quaternion(float, float, float) out of line (retail and proto inline it to a Set call; no out-of-line copy in
+// retail); retail also spills pManager to a slot before GetZone. Hand forms (named v0 + Set, comma Set) move Set before
+// the string temps (T11.c6 log)
+void VinceGatekeeperJam::Setup()
+{
+    SetNoteIndex(3);
+    _node->SetWorldPosition(_notePositions[_noteIndex]);
+    Critter* gatekeeper = pManager->Find("SkeletonJazzGuyCC");
+    gatekeeper->GetScript()->Message(this, SkeletonJazzGuyCCMain::MESSAGE_SETSTAGECOUNTER, 0);
+    gatekeeper->GetScript()->RegisterTimerEvent(SkeletonJazzGuyCCMain::TIMER_ANNOUNCESTAGE, 1.0f, false);
+    SetState(STATE_LISTENING);
+    Critter* armpin = pManager->Create("vincepinhit", "vincepinhit", "vincepinhit", g_swamp->GetModelManager().Load("vincepinhit_base"), Vector3(0.04f, 0.21f, -0.04f), Quaternion(0.0f, 3.1415927f, 0.0f), gatekeeper->GetZone());
+    armpin->RemoveNodeFromScene();
+    _node->AddChild(armpin);
+    _node->SetOption(SwampSceneNode::DontDraw, true, false);
+}
+#endif
+
+// FUNCTION: USA 0x000614F6
+#ifdef NON_MATCHING
+// best: match_one objdiff 81.78, bytes mismatch (6.5 T11.c5); wall: codegen class, ours keeps the constant 1 in ebx for the whole function (prologue push ebx, cmp-tree switch), retail saves ebx only inside case STATE_IDLE and dispatches with a dec chain; 4 probe forms (empty WAITNOTEHIT/PLAYNOTE cases, (void*)true, return in IDLE) unchanged
+// NAME: proto-pdb:default.pdb
+void VinceGatekeeperJam::SetState(int state)
+{
+    _state = state;
+    switch (state) {
+    case STATE_IDLE: {
+        Vince* vince = GetVince();
+        Locator* loc = g_locatorManager->Find("locator_approachGate");
+        vince->SetWorldPosition(loc->GetLocation());
+        vince->SetFacing(loc->GetBasisVector(2));
+        vince->StartAnimation(_animIdle, true, false);
+        break;
+    }
+    case STATE_READY:
+        GetCurrentBar()->GetScript()->Message(this, BarMain::MESSAGE_HIGHLIGHT, (void*)1);
+        if (GetVince()->GetCurAnimPtr() != _animIdle._Resource)
+            GetVince()->StartAnimation(_animIdle, true, false);
+        break;
+    case STATE_MOVELEFT:
+    case STATE_MOVERIGHT:
+        _sideInterp = 0.0f;
+        break;
+    case STATE_LISTENING:
+        GetCurrentBar()->GetScript()->Message(this, BarMain::MESSAGE_HIGHLIGHT, (void*)0);
+        if (GetVince()->GetCurAnimPtr() != _animIdle._Resource)
+            GetVince()->StartAnimation(_animIdle, true, false);
+        break;
+    }
+}
+#endif
+
+// FUNCTION: USA 0x000619C5
+// NAME: proto-pdb:default.pdb
+void GateHarpMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_OPEN:
+        if (_state == STATE_CLOSED) {
+            SetState(STATE_OPENING);
+            for (int i = 0; i < 6; i++) {
+                SwampString name = format("bar%i", i);
+                pManager->Find(name)->GetScript()->Message(this, BarMain::MESSAGE_OPEN, 0);
+            }
+            SoundManager::PlaySound("ccgj_gateop", 0, _node, true, 0.0f, 0.0f);
+        }
+        break;
+    case MESSAGE_OPEN_INSTANT:
+        if (_state != STATE_OPEN) {
+            SetState(STATE_OPEN);
+            for (int i = 0; i < 6; i++) {
+                SwampString name = format("bar%i", i);
+                pManager->Find(name)->GetScript()->Message(this, BarMain::MESSAGE_OPEN_INSTANT, 0);
+            }
+        }
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+    }
+}
+
 // FUNCTION: USA 0x00061813
 // NAME: proto-pdb:default.pdb
 void BarMain::Message(SwampScript* source, int message, void* data)
@@ -518,8 +990,33 @@ void BarMain::Message(SwampScript* source, int message, void* data)
     }
 }
 
-class GatekeeperJamRegionMain {
+// FUNCTION: USA 0x00061B65
+// PROTOTYPE: PREVIEW 0x0044E14E identical
+SwampScript* BarMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 145) BarMain(node);
+}
+
+// FUNCTION: USA 0x00061B8F
+// PROTOTYPE: PREVIEW 0x0044E178 identical
+SwampScript* GateHarpMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 197) GateHarpMain(node);
+}
+
+// FUNCTION: USA 0x00061BB9
+// PROTOTYPE: PREVIEW 0x0044E1A2 identical
+SwampScript* VincePinHitMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 231) VincePinHitMain(node);
+}
+
+class GatekeeperJamRegionMain : public LevelScript {
 public:
+    GatekeeperJamRegionMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -527,6 +1024,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(GatekeeperJamRegionMain, 0x64);
 
 class SwampScriptManager {
 public:
@@ -534,6 +1032,29 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString&, CreationFunc);
 };
+
+// FUNCTION: USA 0x0006203D
+// PROTOTYPE: PREVIEW 0x0044E626 identical
+SwampScript* VinceGatekeeperJam::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 90) VinceGatekeeperJam(node);
+}
+
+// FUNCTION: USA 0x0006256F
+// PROTOTYPE: PREVIEW 0x0044EB58 identical
+SwampScript* SkeletonJazzGuyCCMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 34) SkeletonJazzGuyCCMain(node);
+}
+
+// FUNCTION: USA 0x000625B0
+SwampScript* GatekeeperJamRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\gatekeeperjam\\GatekeeperJam.h", 16) GatekeeperJamRegionMain(node);
+}
 
 // FUNCTION: USA 0x000625D4
 GatekeeperJamRegionMain::RegisterMe::RegisterMe()
@@ -579,3 +1100,70 @@ SkeletonJazzGuyCCCollapseMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("SkeletonJazzGuyCCCollapseMain", creationFunc);
 }
+
+// FUNCTION: USA 0x000606F2
+// NAME: proto-pdb:default.pdb
+void SkeletonJazzGuyCCCollapseMain::SoundFinished(const SwampString& name)
+{
+    if (_parent)
+        _parent->SoundFinished(name);
+}
+
+// FUNCTION: USA 0x00060957
+// NAME: proto-pdb:default.pdb
+void SkeletonJazzGuyCCMain::SoundFinished(const SwampString& name)
+{
+    if (!_strnicmp(name.c_str(), "ccgj_horn", 9))
+        pManager->GetVince()->GetScript()->Message(this, VinceGatekeeperJam::MESSAGE_CONTINUE, 0);
+}
+
+// FUNCTION: USA 0x000618B0
+// NAME: proto-pdb:default.pdb
+void BarMain::Load(const BeepTDF& tdf)
+{
+    // !FAKE: c1xx front end; stand-in local; the PDB records no local, retail ends the string temporary before SetState
+    // (probe va_dis obj: before +0x1A differs, after no difference)
+    // Stands in for: SetState(tdf.GetIntRecord("state", 0));
+    int state = tdf.GetIntRecord("state", 0);
+    SetState(state);
+}
+
+// !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1BarMain@@UAE@XZ (no vptr store, so no declared
+// dtor) in this unit and no matched function odr-uses it; this qualified call odr-uses it (matched_set [[emitter]] row)
+void pin_emit_BarMain_dtor(BarMain* p)
+{
+    p->BarMain::~BarMain();
+}
+
+// FUNCTION: USA 0x00060872
+// NAME: proto-pdb:default.pdb
+template unsigned char * std::vector<unsigned char,std::allocator<unsigned char> >::_Ucopy<unsigned char *>(unsigned char *,unsigned char *,unsigned char *);
+
+// FUNCTION: USA 0x00060694
+// PROTOTYPE: PREVIEW 0x0044CC7C identical
+// NAME: proto-pdb:default.pdb
+template void std::fill_n<unsigned char *,unsigned int,unsigned char>(unsigned char *,unsigned int,unsigned char const &);
+
+// !FAKE: c1xx front end; hand-inline; copy_backward's body above holds the neutral local `tmp` standing in for VC 7.1's _Ptr_cat (no PDB or symbols name)
+// FUNCTION: USA 0x0006083B
+// NAME: proto-pdb:default.pdb
+template unsigned char * std::copy_backward<unsigned char *,unsigned char *>(unsigned char *,unsigned char *,unsigned char *);
+
+// !FAKE: c1xx front end; hand-inline; _Uninitialized_copy's body above holds the neutral local `tmp` standing in for VC 7.1's _Ptr_cat (no PDB or symbols name)
+// FUNCTION: USA 0x00060855
+// NAME: proto-pdb:default.pdb
+template unsigned char * std::_Uninitialized_copy<unsigned char *,unsigned char *,std::allocator<unsigned char> >(unsigned char *,unsigned char *,unsigned char *,std::allocator<unsigned char> &);
+
+// FUNCTION: USA 0x000608F8
+// PROTOTYPE: PREVIEW 0x0044CEE1 identical
+// NAME: proto-pdb:default.pdb
+template unsigned char * std::vector<unsigned char,std::allocator<unsigned char> >::_Ufill(unsigned char *,unsigned int,unsigned char const &);
+
+// FUNCTION: USA 0x000620A1
+// PROTOTYPE: PREVIEW 0x0044E68A identical
+// NAME: proto-pdb:default.pdb
+template std::vector<unsigned char,std::allocator<unsigned char> >::iterator std::vector<unsigned char,std::allocator<unsigned char> >::insert(std::vector<unsigned char,std::allocator<unsigned char> >::iterator,unsigned char const &);
+
+// FUNCTION: USA 0x00062122
+// NAME: proto-pdb:default.pdb
+template void std::vector<unsigned char,std::allocator<unsigned char> >::push_back(unsigned char const &);

@@ -7,7 +7,11 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string();
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
+    basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     const E* c_str() const { return _Myptr(); } // src proto-pdb:default.pdb c_str
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
@@ -157,6 +161,7 @@ public:
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
+    virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
@@ -164,6 +169,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
+// FUNCTION: USA 0x001318CC
+// NAME: proto-pdb:default.pdb
+// ??_GGoldenJuneBugMain: compiler-generated with the vtable GoldenJuneBugMain's ctor emits (C0024)
 class GoldenJuneBugMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum States { // NAME: proto-pdb:default.pdb
@@ -322,6 +330,15 @@ void GoldenJuneBugMain::AnimationFinished()
     }
     SetState(STATE_HIDDEN);
     pManager->NotifyMatchingCritters("MysteryBox", this, 0x15, 0); // src proto-pdb:default.pdb MESSAGE_CLOSE
+}
+
+// FUNCTION: USA 0x00131C1C
+// NAME: proto-pdb:default.pdb
+SwampString GoldenJuneBugMain::Save()
+{
+    SwampString str = CritterMain::Save();
+    str += format("\t\tanimname = %s;\n", _animName.c_str());
+    return str;
 }
 
 // FUNCTION: USA 0x00131C8C

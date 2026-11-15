@@ -122,6 +122,52 @@ public:
 };
 DECOMP_SIZE_ASSERT(PathHidden, 0x2E8); // was 0x2D8 (prototype PDB size)
 
+enum _D3DTEXTURESTAGESTATETYPE {
+    D3DTSS_DEFERRED_TEXTURE_STATE_MAX = 0xC,
+    D3DTSS_DEFERRED_MAX = 0x16,
+    D3DTSS_BUMPENVLOFFSET = 0x1B,
+    D3DTSS_TEXCOORDINDEX = 0x1C,
+    D3DTSS_BORDERCOLOR = 0x1D,
+    D3DTSS_COLORKEYCOLOR = 0x1E,
+    D3DTSS_MAX = 0x20
+};
+extern "C" unsigned long D3DDIRTYFROMTEXTURESTATE[]; // src proto-pdb:default.pdb D3DDIRTYFROMTEXTURESTATE
+extern "C" unsigned long D3D__DirtyFlags; // src proto-pdb:default.pdb D3D__DirtyFlags
+extern "C" unsigned long D3D__TextureState[4][D3DTSS_MAX]; // src proto-pdb:default.pdb D3D__TextureState
+extern "C" void __stdcall D3DDevice_SetTextureState_TexCoordIndex(unsigned long, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetTextureState_TexCoordIndex
+extern "C" void __stdcall D3DDevice_SetTextureState_BorderColor(unsigned long, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetTextureState_BorderColor
+extern "C" void __stdcall D3DDevice_SetTextureState_ColorKeyColor(unsigned long, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetTextureState_ColorKeyColor
+extern "C" void __stdcall D3DDevice_SetTextureState_BumpEnv(unsigned long, _D3DTEXTURESTAGESTATETYPE, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetTextureState_BumpEnv
+
+class SwampRenderer {
+public:
+    void SetTextureStageState(unsigned long stage, _D3DTEXTURESTAGESTATETYPE type, unsigned long value);
+};
+
+// FUNCTION: USA 0x0008FD62
+#ifdef NON_MATCHING
+// best: probe byte-equal (va_dis obj rc 0) with one masked DIR32: D3D__TextureState has no retail name; needs a
+// pin _D3D__TextureState at 0x001672E0 (now D3D_g_DeferredTextureState, xbsymdb unverified)
+void SwampRenderer::SetTextureStageState(unsigned long stage, _D3DTEXTURESTAGESTATETYPE type, unsigned long value)
+{
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState body; retail expands it here
+    if (type < D3DTSS_DEFERRED_TEXTURE_STATE_MAX) {
+        D3D__DirtyFlags |= 1 << stage;
+        D3D__TextureState[stage][type] = value;
+    } else if (type < D3DTSS_DEFERRED_MAX) {
+        D3D__DirtyFlags |= D3DDIRTYFROMTEXTURESTATE[type];
+        D3D__TextureState[stage][type] = value;
+    } else if (type == D3DTSS_TEXCOORDINDEX)
+        D3DDevice_SetTextureState_TexCoordIndex(stage, value);
+    else if (type == D3DTSS_BORDERCOLOR)
+        D3DDevice_SetTextureState_BorderColor(stage, value);
+    else if (type == D3DTSS_COLORKEYCOLOR)
+        D3DDevice_SetTextureState_ColorKeyColor(stage, value);
+    else if (type <= D3DTSS_BUMPENVLOFFSET)
+        D3DDevice_SetTextureState_BumpEnv(stage, type, value);
+}
+#endif
+
 // FUNCTION: USA 0x0008FEFB
 #ifdef NON_MATCHING
 // i10: site-corr pin 0x0008FDEE ??0PathHidden@@QAE@XZ; retag (C0436) needs a pin pass + re-cut

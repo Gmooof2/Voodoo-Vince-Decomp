@@ -8,6 +8,7 @@ template <class T> class Ptr;
 struct Vector3 {
     Vector3() {}
     Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+    void RotateJ(float);
 
     float x; // 0x00
     float y; // 0x04
@@ -15,14 +16,80 @@ struct Vector3 {
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+struct Vector4 {
+    // !FAKE: inliner; hand form of the PDB inline conversion operator (as FanCeiling.cpp); no before/after recorded
+    operator Vector3() const { return *(const Vector3*)this; }
+
+    float x; // 0x00
+    float y; // 0x04
+    float z; // 0x08
+    float w; // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Matrix {
+    const Vector4& operator[](int i) const { return row[i]; }
+
+    Vector4 row[4]; // 0x00
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
 struct AABox;
-struct Quaternion;
+struct Quaternion {
+    void Apply(const Vector3&, Vector3&) const;
+
+    Vector3 v; // 0x00
+    float w;   // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class SwampSceneNode {
 public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    unsigned int GetZone() const;
+    const Quaternion& GetRotation() const { return _Rotation; }
+
+    char field_4[0x40 - 0x4];          // 0x04 (not reached)
+    Quaternion _Rotation;              // 0x40
+};
+
+class AnimationControl;
+class AnimationResource;
+template <class T> class ResourceHandle;
+struct Matrix;
+class ModelResource;
+
+class GatorNode : public SwampSceneNode { // (.. SwampSceneNode chain; not reached)
+public:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    Matrix GetBoneOrientation(const SwampString&) const;
+};
+
+class Critter : public GatorNode {
+public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+    void MakeDead(bool);
+    void SetVelocity(const Vector3& v) { _Velocity = v; }
+
+    char field_50[0x20C - 0x50];       // 0x50 (not reached)
+    Vector3 _Velocity;                 // 0x20C
 };
 
 class Vince : public SwampSceneNode { // (Critter .. SwampSceneNode chain; not reached)
@@ -32,6 +99,9 @@ public:
 
 class CritterManager {
 public:
+    Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species,
+                    ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
+
     char field_0[0x28];                // 0x00 (not reached)
     Vince* _vinceCache;                // 0x28
 };
@@ -39,17 +109,75 @@ extern CritterManager* pManager;
 
 class Globals {
 public:
+    float GetRoachPatrolBoredTimeMin() const { return _roachPatrolBoredTimeMin; }
+    float GetRoachPatrolBoredTimeMax() const { return _roachPatrolBoredTimeMax; }
     float GetRoachAlertRange() const { return _roachAlertRange; }
     float GetRoachAlertCylBottom() const { return _roachAlertCylBottom; }
     float GetRoachAlertCylTop() const { return _roachAlertCylTop; }
+    float GetRoachBombCountdown() const { return _roachBombCountdown; }
 
-    char field_0[0x448];               // 0x00 (not reached)
+    char field_0[0x434];               // 0x00 (not reached)
+    float _roachPatrolBoredTimeMin;    // 0x434
+    float _roachPatrolBoredTimeMax;    // 0x438
+    char field_43C[0x448 - 0x43C];     // 0x43C (not reached)
     float _roachAlertRange;            // 0x448
-    char field_44C[0x47C - 0x44C];     // 0x44C (not reached)
+    char field_44C[0x470 - 0x44C];     // 0x44C (not reached)
+    float _roachBombCountdown;         // 0x470
+    char field_474[0x47C - 0x474];     // 0x474 (not reached)
     float _roachAlertCylBottom;        // 0x47C
     float _roachAlertCylTop;           // 0x480
 };
 extern Globals gSettings;
+
+template <class T> class ResourceManager {
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> {
+};
+
+class ModelManager : public ResourceManager<ModelResource> {
+};
+
+class Swamp {
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
+
+    char field_0[0x18];                // 0x00 (not reached)
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C (not reached)
+    ModelManager* _modelManager;       // 0x28
+};
+extern Swamp* g_swamp;
+
+class BeepTDF {
+public:
+    const SwampString GetStringRecord(const SwampString& id, const SwampString& def) const;
+};
+
+class SoundNode : public SwampSceneNode {
+public:
+    void Stop();
+};
+
+class SoundManager {
+public:
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
+
+namespace BeepLib {
+double RandomFloat(float, float);
+unsigned int Random();
+}
+
+const SwampString format(const char*, ...);
+
+namespace Particle {
+void MonsterDeath(const Vector3&);
+}
 
 class SwampScript {
 public:
@@ -82,6 +210,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -91,7 +220,9 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript {
 public:
+    Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -102,14 +233,6 @@ public:
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
-
-class MonsterMain : public CritterMain {
-public:
-    virtual ~MonsterMain();
-
-    char field_BC[0x240 - 0xBC];       // 0xBC (not reached)
-};
-DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 namespace std {
 template <class T, class A = allocator<T> > class deque {
@@ -126,6 +249,7 @@ private:
 
 class ResourceBase {
 public:
+    void AddRef() { ++_RefCount; }
     void SubRef() { _RefCount--; }
 
     char field_0[0x1C];                // 0x00
@@ -137,27 +261,63 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 class AnimationResource : public ResourceBase {
 };
 
+class ModelResource : public ResourceBase {
+};
+
+class AnimationControl : public ResourceBase {
+public:
+    void SubRef();
+    void SetAnimationSpeed(float);
+};
+
 template <class T> class ResourceHandle {
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle()
     {
         if (_Resource)
             _Resource->SubRef();
     }
+    ResourceHandle& operator=(const ResourceHandle& h);
+
+    T& operator()() { return *_Resource; }
+    bool IsValid() const { return _Resource != 0; }
 
     T* _Resource;                      // 0x00
 };
 
 template <class T> class SwampShuffleQueue {
 public:
+    T Fetch();
+
     std::deque<T> _queue;              // 0x00
 };
 
 class MultiAnimation {
 public:
+    ResourceHandle<AnimationResource> FetchAnim() { return _animQueue.Fetch(); }
+
     SwampShuffleQueue<ResourceHandle<AnimationResource> > _animQueue; // 0x00
 };
 DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
+
+class MonsterMain : public CritterMain {
+public:
+    enum Messages {
+        MESSAGE_MONSTER_KILLED = 0x14
+    };
+    virtual ~MonsterMain();
+    virtual void DeathFX();                                        // vtable+0x70
+
+protected:
+    void StartCelebration();
+
+public:
+    ResourceHandle<AnimationResource> _animDamage; // 0xBC
+    char field_C0[0x240 - 0xC0];       // 0xC0 (not reached)
+};
+DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 class SoundNode;
 class FireFlyNode;
@@ -173,7 +333,12 @@ public:
     };
     RoachMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void AnimationFinished();
+    virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
+    virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
 private:
+    virtual void SetState(int state);
     static SwampScript* creationFunc(SwampSceneNode* node);
 
     ResourceHandle<AnimationResource> _animPath; // 0x240
@@ -191,7 +356,15 @@ DECOMP_SIZE_ASSERT(RoachMain, 0x27C);
 
 class RoachBombMain : public CritterMain {
 public:
+    enum States {
+        STATE_FALL = 0,
+        STATE_ARMED = 1,
+        STATE_ARMED_PAUSED = 2,
+        STATE_BOOM = 3,
+        STATE_BOOM_FINISH = 4
+    };
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void SetState(int state);
 
 private:
     void DoExplosion();
@@ -210,7 +383,8 @@ private:
 public:
     RoachBombMain(SwampSceneNode* node);
 private:
-    char field_CC[0xD4 - 0xCC];        // 0xCC (not reached)
+    SoundNode* _loopSound;             // 0xCC
+    bool _falling;                     // 0xD0
 };
 DECOMP_SIZE_ASSERT(RoachBombMain, 0xD4); // was 0xCC
 
@@ -240,6 +414,135 @@ void RoachMain::FrameTick()
     }
 }
 #endif
+
+// FUNCTION: USA 0x00132797
+void RoachMain::AnimationFinished()
+{
+    if (_state == STATE_DEATH) {
+        Message(this, MESSAGE_MONSTER_KILLED, 0);
+        Particle::MonsterDeath(_node->GetWorldPosition());
+        SoundManager::PlaySound("beetdeath", 0, _node, false, 0.0f, 0.0f);
+        DeathFX();
+        GetCritter()->MakeDead(true);
+    }
+}
+
+// FUNCTION: USA 0x00132811
+void RoachMain::Load(const BeepTDF& tdf)
+{
+    _pathAnimName = tdf.GetStringRecord("PathAnim", "");
+    if (_pathAnimName.empty())
+        _pathAnimName = "roach_flypath001";
+    _animPath = g_swamp->GetAnimationManager().Load(_pathAnimName);
+}
+
+// FUNCTION: USA 0x001328C1
+void RoachMain::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    switch (_state) {
+    case STATE_ATTACK:
+        if (value > prev) {
+            Matrix bonemat = GetCritter()->GetBoneOrientation("locator_attack");
+            // !FAKE: inliner; neutral stand-in locals; hand form of the by-value Quaternion::Apply and the inline free
+            // Vector3 operator+ (no PDB record, D78; as FanCeiling.cpp), probe normdiff 141 -> 74; retail calls both node
+            // getters directly
+            // Stands in for: Vector3 pos = _node->GetWorldRotation().Apply(bonemat[3]) + _node->GetWorldPosition();
+            Vector3 v2 = bonemat[3];
+            const Quaternion* q = &_node->SwampSceneNode::GetWorldRotation();
+            Vector3 v1; // !FAKE: inliner; neutral stand-in local; the hand-inlined Apply's out parameter (block above)
+            q->Apply(v2, v1);
+            Vector3 v0(v1); // !FAKE: inliner; neutral stand-in local; the hand-inlined Apply's return copy (block above)
+            const Vector3* p = &_node->SwampSceneNode::GetWorldPosition();
+            Vector3 pos(v0.x + p->x, v0.y + p->y, v0.z + p->z);
+            // !FAKE: c2 register allocation; stand-in locals assigned in the call args (C0245, as Hannah.cpp); retail spills
+            // pManager, holds the model manager in edi and the node in ebx past GetZone (probe normdiff 74 -> 0)
+            CritterManager* v3;
+            ModelManager* v4;
+            SwampSceneNode* v5;
+            Critter* bomb = (v3 = pManager)->Create("roachbomb", "roachbomb", "roachbomb",
+                                                    (v4 = &g_swamp->GetModelManager())->Load("roachbomb_base"),
+                                                    pos, v5->GetRotation(), (v5 = _node)->GetZone());
+            Vector3 dir(0.0f, 0.0f, 1.0f);
+            dir.RotateJ(BeepLib::RandomFloat(0.0f, 6.2831855f));
+            Vector3 vel(dir.x, dir.y + 1.0f, dir.z);
+            bomb->SetVelocity(vel);
+        }
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00132C94
+SwampString RoachMain::Save()
+{
+    return MonsterMain::Save() + format("\t\tPathAnim = %s;\n", _pathAnimName.c_str());
+}
+
+// FUNCTION: USA 0x001331EC
+// PROTOTYPE: PREVIEW 0x0051BBAA identical
+void RoachMain::SetState(int state)
+{
+    float restTimeMin = gSettings.GetRoachPatrolBoredTimeMin();
+    float restTimeMax = gSettings.GetRoachPatrolBoredTimeMax();
+    switch (_state) {
+    case STATE_ATTACK:
+        GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        break;
+    }
+    _state = state;
+    switch (state) {
+    case STATE_PATROL:
+        GetCritter()->ReturnToHome();
+        GetCritter()->StartAnimation(_animPath, true, false);
+        GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        break;
+    case STATE_PATROL_REST:
+        GetCritter()->ReturnToHome();
+        GetCritter()->StartAnimation(_animPath, true, false);
+        GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        RegisterTimerEvent(0, BeepLib::RandomFloat(restTimeMin, restTimeMax), false);
+        break;
+    case STATE_ATTACK:
+        GetCritter()->StartSecondaryAnimation(_multiAnimAttack.FetchAnim(), false, false);
+        break;
+    case STATE_CELEBRATE:
+        StartCelebration();
+        break;
+    case STATE_DEATH:
+        GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        if (_animDamage.IsValid())
+            GetCritter()->StartAnimation(_animDamage, false, false);
+        else
+            AnimationFinished();
+        break;
+    }
+    SwampString name = format("beetpat%02d", BeepLib::Random() % 3 + 1);
+    if (_hoverSound) {
+        _hoverSound->Stop();
+        _hoverSound->Invalidate();
+    }
+    _hoverSound = SoundManager::CreateSound(name, 0xD, GetCritter(), true);
+}
+
+// FUNCTION: USA 0x00132A5D
+void RoachBombMain::SetState(int state)
+{
+    _state = state;
+    switch (state) {
+    case STATE_FALL:
+        _falling = true;
+        break;
+    case STATE_ARMED: {
+        ResourceHandle<AnimationControl> ach = GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("roachbomb_idle"), false, false);
+        ach().SetAnimationSpeed(_age / gSettings.GetRoachBombCountdown() * 2.0f + 1.0f);
+        break;
+    }
+    case STATE_ARMED_PAUSED: {
+        ResourceHandle<AnimationControl> ach = GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("roachbomb_idle"), false, false);
+        ach().SetAnimationSpeed(0.0f);
+        break;
+    }
+    }
+}
 
 // FUNCTION: USA 0x00132E05
 void RoachBombMain::Message(SwampScript* source, int message, void* data)

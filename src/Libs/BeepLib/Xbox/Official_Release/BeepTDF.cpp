@@ -3,10 +3,12 @@
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(memcmp) // !FAKE: preprocessor; #pragma intrinsic(memcmp) compiler directive; retail basic_string::find inlines char_traits<char>::compare as repe cmpsb, no before/after recorded
+#pragma intrinsic(strlen) // !FAKE: preprocessor; #pragma intrinsic(strlen) compiler directive; retail basic_string::find(const char*, size_type) inlines char_traits<char>::length as the strlen loop, without it a call to strlen
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class _Elem> struct char_traits {
     static int __cdecl compare(const _Elem* _First1, const _Elem* _First2, size_t _Count) { return (::memcmp(_First1, _First2, _Count)); }
+    static size_t __cdecl length(const _Elem* _First) { return (::strlen(_First)); }
     static const _Elem* __cdecl find(const _Elem* _First, size_t _Count, const _Elem& _Ch); // src proto-pdb:default.pdb find
 };
 template <class _Ty> class allocator {};
@@ -29,6 +31,7 @@ public:
     size_type find_first_not_of(const basic_string& _Right, size_type _Off = 0) const; // src proto-pdb:default.pdb find_first_not_of
     size_type find_last_not_of(const basic_string& _Right, size_type _Off = npos) const; // src proto-pdb:default.pdb find_last_not_of
     const _Elem* c_str() const { return (_Myptr()); }
+    size_type size() const { return (_Mysize); }
     basic_string substr(size_type _Off = 0, size_type _Count = npos) const { return (basic_string(*this, _Off, _Count)); }
     const _Elem& operator[](size_type _Off) const;
     _Elem& operator[](size_type _Off) { return (_Myptr()[_Off]); } // VC 7.1 body: out-of-line COMDAT folds with retail 0x220EB (C0233 Fix 1)
@@ -111,6 +114,31 @@ template <class _Elem, class _Traits, class _Alloc>
 const typename basic_string<_Elem, _Traits, _Alloc>::size_type basic_string<_Elem, _Traits, _Alloc>::npos =
     (typename basic_string<_Elem, _Traits, _Alloc>::size_type)(-1);
 
+template <class _Elem, class _Traits, class _Alloc>
+typename basic_string<_Elem, _Traits, _Alloc>::size_type basic_string<_Elem, _Traits, _Alloc>::find_first_not_of(const basic_string& _Right, size_type _Off) const
+{ // src proto-pdb:default.pdb find_first_not_of
+    // VC 7.1 body, out of class: retail calls it out of line
+    return (find_first_not_of(_Right._Myptr(), _Off, _Right.size()));
+}
+template <class _Elem, class _Traits, class _Alloc>
+typename basic_string<_Elem, _Traits, _Alloc>::size_type basic_string<_Elem, _Traits, _Alloc>::find_last_not_of(const basic_string& _Right, size_type _Off) const
+{ // src proto-pdb:default.pdb find_last_not_of
+    // VC 7.1 body, out of class: retail calls it out of line
+    return (find_last_not_of(_Right._Myptr(), _Off, _Right.size()));
+}
+template <class _Elem, class _Traits, class _Alloc>
+typename basic_string<_Elem, _Traits, _Alloc>::size_type basic_string<_Elem, _Traits, _Alloc>::find(const _Elem* _Ptr, size_type _Off) const
+{ // src proto-pdb:default.pdb find
+    // VC 7.1 body, out of class: retail calls it out of line
+    return (find(_Ptr, _Off, _Traits::length(_Ptr)));
+}
+template <class _Elem, class _Traits, class _Alloc>
+typename basic_string<_Elem, _Traits, _Alloc>::size_type basic_string<_Elem, _Traits, _Alloc>::find_first_of(const _Elem* _Ptr, size_type _Off) const
+{ // src proto-pdb:default.pdb find_first_of
+    // VC 7.1 body, out of class: retail calls it out of line
+    return (find_first_of(_Ptr, _Off, _Traits::length(_Ptr)));
+}
+
 template <class _Ty, class _Ax = allocator<_Ty> > class vector {
 public:
     typedef _Ty* iterator;
@@ -189,6 +217,7 @@ private:
     _Nodeptr _Myhead;                  // 0x04
     unsigned int _Mysize;              // 0x08
 };
+
 
 template <class _Kty, class _Ty, class _Pr = less<_Kty>, class _Alloc = allocator<pair<const _Kty, _Ty> > >
 class map : public _Tree<_Tmap_traits<_Kty, _Ty, _Pr, _Alloc, false> > {
@@ -629,3 +658,32 @@ template unsigned int std::basic_string<char,std::char_traits<char>,std::allocat
 // PROTOTYPE: PREVIEW 0x00422847 identical
 // NAME: proto-pdb:default.pdb
 template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_last_not_of(char const *,unsigned int,unsigned int)const;
+
+// FUNCTION: USA 0x00034145
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find(char const *,unsigned int)const;
+
+// FUNCTION: USA 0x00034168
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_first_of(char const *,unsigned int)const;
+
+// FUNCTION: USA 0x0003418B
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_first_not_of(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,unsigned int)const;
+
+// FUNCTION: USA 0x000341AE
+// NAME: proto-pdb:default.pdb
+template unsigned int std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_last_not_of(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,unsigned int)const;
+
+// 0x0003437C draft notes: the draft compiled byte-equal with a shell where _Node sits in a _Tree_nod<_Traits> base (+ _Color, _Isnil; _Buynode's
+// mangled return type needs it) and the VC 7.1 xtree accessors _Buynode, _Isnil, _Root, _Lmost, _Rmost, _Left, _Parent,
+// _Right; reverted: moving _Node stales config/provenance_accepted.txt `members` entries (outside this task's files)
+// and the VC 7.1 xtree _Init body verbatim as an out-of-class template definition above this instantiation
+// FUNCTION: USA 0x0003437C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff None, bytes match (masked 0), 6.5 T12.c5; wall: fold-name, the delink cut names this VA
+// the _Init of _Tree<_Tmap_traits<BeepString,BeepTDF*,...> > (a fold alias), so objdiff finds no pair for this row's name
+// T12.c26: alias _Init<map<BeepString,BeepTDF*>> gives C4661 (no _Init body in the shell); needs _Tree_nod layout; accepted-line shrink is LISTED -> T17
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,BeepTDF::Record *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,BeepTDF::Record *> >,0> >::_Init();
+#endif

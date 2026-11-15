@@ -103,6 +103,28 @@ public:
     typedef unsigned int size_type;
     typedef _Ty* _Tptr;
     typedef _Tptr* _Mapptr;
+    typedef deque<_Ty, _Ax> _Myt;
+    class const_iterator {
+    public:
+        const_iterator(size_type _Off, const _Myt* _Pdeque)
+        {
+            _Mycont = _Pdeque;
+            _Myoff = _Off;
+        }
+        // !FAKE: c1xx front end; declared only; retail calls the named fold VA 0x0005C44F out of line
+        const _Ty& operator*() const;
+
+    protected:
+        const _Myt* _Mycont;
+        size_type _Myoff;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(size_type _Off, const _Myt* _Pdeque) : const_iterator(_Off, _Pdeque) {}
+        _Ty& operator*() const { return ((_Ty&)**(const_iterator*)this); }
+    };
+    iterator begin() { return (iterator(_Myoff, this)); }
+    _Ty& front() { return (*begin()); }
     size_type max_size() const { return (this->_Alval.max_size()); }
     bool empty() const { return (_Mysize == 0); }
     void pop_front()
@@ -567,6 +589,11 @@ void VinceSpring::SoundFinished(const SwampString& name)
 // PROTOTYPE: PREVIEW 0x0046C4CB identical
 // NAME: proto-pdb:default.pdb
 template void std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWreckageMain::ReggieTaunt> >::_Growmap(unsigned int);
+
+// FUNCTION: USA 0x0005C55F
+// NAME: proto-pdb:default.pdb
+// fold-alias: the cut names this VA front<ReggieTaunt>; the row's own name is front<HeightSample> (C0043)
+template ReggieWreckageMain::ReggieTaunt& std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWreckageMain::ReggieTaunt> >::front();
 
 // FUNCTION: USA 0x0005D056
 // PROTOTYPE: PREVIEW 0x004494AE identical

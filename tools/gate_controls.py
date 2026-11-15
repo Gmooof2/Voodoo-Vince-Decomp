@@ -466,7 +466,30 @@ O13 = (("Xbox\\OfficialRelease\\Switch.obj", "?Load@SwitchMuseumMain@@UAEXABVBee
        ("core\\XBox\\OfficialRelease\\Switch.obj", "?HitBy@FloorSwitchMain@@UAEXW4CollisionType@SwampScript@@"
         "PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z"),
        ("core\\XBox\\OfficialRelease\\Switch.obj",
-        "?creationFunc@BasicWallSwitchMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z"))
+        "?creationFunc@BasicWallSwitchMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z"),
+       # 6.5 T17: matched T12 (V6.5-B12); ?LeavingLevel@MusicManager not added: bytes equal under /O2 /Oy,
+       # /O1 /Oy /Oi, /O1 /Oy /Ob1 and /O1 (non-discriminating)
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "?construct@?$allocator@UOverlay@MusicManager@@@std@@QAEXPAUOverlay@MusicManager@@ABU34@@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "??$_Ucopy@PAUOverlay@MusicManager@@@?$vector@UOverlay@MusicManager@@V?$allocator@UOverlay@MusicManager@@@std@@"
+        "@std@@IAEPAUOverlay@MusicManager@@PAU23@00@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "??$fill@PAUOverlay@MusicManager@@U12@@std@@YAXPAUOverlay@MusicManager@@0ABU12@@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "??$copy@PAUOverlay@MusicManager@@PAU12@@std@@YAPAUOverlay@MusicManager@@PAU12@00@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "?_Ufill@?$vector@UOverlay@MusicManager@@V?$allocator@UOverlay@MusicManager@@@std@@@std@@"
+        "IAEPAUOverlay@MusicManager@@PAU34@IABU34@@Z"),
+       ("core\\XBox\\OfficialRelease\\Music.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "??$_Copy_backward_opt@PAUOverlay@MusicManager@@PAU12@@std@@YAPAUOverlay@MusicManager@@PAU12@00"
+        "U_Nonscalar_ptr_iterator_tag@0@@Z"),
+       ("Xbox\\Official_Release\\SwampDiskArbitrator.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "??$_Ucopy@PAURequest@DiskQueue@@@?$vector@URequest@DiskQueue@@V?$allocator@URequest@DiskQueue@@@std@@@std@@"
+        "IAEPAURequest@DiskQueue@@PAU23@00@Z"),
+       ("Xbox\\Official_Release\\SwampDiskArbitrator.obj",  # 6.5 T17: matched T12 (V6.5-B12)
+        "?_Ufill@?$vector@URequest@DiskQueue@@V?$allocator@URequest@DiskQueue@@@std@@@std@@"
+        "IAEPAURequest@DiskQueue@@PAU34@IABU34@@Z"))
 
 
 def _c_opt_o13(d):  # 6.3 T14 (O13): the real src cut to the O13 units' sources, the matched list cut to their rows, one

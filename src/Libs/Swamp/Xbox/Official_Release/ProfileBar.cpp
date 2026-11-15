@@ -1,6 +1,16 @@
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as WalkSounds.cpp
+#include <xstring>
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specializations before <string> (as SwampLight.cpp, C0277); _Insert's throw
+// length_error calls these out of line (0x000117DE, 0x00011753, 0x000111D6); the header bodies would emit them here with EH funclets (C0090)
+namespace std {
+template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const char *);
+template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const basic_string<char,std::char_traits<char>,std::allocator<char> >&);
+template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >::_Tidy(bool,unsigned int);
+}
+#endif
 #include <string>
 #include <vector>
 #include <map>
@@ -40,12 +50,15 @@ DECOMP_SIZE_ASSERT(ProfileBar, 0x40);
 // merges as a fold duplicate (C0233 fix 1)
 namespace std {
 template <> std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::iterator _Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::insert(std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::iterator,std::pair<unsigned int const ,ProfileBar::ProfileEntry *> const &);
+template <> std::_Tree_nod<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Node * _Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Buynode();
 template <> vector<unsigned int>::iterator vector<unsigned int>::erase(vector<unsigned int>::iterator, vector<unsigned int>::iterator);
 // Register: basic_string ctor/assign/compare are called by name (assign 0x00011655 and compare 0x00019E98 are other
 // units' rows, C0215); the map's find stays visible: with its body cl keeps end() in edi across the find loop
 template <> basic_string<char, char_traits<char>, allocator<char> >::basic_string();
 template <> basic_string<char, char_traits<char>, allocator<char> >& basic_string<char, char_traits<char>, allocator<char> >::assign(const basic_string<char, char_traits<char>, allocator<char> >&, size_type, size_type);
 template <> int basic_string<char, char_traits<char>, allocator<char> >::compare(const basic_string<char, char_traits<char>, allocator<char> >&) const;
+// _Insert (0x000D7EAE): its 5-arg _Buynode is the pinned 0x000D7D15 (try/catch funclet; as SwampLight.cpp)
+template <> std::_Tree_nod<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Node * _Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Buynode(_Nodeptr, _Nodeptr, _Nodeptr, const value_type&, char);
 }
 #endif
 
@@ -73,6 +86,10 @@ void ProfileBar::EndFrame()
     for (std::map<unsigned int, ProfileEntry*>::iterator i = _entries.begin(); i != _entries.end(); ++i)
         i->second->percentOfFrame = i->second->currentTime * 30.0;
 }
+
+// FUNCTION: USA 0x000D7E89
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Init();
 
 // FUNCTION: USA 0x000D816C
 // PROTOTYPE: PREVIEW 0x004C36F3 identical
@@ -119,3 +136,7 @@ class ZoneNode; // NAME: proto-pdb:default.pdb
 // PROTOTYPE: PREVIEW 0x004C323E identical
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tmap_traits<unsigned int,ZoneNode *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ZoneNode *> >,0> >::_Node * std::_Tree<std::_Tmap_traits<unsigned int,ZoneNode *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ZoneNode *> >,0> >::_Lbound(unsigned int const &)const;
+
+// FUNCTION: USA 0x000D7EAE
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::iterator std::_Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Insert(bool,std::_Tree_nod<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Node *,std::pair<unsigned int const ,ProfileBar::ProfileEntry *> const &);

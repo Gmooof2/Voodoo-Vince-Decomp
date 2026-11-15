@@ -102,8 +102,11 @@ public:
     virtual void Invalidate();                                     // vtable+0x14
     const Vector3& SetLocation(const Vector3&);
     const Vector3& GetLocation() const { return _Location; }
+    const SwampString& GetName() const { return _Name; }
 
-    char field_4[0x34 - 0x4];          // 0x04
+    char field_4[0x8 - 0x4];           // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0x34 - 0x24];        // 0x24
     Vector3 _Location;                 // 0x34
     char field_40[0xA4 - 0x40];        // 0x40
 };
@@ -211,6 +214,7 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 class BigPigMain : public CritterMain {
 public:
+    BigPigMain(SwampSceneNode* node);
     enum Timer {
         TIMER_HALTED = 0,
         TIMER_POPUPVINCE = 1,
@@ -225,6 +229,7 @@ public:
     };
     virtual void FrameTick();
     virtual void TimerEvent(unsigned int timerId);
+    virtual void SoundFinished(const SwampString& name);
 
     ResourceHandle<AnimationResource> _snoozing; // 0xBC
     ResourceHandle<AnimationResource> _waking; // 0xC0
@@ -349,16 +354,24 @@ public:
 };
 DECOMP_SIZE_ASSERT(RewardBigPigMain, 0xD8);
 
+// FUNCTION: USA 0x0007C6E4
+void BigPigMain::SoundFinished(const SwampString& name)
+{
+    // !FAKE: c1xx front end; hand-inline; the free operator==(string, string) template is untagged (C0037)
+    // Stands in for: if (_soundSnore && name == _soundSnore->GetName()) {
+    if (_soundSnore && name.compare(_soundSnore->GetName()) == 0) {
+        _soundSnore->Invalidate();
+        _soundSnore = 0;
+    }
+}
+
 // FUNCTION: USA 0x0007C82C
 // PROTOTYPE: PREVIEW 0x004687E8 identical
-#ifdef NON_MATCHING
-// best: match_one objdiff 2.86, bytes match (masked 0) (6.4 T16.c1); wall: cut extent, the delinked symbol runs on past the row end (C0418 LAB_ extent); lift = a row-end pin + re-cut
 SwampScript* RewardBigPigMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("docks\\BigPig.cpp", 23) RewardBigPigMain(node);
 }
-#endif
 
 // FUNCTION: USA 0x0007DB30
 // ??1BigPigMain: compiler-generated (implicit, no vptr store); emitted by pin_emit_BigPigMain_dtor
@@ -372,8 +385,15 @@ void pin_emit_BigPigMain_dtor(BigPigMain* p)
     p->BigPigMain::~BigPigMain();
 }
 
-class bigPigExitDoorsMain {
+class BasicDoorMain : public CritterMain {
 public:
+    char field_BC[0x110 - 0xBC];       // 0xBC (not reached)
+};
+DECOMP_SIZE_ASSERT(BasicDoorMain, 0x110);
+
+class bigPigExitDoorsMain : public BasicDoorMain {
+public:
+    bigPigExitDoorsMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -388,6 +408,21 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString&, CreationFunc);
 };
+
+// FUNCTION: USA 0x0007DC26
+// PROTOTYPE: PREVIEW 0x00469BCA identical
+SwampScript* BigPigMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\docks\\BigPig.h", 11) BigPigMain(node);
+}
+
+// FUNCTION: USA 0x0007DC4D
+SwampScript* bigPigExitDoorsMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("docks\\BigPig.cpp", 602) bigPigExitDoorsMain(node);
+}
 
 // FUNCTION: USA 0x0007DC77
 BigPigMain::RegisterMe::RegisterMe()

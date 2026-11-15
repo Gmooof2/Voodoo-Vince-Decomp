@@ -308,6 +308,9 @@ public:
 };
 extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x001322E6
+// NAME: proto-pdb:default.pdb
+// ??_GVinceCeilingFan: compiler-generated with the vtable VinceCeilingFan's ctor emits (C0024)
 class VinceCeilingFan : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     enum Messages { // NAME: proto-pdb:default.pdb

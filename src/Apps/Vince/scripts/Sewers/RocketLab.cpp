@@ -505,6 +505,8 @@ public:
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    bool IsOnFire() const;
 };
 
 inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
@@ -585,6 +587,14 @@ void LiftMain::SetState(int state)
         SoundManager::PlaySound(_liftSound, 0x20, GetNode(), true, 0.0f, 0.0f); // retail constant
         break;
     }
+}
+
+// FUNCTION: USA 0x0009D8AF
+// NAME: proto-pdb:default.pdb
+void GasCanisterMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr)
+{
+    if (critterHitBy == pManager->_vinceCache && pManager->_vinceCache->IsOnFire())
+        Message(this, 0x19, 0); // retail's message value; the prototype PDB's GasCanisterMain::MESSAGE_FIRE is 0x18
 }
 
 // FUNCTION: USA 0x0009D8FA

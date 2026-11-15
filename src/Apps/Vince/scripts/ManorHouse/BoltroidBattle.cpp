@@ -6,6 +6,22 @@
 #include "Libs/Swamp/include/SwampScript.h"
 #include "Apps/Vince/core/Critter.h"
 #include "Apps/Vince/core/CritterMain.h"
+#include "Apps/Vince/core/CritterManager.h"
+#include "Apps/Vince/core/CameraManager.h"
+
+class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString& name, float hold, bool reverse, float transition);
+    ResourceHandle<AnimationControl> GetAnimHandle() { return _camPath; }
+
+    char field_0[0x124];               // 0x00 (not reached)
+    ResourceHandle<AnimationControl> _camPath; // 0x124
+};
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void ResetLocation(bool);
+};
 
 enum {
     MESSAGE_VINCEDIED = 0x2,
@@ -45,6 +61,8 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
     TrainCollideRegionMain(SwampSceneNode* node);
+    virtual void EnteringRegion(SwampSceneNode* node);
+    virtual void LeavingRegion(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(TrainCollideRegionMain, 0x4C);
 
@@ -105,11 +123,17 @@ public:
         MESSAGE_DISABLE = 0x14,
         MESSAGE_ENABLE = 0x15
     };
+    enum Timers {
+        TIMER_CAMERA_0 = 0,
+        TIMER_CAMERA_1 = 1,
+        TIMER_CAMERA_2 = 2
+    };
     enum States {
         STATE_OFF = 0,
         STATE_ON = 1
     };
     virtual bool TestActivate() const;
+    virtual void AnimationFinished();
     virtual int GetTrainMessage() = 0;                             // vtable+0x70
 protected:
     virtual void SetState(int state);
@@ -198,6 +222,28 @@ SwampScript* TrainCollideRegionMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\manorhouse\\boltroidbattle\\BoltroidBattle.h", 188) TrainCollideRegionMain(node);
+}
+
+// FUNCTION: USA 0x00095801
+void TrainCollideRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    // !FAKE: c1xx front end; neutral stand-in local; retail destroys the temporary string before the GetScript calls
+    Critter* p = pManager->Find("train_aa");
+    p->GetScript()->Message(this, TrainMain::MESSAGE_VINCEINSWEETSPOT, (void*)1);
+    p->GetScript()->Message(this, TrainMain::MESSAGE_SETCOLLIDABLE, (void*)0);
+    p = pManager->Find("train_ab");
+    p->GetScript()->Message(this, TrainMain::MESSAGE_SETCOLLIDABLE, (void*)0);
+}
+
+// FUNCTION: USA 0x0009589E
+void TrainCollideRegionMain::LeavingRegion(SwampSceneNode* node)
+{
+    // !FAKE: c1xx front end; neutral stand-in local; retail destroys the temporary string before the GetScript calls
+    Critter* p = pManager->Find("train_aa");
+    p->GetScript()->Message(this, TrainMain::MESSAGE_VINCEINSWEETSPOT, (void*)0);
+    p->GetScript()->Message(this, TrainMain::MESSAGE_SETCOLLIDABLE, (void*)1);
+    p = pManager->Find("train_ab");
+    p->GetScript()->Message(this, TrainMain::MESSAGE_SETCOLLIDABLE, (void*)1);
 }
 
 // FUNCTION: USA 0x0009593B
@@ -300,6 +346,27 @@ void TrainSwitchMain::SetState(int state)
     case STATE_ON:
         GetCritter()->StartAnimation(_animThrowSwitch, false, false);
         break;
+    }
+}
+
+// FUNCTION: USA 0x000955CC
+void TrainSwitchMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_ON: {
+        // !FAKE: c1xx front end; neutral stand-in local; retail destroys the temporary string before the GetScript calls
+        Critter* p = pManager->Find("train_aa");
+        p->GetScript()->Message(this, GetTrainMessage(), 0);
+        p = pManager->Find("train_ab");
+        p->GetScript()->Message(this, GetTrainMessage(), 0);
+        ResourceHandle<AnimationControl> ach = AnimCam::SwitchTo(_cameraSequence[0], 0.0f, false, 0.0f)->GetAnimHandle();
+        RegisterTimerEvent(TIMER_CAMERA_0, ach().GetAnimationLength(), false);
+        // !FAKE: c1xx front end; neutral stand-in local; retail destroys the temporary string before the ResetLocation call
+        GameCam* v0 = g_CameraManager->Find("vincecam");
+        ((VinceCam*)v0)->ResetLocation(true);
+        pManager->InvalidateMatching("poodlegrenade", 0);
+        break;
+    }
     }
 }
 

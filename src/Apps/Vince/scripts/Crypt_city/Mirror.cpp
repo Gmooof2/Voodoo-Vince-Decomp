@@ -112,6 +112,7 @@ public:
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
+    virtual void Message(SwampScript* source, int message, void* data);
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -132,6 +133,16 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     char field_4[0x268 - 0x4];         // 0x04
     CritterType _CritterType;          // 0x268
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString& s);
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_GAMESTART = 0x6
 };
 
 class LightBeam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -158,8 +169,17 @@ public:
 
 class MirrorUrnMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum { // NAME: proto-pdb:default.pdb
+        STATE_RUSTY = 0x0,
+        STATE_IDLE = 0x1
+    };
+    enum { // NAME: proto-pdb:default.pdb
+        MESSAGE_DERUSTO = 0x14,
+        MESSAGE_WASMOVED = 0x15
+    };
     MirrorUrnMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     bool IsPuzzleDone() const;
@@ -258,6 +278,29 @@ bool MirrorUrnMain::TestActivate() const
     if (_state == 1 && !IsPuzzleDone())
         return true;
     return false;
+}
+
+// FUNCTION: USA 0x0006BC3D
+// NAME: proto-pdb:default.pdb
+void MirrorUrnMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_GAMESTART:
+        _bell = pManager->Find("bell");
+        CritterMain::Message(source, message, data);
+        TestForAim();
+        break;
+    case MESSAGE_DERUSTO:
+        if (_state == STATE_RUSTY)
+            SetState(STATE_IDLE);
+        break;
+    case MESSAGE_WASMOVED:
+        _wasMoved = true;
+        break;
+    case 0x16: // retail-disasm: message 0x16 (no enumerator in the PDB's MirrorUrnMain messages)
+        *(bool*)data = _wasMoved;
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0006BEE2

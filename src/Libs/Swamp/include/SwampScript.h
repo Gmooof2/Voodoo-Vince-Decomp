@@ -45,6 +45,7 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
 
     SwampSceneNode* GetNode() { return _node; }
+    void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
     void RegisterFrameTick();
     void UnRegisterFrameTick();
     void QueueSoundStreamerFinishedMessage(const SwampString& name);

@@ -5,19 +5,87 @@
 class BeepTDF;
 class CollisionResultObject;
 template <class T> class Ptr;
-struct Vector3;
 class SwampScript;
+struct AABox;      // NAME: proto-pdb:default.pdb
+struct Quaternion; // NAME: proto-pdb:default.pdb
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+class Matrix; // NAME: proto-pdb:default.pdb
+class ModelResource; // NAME: proto-pdb:default.pdb
+template <class T> class ResourceHandle;
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3& pos);             // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
     SwampScript* GetScript() const;
+
+    int _Type;                         // 0x04
+    SwampString _Name;                 // 0x08
 };
 
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+};
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString&) const;
+};
+
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+    bool IsOnFloor() const { return _OnFloor; }
+
+    char field_24[0x250 - 0x24];       // 0x24 (not reached)
+    bool _OnFloor;                     // 0x250
 };
+
+class RegionManager { // NAME: proto-pdb:default.pdb
+public:
+    void CheckForRegionCrossings(SwampSceneNode* node, const Vector3& start, const Vector3& end, bool testEndOnly) const;
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    RegionManager& GetRegionManager() const { return *_regionManager; }
+
+    char field_0[0x30];                // 0x00 (not reached)
+    RegionManager* _regionManager;     // 0x30
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 };
@@ -25,6 +93,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Vince* GetVince() const { return _vinceCache; }
+    Critter* Find(const SwampString& s);
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
@@ -76,6 +145,7 @@ public:
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
+    Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -85,6 +155,8 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class CarriedObjectMain : public CritterMain {
+public:
+    virtual void FrameTick();
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
 };
@@ -94,6 +166,8 @@ class CymbalsMain : public CarriedObjectMain {
 public:
     CymbalsMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void FrameTick();
+    virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
@@ -114,6 +188,7 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
     NocymbaldropRegionMain(SwampSceneNode* node);
+    virtual void EnteringRegion(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(NocymbaldropRegionMain, 0x4C);
 
@@ -122,6 +197,17 @@ SwampScript* NocymbaldropRegionMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("docks\\Cymbals.cpp", 167) NocymbaldropRegionMain(node);
+}
+
+// FUNCTION: USA 0x0007E02E
+// NAME: proto-pdb:default.pdb
+void NocymbaldropRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (node->_Name == "cymbals") {
+        // !FAKE: c1xx front end; dummy local; the Find key string dies before the vcall only with it (probe va_dis obj: +0x19 differs without, no difference with)
+        Locator* p = g_locatorManager->Find("locator_noCymbalDrop");
+        node->SetWorldPosition(p->GetLocation());
+    }
 }
 
 // FUNCTION: USA 0x0007E22A
@@ -142,6 +228,44 @@ void CymbalsMain::Activate()
     // address before pushing the literal; `compare` on the member gives 83.13 / 93.33 (6.4 T10.c2)
     if (vince->GetScript()->_name == "vincemain")
         vince->GetScript()->Message(this, 0x19, 0); // VinceMain::MESSAGE_USEOBJECT
+}
+
+// FUNCTION: USA 0x0007DE6D
+#ifdef NON_MATCHING
+// best: match_one objdiff 94.35, bytes mismatch +0x7 (6.5 T11.c5); wall: codegen class (register save placement), retail saves esi only inside the if block (_node CSE'd through eax, then mov esi, eax), ours keeps _node in esi from the floor check and saves it in the prologue; rest byte-equal in probe; forms tried: _node args, a block-local critter, ==true/==false, nested ifs, a bool for the check (unchanged); `!v0 && IsOnFloor()` moves the save into the block but tests in the wrong order
+// NAME: proto-pdb:default.pdb
+void CymbalsMain::FrameTick()
+{
+    // !FAKE: c2 code order; stand-in local; no PDB local, the floor flag is read before the base FrameTick (no before/after recorded)
+    bool v0 = GetCritter()->IsOnFloor();
+    CarriedObjectMain::FrameTick();
+    if (GetCritter()->IsOnFloor() && !v0) {
+        g_swamp->GetRegionManager().CheckForRegionCrossings(GetCritter(), GetCritter()->GetWorldPosition(), GetCritter()->GetWorldPosition(), true);
+        // !FAKE: c2 code order; stand-in local; no PDB local, the doors critter outlives the name temporary (no before/after recorded)
+        Critter* v1 = pManager->Find("bigPigExitDoors");
+        // !FAKE: inliner; hand form of retail's inlined Vector3 difference and Length (C0191); no PDB-recorded operator- (no before/after recorded)
+        // Stands in for: if ((v1->GetWorldPosition() - GetCritter()->GetWorldPosition()).Length() < 1.8f)
+        const Vector3* p0 = &GetCritter()->GetWorldPosition();
+        const Vector3* p1 = &v1->GetWorldPosition();
+        float dx = p1->x - p0->x;
+        float dy = p1->y - p0->y;
+        float dz = p1->z - p0->z;
+        float l = dx * dx + dy * dy + dz * dz;
+        if (FastReciprocalSquareRoot(l) * l < 1.8f)
+            GetCritter()->ReturnToHome();
+    }
+}
+#endif
+
+// FUNCTION: USA 0x0007DFD0
+// NAME: proto-pdb:default.pdb
+void CymbalsMain::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (name.compare("beepattackcymbal") == 0) {
+        // !FAKE: c2 code order; neutral stand-in local; the Find key string dies before GetScript (no PDB local)
+        Critter* v0 = pManager->Find("bigpig");
+        v0->GetScript()->Message(this, 0x15, 0); // BigPigMain::MESSAGE_CYMBALCRASH
+    }
 }
 
 class SwampScriptManager {

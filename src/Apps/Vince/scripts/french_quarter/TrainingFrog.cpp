@@ -99,17 +99,22 @@ class MonsterMain : public CritterMain {
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 class PitFrogMain : public MonsterMain {
+public:
+    virtual SwampString Save();
 
     char field_240[0x39C - 0x240];     // 0x240 (not reached)
 };
 DECOMP_SIZE_ASSERT(PitFrogMain, 0x39C);
 
 class TrainingFrogMain : public PitFrogMain {
+public:
+    virtual SwampString Save();
 };
 DECOMP_SIZE_ASSERT(TrainingFrogMain, 0x39C);
 
 class TrainingFrogBMain : public TrainingFrogMain {
 public:
+    TrainingFrogBMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -132,6 +137,13 @@ public:
 };
 DECOMP_SIZE_ASSERT(TrainingFrogBAltMain, 0x39C);
 
+// FUNCTION: USA 0x0007598B
+SwampString TrainingFrogMain::Save()
+{
+    SwampString str("");
+    return str + PitFrogMain::Save();
+}
+
 // FUNCTION: USA 0x00075D2F
 SwampScript* DoorsCourtyardMain::creationFunc(SwampSceneNode* node)
 {
@@ -146,8 +158,9 @@ SwampScript* DoorsHallwayMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\courtyard\\TrainingFrog.h", 80) DoorsHallwayMain(node);
 }
 
-class TrainingFrogAMain {
+class TrainingFrogAMain : public TrainingFrogMain {
 public:
+    TrainingFrogAMain(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -155,6 +168,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+DECOMP_SIZE_ASSERT(TrainingFrogAMain, 0x39C);
 
 class SwampScriptManager {
 public:
@@ -173,6 +187,21 @@ DoorsHallwayMain::RegisterMe::RegisterMe()
 DoorsCourtyardMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("DoorsCourtyardMain", creationFunc);
+}
+
+// FUNCTION: USA 0x00075F79
+// PROTOTYPE: PREVIEW 0x00461F56 identical
+SwampScript* TrainingFrogAMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\courtyard\\TrainingFrog.h", 39) TrainingFrogAMain(node);
+}
+
+// FUNCTION: USA 0x00075FA0
+SwampScript* TrainingFrogBMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\courtyard\\TrainingFrog.h", 53) TrainingFrogBMain(node);
 }
 
 // FUNCTION: USA 0x00075FC7

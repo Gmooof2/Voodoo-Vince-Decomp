@@ -14,6 +14,8 @@ protected:
 private:
     char _pad00[0x1C];
 };
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -129,6 +131,9 @@ public:
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
     virtual void Load(const BeepTDF&);
+#ifdef NON_MATCHING // only the guarded Save draft overrides it here
+    virtual SwampString Save();
+#endif
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -256,6 +261,9 @@ class CryptBlockMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     CryptBlockMain(SwampSceneNode* node);
     virtual void Activate();
+#ifdef NON_MATCHING // only the guarded Save draft overrides it here
+    virtual SwampString Save();
+#endif
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -266,6 +274,16 @@ private:
     ResourceHandle<AnimationResource> _open; // 0xBC
 };
 DECOMP_SIZE_ASSERT(CryptBlockMain, 0xC0);
+
+// FUNCTION: USA 0x0005E701
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff None, bytes match (masked 0) (6.5 T12.c24); wall: fold-name, cut alias ?Save@SwitchMuseumMain (Switch.cpp class)
+SwampString CryptBlockMain::Save()
+{
+    return CritterMain::Save() + format("\t\tstate = %d;\n", _state);
+}
+#endif
 
 class CryptBlock_AaMain : public CryptBlockMain { // NAME: proto-pdb:default.pdb
 private:

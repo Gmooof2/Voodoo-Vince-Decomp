@@ -107,7 +107,30 @@ public:
     struct rebind {
         typedef allocator<_Other> other;
     };
+
+    void destroy(pointer _Ptr)
+    {
+        // !FAKE: inliner; hand form of std::_Destroy; std::_Destroy has no PDB, public or symbols name (provenance untagged)
+        // Stands in for: _Destroy(_Ptr); (VC 7.1 xmemory)
+        (_Ptr)->~_Ty();
+    }
 };
+
+template<class _Ty, class _Alloc> inline
+void _Destroy_range(_Ty *_First, _Ty *_Last, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_First)
+        _Al.destroy(_First);
+}
+
+template<class _Ty, class _Alloc> inline
+void _Destroy_range(_Ty *_First, _Ty *_Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
 
 template<class _InIt, class _OutIt> inline
 _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterator_tag)
@@ -132,8 +155,47 @@ void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
         *_First = _Val;
 }
 
+template<class _InIt, class _OutIt> inline
+_OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+
+template<class _BidIt1, class _BidIt2> inline
+_BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+
+template<class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+
+template<class _InIt, class _FwdIt, class _Alloc> inline
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+
 template<class _FwdIt, class _Diff, class _Tval, class _Alloc>
-void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al);
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
+void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 
 template<class _Ty, class _Alloc>
 class _Vector_val {
@@ -270,9 +332,22 @@ public:
         return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
     }
 
-    iterator erase(iterator _First, iterator _Last);
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            pointer _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
 
 protected:
+    void _Destroy(pointer _First, pointer _Last)
+    {
+        _Destroy_range(_First, _Last, this->_Alval);
+    }
+
     // !FAKE: c1xx front end; VC 7.1 <vector> _Buy cut after the capacity-0 return (the allocating tail is never
     // reached from vector(), the only caller here); retail's vector() stores the three null pointers
     bool _Buy(size_type _Capacity)
@@ -285,6 +360,12 @@ protected:
 
     void _Tidy();
     void _Insert_n(iterator _Where, size_type _Count, const _Ty& _Val);
+
+    template<class _Iter>
+    pointer _Ucopy(_Iter _First, _Iter _Last, pointer _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
 
     pointer _Ufill(pointer _Ptr, size_type _Count, const _Ty &_Val)
     {
@@ -1134,6 +1215,62 @@ template void vector<Matrix>::resize(size_type, Matrix);
 // PROTOTYPE: PREVIEW 0x00464CF9 identical
 // NAME: proto-pdb:default.pdb
 template void vector<VinceGiblets::Giblet>::resize(size_type, VinceGiblets::Giblet);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x0007799C
+// NAME: proto-pdb:default.pdb
+template Matrix *copy<Matrix *, Matrix *>(Matrix *, Matrix *, Matrix *);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000779B6
+// NAME: proto-pdb:default.pdb
+template Matrix *copy_backward<Matrix *, Matrix *>(Matrix *, Matrix *, Matrix *);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000779D0
+// NAME: proto-pdb:default.pdb
+template VinceGiblets::Giblet *copy<VinceGiblets::Giblet *, VinceGiblets::Giblet *>(VinceGiblets::Giblet *,
+    VinceGiblets::Giblet *, VinceGiblets::Giblet *);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000779EA
+// NAME: proto-pdb:default.pdb
+template VinceGiblets::Giblet *copy_backward<VinceGiblets::Giblet *, VinceGiblets::Giblet *>(VinceGiblets::Giblet *,
+    VinceGiblets::Giblet *, VinceGiblets::Giblet *);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00077D4B
+// NAME: proto-pdb:default.pdb
+template Matrix *_Uninitialized_copy<Matrix *, Matrix *, allocator<Matrix> >(Matrix *, Matrix *, Matrix *,
+    allocator<Matrix>&);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00077D68
+// NAME: proto-pdb:default.pdb
+template VinceGiblets::Giblet *_Uninitialized_copy<VinceGiblets::Giblet *, VinceGiblets::Giblet *,
+    allocator<VinceGiblets::Giblet> >(VinceGiblets::Giblet *, VinceGiblets::Giblet *, VinceGiblets::Giblet *,
+    allocator<VinceGiblets::Giblet>&);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00077E51
+// NAME: proto-pdb:default.pdb
+template void _Uninitialized_fill_n<Matrix *, unsigned int, Matrix, allocator<Matrix> >(Matrix *, unsigned int,
+    const Matrix&, allocator<Matrix>&);
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00077E6E
+// NAME: proto-pdb:default.pdb
+template void _Uninitialized_fill_n<VinceGiblets::Giblet *, unsigned int, VinceGiblets::Giblet,
+    allocator<VinceGiblets::Giblet> >(VinceGiblets::Giblet *, unsigned int, const VinceGiblets::Giblet&,
+    allocator<VinceGiblets::Giblet>&);
+// FUNCTION: USA 0x00077E21
+// NAME: proto-pdb:default.pdb
+template vector<Matrix>::pointer vector<Matrix>::_Ucopy<Matrix *>(Matrix *, Matrix *, pointer);
+// FUNCTION: USA 0x00077E39
+// NAME: proto-pdb:default.pdb
+template vector<VinceGiblets::Giblet>::pointer vector<VinceGiblets::Giblet>::_Ucopy<VinceGiblets::Giblet *>(
+    VinceGiblets::Giblet *, VinceGiblets::Giblet *, pointer);
+// FUNCTION: USA 0x00077E8B
+// NAME: proto-pdb:default.pdb
+template vector<Matrix>::iterator vector<Matrix>::erase(iterator, iterator);
+// FUNCTION: USA 0x00077EB7
+// NAME: proto-pdb:default.pdb
+template vector<VinceGiblets::Giblet>::iterator vector<VinceGiblets::Giblet>::erase(iterator, iterator);
+// FUNCTION: USA 0x00077EE3
+// NAME: proto-pdb:default.pdb
+template vector<Matrix>::pointer vector<Matrix>::_Ufill(pointer, size_type, const Matrix&);
 
 }
 

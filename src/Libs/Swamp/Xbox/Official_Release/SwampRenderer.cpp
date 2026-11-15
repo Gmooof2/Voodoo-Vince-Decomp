@@ -1,9 +1,18 @@
 #include "../../../../include/decomp.h"
+#include <xmmintrin.h>
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
+public:
+    basic_string();
+    basic_string(const E* _Ptr);
+    ~basic_string() { _Tidy(true); }
+
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+
 private:
     char _pad00[0x1C];
 };
@@ -23,11 +32,7 @@ struct _D3DMATRIX; // NAME: proto-pdb:default.pdb
 struct _D3DVERTEXATTRIBUTEFORMAT; // NAME: proto-pdb:default.pdb
 struct Matrix; // NAME: proto-pdb:default.pdb
 class VertexShaderResource; // NAME: proto-pdb:default.pdb
-class PixelShaderResource { // NAME: proto-pdb:default.pdb
-public:
-    char field_0[0x24];                // 0x00
-    const unsigned long* _shaderCode;  // 0x24
-};
+class PixelShaderResource; // NAME: proto-pdb:default.pdb
 
 struct _D3DGAMMARAMP { // NAME: proto-pdb:default.pdb
     unsigned char red[256];            // 0x000
@@ -129,6 +134,12 @@ public:
 };
 DECOMP_SIZE_ASSERT(VertexShaderResource, 0x30);
 
+class PixelShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    const unsigned long* _shaderCode;  // 0x24
+};
+DECOMP_SIZE_ASSERT(PixelShaderResource, 0x28);
+
 class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     D3DTexture* GetTexture() const;
@@ -161,19 +172,38 @@ public:
 };
 DECOMP_SIZE_ASSERT(TextureManager, 0x84);
 
+template <class T>
+class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class VertexShaderManager : public ResourceManager<VertexShaderResource> { // NAME: proto-pdb:default.pdb
+};
+
+class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     TextureManager& GetTextureManager() const { return *_textureManager; }
+    PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
+    VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
 
-    char field_0[0x38];                // 0x00
+    char field_0[0x2C];                // 0x00
+    PixelShaderManager* _pixelShaderManager; // 0x2C
+    char field_30[0x38 - 0x30];        // 0x30
     TextureManager* _textureManager;   // 0x38
-    char field_3C[0x2C];               // 0x3C
+    VertexShaderManager* _vertexShaderManager; // 0x3C
+    char field_40[0x68 - 0x40];        // 0x40
 };
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampRenderer { // NAME: proto-pdb:default.pdb
+private:
+    SwampRenderer(HWND__* hwnd, int width, int height, const SwampString& renderswitches);
 public:
     void InitDirect3D(HWND__* hwnd, const SwampString& renderswitches);
     void SetPresentationParameters(const SwampString&, bool);
@@ -202,14 +232,17 @@ protected:
     void ClearStateCache();
 public:
 
-    char field_0[0x1C];                // 0x00
+    SwampString _renderSwitches;       // 0x00
     Direct3D* _D3D;                    // 0x1C
     D3DDevice* _D3DDevice;             // 0x20
     D3DSurface* _ColorBuffer;          // 0x24
     D3DSurface* _DepthBuffer;          // 0x28
     int _screenWidth;                  // 0x2C
     int _screenHeight;                 // 0x30
-    char field_34[0x44 - 0x34];        // 0x34
+    int _screenSafeWidth;              // 0x34
+    int _screenSafeHeight;             // 0x38
+    int _screenSafeWidthMargin;        // 0x3C
+    int _screenSafeHeightMargin;       // 0x40
     D3DVertexBuffer* _CurrentVB;       // 0x44
     D3DIndexBuffer* _CurrentIB;        // 0x48
     ResourceHandle<VertexShaderResource> _CurrentVertexShader; // 0x4C
@@ -228,7 +261,7 @@ public:
     ResourceHandle<VertexShaderResource> _basicVertexShader; // 0x80
     ResourceHandle<PixelShaderResource> _basicPixelShader;   // 0x84
     _D3DGAMMARAMP _gammaRamp;          // 0x88
-    char field_388[0x4];               // 0x388
+    unsigned int _primitivesDrawn;     // 0x388
 };
 DECOMP_SIZE_ASSERT(SwampRenderer, 0x38C);
 
@@ -576,3 +609,25 @@ void SwampRenderer::InitDirect3D(HWND__* hwnd, const SwampString& renderswitches
     D3DDevice_GetGammaRamp(&_gammaRamp);
 }
 #endif
+
+// FUNCTION: USA 0x000CAA70
+// NAME: proto-pdb:default.pdb
+SwampRenderer::SwampRenderer(HWND__* hwnd, int width, int height, const SwampString& renderswitches)
+    : _D3D(0), _D3DDevice(0), _ColorBuffer(0), _DepthBuffer(0), _screenWidth(width), _screenHeight(height),
+      _textureSetCount(0), _textureChangeCount(0), _nextRasterHandle(0), _cullMode(0x901), // src proto-pdb:default.pdb D3DCULL_CCW
+      _cullingReversed(false), _depthBufferingEnabled(true), _useWBuffering(false), _primitivesDrawn(0)
+{
+    InitDirect3D(hwnd, renderswitches);
+    // !FAKE: inliner; stand-in-local x87; retail stores the scaled size to a stack float for the cvttss2si load
+    float v0 = _screenWidth * 0.85f;
+    // Stands in for: _screenSafeWidth = (int)(_screenWidth * 0.85f); (retail: SSE truncation, no _ftol call)
+    _screenSafeWidth = _mm_cvtt_ss2si(_mm_load_ss(&v0));
+    // !FAKE: inliner; stand-in-local x87; retail stores the scaled size to a stack float for the cvttss2si load
+    float v1 = _screenHeight * 0.85f;
+    // Stands in for: _screenSafeHeight = (int)(_screenHeight * 0.85f); (retail: SSE truncation, no _ftol call)
+    _screenSafeHeight = _mm_cvtt_ss2si(_mm_load_ss(&v1));
+    _screenSafeWidthMargin = (_screenWidth - _screenSafeWidth) / 2;
+    _screenSafeHeightMargin = (_screenHeight - _screenSafeHeight) / 2;
+    _basicVertexShader = g_swamp->GetVertexShaderManager().Load("BasicOneTexture");
+    _basicPixelShader = g_swamp->GetPixelShaderManager().Load("BasicOneTexture");
+}

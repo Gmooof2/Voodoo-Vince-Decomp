@@ -19,6 +19,9 @@ public:
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& assign(const E* _Ptr);
     int compare(const E* _Ptr) const;
+    int compare(const basic_string& _Right) const;
+    unsigned int size() const { return (_Mysize); }
+    bool empty() const { return (size() == 0); }
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -33,6 +36,7 @@ private:
     unsigned int _Myres;               // 0x18
 };
 template <class E, class T, class A> basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
+template <class E, class T, class A> basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 template <class E, class T, class A>
 inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
 {

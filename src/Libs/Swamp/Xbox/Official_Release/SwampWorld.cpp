@@ -1,6 +1,10 @@
 #include "../../../../include/decomp.h"
+extern "C" void* __cdecl memset(void*, int, unsigned int);
+#pragma intrinsic(memset) // !FAKE: c2 intrinsics; file-scope pragma; retail inlines the WorldData ctor's memset of _clipDistances as 4 stosd (0x000C4567; without: a call to memset)
 
 struct FloodChunk; // NAME: proto-pdb:default.pdb
+
+inline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std { // NAME: proto-pdb:default.pdb
 template<class _Elem> struct char_traits;
@@ -103,6 +107,32 @@ template<class _FwdIt1,
 	void iter_swap(_FwdIt1 _Left, _FwdIt2 _Right)
 	{	// swap *_Left and *_Right
 	std::swap(*_Left, *_Right);
+	}
+template<class _T1, class _T2> inline
+	void _Construct(_T1 *_Ptr, const _T2& _Val)
+	{	// construct object at _Ptr with value _Val
+	new ((void *)_Ptr) _T1(_Val);
+	}
+struct _Nonscalar_ptr_iterator_tag {};
+template<class _InIt, class _FwdIt, class _Alloc>
+	_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template<class _InIt, class _FwdIt, class _Alloc> inline
+	_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+	{	// copy [_First, _Last) to raw _Dest, using _Al
+	// !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+	// Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+	_Nonscalar_ptr_iterator_tag tmp;
+	return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+	}
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc>
+	void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
+	void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+	{	// copy _Count *_Val to raw _First, using _Al
+	// !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+	// Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+	_Nonscalar_ptr_iterator_tag tmp;
+	_Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
 	}
 
 template <class T, class A = allocator<T> > class vector {
@@ -243,10 +273,34 @@ public:
 	const_iterator end() const { return const_iterator(_Mylast); }
 	unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
 	unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
-	void push_back(const T& _Val);
+	void resize(unsigned int _Newsize, T _Val);
+	void push_back(const T& _Val)
+		{	// insert element at end
+		if (size() < capacity())
+			_Mylast = _Ufill(_Mylast, 1, _Val);
+		else
+			insert(end(), _Val);
+		}
+	iterator insert(iterator _Where, const T& _Val)
+		{	// insert _Val at _Where
+		unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+		_Insert_n(_Where, (unsigned int)1, _Val);
+		return (begin() + _Off);
+		}
 
 protected:
 	void _Tidy();
+	void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
+	template<class _Iter>
+		T *_Ucopy(_Iter _First, _Iter _Last, T *_Ptr)
+		{	// copy initializing [_First, _Last), using allocator
+		return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+		}
+	T *_Ufill(T *_Ptr, unsigned int _Count, const T& _Val)
+		{	// copy initializing _Count * _Val, using allocator
+		_Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+		return (_Ptr + _Count);
+		}
 
 public:
 	A _Alval;                          // 0x00
@@ -288,7 +342,16 @@ public:
 	unsigned int size() const { return (_Mysize); }
 	T& back() { return (*(--end())); }
 	void push_back(const T& _Val) { _Insert(end(), _Val); }
-	iterator erase(iterator _First, iterator _Last);
+	iterator erase(iterator _Where);
+	iterator erase(iterator _First, iterator _Last)
+		{	// erase [_First, _Last)
+		if (_First == begin() && _Last == end())
+			clear();
+		else
+			while (_First != _Last)
+				_First = erase(_First);
+		return (_Last);
+		}
 	void _Insert(iterator _Where, const T& _Val);
 	void clear()
 		{	// erase all
@@ -305,6 +368,15 @@ public:
 			}
 		}
 
+protected:
+	void _Tidy()
+		{	// free all storage
+		clear();
+		operator delete(_Myhead);
+		_Myhead = 0;
+		}
+
+public:
 	A _Alval;                          // 0x00
 	_Nodeptr _Myhead;                  // 0x04
 	unsigned int _Mysize;              // 0x08
@@ -333,6 +405,12 @@ template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
 public:
 	typedef K key_type;
 	typedef pair<const K, T> value_type;
+	Pr comp;                           // 0x00
+};
+template <class K, class Pr, class A, bool Mfl> class _Tset_traits {
+public:
+	typedef K key_type;
+	typedef K value_type;
 	Pr comp;                           // 0x00
 };
 template <class Traits> class _Tree : public Traits {
@@ -373,6 +451,25 @@ public:
 protected:
 	void _Init();
 	void _Tidy();
+	void _Rrotate(_Node* _Wherenode)
+	{
+		_Node* _Pnode = _Wherenode->_Left;
+		_Wherenode->_Left = _Pnode->_Right;
+
+		if (!_Pnode->_Right->_Isnil)
+			_Pnode->_Right->_Parent = _Wherenode;
+		_Pnode->_Parent = _Wherenode->_Parent;
+
+		if (_Wherenode == _Myhead->_Parent)
+			_Myhead->_Parent = _Pnode;
+		else if (_Wherenode == _Wherenode->_Parent->_Right)
+			_Wherenode->_Parent->_Right = _Pnode;
+		else
+			_Wherenode->_Parent->_Left = _Pnode;
+
+		_Pnode->_Right = _Wherenode;
+		_Wherenode->_Parent = _Pnode;
+	}
 
 public:
 
@@ -639,6 +736,9 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+    Vector4() {}                       // retail ??_H ctor arg: fold 0x0002DE9D (guarded ZoneNode ctor draft; un-inlines Matrix() in matched rows, as Frustum 0x000C133F)
+#endif
     operator Vector3() const { return *(const Vector3*)this; }
 
     float x;                         // 0x00
@@ -735,6 +835,7 @@ public:
 
 class MaterialManager; // NAME: proto-pdb:default.pdb
 class VertexShaderManager; // NAME: proto-pdb:default.pdb
+class PixelShaderManager; // NAME: proto-pdb:default.pdb
 struct DelayedDraw; // NAME: proto-pdb:default.pdb
 class SwampSceneNode; // NAME: proto-pdb:default.pdb
 class RootNode; // NAME: proto-pdb:default.pdb
@@ -758,13 +859,16 @@ public:
     SwampScene& GetScene() const { return *_scene; }
     MaterialManager& GetMaterialManager() const { return *_materialManager; }
     VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
+    PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
 
     char field_0[0x8];                 // 0x00
     SwampRenderer* _renderer;          // 0x08
     SwampScene* _scene;                // 0x0C
     char field_10[0x24 - 0x10];        // 0x10
     MaterialManager* _materialManager; // 0x24
-    char field_28[0x3C - 0x28];        // 0x28
+    char field_28[0x2C - 0x28];        // 0x28
+    PixelShaderManager* _pixelShaderManager; // 0x2C
+    char field_30[0x3C - 0x30];        // 0x30
     VertexShaderManager* _vertexShaderManager; // 0x3C
     char field_40[0x68 - 0x40];        // 0x40
 };
@@ -856,6 +960,7 @@ DECOMP_SIZE_ASSERT(FloodZoneFile, 0x20);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     // body visible, in-class (pick-any COMDAT, C0270): declaration-only, GetMaterial reloads the temp after the call
@@ -961,7 +1066,11 @@ public:
 };
 DECOMP_SIZE_ASSERT(MaterialManager, 0x7C);
 
+struct _D3DVERTEXATTRIBUTEFORMAT; // NAME: proto-pdb:default.pdb
+
 class VertexShaderManager : public ResourceManager<VertexShaderResource> { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<VertexShaderResource> CreateShader(const std::string&, const _D3DVERTEXATTRIBUTEFORMAT*);
 };
 
 const std::string format(const char*, ...); // NAME: proto-pdb:default.pdb
@@ -970,6 +1079,7 @@ const std::string format(const char*, ...); // NAME: proto-pdb:default.pdb
 // NAME: proto-pdb:default.pdb
 class SmartBase { // NAME: proto-pdb:default.pdb
 protected:
+    SmartBase() : _RefCount(0) {}
     virtual ~SmartBase() {}            // vtable+0x00
 public:
     void AddRef() { _RefCount++; }
@@ -983,10 +1093,29 @@ public:
 };
 DECOMP_SIZE_ASSERT(SmartBase, 0x8);
 
-struct _D3DVERTEXATTRIBUTEFORMAT; // NAME: proto-pdb:default.pdb
+struct _D3DVERTEXSHADERINPUT { // NAME: proto-pdb:default.pdb
+    unsigned long StreamIndex;         // 0x00
+    unsigned long Offset;              // 0x04
+    unsigned long Format;              // 0x08
+    unsigned char TessType;            // 0x0C
+    unsigned char TessSource;          // 0x0D
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXSHADERINPUT, 0x10);
+
+struct _D3DVERTEXATTRIBUTEFORMAT { // NAME: proto-pdb:default.pdb
+    _D3DVERTEXSHADERINPUT Input[16];   // 0x00
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXATTRIBUTEFORMAT, 0x100);
+
+void InitVAF(_D3DVERTEXATTRIBUTEFORMAT& vaf); // NAME: proto-pdb:default.pdb
 
 template <class T> class Ptr { // NAME: proto-pdb:default.pdb
 public:
+    Ptr(T* p) : _Object(p)
+    {
+        if (_Object)
+            _Object->AddRef();
+    }
     ~Ptr()
     {
         if (_Object)
@@ -1000,6 +1129,9 @@ public:
 };
 
 class PixelShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME: proto-pdb:default.pdb
 };
 
 class HottieBundle; // NAME: proto-pdb:default.pdb
@@ -1018,6 +1150,10 @@ class LightNode;   // NAME: proto-pdb:default.pdb
 
 class LightManager { // NAME: proto-pdb:default.pdb
 public:
+    struct LightLocation { // NAME: proto-pdb:default.pdb
+        float xPos;                    // 0x00
+        const LightNode* light;        // 0x04
+    };
     static LightNode* CreateDefinedLight(const BeepTDF* tdf);
     static LightNode* CreateDirectionalLight(const Vector3& dir, const Vector3& color);
     static void CreateShadowBuffers();
@@ -1052,6 +1188,7 @@ public:
     ResourceHandle<VertexShaderResource> GetVertexShaderBase(unsigned int i) const { return _vShaderBase[i]; }
 
     static _D3DVERTEXATTRIBUTEFORMAT vafWorld;
+    static _D3DVERTEXATTRIBUTEFORMAT vafBog;
 
 protected:
     static ClipDistances _clipDistances;
@@ -1074,8 +1211,11 @@ class TextureResource;  // NAME: proto-pdb:default.pdb
 class AnimationControl; // NAME: proto-pdb:default.pdb
 
 struct Quaternion; // NAME: proto-pdb:default.pdb
+struct BOG_HEADER; // NAME: proto-pdb:default.pdb
+
 class Bog { // NAME: proto-pdb:default.pdb
 public:
+    Bog(void*);
     BogNode* GetRoot();
 
     char field_0[0x10];                // 0x00
@@ -1088,6 +1228,7 @@ public:
         Zone = 0x2
     };
 
+    SwampSceneNode(int type);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -1135,6 +1276,8 @@ struct BOG_COLLECTION { // NAME: proto-pdb:default.pdb
     unsigned int version;              // 0x04
     unsigned int totalSize;            // 0x08
     unsigned int numBogs;              // 0x0C
+
+    BOG_HEADER* GetBog(unsigned int i) { return (BOG_HEADER*)((char*)this + ((unsigned int*)(this + 1))[i]); }
 };
 DECOMP_SIZE_ASSERT(BOG_COLLECTION, 0x10);
 
@@ -1188,13 +1331,22 @@ public:
     std::vector<Bog*> _bogs;           // 0xB4
     std::vector<ResourceHandle<MaterialResource> > _materials; // 0xC4
     std::vector<FloodChunk*> _chunkList; // 0xD4
-    char field_E4[0x124 - 0xE4];       // 0xE4
+    Matrix _currWorldProj;             // 0xE4
 };
 DECOMP_SIZE_ASSERT(ZoneNode, 0x124);
 
 namespace std {
 // !FAKE: inliner; explicit specialization; retail calls size out of line (fold VA 0x000C10C4) and reuses the key load across it (decl-only 88.70 -> 100.0, RegisterChunkBuffers)
 template<> unsigned int vector<ResourceHandle<MaterialResource> >::size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0331); retail calls push_back<FloodChunk*> out of line (0x000C4A50, not a row here), its header body would emit it and its callees here
+template<> void vector<FloodChunk*>::push_back(FloodChunk* const&);
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0331); retail's insert<LightNode*>,
+// insert<FloodChunk*> and insert<BogNode*> call size out of line (fold VA 0x000C10C4), the header body inlines it
+template<> unsigned int vector<LightNode*>::size() const;
+template<> unsigned int vector<FloodChunk*>::size() const;
+template<> unsigned int vector<BogNode*>::size() const;
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0331); _Ufill 0x000BBC22 is SwampModelResource.obj's matched row, a body here would overlap it at relink (C0039)
+template<> ResourceHandle<MaterialResource>* vector<ResourceHandle<MaterialResource> >::_Ufill(ResourceHandle<MaterialResource>*, unsigned int, const ResourceHandle<MaterialResource>&);
 }
 
 class LightDefinition { // NAME: proto-pdb:default.pdb
@@ -1409,6 +1561,16 @@ void ZoneNode::ReallyDrawChunk(FloodChunk& chunk) const
     }
 }
 
+// FUNCTION: USA 0x000C133F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj no difference, only with `Vector4() {}` in Vector4, which un-inlines Matrix() in 3 matched
+// rows (SetupForRasterCheck, BeginMirrorProcessing, RenderChunks; C0125); wall: Vector4 empty-ctor conflict
+Frustum::Frustum()
+{
+}
+#endif
+
 // FUNCTION: USA 0x000C1355
 // PROTOTYPE: PREVIEW 0x004AC31E identical
 // NAME: proto-pdb:default.pdb
@@ -1421,6 +1583,15 @@ void DrawLevel::EndGatorMirrorProcessing(MirrorInfo* mi)
         D3DDevice_SetRenderState_Simple(0x40368, 0);
     }
 }
+
+// FUNCTION: USA 0x000C1398
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj no difference with _Node moved into a `_Tree_nod<Traits>` base (VC 7.1 <xtree>; the row's
+// mangled parameter is `_Tree_nod<...>::_Node*`); that move leaves 5 provenance_accepted.txt `members` baseline lines
+// for `_Tree::_Node` stale (LISTED file): needs a review task to rebase them; with `_Tree::_Node` the name differs (6.5 T18)
+template void std::_Tree<std::_Tset_traits<LightManager::LightLocation, std::less<LightManager::LightLocation>, std::allocator<LightManager::LightLocation>, true> >::_Rrotate(_Node*);
+#endif
 
 // FUNCTION: USA 0x000C142E
 // PROTOTYPE: PREVIEW 0x004AC45C identical
@@ -1510,6 +1681,38 @@ void ZoneNode::RasterCheckPortals(unsigned int visMask)
     }
     CleanupAfterRasterCheck();
 }
+
+struct IlluminationInfo { // NAME: proto-pdb:default.pdb
+    struct LightInfo { // NAME: proto-pdb:default.pdb
+        LightInfo() {}
+
+        Vector4 position;              // 0x00
+        Vector4 color;                 // 0x10
+        Vector4 direction;             // 0x20
+        Vector4 factors;               // 0x30
+    };
+
+    IlluminationInfo();
+
+    LightInfo info[4];                 // 0x000
+    const LightNode* source[4];        // 0x100
+    Vector4 ambientColor;              // 0x110
+    float ballFactor;                  // 0x120
+    unsigned char ballLight;           // 0x124
+    bool spotsUsed;                    // 0x125
+    bool anyLights;                    // 0x126
+};
+DECOMP_SIZE_ASSERT(IlluminationInfo::LightInfo, 0x40);
+DECOMP_SIZE_ASSERT(IlluminationInfo, 0x128);
+
+// FUNCTION: USA 0x000C177B
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D: its ??0LightInfo@IlluminationInfo COMDAT is a name of the ??0DecalVertex fold FanBoat.obj also defines (C0012 overlap class)
+IlluminationInfo::IlluminationInfo()
+{
+}
+#endif
 
 // FUNCTION: USA 0x000C1AA9
 // PROTOTYPE: PREVIEW 0x0040072B identical
@@ -1631,6 +1834,64 @@ template void std::_Insertion_sort<FloodChunkIt, FloodChunkPred>(FloodChunkIt, F
 // PROTOTYPE: PREVIEW 0x004AD446 identical
 // NAME: proto-pdb:default.pdb
 template void std::pop_heap<FloodChunkIt, FloodChunkPred>(FloodChunkIt, FloodChunkIt, FloodChunkPred);
+
+// FUNCTION: USA 0x000C4567
+// NAME: proto-pdb:default.pdb
+WorldData::WorldData() : _vertices(0), _auxVertices(0), _basicWorldPixelShader(), _dataBundle(0), _vertexBundle(0)
+{
+    InitVAF(vafWorld);
+    vafWorld.Input[0].StreamIndex = 0;
+    vafWorld.Input[0].Offset = 0;
+    vafWorld.Input[0].Format = 0x32; // retail
+    vafWorld.Input[2].StreamIndex = 0;
+    vafWorld.Input[2].Offset = 0xC;
+    vafWorld.Input[2].Format = 0x16; // retail
+    vafWorld.Input[3].StreamIndex = 0;
+    vafWorld.Input[3].Offset = 0x10;
+    vafWorld.Input[3].Format = 0x40; // retail
+    vafWorld.Input[9].StreamIndex = 0;
+    vafWorld.Input[9].Offset = 0x14;
+    vafWorld.Input[9].Format = 0x21; // retail
+    vafWorld.Input[10].StreamIndex = 0;
+    vafWorld.Input[10].Offset = 0x18;
+    vafWorld.Input[10].Format = 0x21; // retail
+    vafWorld.Input[11].StreamIndex = 0;
+    vafWorld.Input[11].Offset = 0x1C;
+    vafWorld.Input[11].Format = 0x21; // retail
+    vafWorld.Input[4].StreamIndex = 1;
+    vafWorld.Input[4].Offset = 0;
+    vafWorld.Input[4].Format = 0x16; // retail
+    vafWorld.Input[12].StreamIndex = 1;
+    vafWorld.Input[12].Offset = 4;
+    vafWorld.Input[12].Format = 0x16; // retail
+    InitVAF(vafBog);
+    vafBog.Input[0].StreamIndex = 0;
+    vafBog.Input[0].Offset = 0;
+    vafBog.Input[0].Format = 0x32; // retail
+    vafBog.Input[2].StreamIndex = 0;
+    vafBog.Input[2].Offset = 0xC;
+    vafBog.Input[2].Format = 0x32; // retail
+    vafBog.Input[3].StreamIndex = 0;
+    vafBog.Input[3].Offset = 0x18;
+    vafBog.Input[3].Format = 0x32; // retail
+    vafBog.Input[9].StreamIndex = 0;
+    vafBog.Input[9].Offset = 0x24;
+    vafBog.Input[9].Format = 0x22; // retail
+    vafBog.Input[10].StreamIndex = 0;
+    vafBog.Input[10].Offset = 0x2C;
+    vafBog.Input[10].Format = 0x22; // retail
+    vafBog.Input[11].StreamIndex = 0;
+    vafBog.Input[11].Offset = 0x34;
+    vafBog.Input[11].Format = 0x22; // retail
+    const char _lightingSuffix[3] = { 'C', 'P', 'S' };
+    for (unsigned int i = 0; i < 3; i++) {
+        _vShaderBase[i] = g_swamp->GetVertexShaderManager().CreateShader(format("WorldBasic%c", _lightingSuffix[i]), &vafWorld);
+        _vShaderEnvmap[i] = g_swamp->GetVertexShaderManager().CreateShader(format("WorldEnvmap%c", _lightingSuffix[i]), &vafWorld);
+        _vShaderBump[i] = g_swamp->GetVertexShaderManager().CreateShader(format("WorldBump%c", _lightingSuffix[i]), &vafWorld);
+    }
+    _basicWorldPixelShader = g_swamp->GetPixelShaderManager().Load("WorldBase");
+    memset(&_clipDistances, 0, sizeof(_clipDistances));
+}
 
 // FUNCTION: USA 0x000C246B
 // PROTOTYPE: PREVIEW 0x004AD46C identical
@@ -2051,7 +2312,7 @@ bool DrawLevel::DrawPendingStuff(std::vector<ZoneRenderInfo>& zr)
 // T12.c2c: function-scope `child` before the bit loop, same 99.87 +0x6D)
 // 6.4 T14.c4 (M17 lever, 0 runs): PDB front/back (both bprel -8) in sibling blocks, if-decls or body scope, root
 // push bare / in a block / via a named local: 16 free probes; bit lands at -4 as retail but the root push temp
-// takes its own slot (frame 0x28/0x2c vs 0x24); merged child keeps 0x24 with bit at -8
+// takes its own slot (frame 0x28/0x2c vs 0x24); merged child keeps 0x24 with bit at -8; 6.5 T15 M17 trial: F2 root via block-scoped local + if-decl front/back, both: 10 probes, first diff +0x6B -> +0x3, 0 runs, best 99.87
 void ZoneNode::Init()
 {
     std::map<unsigned int, unsigned int> materialMap;
@@ -2084,6 +2345,25 @@ void ZoneNode::Init()
             RemapBogMaterial(*it, materialMap);
     }
     std::sort(_chunkList.begin(), _chunkList.end(), ChunkMaterialSorter);
+}
+#endif
+
+// FUNCTION: USA 0x000C53D9
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe va_dis obj 240 B vs retail 247 B, first difference +0x5D; wall: inliner, /O1 (/Os) keeps Matrix() of
+// _currWorldProj (??_H of 4 Vector4) out of line, retail inlines it; Vector4() {} also un-inlines Matrix() in matched
+// rows (Frustum 0x000C133F); same wall as FFlyEmitter 0x0006DD31 (6.5 T18.c6: __forceinline byte-equal there, barred)
+ZoneNode::ZoneNode(unsigned int id, FloodZoneFile* zoneData, BOG_COLLECTION* zoneBogs, WorldData* world)
+    : SwampSceneNode(Zone), _world(world), _zoneData(zoneData), _zoneAllocation(0), _zoneID(id)
+{
+    if (zoneBogs) {
+        _bogs.resize(zoneBogs->numBogs, 0);
+        for (unsigned int i = 0; i < zoneBogs->numBogs; i++)
+            // !FAKE: retail string literal; __FILE__/__LINE__ text; retail pushes "SwampWorld.cpp" and the line to operator new
+            _bogs[i] = new("SwampWorld.cpp", 435) Bog(zoneBogs->GetBog(i));
+    }
+    Init();
 }
 #endif
 
@@ -2222,3 +2502,71 @@ fail:
     return 0;
 }
 #endif
+
+// FUNCTION: USA 0x000C10D7
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<DrawLevel::ZoneRenderInfo>::size() const;
+
+// FUNCTION: USA 0x000C1136
+// NAME: proto-pdb:default.pdb
+template void std::_Construct<DrawLevel::ZoneRenderInfo, DrawLevel::ZoneRenderInfo>(DrawLevel::ZoneRenderInfo*, const DrawLevel::ZoneRenderInfo&);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x000C1D61
+// NAME: proto-pdb:default.pdb
+template DrawLevel::ZoneRenderInfo* std::_Uninitialized_copy<DrawLevel::ZoneRenderInfo*, DrawLevel::ZoneRenderInfo*, std::allocator<DrawLevel::ZoneRenderInfo> >(DrawLevel::ZoneRenderInfo*, DrawLevel::ZoneRenderInfo*, DrawLevel::ZoneRenderInfo*, std::allocator<DrawLevel::ZoneRenderInfo>&);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+// FUNCTION: USA 0x000C20A9
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<DrawLevel::ZoneRenderInfo*, unsigned int, DrawLevel::ZoneRenderInfo, std::allocator<DrawLevel::ZoneRenderInfo> >(DrawLevel::ZoneRenderInfo*, unsigned int, const DrawLevel::ZoneRenderInfo&, std::allocator<DrawLevel::ZoneRenderInfo>&);
+
+// FUNCTION: USA 0x000C20C6
+// NAME: proto-pdb:default.pdb
+template DrawLevel::ZoneRenderInfo* std::vector<DrawLevel::ZoneRenderInfo>::_Ucopy<DrawLevel::ZoneRenderInfo*>(DrawLevel::ZoneRenderInfo*, DrawLevel::ZoneRenderInfo*, DrawLevel::ZoneRenderInfo*);
+
+// FUNCTION: USA 0x000C238A
+// NAME: proto-pdb:default.pdb
+template DrawLevel::ZoneRenderInfo* std::vector<DrawLevel::ZoneRenderInfo>::_Ufill(DrawLevel::ZoneRenderInfo*, unsigned int, const DrawLevel::ZoneRenderInfo&);
+
+// FUNCTION: USA 0x000C4492
+// NAME: proto-pdb:default.pdb
+template std::vector<DrawLevel::ZoneRenderInfo>::iterator std::vector<DrawLevel::ZoneRenderInfo>::insert(std::vector<DrawLevel::ZoneRenderInfo>::iterator, const DrawLevel::ZoneRenderInfo&);
+
+// FUNCTION: USA 0x000C4A90
+// NAME: proto-pdb:default.pdb
+template void std::vector<DrawLevel::ZoneRenderInfo>::push_back(const DrawLevel::ZoneRenderInfo&);
+
+// FUNCTION: USA 0x000C4386
+// NAME: proto-pdb:default.pdb
+template std::vector<ResourceHandle<MaterialResource> >::iterator std::vector<ResourceHandle<MaterialResource> >::insert(std::vector<ResourceHandle<MaterialResource> >::iterator, const ResourceHandle<MaterialResource>&);
+
+// FUNCTION: USA 0x000C49D0
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass, T16)
+template void std::vector<ResourceHandle<MaterialResource> >::push_back(const ResourceHandle<MaterialResource>&);
+#endif
+
+// FUNCTION: USA 0x000C1B40
+// NAME: proto-pdb:default.pdb
+template void std::list<SwampScriptManager::ScriptTimerEvent>::_Tidy();
+
+// FUNCTION: USA 0x000C1FC0
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass, T16)
+template std::list<DrawLevel::MirrorInfo>::iterator std::list<DrawLevel::MirrorInfo>::erase(std::list<DrawLevel::MirrorInfo>::iterator, std::list<DrawLevel::MirrorInfo>::iterator);
+#endif
+
+// FUNCTION: USA 0x000C43C3
+// NAME: proto-pdb:default.pdb
+template std::vector<LightNode*>::iterator std::vector<LightNode*>::insert(std::vector<LightNode*>::iterator, LightNode* const&);
+
+// FUNCTION: USA 0x000C4455
+// NAME: proto-pdb:default.pdb
+template std::vector<FloodChunk*>::iterator std::vector<FloodChunk*>::insert(std::vector<FloodChunk*>::iterator, FloodChunk* const&);
+
+// FUNCTION: USA 0x000C452A
+// NAME: proto-pdb:default.pdb
+template std::vector<BogNode*>::iterator std::vector<BogNode*>::insert(std::vector<BogNode*>::iterator, BogNode* const&);

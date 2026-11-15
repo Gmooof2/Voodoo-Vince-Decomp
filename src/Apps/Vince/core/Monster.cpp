@@ -1,9 +1,82 @@
 #include "../../../include/decomp.h"
 #include <xmmintrin.h>
 
+inline void* operator new(unsigned int, void* p) { return p; }
+
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); } // NAME: proto-pdb:default.pdb
+template <class _T1, class _T2> inline void _Construct(_T1* _Ptr, const _T2& _Val) { new ((void*)_Ptr) _T1(_Val); }
+template <class T> class allocator { // VC 7.1 xmemory, the members the vector and _Tree rows use
+public:
+    template <class U> struct rebind {
+        typedef allocator<U> other;
+    };
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
+    void destroy(T* _Ptr) { _Destroy(_Ptr); }
+};
+struct _Nonscalar_ptr_iterator_tag {};
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_First)
+        _Al.destroy(_First);
+}
+template <class _FwdIt, class _Ty> inline void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
+{
+    for (; _First != _Last; ++_First)
+        *_First = _Val;
+}
+template <class _InIt, class _OutIt> inline _OutIt _Copy_opt(_InIt _First, _InIt _Last, _OutIt _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    for (; _First != _Last; ++_Dest, ++_First)
+        *_Dest = *_First;
+    return (_Dest);
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
+    return (_Dest);
+}
+template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+template <class _InIt, class _OutIt> inline _OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_opt(_First, _Last, _Dest, tmp));
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch funclet needs a pin, C0025)
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch funclet needs a pin, C0025)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
@@ -38,14 +111,127 @@ public:
         iterator operator+(int _Off) const { return iterator(_Myptr + _Off); }
         T* _Myptr;
     };
+    unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
     iterator begin() { return iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
+    void resize(unsigned int _Newsize) { resize(_Newsize, T()); }
+    void resize(unsigned int _Newsize, T _Val)
+    {
+        if (size() < _Newsize)
+            _Insert_n(end(), _Newsize - size(), _Val);
+        else if (_Newsize < size())
+            erase(begin() + _Newsize, end());
+    }
+    unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
+    iterator erase(iterator _First, iterator _Last)
+    {
+        if (_First != _Last) {
+            T* _Ptr = copy(_Last._Myptr, _Mylast, _First._Myptr);
+            _Destroy(_Ptr, _Mylast);
+            _Mylast = _Ptr;
+        }
+        return (_First);
+    }
+
+protected:
+    void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _Alval;                       // 0x00
+    A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
+};
+template <class E, class T, class A>
+bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
+template <class T1, class T2> struct pair {
+    T1 first;                          // 0x00
+    T2 second;
+};
+template <class T> struct less {
+    bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
+};
+template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits { // VC 7.1 <map>, the members _Lbound uses
+public:
+    typedef K key_type;
+    typedef pair<const K, T> value_type;
+    typedef Pr key_compare;
+    typedef typename A::template rebind<value_type>::other allocator_type;
+    static const K& _Kfn(const value_type& _Val) { return (_Val.first); }
+    Pr comp;                           // 0x00
+};
+template <class Traits> class _Tree_nod : public Traits {
+protected:
+    typedef typename Traits::value_type value_type;
+
+public:
+    struct _Node;
+    typedef _Node* _Genptr;
+    struct _Node {
+        _Genptr _Left;                 // 0x00
+        _Genptr _Parent;               // 0x04
+        _Genptr _Right;                // 0x08
+        value_type _Myval;             // 0x0C
+        char _Color;
+        char _Isnil;
+    };
+    typename Traits::allocator_type::template rebind<_Node>::other _Alnod; // 0x01
+};
+template <class Traits> class _Tree_ptr : public _Tree_nod<Traits> {
+protected:
+    typedef typename _Tree_nod<Traits>::_Node _Node;
+    typename Traits::allocator_type::template rebind<_Node*>::other _Alptr; // 0x02
+};
+template <class Traits> class _Tree_val : public _Tree_ptr<Traits> {
+protected:
+    typename Traits::allocator_type _Alval; // 0x03
+};
+template <class Traits> class _Tree : public _Tree_val<Traits> {
+public:
+    typedef _Tree_val<Traits> _Mybase;
+    typedef typename Traits::key_type key_type;
+    typedef typename Traits::value_type value_type;
+
+protected:
+    typedef typename _Tree_nod<Traits>::_Node _Node;
+    typedef _Node* _Nodeptr;
+
+    static char& _Isnil(_Nodeptr _Pnode) { return ((char&)(*_Pnode)._Isnil); }
+    static const key_type& _Key(_Nodeptr _Pnode) { return (_Mybase::_Kfn(_Myval(_Pnode))); }
+    static _Nodeptr& _Left(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Left); }
+    static _Nodeptr& _Parent(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Parent); }
+    static _Nodeptr& _Right(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Right); }
+    static value_type& _Myval(_Nodeptr _Pnode) { return ((value_type&)(*_Pnode)._Myval); }
+
+    _Nodeptr _Lbound(const key_type& _Keyval) const
+    {
+        _Nodeptr _Pnode = _Root();
+        _Nodeptr _Wherenode = _Myhead;
+
+        while (!_Isnil(_Pnode))
+            if (this->comp(_Key(_Pnode), _Keyval))
+                _Pnode = _Right(_Pnode);
+            else {
+                _Wherenode = _Pnode;
+                _Pnode = _Left(_Pnode);
+            }
+
+        return (_Wherenode);
+    }
+    _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
+
+    _Nodeptr _Myhead;                  // 0x04
+    unsigned int _Mysize;              // 0x08
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -56,21 +242,18 @@ class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 
 class DumbBase { // NAME: proto-pdb:default.pdb
 public:
+    void SubRef() { --_RefCount; }
+
     unsigned int _RefCount;            // 0x00
-};
-
-class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
-public:
-    unsigned int HitTag() const { return _tag; }
-
-    unsigned int _tag;                 // 0x04
-};
-
-class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
 };
 
 template <class T> class Ptr { // NAME: proto-pdb:default.pdb
 public:
+    ~Ptr()
+    {
+        if (_Object)
+            _Object->SubRef();
+    }
     bool IsValid() const { return _Object != 0; }
     const T* operator->() const { return _Object; }
 
@@ -128,6 +311,7 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     void Normalize();
     Vector3& operator*=(float f) { x *= f; y *= f; z *= f; return *this; }
+    Vector3& operator+=(const Vector3& v) { x += v.x; y += v.y; z += v.z; return *this; }
 
     float x;                           // 0x00
     float y;                           // 0x04
@@ -136,11 +320,18 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
 inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+#ifdef NON_MATCHING // D78: no PDB record for these operators; only the guarded Giblet::Update draft uses them
+// !FAKE: inliner; hand forms of the inlined Vector3 free operators; retail Giblet::Update shows them (no PDB record), no before/after recorded
+inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.y * f, v.z * f); }
+#endif
 
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
     Quaternion(float x, float y, float z, float w_) : v(x, y, z), w(w_) {}
     void Apply(const Vector3& in, Vector3& out) const;
+    void Set(const Vector3& axis, float angle);
+    Quaternion& operator*=(const Quaternion& qp);
 
     Vector3 v;                         // 0x00
     float w;                           // 0x0C
@@ -151,6 +342,7 @@ struct AABox;                // NAME: proto-pdb:default.pdb
 class Vector4 { // NAME: proto-pdb:default.pdb
 public:
     void Set(const Vector3& v) { x = v.x; y = v.y; z = v.z; w = 1.0f; }
+    operator Vector3() const { return *(const Vector3*)this; }
 
     float x;                           // 0x00
     float y;                           // 0x04
@@ -167,6 +359,23 @@ struct Matrix { // NAME: proto-pdb:default.pdb
     Vector4 row[4];                    // 0x00
 };
 DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
+class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int HitTag() const { return _tag; }
+    float HitDistance() const { return _pct; }
+    const Vector4& ImpactPlane() const { return _plane; }
+
+    unsigned int _tag;                 // 0x04
+    float _pct;                        // 0x08
+    const void* _blindData;            // 0x0C
+    Vector4 _plane;                    // 0x10
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+public:
+    bool HitSomething() const { return _tag != 0 || _blindData != 0; }
+};
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -370,6 +579,11 @@ struct DamageSourceInfo { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
 
+class SwampCollide { // NAME: proto-pdb:default.pdb
+public:
+    static Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float, const GatorNode*, unsigned int);
+};
+
 class MonsterGiblets : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     struct Giblet { // NAME: proto-pdb:default.pdb
@@ -445,6 +659,7 @@ public:
         ATTACKDIR_LEFT = 2,
         ATTACKDIR_RIGHT = 3
     };
+    virtual void InvalidateScript();                               // vtable+0x60
     virtual void DeathFX();                                        // vtable+0x70
     virtual Vector3 GetAttackVectorStraight();                     // vtable+0x74
     virtual Vector3 GetAttackVectorRight();                        // vtable+0x78
@@ -628,6 +843,53 @@ void MonsterMain::KnockBack(float amount)
     }
 }
 
+// FUNCTION: USA 0x000F3C8C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.07407, bytes mismatch +0x135 (544 B, size equal); codegen class: x87 scheduling, one lea esi
+// of the reflect's copy lands one fmul early; follows from the operator+ hand form below (retail inlines it, ours won't)
+bool MonsterGiblets::Giblet::Update()
+{
+    if (!active)
+        return true;
+    const float elapsedTime = g_swamp->GetInput().GetElapsedTime();
+    Vector3 vel = velocity;
+    // !FAKE: inliner; neutral locals v0, v1, p; hand form of the inline operator+ on the returned position, which
+    // cl 13.10 /O1 keeps out of line here (retail inlines it and reads the result through eax); the two pointers to
+    // location set the x87 operand order (x reads the result first, y and z read location first)
+    // Stands in for: Vector3 loc = owner->GetWorldPosition() + location;
+    const Vector3* v1 = &location;
+    const Vector3* p = &owner->GetWorldPosition();
+    const Vector3* v0 = &location;
+    Vector3 loc(p->x + v1->x, p->y + v0->y, p->z + v0->z);
+    vel.y -= gSettings.GetGravity() * elapsedTime;
+    Vector3 deltaV = vel * elapsedTime;
+    Ptr<CollisionResultObject> cr = SwampCollide::CheckLine(loc, loc + deltaV, 0.005f, 0, 0);
+    loc += deltaV * cr->HitDistance();
+    if (cr->HitSomething()) {
+        if (cr->HitTag() & 0x400) {
+            active = false;
+            return false;
+        }
+        // !FAKE: inliner; neutral locals v2, v3; retail copies the impact plane twice (-0x2C, -0x38) and reads the
+        // dot product from the second copy
+        Vector3 v2 = cr->ImpactPlane();
+        Vector3 v3 = cr->ImpactPlane();
+        vel = (vel - v2 * (2.0f * (vel.x * v3.x + v3.y * vel.y + vel.z * v3.z))) * 0.7f;
+        if (vel.y < 0.1f) {
+            active = false;
+            return true;
+        }
+    }
+    velocity = vel;
+    location = loc - owner->GetWorldPosition();
+    Quaternion q;
+    q.Set(rotaxis, elapsedTime * 1.5f);
+    rot *= q;
+    return true;
+}
+#endif
+
 // FUNCTION: USA 0x000F3EFE
 // PROTOTYPE: PREVIEW 0x004DF17E identical
 // NAME: proto-pdb:default.pdb
@@ -793,3 +1055,89 @@ WaitForWhammyMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("WaitForWhammyMain", creationFunc);
 }
+
+// FUNCTION: USA 0x000F36DE
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff None, bytes match (masked 0) (6.5 T12.c9): fold-name wall; the delinked cut names this VA
+// ?InvalidateScript@VinceBlowBack@@UAEXXZ (another class's member, not definable here); claim waits on the cut name
+void MonsterMain::InvalidateScript()
+{
+    SwampScript::InvalidateScript();
+}
+#endif
+
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+// FUNCTION: USA 0x000F3B9F
+// NAME: proto-pdb:default.pdb
+template void std::_Construct<ResourceHandle<TextureResource>,ResourceHandle<TextureResource> >(ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> const &);
+
+// FUNCTION: USA 0x000F3BEB
+// NAME: proto-pdb:default.pdb
+template void std::_Construct<MonsterGiblets::Giblet,MonsterGiblets::Giblet>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet const &);
+
+// FUNCTION: USA 0x000F36E3
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::size()const;
+
+// FUNCTION: USA 0x000F36F9
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::capacity()const;
+
+// FUNCTION: USA 0x000F370F
+// NAME: proto-pdb:default.pdb
+template void std::fill<MonsterGiblets::Giblet *,MonsterGiblets::Giblet>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet const &);
+
+// FUNCTION: USA 0x000F3732
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::_Copy_opt<MonsterGiblets::Giblet *,MonsterGiblets::Giblet *>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,std::_Nonscalar_ptr_iterator_tag);
+
+// FUNCTION: USA 0x000F375C
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::_Copy_backward_opt<MonsterGiblets::Giblet *,MonsterGiblets::Giblet *>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000F3BB7
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::copy<MonsterGiblets::Giblet *,MonsterGiblets::Giblet *>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000F3BD1
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::copy_backward<MonsterGiblets::Giblet *,MonsterGiblets::Giblet *>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000F4053
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::_Uninitialized_copy<MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,std::allocator<MonsterGiblets::Giblet> >(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,std::allocator<MonsterGiblets::Giblet> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000F414E
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<MonsterGiblets::Giblet *,unsigned int,MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >(MonsterGiblets::Giblet *,unsigned int,MonsterGiblets::Giblet const &,std::allocator<MonsterGiblets::Giblet> &);
+
+// FUNCTION: USA 0x000F4136
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::_Ucopy<MonsterGiblets::Giblet *>(MonsterGiblets::Giblet *,MonsterGiblets::Giblet *,MonsterGiblets::Giblet *);
+
+// FUNCTION: USA 0x000F4197
+// NAME: proto-pdb:default.pdb
+template MonsterGiblets::Giblet * std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::_Ufill(MonsterGiblets::Giblet *,unsigned int,MonsterGiblets::Giblet const &);
+
+// FUNCTION: USA 0x000F416B
+// NAME: proto-pdb:default.pdb
+template std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::iterator std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::erase(std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::iterator,std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::iterator);
+
+// FUNCTION: USA 0x000F4593
+// NAME: proto-pdb:default.pdb
+template void std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::resize(unsigned int);
+
+// FUNCTION: USA 0x000F453E
+// NAME: proto-pdb:default.pdb
+template void std::vector<MonsterGiblets::Giblet,std::allocator<MonsterGiblets::Giblet> >::resize(unsigned int,MonsterGiblets::Giblet);
+
+// FUNCTION: USA 0x000F4101
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >,0> >::_Lbound(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &)const;

@@ -119,12 +119,46 @@ Vector4 TransformPlane(const Matrix& m, const Vector4& plane)
 #endif
 
 struct AABox { // NAME: proto-pdb:default.pdb
+    void AddPoint(const Vector3&);
+    void AddPointPair(const Vector3*);
+    void Union(const AABox&);
     Vector3* GeneratePoints(Vector3*) const;
 
     Vector3 low;  // 0x00
     Vector3 high; // 0x0C
 };
 DECOMP_SIZE_ASSERT(AABox, 0x18);
+
+// FUNCTION: USA 0x000DDE5B
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe_form normdiff 0, match_one 100/bytes; wall asm: hand __asm body (D45, C0084); asm text not kept (D46)
+void AABox::AddPoint(const Vector3& v)
+{
+    Vector3* lowPtr = &low;
+    Vector3* highPtr = &high;
+    // retail body: hand SSE __asm (minps/maxps); draft not kept in src (D46 text-run)
+}
+#endif
+
+// FUNCTION: USA 0x000DDEA2
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: probe_form normdiff 0, match_one 100/bytes; wall asm: hand __asm body (D45, C0084); asm text not kept (D46)
+void AABox::AddPointPair(const Vector3* v)
+{
+    Vector3* lowPtr = &low;
+    Vector3* highPtr = &high;
+    // retail body: hand SSE __asm (minps/maxps); draft not kept in src (D46 text-run)
+}
+#endif
+
+// FUNCTION: USA 0x000DDEF3
+// NAME: proto-pdb:default.pdb
+void AABox::Union(const AABox& bb)
+{
+    AddPointPair(&bb.low);
+}
 
 // FUNCTION: USA 0x000DDEF8
 // PROTOTYPE: PREVIEW 0x004C92B3 identical
@@ -223,6 +257,7 @@ void Frustum::CreateEmptyInverse(const Frustum& maxFrustum)
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.25 (T12.c24 at-stop 20), first diff +0x11B: reference stand-ins m/p/t mixed per term (free-probe hill climb) fix the IV base, frame 0x6c, the &_Plane[v2].y spill and the x-only reuse in v4; left: rotVec.x first product `fld st(1); fmul [v7.y]` where retail has `fld [v7.y]; fmul st(2)`, invariant to rotVec operand order, v6/v7 names, decl order, float/double/ref stand-ins, inlined v6/v7. Before: 68.37 (T12.c9b open 9): pts[v1] indexed directly (no reference p) gives retail's first-test product order z, y, x; left: ebx IV based at &p.z (retail &p), retail spills &_Plane[v2].y (delta form) at ebp-0x14 (frame 0x6c) and reuses only the x product across the v4 recompute where ours CSEs the whole sum (sum CSE is reassociative: v4 term order no effect); pointer local p 68.0, v4 through v3 67.30 (loads v3 slots), unsigned v2 no effect. Earlier 68.0, regalloc: retail keeps only the x dot term across the recompute, plane ptrs in ecx/edx, &pt in ebx; T12.c9 (open, 2): frame 0x68 vs 0x6c, 403 vs 416 B, induction pointers set up in a different order from +0x5
+// 6.5 T15 M17 trial: A6 const float& v7.y alias in rotVec.x (+ A4-style const-ref v6/v7), both: 13 probes, first diff +0x11A -> +0x11A, 0 runs, best 99.25
 void Frustum::TrimFrustum(const Frustum& maxFrustum, const Vector3& camPos, const Vector3* pts, unsigned int numPts)
 {
     // !FAKE: c2 register allocation; stand-ins v1, v2 for the point and plane counters (no PDB local); no before/after recorded

@@ -62,6 +62,7 @@ template <class T> struct less {
 template <class T1, class T2> struct pair {
     // retail calls the converting ctor out of line (fold 0x000EC70C, named): declared only
     template <class U1, class U2> pair(const pair<U1, U2>& _Right);
+    pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
     T1 first;                          // 0x00
     T2 second;
 };
@@ -88,6 +89,10 @@ template <class Tr> class _Tree : public Tr {
     typedef _Node* _Nodeptr;
     typedef typename Tr::key_type key_type;
 
+public:
+    typedef typename Tr::value_type value_type;
+
+private:
     static char& _Isnil(_Nodeptr _Pnode) { return ((char&)(*_Pnode)._Isnil); }
     static const key_type& _Key(_Nodeptr _Pnode) { return (Tr::_Kfn(_Pnode->_Myval)); }
     static _Nodeptr& _Left(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Left); }
@@ -101,10 +106,14 @@ template <class Tr> class _Tree : public Tr {
         return (_Pnode);
     }
     _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
+    _Nodeptr& _Lmost() const { return (_Left(_Myhead)); }
+    _Nodeptr& _Rmost() const { return (_Right(_Myhead)); }
 
 protected:
-    // retail calls _Init (0x0010A36A) and _Tidy (0x0010AF92) out of line: declared only
+    // retail calls _Init (0x0010A36A) and _Tidy (0x0010AF92) out of line: _Init defined below the class, _Tidy declared only
     void _Init();
+    // retail calls _Buynode (0x0010A29E) out of line: declared only
+    _Nodeptr _Buynode();
     void _Tidy();
     _Nodeptr _Lbound(const key_type& _Keyval) const
     {
@@ -160,6 +169,8 @@ public:
     ~_Tree() { _Tidy(); }
     // retail calls find out of line (fold 0x001090EB, named): declared only
     const_iterator find(const key_type& _Keyval) const;
+    // retail calls insert out of line (0x0010AEF1, named): declared only
+    pair<iterator, bool> insert(const value_type& _Val);
     void clear();
 
 private:
@@ -167,6 +178,15 @@ private:
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
+template <class Tr> void _Tree<Tr>::_Init()
+{
+    _Myhead = _Buynode();
+    _Isnil(_Myhead) = true;
+    _Root() = _Myhead;
+    _Lmost() = _Myhead;
+    _Rmost() = _Myhead;
+    _Mysize = 0;
+}
 template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > > class map
     : public _Tree<_Tmap_traits<K, T, Pr, A, false> > {
 };
@@ -192,6 +212,7 @@ public:
     const std::vector<BeepTDF*>& GetBlocks() const { return _blocklist; }
     const BeepTDF* FindBlock(const SwampString& blockname, bool canfail) const;
     const SwampString GetStringRecord(const SwampString& id, const SwampString& def) const;
+    int GetIntRecord(const SwampString& id, int def) const;
 
     SwampString _blockname;            // 0x00
     char field_1C[0x3C - 0x1C];        // 0x1C
@@ -201,7 +222,22 @@ public:
 DECOMP_SIZE_ASSERT(BeepTDF, 0x58);
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 
 class SwampScript { // NAME: proto-pdb:default.pdb
@@ -346,11 +382,15 @@ public:
 
 class Locator { // NAME: proto-pdb:default.pdb
 public:
+    Locator(const BeepTDF* tdf);
     void SetScript(const SwampString& scriptname);
     void Save(SwampString& str);
     SwampScript* GetScript() const { return _script; }
 
-    char field_0[0x44];                // 0x00
+    Vector3 _pos;                      // 0x00
+    Quaternion _rot;                   // 0x0C
+    Vector3 _basis[3];                 // 0x1C
+    int _zone;                         // 0x40
     SwampScript* _script;              // 0x44
 };
 DECOMP_SIZE_ASSERT(Locator, 0x48);
@@ -362,6 +402,7 @@ public:
     LocatorManager();
     ~LocatorManager();
     void RemoveAll();
+    Locator* Add(const SwampString& s, Locator* locator);
     Locator* Find(const SwampString& s) const;
     Locator* Find(bool (*match)(const std::pair<SwampString, Locator*>&)) const;
     void SaveLocators(SwampString& str);
@@ -373,6 +414,20 @@ public:
 };
 DECOMP_SIZE_ASSERT(LocatorManager, 0xC);
 extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+extern "C" int __cdecl sscanf(const char*, const char*, ...); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0010A3C4
+// NAME: proto-pdb:default.pdb
+Locator::Locator(const BeepTDF* tdf) : _script(0)
+{
+    sscanf(tdf->GetStringRecord("Location", "").c_str(), "%f %f %f", &_pos.x, &_pos.y, &_pos.z);
+    sscanf(tdf->GetStringRecord("Rotation", "").c_str(), "%f %f %f %f", &_rot.v.x, &_rot.v.y, &_rot.v.z, &_rot.w);
+    sscanf(tdf->GetStringRecord("I", "").c_str(), "%f %f %f", &_basis[0].x, &_basis[0].y, &_basis[0].z);
+    sscanf(tdf->GetStringRecord("J", "").c_str(), "%f %f %f", &_basis[1].x, &_basis[1].y, &_basis[1].z);
+    sscanf(tdf->GetStringRecord("K", "").c_str(), "%f %f %f", &_basis[2].x, &_basis[2].y, &_basis[2].z);
+    _zone = tdf->GetIntRecord("Zone", 0);
+}
 
 // FUNCTION: USA 0x0010A326
 // NAME: proto-pdb:default.pdb
@@ -553,6 +608,15 @@ void LocatorManager::RemoveAll()
     _locators.clear();
 }
 
+// FUNCTION: USA 0x0010AFBD
+// NAME: proto-pdb:default.pdb
+Locator* LocatorManager::Add(const SwampString& s, Locator* locator)
+{
+    SwampString lookup = BeepLib::MakeLower(s);
+    _locators.insert(Map::value_type(lookup, locator));
+    return locator;
+}
+
 // FUNCTION: USA 0x0010B016
 // NAME: proto-pdb:default.pdb
 LocatorManager::~LocatorManager()
@@ -589,3 +653,7 @@ void Locator::SetScript(const SwampString& scriptname)
 // PROTOTYPE: PREVIEW 0x004CDFB9 identical
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,VertexShaderResource *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,VertexShaderResource *> >,1> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,VertexShaderResource *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,VertexShaderResource *> >,1> >::_Lbound(std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &)const;
+
+// FUNCTION: USA 0x0010A36A
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,Locator *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,Locator *> >,0> >::_Init();

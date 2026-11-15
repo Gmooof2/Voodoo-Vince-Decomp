@@ -5,8 +5,10 @@
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x70];                // 0x00
+    char field_0[0x6C];                // 0x00
+    float _whammyFrozenEffectDuration; // 0x6C
     float _whammyProjectileSpeed;      // 0x70
+    float _whammyProjectileDelay;      // 0x74
 };
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
 

@@ -215,7 +215,7 @@ _Nonscalar_ptr_iterator_tag _Ptr_cat(_T1&, _T2&)
     return (_Cat);
 }
 
-#ifdef NON_MATCHING
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
 // FUNCTION: USA 0x00044C27
 // NAME: proto-pdb:default.pdb
 // !FAKE: c1xx front end; explicit instantiation; retail emits this template through a caller in this unit (not
@@ -223,15 +223,34 @@ _Nonscalar_ptr_iterator_tag _Ptr_cat(_T1&, _T2&)
 template<class _FwdIt, class _Diff, class _Tval, class _Alloc> inline
 void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
 {
-    _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First));
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
 }
 
 template void _Uninitialized_fill_n<Vector3 *, unsigned int, Vector3, allocator<Vector3> >(
     Vector3 *, unsigned int, const Vector3&, allocator<Vector3>&);
-#else
-template<class _FwdIt, class _Diff, class _Tval, class _Alloc>
-void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al);
-#endif
+
+template<class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00044BBD
+// NAME: proto-pdb:default.pdb
+// !FAKE: c1xx front end; explicit instantiation; retail emits this template through a caller in this unit (not
+// matched yet); the instantiation emits it instead
+template<class _InIt, class _FwdIt, class _Alloc> inline
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+
+template Vector3 *_Uninitialized_copy<Vector3 *, Vector3 *, allocator<Vector3> >(Vector3 *, Vector3 *, Vector3 *,
+    allocator<Vector3>&);
 
 // FUNCTION: USA 0x00044995
 // NAME: proto-pdb:default.pdb
@@ -260,6 +279,22 @@ _BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonsca
 
 template Vector3 *_Copy_backward_opt<Vector3 *, Vector3 *>(Vector3 *, Vector3 *, Vector3 *,
     _Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000449F4
+// NAME: proto-pdb:default.pdb
+// !FAKE: c1xx front end; explicit instantiation; retail emits this template through a caller in this unit (not
+// matched yet); the instantiation emits it instead
+template<class _BidIt1, class _BidIt2> inline
+_BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+
+template Vector3 *copy_backward<Vector3 *, Vector3 *>(Vector3 *, Vector3 *, Vector3 *);
 
 template<class _Ty, class _Alloc>
 class _List_nod { // src proto-pdb:default.pdb _List_nod
@@ -525,11 +560,26 @@ public:
         return (iterator(_Myfirst));
     }
 
+    iterator end()
+    {
+        return (iterator(_Mylast));
+    }
+
     // FUNCTION: USA 0x00044948
     // NAME: proto-pdb:default.pdb
     size_type size() const
     {
         return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
+    }
+
+    // FUNCTION: USA 0x00045A31
+    // NAME: proto-pdb:default.pdb
+    void push_back(const _Ty& _Val)
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
     }
 
     // FUNCTION: USA 0x000453AF
@@ -543,6 +593,14 @@ public:
 
 protected:
     void _Insert_n(iterator _Where, size_type _Count, const _Ty& _Val);
+
+    // FUNCTION: USA 0x00044C44
+    // NAME: proto-pdb:default.pdb
+    template<class _Iter>
+    pointer _Ucopy(_Iter _First, _Iter _Last, pointer _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
 
     // FUNCTION: USA 0x00044C5C
     // NAME: proto-pdb:default.pdb
@@ -565,6 +623,8 @@ template vector<Vector3>::size_type vector<Vector3>::capacity() const;
 template vector<Vector3>::pointer vector<Vector3>::_Ufill(pointer, size_type, const Vector3&);
 template vector<Vector3>::iterator vector<Vector3>::insert(iterator, const Vector3&);
 template void allocator<Vector3>::construct(Vector3 *, const Vector3&);
+template void vector<Vector3>::push_back(const Vector3&);
+template vector<Vector3>::pointer vector<Vector3>::_Ucopy<Vector3 *>(Vector3 *, Vector3 *, pointer);
 
 }
 

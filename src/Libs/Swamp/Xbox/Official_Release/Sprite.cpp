@@ -50,6 +50,7 @@ DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     ResourceHandle& operator=(const ResourceHandle& h)
@@ -127,6 +128,8 @@ protected:
 DECOMP_SIZE_ASSERT(MovieTexture, 0x8);
 
 struct Vector2 { // NAME: proto-pdb:default.pdb
+    Vector2() {}
+    Vector2(float u_, float v_) : u(u_), v(v_) {}
     void Set(float u_, float v_) { u = u_; v = v_; }
 
     float u;                           // 0x00
@@ -193,6 +196,7 @@ public:
 
 class Sprite { // NAME: proto-pdb:default.pdb
 public:
+    Sprite();
     void SetUV(float u1, float v1, float u2, float v2);
     void SetTexture(const SwampString& filename);
     void Render() const;
@@ -231,6 +235,14 @@ void Sprite::SetUV(float u1, float v1, float u2, float v2)
     _uv[0].v = _uv[1].v = v1;
     _uv[1].u = _uv[2].u = u2;
     _uv[2].v = _uv[3].v = v2;
+}
+
+// FUNCTION: USA 0x000BD5B0
+// NAME: proto-pdb:default.pdb
+Sprite::Sprite()
+    : _loc(0.0f, 0.0f), _w(0), _h(0), _scale(1.0f, 1.0f), _centered(false), _alpha(1.0f), _color(0xFFFFFF), _rotation(0.0f)
+{
+    SetUV(0.0f, 0.0f, 1.0f, 1.0f);
 }
 
 // FUNCTION: USA 0x000BD61C

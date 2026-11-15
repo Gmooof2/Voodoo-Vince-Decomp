@@ -1,3 +1,9 @@
+// !FAKE: c2 intrinsics; file-scope pragma; the unit has no /Oi, retail inlines fcos/fabs in KillerDilloMain::CollidedWith;
+// the CRT functions declared first so the pragma precedes <math.h>'s float inlines (as Critter.cpp)
+extern "C" double __cdecl cos(double);
+extern "C" double __cdecl fabs(double);
+#pragma intrinsic(cos, fabs)
+#include <math.h>
 #include "../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -17,17 +23,58 @@ private:
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
-class CollisionResultObject; // NAME: proto-pdb:default.pdb
-template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3;              // NAME: proto-pdb:default.pdb
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+class DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int _RefCount;            // 0x00
+};
+
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
+
+class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    const Vector4& ImpactPlane() const { return _plane; }
+
+    char field_4[0x10 - 0x4];          // 0x04
+    Vector4 _plane;                    // 0x10
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
+
 // src proto-pdb:default.pdb Vince base Critter : GatorNode : CollidableCylinder : CollidableNode : SwampSceneNode, all
-// at 0x0; only Critter and SwampSceneNode modelled
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// at 0x0; only Critter, GatorNode and SwampSceneNode modelled
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    bool HasCollisionBSP() const { return _hasCollisionBSP; }
+
+    char field_0[0xBE];                // 0x00 (not reached)
+    bool _hasCollisionBSP;             // 0xBE
+    char field_BF[0x1A0 - 0xBF];       // 0xBF (not reached)
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void MakeDead(bool);
+
+    char field_1A0[0x264 - 0x1A0];     // 0x1A0 (not reached)
+    float _wallThreshold;              // 0x264 proto 0x254
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -105,6 +152,7 @@ public:
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_MONSTER_KILLED = 0x14
     };
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void DeathFX();                                        // vtable+0x70
 
@@ -138,6 +186,7 @@ public:
     KillerDilloMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
     virtual void HitBy(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
     virtual void SetState(int);
 private:
@@ -217,6 +266,26 @@ void KillerDilloMain::AnimationFinished()
         GetCritter()->MakeDead(true);
         break;
     }
+}
+
+// FUNCTION: USA 0x0012359E
+// PROTOTYPE: PREVIEW 0x0050C146 identical
+// NAME: proto-pdb:default.pdb
+void KillerDilloMain::CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr)
+{
+    // !FAKE: c2 block layout; stand-in-local bool; before: if/else on the condition lays the explode call first (jne to the base call), after: base call first, explode last as retail (probe byte-equal)
+    bool v0 = false;
+    if (_state == STATE_ROLL) {
+        if (critterHit == pManager->GetVince())
+            v0 = true;
+        else if ((critterHit == 0 || ((GatorNode*)critterHit)->HasCollisionBSP())
+                 && fabs(cr->ImpactPlane().y) < cos(GetCritter()->_wallThreshold))
+            v0 = true;
+    }
+    if (!v0)
+        MonsterMain::CollidedWith(type, critterHit, cr);
+    else
+        Message(this, MESSAGE_DILLO_EXPLODE, 0);
 }
 
 // FUNCTION: USA 0x00123600

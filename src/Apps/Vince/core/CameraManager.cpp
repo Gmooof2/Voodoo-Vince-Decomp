@@ -43,6 +43,8 @@ template <class E, class T, class A> inline bool operator==(const basic_string<E
 {
     return (_Left.compare(_Right) == 0);
 }
+template <class E, class T, class A>
+bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 template <class T> struct less;
 template <class T1, class T2> struct pair {
     pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
@@ -143,9 +145,12 @@ public:
     iterator erase(iterator _Where);
     iterator find(const typename Tr::key_type& _Keyval);
     const_iterator find(const typename Tr::key_type& _Keyval) const;
+    const_iterator lower_bound(const typename Tr::key_type& _Keyval) const { return (const_iterator(_Lbound(_Keyval))); }
 
 protected:
     void _Init();
+    _Nodeptr _Buynode();
+    _Nodeptr _Lbound(const typename Tr::key_type& _Keyval) const;
     void _Tidy();
     _Nodeptr& _Lmost() { return (_Left(_Myhead)); }
     _Nodeptr& _Rmost() { return (_Right(_Myhead)); }
@@ -382,6 +387,18 @@ public:
         typedef random_access_iterator_tag iterator_category;
         iterator(size_type _Off, const _Myt* _Pdeque) : const_iterator(_Off, _Pdeque) {}
         _Ty& operator*() const { return ((_Ty&)**(const_iterator*)this); }
+        iterator& operator+=(difference_type _Off)
+        {
+            this->_Myoff += _Off;
+            return (*this);
+        }
+        iterator operator+(difference_type _Off) const
+        {
+            iterator _Tmp = *this;
+            return (_Tmp += _Off);
+        }
+        _Ty& operator[](difference_type _Off) const { return (*(*this + _Off)); }
+        difference_type operator-(const const_iterator& _Right) const { return ((const_iterator) * this - _Right); }
         iterator& operator++()
         {
             ++this->_Myoff;
@@ -430,8 +447,20 @@ public:
         _Insert(_Where, _First, _Last, _Iter_cat(_First));
     }
     template <class _It> void _Insert(iterator _Where, _It _First, _It _Last, bidirectional_iterator_tag);
+    // retail calls pop_front out of line (fold 0x00057F1D, named): declared only
+    void pop_front();
+    void pop_back()
+    {
+        if (!empty()) {
+            size_type _Newoff = _Mysize + _Myoff - 1;
+            this->_Alval.destroy(_Map[_Newoff / _DEQUESIZ] + _Newoff % _DEQUESIZ);
+            if (--_Mysize == 0)
+                _Myoff = 0;
+        }
+    }
     iterator erase(iterator _First, iterator _Last);
     void clear() { _Tidy(); }
+    bool empty() const { return (_Mysize == 0); }
     size_type max_size() const { return (this->_Alval.max_size()); }
 
 protected:
@@ -464,6 +493,29 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest)));
+}
+// retail calls erase out of line (0x0010901D): defined outside the class so callers keep the call
+template <class _Ty, class _Ax> typename deque<_Ty, _Ax>::iterator deque<_Ty, _Ax>::erase(iterator _First, iterator _Last)
+{
+    size_type _Off = _First - begin();
+    size_type _Count = _Last - _First;
+    if (_Off < (size_type)(end() - _Last)) {
+        copy_backward(begin(), _First, _Last);
+        for (; 0 < _Count; --_Count)
+            pop_front();
+    } else {
+        copy(_Last, end(), _First);
+        for (; 0 < _Count; --_Count)
+            pop_back();
+    }
+    return (begin() + _Off);
+}
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0025); retail erase calls copy<iterator, iterator> out of line
+// at the fold 0x00108FCD; an emitted body would place its _Copy_opt alias over the const_iterator one this unit emits (C0039)
+template <> deque<SwampScript*, allocator<SwampScript*> >::iterator copy(deque<SwampScript*, allocator<SwampScript*> >::iterator, deque<SwampScript*, allocator<SwampScript*> >::iterator, deque<SwampScript*, allocator<SwampScript*> >::iterator);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -695,6 +747,15 @@ template <class _Ty, class _Alloc> inline void _Destroy_range(_Ty* _First, _Ty* 
 }
 // out of line in retail (pinned fold alias 0x0007F3FD); declaration only
 template <class _InIt, class _FwdIt, class _Alloc> _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al);
+// VC 7.1 <xtree> bodies, out of class so cl keeps them out of line as retail calls them
+template <class Tr> void _Tree<Tr>::_Init()
+{
+    _Myhead = _Buynode();
+    _Isnil(_Myhead) = true;
+    _Root() = _Myhead;
+    _Lmost() = _Myhead, _Rmost() = _Myhead;
+    _Mysize = 0;
+}
 }
 
 // !FAKE: c1xx front end; fold-VA alias body (C0233 Fix 1, C0270): retail calls _Growmap out of line at the fold
@@ -1122,3 +1183,35 @@ template void std::deque<SwampScript *,std::allocator<SwampScript *> >::insert<s
 // PROTOTYPE: PREVIEW 0x004F4763 identical
 // NAME: proto-pdb:default.pdb
 template std::deque<SwampScript *,std::allocator<SwampScript *> > & std::deque<SwampScript *,std::allocator<SwampScript *> >::operator=(std::deque<SwampScript *,std::allocator<SwampScript *> > const &);
+
+// FUNCTION: USA 0x00108D30
+// NAME: proto-pdb:default.pdb
+template SwampScript * & std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator::operator[](int)const;
+
+// FUNCTION: USA 0x00108FF5
+// NAME: proto-pdb:default.pdb
+template std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator std::copy_backward<std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator,std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator>(std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator,std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator,std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator);
+
+// FUNCTION: USA 0x0010901D
+// NAME: proto-pdb:default.pdb
+template std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator std::deque<SwampScript *,std::allocator<SwampScript *> >::erase(std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator,std::deque<SwampScript *,std::allocator<SwampScript *> >::iterator);
+
+// FUNCTION: USA 0x001090C6
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<SwampString, GameCam*, std::less<SwampString>, std::allocator<std::pair<const SwampString, GameCam*> >, false> >::_Init();
+
+class VertexShaderResource; // NAME: proto-pdb:default.pdb
+// !FAKE: c1xx front end; fold-VA alias body (C0043): the cut names fold 0x001090EB by this multimap alias; an
+// explicit specialization keeps the GameCam* map's find declared only, as retail calls it out of line
+// FUNCTION: USA 0x001090EB
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (6.5 T12.c20, cut alias); relink: our ranges overlap at 0x001090EB (C0039)
+template <> std::_Tree<std::_Tmap_traits<SwampString, VertexShaderResource*, std::less<SwampString>, std::allocator<std::pair<const SwampString, VertexShaderResource*> >, true> >::const_iterator std::_Tree<std::_Tmap_traits<SwampString, VertexShaderResource*, std::less<SwampString>, std::allocator<std::pair<const SwampString, VertexShaderResource*> >, true> >::find(const SwampString& _Keyval) const
+{
+    const_iterator _Where = lower_bound(_Keyval);
+    // !FAKE: inliner; hand-inline; std::less<SwampString>::operator() written out (the shell's _Tmap_traits holds no comp)
+    // Stands in for: return (_Where == end() || this->comp(_Keyval, _Key(_Where._Mynode())) ? end() : _Where);
+    return (_Where == end() || _Keyval < _Where->first ? end() : _Where);
+}
+#endif

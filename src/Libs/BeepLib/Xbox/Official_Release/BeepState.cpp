@@ -1,5 +1,7 @@
 #include "../../../../include/decomp.h"
 
+inline void* operator new(unsigned int, void* _Where) { return _Where; }
+
 namespace std { // NAME: proto-pdb:default.pdb
 template <class T> class allocator {}; // empty, as VC 7.1 (layout 1 byte); _Ufill's fill path selects on allocator<_Ty>&
 struct _Scalar_ptr_iterator_tag { // NAME: proto-pdb:default.pdb
@@ -117,6 +119,49 @@ template<class _FwdIt,
 	{	// copy _Count *_Val to raw _First, using _Al
 	_Uninit_fill_n(_First, _Count, _Val, _Al,
 		_Ptr_cat(_First, _First));
+	}
+struct _Nonscalar_ptr_iterator_tag { // NAME: proto-pdb:default.pdb
+};
+template<class _T1,
+	class _T2> inline
+	void _Construct(_T1 *_Ptr, const _T2& _Val)
+	{	// construct object at _Ptr with value _Val
+	new ((void *)_Ptr) _T1(_Val);
+	}
+template<class _FwdIt,
+	class _Diff,
+	class _Tval,
+	class _Alloc>
+	void _Uninit_fill_n(_FwdIt _First, _Diff _Count,
+		const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag);	// out of line (0x0003628E)
+template<class _InIt,
+	class _FwdIt,
+	class _Alloc>
+	_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest,
+		_Alloc& _Al, _Nonscalar_ptr_iterator_tag);	// out of line (0x000360F3)
+template<class _Ty1,
+	class _Ty2>
+	_Ty2 *_Uninit_copy(_Ty1 *_First, _Ty1 *_Last, _Ty2 *_Dest,
+		allocator<_Ty2>&, _Scalar_ptr_iterator_tag);	// out of line (0x00035EEE)
+template<class _InIt,
+	class _FwdIt,
+	class _Alloc> inline
+	_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest,
+		_Alloc& _Al)
+	{	// copy [_First, _Last) to raw _Dest, using _Al
+	return (_Uninit_copy(_First, _Last, _Dest, _Al,
+		_Ptr_cat(_First, _Dest)));
+	}
+template<class _InIt,
+	class _OutIt>
+	_OutIt _Copy_backward_opt(_InIt _First, _InIt _Last, _OutIt _Dest,
+		_Scalar_ptr_iterator_tag);	// out of line (0x00035EB0)
+template<class _BidIt1,
+	class _BidIt2> inline
+	_BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+	{	// copy [_First, _Last) backwards to [..., _Dest)
+	return (_Copy_backward_opt(_First, _Last, _Dest,
+		_Ptr_cat(_First, _Dest)));
 	}
 template <class T, class A = allocator<T> > class vector {
 public:
@@ -262,6 +307,12 @@ public:
 
 protected:
     void _Tidy();
+	template<class _Iter>
+		T *_Ucopy(_Iter _First, _Iter _Last, T *_Ptr)
+		{	// copy initializing [_First, _Last), using allocator
+		return (_Uninitialized_copy(_First, _Last,
+			_Ptr, this->_Alval));
+		}
 	T *_Ufill(T *_Ptr, unsigned int _Count, const T &_Val)
 		{	// copy initializing _Count * _Val, using allocator
 		_Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
@@ -541,11 +592,8 @@ template<class _RanIt> inline
 	{	// order [_First, _Last), using operator<
 	_Sort(_First, _Last, _Last - _First);
 	}
-#ifndef NON_MATCHING
-// !FAKE: c1xx front end; declaration-only explicit specialization (C0132); retail calls rotate out of line (pin 0x00036475), and its
-// header body would emit rotate and the unnamed _Rotate(..., random_access_iterator_tag) it calls
-template<> void rotate(vector<double>::iterator, vector<double>::iterator, vector<double>::iterator);
-#endif
+// rotate (0x00036475) and the _Rotate(..., random_access_iterator_tag) it calls (0x0003622A) are instantiated below;
+// the declaration-only rotate specialization that kept them out is gone (6.5 T12.c10)
 }
 
 union _LARGE_INTEGER { // NAME: proto-pdb:default.pdb
@@ -703,6 +751,19 @@ FrequencyCalculator::Sample FrequencyCalculator::TakeSample()
     return s;
 }
 
+// FUNCTION: USA 0x00035F68
+// NAME: proto-pdb:default.pdb
+template double * std::copy_backward<double *,double *>(double *,double *,double *);
+
+// FUNCTION: USA 0x00035F82
+// NAME: proto-pdb:default.pdb
+template double * std::_Uninitialized_copy<double *,double *,std::allocator<double> >(double *,double *,double *,std::allocator<double> &);
+
+// FUNCTION: USA 0x00035F9F
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut names it by the FrequencyCalculator::Sample alias (the FFlyCtrlData::Key alias shares these bytes)
+template void std::_Construct<FrequencyCalculator::Sample,FrequencyCalculator::Sample>(FrequencyCalculator::Sample *,FrequencyCalculator::Sample const &);
+
 // FUNCTION: USA 0x00035FB4
 // PROTOTYPE: PREVIEW 0x004246C2 identical
 // NAME: proto-pdb:default.pdb
@@ -718,6 +779,10 @@ template void std::_Push_heap<std::vector<double,std::allocator<double> >::itera
 // NAME: proto-pdb:default.pdb
 template void std::_Rotate<std::vector<double,std::allocator<double> >::iterator,int,double>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,int *,double *);
 
+// FUNCTION: USA 0x000360DB
+// NAME: proto-pdb:default.pdb
+template double * std::vector<double,std::allocator<double> >::_Ucopy<double *>(double *,double *,double *);
+
 // FUNCTION: USA 0x00036145
 // PROTOTYPE: PREVIEW 0x00424853 identical
 // NAME: proto-pdb:default.pdb
@@ -727,6 +792,10 @@ template void std::_Median<std::vector<double,std::allocator<double> >::iterator
 // PROTOTYPE: PREVIEW 0x004248DA identical
 // NAME: proto-pdb:default.pdb
 template void std::_Adjust_heap<std::vector<double,std::allocator<double> >::iterator,int,double>(std::vector<double,std::allocator<double> >::iterator,int,int,double);
+
+// FUNCTION: USA 0x0003622A
+// NAME: proto-pdb:default.pdb
+template void std::_Rotate<std::vector<double,std::allocator<double> >::iterator>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,std::random_access_iterator_tag);
 
 // FUNCTION: USA 0x00036243
 // PROTOTYPE: PREVIEW 0x00424951 identical
@@ -738,6 +807,19 @@ template void std::_Pop_heap<std::vector<double,std::allocator<double> >::iterat
 // NAME: proto-pdb:default.pdb
 template double * std::vector<double,std::allocator<double> >::_Ufill(double *,unsigned int,double const &);
 
+// !FAKE: inliner; explicit specialization holding the VC 7.1 body with a stand-in local tmp (hand form of _Ptr_cat); the shell has only the double _Ptr_cat overload, the generic std::_Ptr_cat has no PDB, public or symbols name (provenance untagged); the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000362DC
+// NAME: proto-pdb:default.pdb
+template <> FrequencyCalculator::Sample* std::_Uninitialized_copy(FrequencyCalculator::Sample* _First, FrequencyCalculator::Sample* _Last,
+                                                                  FrequencyCalculator::Sample* _Dest,
+                                                                  std::allocator<FrequencyCalculator::Sample>& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    std::_Nonscalar_ptr_iterator_tag tmp;
+    return (std::_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+
 // FUNCTION: USA 0x000362F9
 // PROTOTYPE: PREVIEW 0x00424A07 identical
 // NAME: proto-pdb:default.pdb
@@ -748,10 +830,31 @@ template std::pair<std::vector<double,std::allocator<double> >::iterator,std::ve
 // NAME: proto-pdb:default.pdb
 template void std::_Make_heap<std::vector<double,std::allocator<double> >::iterator,int,double>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,int *,double *);
 
+// FUNCTION: USA 0x00036475
+// NAME: proto-pdb:default.pdb
+template void std::rotate<std::vector<double,std::allocator<double> >::iterator>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator);
+
 // FUNCTION: USA 0x00036499
 // PROTOTYPE: PREVIEW 0x00424BA7 identical
 // NAME: proto-pdb:default.pdb
 template void std::_Pop_heap_0<std::vector<double,std::allocator<double> >::iterator,double>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator,double *);
+
+// !FAKE: inliner; explicit specialization holding the VC 7.1 body with a stand-in local tmp (hand form of _Ptr_cat); the shell has only the double _Ptr_cat overload, the generic std::_Ptr_cat has no PDB, public or symbols name (provenance untagged); the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x000364B8
+// NAME: proto-pdb:default.pdb
+template <> void std::_Uninitialized_fill_n(FrequencyCalculator::Sample* _First, unsigned int _Count,
+                                           const FrequencyCalculator::Sample& _Val,
+                                           std::allocator<FrequencyCalculator::Sample>& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    std::_Nonscalar_ptr_iterator_tag tmp;
+    std::_Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
+
+// FUNCTION: USA 0x000364D5
+// NAME: proto-pdb:default.pdb
+template FrequencyCalculator::Sample * std::vector<FrequencyCalculator::Sample,std::allocator<FrequencyCalculator::Sample> >::_Ucopy<FrequencyCalculator::Sample *>(FrequencyCalculator::Sample *,FrequencyCalculator::Sample *,FrequencyCalculator::Sample *);
 
 // FUNCTION: USA 0x000364ED
 // PROTOTYPE: PREVIEW 0x00424BFB identical
@@ -767,6 +870,10 @@ template void std::_Insertion_sort<std::vector<double,std::allocator<double> >::
 // PROTOTYPE: PREVIEW 0x00424C80 identical
 // NAME: proto-pdb:default.pdb
 template void std::pop_heap<std::vector<double,std::allocator<double> >::iterator>(std::vector<double,std::allocator<double> >::iterator,std::vector<double,std::allocator<double> >::iterator);
+
+// FUNCTION: USA 0x00036595
+// NAME: proto-pdb:default.pdb
+template FrequencyCalculator::Sample * std::vector<FrequencyCalculator::Sample,std::allocator<FrequencyCalculator::Sample> >::_Ufill(FrequencyCalculator::Sample *,unsigned int,FrequencyCalculator::Sample const &);
 
 // FUNCTION: USA 0x000365B7
 // PROTOTYPE: PREVIEW 0x00424CC5 identical
@@ -803,27 +910,30 @@ FrequencyCalculator::FrequencyCalculator()
 // FUNCTION: USA 0x00036BA9
 // PROTOTYPE: PREVIEW 0x004252B7 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 88.51, bytes mismatch +0x6 (T12.c23 at-stop 20): retail keeps frequencies' _Myfirst/_Mylast in
-// ebx/esi across the out-of-line sort (cl 13.10 reloads members of any local passed as `this`); iterator stand-ins first/last
-// keep them in registers but cl merges the repeated size() null tests and puts first in edi, zero stores stay `and [m],0`;
-// retail pretests the sample loop; VC 7.1 operator[] body form 82.52; lever C (T12.c27, visible push_back/_Tidy): identical
+// 6.5 T15.c4: matched by the pretested sample loop with `first` zeroed up front and set inside the pretest (88.51 -> 100.0)
+// history: retail keeps frequencies' _Myfirst/_Mylast in ebx/esi across the out-of-line sort (cl 13.10 reloads members of
+// any local passed as `this`); VC 7.1 operator[] body form 82.52; lever C (T12.c27, visible push_back/_Tidy): identical
 double FrequencyCalculator::Finalize()
 {
     std::vector<double> frequencies;
+    // !FAKE: regalloc; iterator stand-ins first/last and hand forms of size() and operator[] keep the vector bounds in
+    // registers across sort, as retail; lo (address of the lower median) sets the fadd operand order
+    // !FAKE: c2 register allocation; first zeroed before the call and set inside the loop pretest; retail's xor ebx,ebx zero stores and je skip edge (match_one 88.51 -> 100.0)
+    std::vector<double>::iterator first = 0;
     _LARGE_INTEGER freq;
     QueryPerformanceFrequency(&freq);
     double performance_frequency = (double)freq.QuadPart;
-    for (std::vector<Sample>::iterator it = _Samples.begin(); it != _Samples.end(); ++it) {
-        Sample s = TakeSample();
-        s.tsc -= it->tsc;
-        s.performance_timer.QuadPart -= it->performance_timer.QuadPart;
-        double frequency = (double)s.tsc * performance_frequency / (double)s.performance_timer.QuadPart;
-        frequencies.push_back(frequency);
+    std::vector<Sample>::iterator it = _Samples.begin();
+    if (it != _Samples.end()) {
+        do {
+            Sample s = TakeSample();
+            s.tsc -= it->tsc;
+            s.performance_timer.QuadPart -= it->performance_timer.QuadPart;
+            double frequency = (double)s.tsc * performance_frequency / (double)s.performance_timer.QuadPart;
+            frequencies.push_back(frequency);
+        } while (++it != _Samples.end());
+        first = frequencies.begin();
     }
-    // !FAKE: regalloc; iterator stand-ins first/last and hand forms of size() and operator[] keep the vector bounds in
-    // registers across sort, as retail; lo (address of the lower median) sets the fadd operand order
-    std::vector<double>::iterator first = frequencies.begin();
     std::vector<double>::iterator last = frequencies.end();
     std::sort(first, last);
     if ((first._Myptr == 0 ? 0 : (unsigned int)(last - first)) & 1)
@@ -831,4 +941,3 @@ double FrequencyCalculator::Finalize()
     const double* lo = &*(first + ((first._Myptr == 0 ? 0 : (unsigned int)(last - first)) / 2 - 1));
     return (*(first + (first._Myptr == 0 ? 0 : (unsigned int)(last - first)) / 2) + *lo) * 0.5;
 }
-#endif

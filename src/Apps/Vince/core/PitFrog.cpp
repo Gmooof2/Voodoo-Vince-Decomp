@@ -55,8 +55,28 @@ public:
     const SwampString GetStringRecord(const SwampString& id, const SwampString& def) const;
     int GetIntRecord(const SwampString& id, int def) const;
 };
-class CollisionResultObject; // NAME: proto-pdb:default.pdb
-template <class T> class Ptr; // NAME: proto-pdb:default.pdb
+class DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int _RefCount;            // 0x00
+};
+
+class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int HitTag() const { return _tag; }
+
+    unsigned int _tag;                 // 0x04
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    bool IsValid() const { return _Object != 0; }
+    const T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
@@ -68,18 +88,45 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+class AABox;                          // NAME: proto-pdb:default.pdb
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     Vector3 GetFacing() const;
 };
 
-class Critter { // NAME: proto-pdb:default.pdb
+// src proto-pdb:default.pdb Critter : GatorNode : CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0;
+// only CollidableCylinder's _height and Critter modelled
+class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x234];               // 0x00
+    float GetHeight() const { return _height; }
+    void MakeDead(bool);
+
+    char field_4[0xAC - 0x4];          // 0x04
+    float _height;                     // 0xAC
+    char field_B0[0x234 - 0xB0];       // 0xB0
     Vector3 _homePosition;             // 0x234
-    char field_240[0x2C8 - 0x240];     // 0x240
+    char field_240[0x26C - 0x240];     // 0x240
+    int _health;                       // 0x26C proto 0x25C
+    int _maxHealth;                    // 0x270 proto 0x260
+    char field_274[0x2C8 - 0x274];     // 0x274
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 class Locator { // NAME: proto-pdb:default.pdb
 public:
@@ -104,6 +151,15 @@ public:
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
 }
+
+class Globals { // NAME: proto-pdb:default.pdb
+public:
+    float GetPitFrogPatrolAfterVinceTime() const { return _pitFrogPatrolAfterVinceTime; }
+
+    char field_0[0x4C0];               // 0x00
+    float _pitFrogPatrolAfterVinceTime; // 0x4C0
+};
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -136,6 +192,8 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void UnRegisterFrameTick();
+    void RemoveTimerEvents();
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -150,6 +208,7 @@ public:
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
     virtual SwampString Save();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
 
     int _state;                        // 0x4C
     Vector3 _wanderPatrolCenter;       // 0x50
@@ -165,7 +224,18 @@ void* operator new(unsigned int size, const char* file, int line);
 
 class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_MONSTER_KILLED = 0x14
+    };
+    enum AttackDirection { // NAME: proto-pdb:default.pdb
+        ATTACKDIR_NONE = 0x0,
+        ATTACKDIR_STRAIGHT = 0x1,
+        ATTACKDIR_LEFT = 0x2,
+        ATTACKDIR_RIGHT = 0x3
+    };
+    AttackDirection CheckAttackDir();
     virtual void DeathFX();                                        // vtable+0x70
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
 
     char field_BC[0x240 - 0xBC];       // 0xBC
 };
@@ -184,9 +254,26 @@ private:
 public:
     enum States { // NAME: proto-pdb:default.pdb
         STATE_HIDDEN = 0,
-        STATE_IDLE = 3
+        STATE_HIDDEN_WAIT = 1,
+        STATE_HOVERLAND = 2,
+        STATE_IDLE = 3,
+        STATE_IDLE2 = 4,
+        STATE_PATROL = 5,
+        STATE_WINDUP = 7,
+        STATE_ATTACKL = 8,
+        STATE_ATTACKR = 9,
+        STATE_ATTACKS = 0xa,
+        STATE_ATTACKU = 0xb,
+        STATE_ATTACK_FINISH = 0xc,
+        STATE_WINDUP_ALT = 0xd,
+        STATE_ATTACK_ALT = 0xe,
+        STATE_DAMAGE = 0xf,
+        STATE_DEAD = 0x10,
+        STATE_GOHOME = 0x11
     };
+    virtual void AnimationFinished();
     virtual void DeathFX();
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     void SetRandomPatrolDir();
@@ -201,7 +288,7 @@ public:
     SwampString _pit;                  // 0x374
     char field_390[0x394 - 0x390];     // 0x390
     int _hoverAnimIndex;               // 0x394
-    char field_398[0x39C - 0x398];     // 0x398
+    float _vinceAwayTimer;             // 0x398
 };
 DECOMP_SIZE_ASSERT(PitFrogMain, 0x39C);
 
@@ -213,6 +300,88 @@ void PitFrogMain::SetRandomPatrolDir()
     Vector3 patrol = _node->GetFacing();
     patrol.RotateJ(BeepLib::RandomFloat(-1.5707964f, 1.5707964f));
     _wanderDir = patrol;
+}
+
+// FUNCTION: USA 0x00115C5B
+// NAME: proto-pdb:default.pdb
+void PitFrogMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_HOVERLAND:
+        SetState(STATE_IDLE);
+        _vinceAwayTimer = gSettings.GetPitFrogPatrolAfterVinceTime();
+        break;
+    case STATE_IDLE2:
+        SetState(STATE_IDLE);
+        break;
+    case STATE_WINDUP:
+        switch (CheckAttackDir()) {
+        case ATTACKDIR_STRAIGHT: {
+            // !FAKE: c2 code; stand-in-local x87; before: one expression hoists the height read before the calls
+            // (spill, frame 0x1C), after: the height is read after both GetWorldPosition calls as retail (frame 0x18)
+            float v0 = pManager->GetVince()->GetWorldPosition().y - _node->GetWorldPosition().y;
+            if (v0 > GetPitFrog()->GetHeight())
+                SetState(STATE_ATTACKU);
+            else
+                SetState(STATE_ATTACKS);
+            break;
+        }
+        case ATTACKDIR_LEFT:
+            SetState(STATE_ATTACKL);
+            break;
+        case ATTACKDIR_RIGHT:
+            SetState(STATE_ATTACKR);
+            break;
+        default:
+            SetState(STATE_PATROL);
+            break;
+        }
+        break;
+    case STATE_ATTACKL:
+    case STATE_ATTACKR:
+    case STATE_ATTACKS:
+    case STATE_ATTACKU:
+        SetState(STATE_IDLE);
+        break;
+    case STATE_ATTACK_FINISH:
+        SetState(STATE_PATROL);
+        break;
+    case STATE_WINDUP_ALT:
+        SetState(STATE_ATTACK_ALT);
+        break;
+    case STATE_ATTACK_ALT:
+        SetState(STATE_PATROL);
+        break;
+    case STATE_DAMAGE:
+        if (GetPitFrog()->_health > GetPitFrog()->_maxHealth / 2)
+            SetState(STATE_PATROL);
+        else
+            SetState(STATE_IDLE);
+        break;
+    case STATE_DEAD:
+        Message(this, MESSAGE_MONSTER_KILLED, 0);
+        DeathFX();
+        GetPitFrog()->MakeDead(true);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00115D81
+// NAME: proto-pdb:default.pdb
+void PitFrogMain::CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr)
+{
+    if (cr.IsValid() && _haspit && GetPitFrog()->_health > 0 && (cr->HitTag() & 0x400)) {
+        UnRegisterFrameTick();
+        RemoveTimerEvents();
+        SetState(STATE_HIDDEN_WAIT);
+        CritterMain::CollidedWith(type, critterHit, cr);
+        return;
+    }
+    if (type == HorizontalCollision && _state == STATE_GOHOME) {
+        SetState(STATE_PATROL);
+        _vinceAwayTimer = gSettings.GetPitFrogPatrolAfterVinceTime();
+    }
+    MonsterMain::CollidedWith(type, critterHit, cr);
 }
 
 // FUNCTION: USA 0x00115E06

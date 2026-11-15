@@ -4,9 +4,38 @@
 
 class BeepTDF;
 class CollisionResultObject;
-class ModelResource;
 template <class T> class Ptr;
-template <class T> class ResourceHandle;
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00 (not reached)
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+
+    T* _Resource;                      // 0x00
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
 
 struct AABox;
 struct Matrix;
@@ -46,9 +75,12 @@ public:
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
+    char field_8[0x28 - 0x8];          // 0x08 (not reached)
+    ModelManager* _modelManager;       // 0x28
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
@@ -105,6 +137,23 @@ public:
     virtual void Activate();                                       // vtable+0x08
     virtual void Deactivate();                                     // vtable+0x0C
     virtual void FrameTick();                                      // vtable+0x10
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
+    virtual void AnimationFinished();                              // vtable+0x18
+    virtual void SecondaryAnimationFinished();                     // vtable+0x1C
+    virtual void AnimationInterrupted();                           // vtable+0x20
+    virtual void SecondaryAnimationInterrupted();                  // vtable+0x24
+    virtual void AnimationTrigger(const SwampString&, float, float, unsigned int); // vtable+0x28
+    virtual bool LosingControl(const SwampString&);                // vtable+0x2C
+    virtual void GainingControl(SwampScript*);                     // vtable+0x30
+    virtual void Message(SwampScript*, int, void*);                // vtable+0x34
+    virtual void EnteringRegion(SwampSceneNode*);                  // vtable+0x38
+    virtual void LeavingRegion(SwampSceneNode*);                   // vtable+0x3C
+    virtual void SoundFinished(const SwampString&);                // vtable+0x40
+    virtual void SoundStreamerFinished(const SwampString&);        // vtable+0x44
+    virtual void MovieFinished(const SwampString&);                // vtable+0x48
+    virtual void CollidedWith(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
 
     char field_4[0x20 - 0x4];          // 0x04 (not reached)
     SwampSceneNode* _node;             // 0x20
@@ -112,12 +161,19 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
+
 class WalkWayIntactMain : public SwampScript {
 public:
+    WalkWayIntactMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Load(const BeepTDF& tdf);
+    Critter* GetWalkWay() { return (Critter*)_node; }
 
     bool _eaten;                       // 0x4C
-    char field_50[0x6C - 0x50];        // 0x50 (_pieceName; not reached)
+    SwampString _pieceName;            // 0x50
 public:
     struct RegisterMe {
         RegisterMe();
@@ -134,8 +190,25 @@ bool WalkWayIntactMain::TestActivate() const
     return !_eaten;
 }
 
+// FUNCTION: USA 0x0008AFFB
+#ifdef NON_MATCHING
+// best: match_one objdiff 91.30, bytes mismatch +0x12 (6.5 T11.c5); wall: shared header, SwampString.h declares basic_string() out of line, retail inlines it (_Myres = 15; _Eos(0)); with an inline ctor in the header the row is byte-equal (probe) and no other function of the 57 including units changes, but FanHurricane.obj and this unit then emit the ??0 COMDAT (retail 0x00017A85, delink residue): a header/relink decision, not this wave's
+// NAME: proto-pdb:default.pdb
+void WalkWayIntactMain::Load(const BeepTDF& tdf)
+{
+    SwampScript::Load(tdf);
+    SwampString modelName;
+    if (_eaten)
+        modelName = format("walkwayDestroyed_%s_base", _pieceName.c_str());
+    else
+        modelName = format("walkwayIntact_%s_base", _pieceName.c_str());
+    GetWalkWay()->SetModel(g_swamp->GetModelManager().Load(modelName));
+}
+#endif
+
 class WalkwayDebrisMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    WalkwayDebrisMain(SwampSceneNode* node);
     virtual void FrameTick();
     Critter* GetDebris() { return (Critter*)_node; }
 private:
@@ -200,6 +273,22 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString&, CreationFunc);
 };
+
+// FUNCTION: USA 0x0008AB28
+// PROTOTYPE: PREVIEW 0x004765C0 identical
+SwampScript* WalkwayDebrisMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("museum\\MuseumWalkWay.cpp", 15) WalkwayDebrisMain(node);
+}
+
+// FUNCTION: USA 0x0008B0AE
+// PROTOTYPE: PREVIEW 0x00476B70 identical
+SwampScript* WalkWayIntactMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\museum\\MuseumWalkWay.h", 11) WalkWayIntactMain(node);
+}
 
 // FUNCTION: USA 0x0008B0D2
 WalkWayIntactMain::RegisterMe::RegisterMe()

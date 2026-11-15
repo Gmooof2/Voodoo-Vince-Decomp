@@ -322,6 +322,7 @@ void VinceSwing::KillSwing()
 // T12.c28 lever E at-stop 20: best allowed 97.625 (+0x35): member-store products y,z,x + sums x,y,z, hit branch as
 // 3-arg ctor temps + `float f` (hit branch then byte-equal); retail's x87 shape (3 products held to statement end, elapsed
 // in memory) came only from inlined function calls in both expressions (diagnostic probes), never from a hand form
+// 6.5 T15 M17 trial: F6 allowed hand form + three double product locals, sums permuted, both: 4 probes, first diff +0x35 -> +0x33, 0 runs, best 97.625
 void VinceSwing::FreeFall()
 {
     Vector3 vel = GetCritter()->GetVelocity();

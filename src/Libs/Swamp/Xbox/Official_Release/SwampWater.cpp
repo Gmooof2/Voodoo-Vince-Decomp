@@ -10,6 +10,7 @@ double RandomFloat(float, float);
 }
 
 float FastReciprocalSquareRoot(float f); // NAME: proto-pdb:default.pdb
+extern "C" long __cdecl time(long*);
 void operator delete[](void* p);
 void* operator new[](unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
 
@@ -21,6 +22,7 @@ extern "C" void __stdcall D3DDevice_DrawVerticesUP(unsigned long, unsigned int, 
 struct Vector2 { // NAME: proto-pdb:default.pdb
     Vector2() {}
     Vector2(float u_, float v_) : u(u_), v(v_) {}
+    void Set(float u_, float v_) { u = u_; v = v_; }
 
     float u;                           // 0x00
     float v;                           // 0x04
@@ -30,12 +32,23 @@ DECOMP_SIZE_ASSERT(Vector2, 0x8);
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+    unsigned int GetRGB() const;
 
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+class QuickRand { // NAME: proto-pdb:default.pdb
+public:
+    QuickRand(unsigned __int64 seed);
+    float GetRandomFloat();
+
+    unsigned int _Mul;                 // 0x00
+    unsigned int _Carry;               // 0x04
+};
+DECOMP_SIZE_ASSERT(QuickRand, 0x8);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
     Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
@@ -108,7 +121,9 @@ public:
     unsigned int GetDetailType() const { return _detailType; }
     float GetReflectivity() const { return _reflectivity; }
 
-    char field_24[0x30 - 0x24];        // 0x24
+    bool _uvScrolling;                 // 0x24
+    bool _autoGenEMap;                 // 0x25
+    char field_26[0x30 - 0x26];        // 0x26
     ResourceHandle<TextureResource> _envmapTex; // 0x30
     char field_34[0x40 - 0x34];        // 0x34
     unsigned int _detailType;          // 0x40
@@ -118,6 +133,8 @@ public:
 DECOMP_SIZE_ASSERT(MaterialResource, 0x58);
 
 struct WaterVertex { // NAME: proto-pdb:default.pdb
+    WaterVertex() {}                   // retail ??_H ctor arg: fold 0x0002DE9D
+
     Vector3 pos;                       // 0x00
     Vector3 normal;                    // 0x0C
     Vector2 bumpcoord;                 // 0x18
@@ -150,12 +167,14 @@ class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void SetEmptyTexture(unsigned long stage);
     long SetStreamSource(D3DVertexBuffer* vb, unsigned int stride);
+    template <class T> D3DVertexBuffer* CreateVertexBuffer(const T* verts, unsigned int num) const;
     void SetCullMode(unsigned long);
 };
 
 class MaterialManager { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<TextureResource> GetDefaultEnvMap() const { return _defaultEMap; }
+    void AddEnvmapFixup(const Vector3&, unsigned int, ResourceHandle<TextureResource>*);
 
     char field_0[0x5C];                // 0x00
     ResourceHandle<TextureResource> _defaultEMap; // 0x5C
@@ -185,6 +204,8 @@ public:
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 struct AABox { // NAME: proto-pdb:default.pdb
+    void AddPoint(const Vector3&);
+
     Vector3 low;                       // 0x00
     Vector3 high;                      // 0x0C
 };
@@ -194,6 +215,10 @@ struct Quaternion; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum SwampSceneNodeTypes { // NAME: proto-pdb:default.pdb
+        Effect = 0xD,
+        Water = 0xE
+    };
     enum NodeOptions { // NAME: proto-pdb:default.pdb
         DontDraw = 0x2,
         UseAlpha = 0x8
@@ -227,6 +252,13 @@ template <class T> void RELEASE(T*& p); // NAME: proto-pdb:default.pdb
 // ??_GFloatyBits: compiler-generated with the vtable ~FloatyBits emits; calls ??1 out of line
 class FloatyBits : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    struct Floater { // NAME: proto-pdb:default.pdb
+        Floater() {}                   // retail ??_H ctor arg: fold 0x0002DE9D
+
+        Vector3 pos;                   // 0x00
+        unsigned long color;           // 0x0C
+    };
+
     FloatyBits(unsigned int numBits);
     virtual ~FloatyBits();                                         // vtable+0x00
 protected:
@@ -278,6 +310,8 @@ DECOMP_SIZE_ASSERT(WaterField, 0x44);
 // ??_GSwampPuddle: compiler-generated with the vtable ~SwampPuddle emits; calls ??1 out of line
 class SwampPuddle : public SwampSceneNode, public WaterField { // NAME: proto-pdb:default.pdb
 public:
+    SwampPuddle(const Vector2& size, const ResourceHandle<MaterialResource>& mtl, const Vector3& envMapLoc, float density,
+                unsigned int fieldsize);
     virtual ~SwampPuddle();                                        // vtable+0x00
     Vector3 ProjectAndPerturb(const Vector3& worldLoc, float amount);
     Vector2 Project(const Vector3& worldLoc) const;
@@ -316,6 +350,27 @@ public:
     char field_4C[0x60 - 0x4C];        // 0x4C
 };
 DECOMP_SIZE_ASSERT(ModelResource, 0x60);
+
+// FUNCTION: USA 0x00150876
+// NAME: proto-pdb:default.pdb
+FloatyBits::FloatyBits(unsigned int numBits)
+    : SwampSceneNode(Effect), _waterLevel(3.402823466e+38F), _numBits(numBits)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; retail pushes "SwampWater.cpp" and the line to operator new[]
+    Floater* bits = new("SwampWater.cpp", 957) Floater[numBits];
+    QuickRand qr(time(0));
+    for (unsigned int i = 0; i < numBits; i++) {
+        bits[i].pos.Set(qr.GetRandomFloat(), qr.GetRandomFloat(), qr.GetRandomFloat());
+        Vector3 color;
+        color.Set(qr.GetRandomFloat(), qr.GetRandomFloat(), qr.GetRandomFloat());
+        color.z *= 0.5f;
+        color.x *= color.z;
+        color.y *= color.z;
+        bits[i].color = color.GetRGB();
+    }
+    _vertexBuffer = g_swamp->GetRenderer().CreateVertexBuffer(bits, numBits);
+    delete[] bits;
+}
 
 // FUNCTION: USA 0x001509BB
 // PROTOTYPE: PREVIEW 0x0053A03B identical
@@ -505,6 +560,45 @@ WaterField::WaterField(unsigned int width, unsigned int height, bool wrap)
     }
     InitShaders();
     _bumpTex = g_swamp->GetTextureManager().CreateTexture(0, width, height, D3DFMT_A8R8G8B8, false);
+}
+
+// FUNCTION: USA 0x00151030
+// NAME: proto-pdb:default.pdb
+SwampPuddle::SwampPuddle(const Vector2& size, const ResourceHandle<MaterialResource>& mtl, const Vector3& envMapLoc,
+                         float density, unsigned int fieldsize)
+    : SwampSceneNode(Water), WaterField(fieldsize, fieldsize, false), _mtl(mtl), _size(size)
+{
+    float hx = size.u * 0.5f;
+    float hy = size.v * 0.5f;
+    _verts[0].pos.Set(-hx, 0.0f, -hy);
+    _verts[1].pos.Set(-hx, 0.0f, hy);
+    _verts[2].pos.Set(hx, 0.0f, hy);
+    _verts[3].pos.Set(hx, 0.0f, -hy);
+    // !FAKE: ordering; texcoord v0, v3, v1, v2 then detailcoord v3..v0; as retail stores them (0x00151102..0x0015113A),
+    // trial 6.5 T18.c6: in vertex order cl pairs each texcoord with its detailcoord (first difference +0xDA)
+    _verts[0].texcoord = 0;
+    _verts[3].texcoord = 0x7FF; // retail
+    _verts[1].texcoord = 0x7FF0000; // retail
+    _verts[2].texcoord = 0x7FF07FF; // retail
+    _verts[3].detailcoord = 0;
+    _verts[2].detailcoord = 0;
+    _verts[1].detailcoord = 0;
+    _verts[0].detailcoord = 0;
+    _verts[0].bumpcoord.Set(0.0f, 0.0f);
+    _verts[1].bumpcoord.Set(0.0f, density);
+    _verts[2].bumpcoord.Set(density, density);
+    _verts[3].bumpcoord.Set(density, 0.0f);
+    for (int i = 0; i < 4; i++) {
+        _BoundingBox.AddPoint(_verts[i].pos);
+        _verts[i].normal.Set(0.0f, 1.0f, 0.0f);
+    }
+    SetOption(UseAlpha, true, false);
+    _turbulence = 0.0f;
+    _speed = 6.0f;
+    _elasticity = 0.95f;
+    _verticalness = 0.25f;
+    if (!_mtl.IsValid() || (!_mtl().GetEnvmapTexture().IsValid() && !_mtl()._autoGenEMap))
+        g_swamp->GetMaterialManager().AddEnvmapFixup(envMapLoc, 0x80, &_envMap);
 }
 
 // FUNCTION: USA 0x0015121E

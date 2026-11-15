@@ -115,8 +115,10 @@ typedef std::_Tree<std::_Tmap_traits<std::string, FireFlyNode*, std::less<std::s
 typedef std::_Tree<std::_Tmap_traits<std::string, FireFlyNodeCloneInfo, std::less<std::string>,
                                      std::allocator<std::pair<const std::string, FireFlyNodeCloneInfo> >, false> >
     CloneTree;
-template <> void NameTree::_Init();
-template <> void CloneTree::_Init();
+// was: template <> void NameTree::_Init(); template <> void CloneTree::_Init(); (decl-only). 6.5 T12.c19: _Init is
+// a row (0x000B802D, 0x000B8052); it calls _Buynode() out of line (pinned 0x000B7EF7, 0x000B7F7F), kept decl-only
+template <> NameTree::_Nodeptr NameTree::_Buynode();
+template <> CloneTree::_Nodeptr CloneTree::_Buynode();
 template <> void NameTree::_Tidy();
 template <> void CloneTree::_Tidy();
 template <> void NameTree::clear();
@@ -124,7 +126,10 @@ template <> void NameTree::clear();
 // (in-class, so inline/pick-any) now emits this unit's FireFlyNode* alias of the fold 0x00011B38 (row: Init.cpp
 // _Tree<string,void*>::erase); relink merges it byte-equal into the row (C0233 Fix 1, C0270)
 template <> NameTree::iterator NameTree::find(const std::string&);
-template <> CloneTree::_Pairib CloneTree::insert(const CloneTree::value_type&);
+// was: template <> CloneTree::_Pairib CloneTree::insert(const CloneTree::value_type&); (decl-only). 6.5 T13.c3:
+// insert is a row (0x000B89E0); it calls _Insert (pinned 0x000B86DA) out of line; _Dec stays the <xtree> body
+// (a decl-only _Dec moves _Where's register, 73.2); it emits this unit's alias of the fold 0x000FDE05
+template <> CloneTree::iterator CloneTree::_Insert(bool, CloneTree::_Nodeptr, const CloneTree::value_type&);
 template <> void std::vector<FireFlyNode*>::_Tidy();
 template <> std::vector<FireFlyNode*>::size_type std::vector<FireFlyNode*>::size() const;
 template <> void std::vector<FireFlyNode*>::_Xlen() const;
@@ -284,8 +289,7 @@ void SwampParticleManager::RemoveAll()
 // FUNCTION: USA 0x000B8CC3
 // PROTOTYPE: PREVIEW 0x004A3A9B identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 99.88, bytes mismatch (frame 0x5c vs 0x54: retail packs the insert result over the clone-info temp)
+// 6.5 T15.c4: draft unchanged matches after later unit edits (match_one 100.0, bytes match); was 99.88 frame 0x5c
 // 5.2 T12.c21 (at 20): pair/clone-info/insert-result split into two statements gives retail's slots but moves the
 // MakeLower dtor before insert (95.36); pointer-to-temp, comma, block, ctor-body, decl-only pair ctor forms: no packing
 void SwampParticleManager::SetCloneEffect(const std::string& effectName)
@@ -301,7 +305,6 @@ void SwampParticleManager::SetCloneEffect(const std::string& effectName)
     }
     _cloneInfo.insert(std::pair<const std::string, FireFlyNodeCloneInfo>(BeepLib::MakeLower(effectName), FireFlyNodeCloneInfo()));
 }
-#endif
 
 // FUNCTION: USA 0x000B8DFC
 // PROTOTYPE: PREVIEW 0x004A3BD4 identical
@@ -333,3 +336,20 @@ SwampParticleManager::SwampParticleManager()
 {
     g_particleManager = this;
 }
+
+// FUNCTION: USA 0x000B802D
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FireFlyNode *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNode *> >,0> >::_Init();
+
+// FUNCTION: USA 0x000B8052
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FireFlyNodeCloneInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNodeCloneInfo> >,0> >::_Init();
+
+// FUNCTION: USA 0x000B816F
+// NAME: proto-pdb:default.pdb
+// fold VA: the cut object names it by the FontManager::LangInfo alias; the FireFlyNodeCloneInfo row shares these bytes (C0043)
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Node::_Node(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> const &,char);
+
+// FUNCTION: USA 0x000B89E0
+// NAME: proto-pdb:default.pdb
+template std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FireFlyNodeCloneInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNodeCloneInfo> >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FireFlyNodeCloneInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNodeCloneInfo> >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNodeCloneInfo> const &);

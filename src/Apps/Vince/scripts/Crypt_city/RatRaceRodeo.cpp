@@ -6,7 +6,12 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
+    basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    static const unsigned int npos = (unsigned int)(-1);
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -133,6 +138,7 @@ void* operator new(unsigned int size, const char* file, int line);
 class ExitRampMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     ExitRampMain(SwampSceneNode* node);
+    virtual SwampString Save();
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_ON = 0x14
     };
@@ -939,6 +945,16 @@ SwampString RodeoRatMain::Save()
     if (pManager->Find("mrsg"))
         SetState(STATE_NULL);
     return CritterMain::Save();
+}
+
+// FUNCTION: USA 0x00066E90
+// NAME: proto-pdb:default.pdb
+// fold: EntranceRampMain::Save shares this VA; the cut names it ExitRampMain::Save (C0043)
+SwampString ExitRampMain::Save()
+{
+    SwampString str = CritterMain::Save();
+    str += format("\t\tstate = %i;\n", _state);
+    return str;
 }
 
 // FUNCTION: USA 0x00066EEE

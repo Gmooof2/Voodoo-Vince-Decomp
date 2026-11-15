@@ -4,7 +4,8 @@ inline void* operator new(unsigned int, void* p) { return p; }
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator { // VC 7.1 xmemory; no member the rows use
+};
 template <class E, class T = char_traits<E>, class A = allocator<E> > class basic_string {
 public:
     basic_string() { _Myres = 15; _Eos(0); } // src proto-pdb:default.pdb _Myres
@@ -30,9 +31,18 @@ public:
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
 protected:
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _pad00[0x4];                  // 0x00
+    A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -52,6 +62,31 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
     while (_First != _Last)
         *--_Dest = *--_Last;
     return (_Dest);
+}
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch, retail 0x0011151F)
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch, retail 0x001115C6)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (as SignTrolley.cpp)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
 }
 template <class E, class T, class A>
 inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
@@ -212,3 +247,26 @@ template Param * std::_Copy_backward_opt<Param *,Param *>(Param *,Param *,Param 
 // PROTOTYPE: PREVIEW 0x004FBD44 identical
 // NAME: proto-pdb:default.pdb
 template void std::_Construct<Param,Param>(Param *,Param const &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x001114EF
+// NAME: proto-pdb:default.pdb
+template Param * std::copy_backward<Param *,Param *>(Param *,Param *,Param *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00111614
+// NAME: proto-pdb:default.pdb
+template Param * std::_Uninitialized_copy<Param *,Param *,std::allocator<Param> >(Param *,Param *,Param *,std::allocator<Param> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot
+// FUNCTION: USA 0x00111631
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<Param *,unsigned int,Param,std::allocator<Param> >(Param *,unsigned int,Param const &,std::allocator<Param> &);
+
+// FUNCTION: USA 0x0011164E
+// NAME: proto-pdb:default.pdb
+template Param * std::vector<Param,std::allocator<Param> >::_Ucopy<Param *>(Param *,Param *,Param *);
+
+// FUNCTION: USA 0x00111666
+// NAME: proto-pdb:default.pdb
+template Param * std::vector<Param,std::allocator<Param> >::_Ufill(Param *,unsigned int,Param const &);

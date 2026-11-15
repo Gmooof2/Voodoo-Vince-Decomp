@@ -187,6 +187,7 @@ public:
     virtual void TimerEvent(unsigned int);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     ResourceHandle<AnimationResource> _open; // 0xBC
 private:
     DoorStorageRoom* GetDoor() { return static_cast<DoorStorageRoom*>(_node); }
@@ -220,6 +221,17 @@ void DoorStorageRoomMain::TimerEvent(unsigned int)
 {
     GetDoor()->SetAnimSpeed(0.0f);
 }
+
+// FUNCTION: USA 0x00079390
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: objdiff None, bytes match (masked 0); wall fold-name: the cut names 0x79390 ?Save@FlourSackMain (C0043)
+const SwampString format(const char* fmt, ...); // NAME: proto-pdb:default.pdb
+SwampString DoorStorageRoomMain::Save()
+{
+    return format("\tstate = %d;\n", _state);
+}
+#endif
 
 // FUNCTION: USA 0x00079418
 // PROTOTYPE: PREVIEW 0x0046542C identical

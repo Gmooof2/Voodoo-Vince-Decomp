@@ -6,9 +6,17 @@
 #include "include/decomp.h"
 #include "Libs/Swamp/include/SwampGatorNode.h"
 
+class BeepTDF; // NAME: proto-pdb:default.pdb
+
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
     void MakeDead(bool killedbyvince);
+    void SetDefaultIdleAnim(ResourceHandle<AnimationResource>);
 
     char field_200[0x2C8 - 0x200];     // 0x200 (not reached)
 };

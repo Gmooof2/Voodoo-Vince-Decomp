@@ -614,6 +614,7 @@ public:
         TIMER_DEAD = 0x0,
         TIMER_BLINK = 0x1
     };
+    ScareHouseMonsterMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int id);
     void SetCreator(class MonsterSpawnLocatorMain* creator) { _creator = creator; }
     static void ResetKillQuip();
@@ -958,10 +959,6 @@ void TargetSwitchMain::Message(SwampScript* source, int message, void* data)
 // FUNCTION: USA 0x00040092
 // PROTOTYPE: PREVIEW 0x0042E4F9 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 95.40, bytes mismatch (slot packing: retail puts hat in node's param slot, mgr at -4 and the
-// this spill at -0x18; ours mgr in node's slot, hat and this share -4; frame 0x84 vs 0x88; at-stop 20, T12.c12: hat/mgr/sw
-// block-scoped, hat at use, hat = 0, carride at top, this stand-ins, if-wrap, pManager->GetVince: no change)
 void ScareHouseRegionMain::EnteringRegion(SwampSceneNode* node)
 {
     NeedleHat* hat;
@@ -983,14 +980,13 @@ void ScareHouseRegionMain::EnteringRegion(SwampSceneNode* node)
         hat = (NeedleHat*)mgr.Create("needlehat", "needlehat", "needlehat",
                                      g_swamp->GetModelManager().Load("needlehat_base"), Vector3(0.0f, 0.0f, 0.0f),
                                      Quaternion(0.0f, 0.0f, 0.0f, 1.0f), carride->GetZone());
-        hat->RemoveTreeFromScene();
-        hat->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
-        hat->SetVisible(false);
-        vince->AddChild(hat);
     }
+    hat->RemoveTreeFromScene();
+    hat->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
+    hat->SetVisible(false);
+    vince->AddChild(hat);
     carride->GetScript()->Activate();
 }
-#endif
 
 // FUNCTION: USA 0x000402AB
 // PROTOTYPE: PREVIEW 0x0042E712 identical
@@ -1185,6 +1181,17 @@ SwampScript* MonsterSpawnLocatorMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 209) MonsterSpawnLocatorMain(node);
 }
+
+// FUNCTION: USA 0x000419CA
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not run; pin wall: callee ??0ScareHouseMonsterMain@@QAE@PAVSwampSceneNode@@@Z 0x00041790 has no retail VA row (T16)
+SwampScript* ScareHouseMonsterMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 241) ScareHouseMonsterMain(node);
+}
+#endif
 
 // FUNCTION: USA 0x00041B79
 // PROTOTYPE: PREVIEW 0x0042FF81 identical

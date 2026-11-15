@@ -17,12 +17,14 @@ public:
         UI = 0x9
     };
     enum NodeOptions { // NAME: proto-pdb:default.pdb
+        Invalid = 0x1,
         DontDraw = 0x2
     };
     void SetOption(unsigned int option, bool value, bool recursive);
     void RemoveTreeFromScene();
     void AddChild(SwampSceneNode* node);
     SwampScript* GetScript() const;
+    bool PopScript();
     void InvalidateAllSubScripts();
     void SetScript(const SwampString& name);
     virtual ~SwampSceneNode();                                     // vtable+0x00
@@ -39,12 +41,17 @@ public:
 
     const Vector3& SetLocation(const Vector3&);
     const Quaternion& SetRotation(const Quaternion& q);
+    const Quaternion& SetFacing(const Vector3& facing);
     SwampSceneNode* GetParent() { return _Parent; }
+    bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    bool IsValid() const { return !GetRenderingOption(Invalid); }
 
     int _Type;                         // 0x04
     SwampString _Name;                 // 0x08
     SwampSceneNode* _Parent;           // 0x24
-    char field_28[0xA4 - 0x28];        // 0x28
+    char field_28[0x88 - 0x28];        // 0x28
+    unsigned int _RenderingOptions;    // 0x88
+    char field_8C[0xA4 - 0x8C];        // 0x8C
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 

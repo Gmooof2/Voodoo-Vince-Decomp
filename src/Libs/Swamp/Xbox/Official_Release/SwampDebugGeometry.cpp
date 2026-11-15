@@ -142,17 +142,57 @@ template <class _Ty1, class _Ty2> struct pair {
 };
 template <class T, class A = allocator<T> > class vector {
 public:
+    class const_iterator {
+    public:
+        const_iterator(T* _Ptr) : _Myptr(_Ptr) {}
+        int operator-(const const_iterator& _Right) const { return (_Myptr - _Right._Myptr); }
+        T* _Myptr;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(T* _Ptr) : const_iterator(_Ptr) {}
+        iterator operator+(int _Off) const { iterator _Tmp = *this; _Tmp._Myptr += _Off; return (_Tmp); }
+    };
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     ~vector() { _Tidy(); }
+    unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
+    iterator begin() { return iterator(_Myfirst); }
+    iterator end() { return iterator(_Mylast); }
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
     T& operator[](unsigned int _Pos) { return (*(_Myfirst + _Pos)); }
+#ifdef NON_MATCHING // push_back<Vertex> 0x000D4A8C: near-corr pin has no lane near row (needs a pin)
+    void push_back(const T& _Val)
+    {
+        if (size() < capacity())
+            _Mylast = _Ufill(_Mylast, 1, _Val);
+        else
+            insert(end(), _Val);
+    }
+#else
     void push_back(const T& _Val);
+#endif
+    iterator insert(iterator _Where, const T& _Val)
+    {
+        unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+        _Insert_n(_Where, (unsigned int)1, _Val);
+        return (begin() + _Off);
+    }
 
 protected:
+    void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
+    T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
+    {
+        _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
+        return (_Ptr + _Count);
+    }
 
 private:
-    char _Alval;                       // 0x00
+    A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
@@ -173,6 +213,33 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch)
+template <class _InIt, class _FwdIt, class _Alloc> inline _FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (try/catch)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (C0024)
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
+// AddSphere/AddCylinder call push_back<unsigned short> out of line; its header body would emit unclaimed COMDATs here
+template <> void vector<unsigned short>::push_back(const unsigned short&);
 template <class K, class Pr, class A, bool Mfl> class _Tset_traits {
 public:
     typedef K value_type;
@@ -213,12 +280,33 @@ public:
             }
         }
 
+        void _Dec()
+        {
+            if (_Isnil(_Ptr))
+                _Ptr = _Right(_Ptr);
+            else if (!_Isnil(_Left(_Ptr)))
+                _Ptr = _Max(_Left(_Ptr));
+            else {
+                _Node* _Pnode;
+                while (!_Isnil(_Pnode = _Parent(_Ptr)) && _Ptr == _Left(_Pnode))
+                    _Ptr = _Pnode;
+                if (!_Isnil(_Pnode))
+                    _Ptr = _Pnode;
+            }
+        }
+
         _Node* _Ptr;                   // 0x00
     };
     static char& _Isnil(_Node* _Pnode) { return ((char&)(*_Pnode)._Isnil); }
     static _Node*& _Left(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Left); }
     static _Node*& _Parent(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Parent); }
     static _Node*& _Right(_Node* _Pnode) { return ((_Node*&)(*_Pnode)._Right); }
+    static _Node* _Max(_Node* _Pnode)
+    {
+        while (!_Isnil(_Right(_Pnode)))
+            _Pnode = _Right(_Pnode);
+        return (_Pnode);
+    }
     static _Node* _Min(_Node* _Pnode)
     {
         while (!_Isnil(_Left(_Pnode)))
@@ -291,6 +379,7 @@ public:
 DECOMP_SIZE_ASSERT(SwampRenderer, 0x38C);
 
 class BSP; // NAME: proto-pdb:default.pdb
+class SoundStreamer; // NAME: proto-pdb:default.pdb
 
 class SwampDebugGeometry { // NAME: proto-pdb:default.pdb
 public:
@@ -357,6 +446,45 @@ void SwampRenderer::DrawPrimitive(_D3DPRIMITIVETYPE PrimitiveType, unsigned int 
 // PROTOTYPE: PREVIEW 0x004BEE3A identical
 // NAME: proto-pdb:default.pdb
 template void std::_Construct<Vertex,Vertex>(Vertex *,Vertex const &);
+
+// FUNCTION: USA 0x000D3A15
+// NAME: proto-pdb:default.pdb
+// fold VA: the delinked cut names it by the SoundStreamer* alias, objdiff matches by that name (C0043)
+template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,false> >::const_iterator::_Dec();
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000D3B20
+// NAME: proto-pdb:default.pdb
+template Vertex * std::copy_backward<Vertex *,Vertex *>(Vertex *,Vertex *,Vertex *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000D3E8F
+// NAME: proto-pdb:default.pdb
+template Vertex * std::_Uninitialized_copy<Vertex *,Vertex *,std::allocator<Vertex> >(Vertex *,Vertex *,Vertex *,std::allocator<Vertex> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000D3F52
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<Vertex *,unsigned int,Vertex,std::allocator<Vertex> >(Vertex *,unsigned int,Vertex const &,std::allocator<Vertex> &);
+
+// FUNCTION: USA 0x000D3F6F
+// NAME: proto-pdb:default.pdb
+template Vertex * std::vector<Vertex,std::allocator<Vertex> >::_Ucopy<Vertex *>(Vertex *,Vertex *,Vertex *);
+
+// FUNCTION: USA 0x000D3F87
+// NAME: proto-pdb:default.pdb
+template Vertex * std::vector<Vertex,std::allocator<Vertex> >::_Ufill(Vertex *,unsigned int,Vertex const &);
+
+// FUNCTION: USA 0x000D4A4A
+// NAME: proto-pdb:default.pdb
+template std::vector<Vertex,std::allocator<Vertex> >::iterator std::vector<Vertex,std::allocator<Vertex> >::insert(std::vector<Vertex,std::allocator<Vertex> >::iterator,Vertex const &);
+
+// FUNCTION: USA 0x000D4A8C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one PASS 100, bytes match; precheck: near-corr pin has no lane near row (pin for T16)
+template void std::vector<Vertex,std::allocator<Vertex> >::push_back(Vertex const &);
+#endif
 
 // FUNCTION: USA 0x000D3EAC
 // PROTOTYPE: PREVIEW 0x004BF1AC identical
