@@ -16,8 +16,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 14:
   - 0x00017923 ?GetButtonState@SwampGamePad@@QBEEH@Z
   - 0x00017943 ?GetButtonPreviousState@SwampGamePad@@QBEEH@Z
@@ -45,8 +43,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 12 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 7:
   - 0x0014BA26 ?TestActivate@ShrimpSubMain@@UBE_NXZ
   - 0x0014BA2E ?GetParkingDest@ShrimpSubMain@@IAE?AUVector3@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -64,8 +60,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: M27 start: DoorSausageMain::Message proto 0x004105AE class absent, not ambiguous or near-identical, no form
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 11:
   - 0x000214C9 ElevatorEWWMain::Message
   - 0x00021507 ?AnimationFinished@FiveLeggedChairMain@@UAEXXZ
@@ -90,8 +84,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 51:
   - 0x00023083 BubbaTrapRegionMain::LeavingRegion
   - 0x000230D0 ?Activate@RaceEndRegionMain@@UAEXXZ
@@ -153,8 +145,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: M27 start: RaceStandings::CheckLapTime proto 0x00413E34 class ambiguous candidateVA null, form (a): needs disasm-verified pin ?CheckLapTime@RaceStandings@@SAXM@Z, form (b): class ambiguous, candidateVA null: no form (b)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
-- reason: checked 2026-11-13 (6.4 T6): start-ambiguous, near-edge
-  - searched: not routed yet
 - rows 18:
   - 0x00024FB5 ??Dconst_iterator@?$deque@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@V?$allocator@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@@std@@QBEABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@2@XZ
   - 0x00024FD3 ?ResetQuipTimer@RacingOpponentMain@@AAEXXZ
@@ -186,8 +176,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 16 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 51:
   - 0x0001C83F ?Message@SausageMakerMain@@UAEXPAVSwampScript@@HPAX@Z
   - 0x0001C89A ?Random@BeepLib@@YANII@Z
@@ -245,8 +233,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: range 0x0003C67D-0x0003D1B5
   - searched: widened part 0x0003C74C-0x0003D1B5
   - fails: covers 0x0003D044 of ScareHouse.obj#257
-- reason: checked 2026-11-13 (6.4 T6): end-ambiguous, near-edge
-  - searched: not routed yet
 - rows 2:
   - 0x0003C67D ??0FortuneCoinMain@@QAE@PAVSwampSceneNode@@@Z
   - 0x0003C6E4 ?AnimationFinished@FortuneCoinMain@@UAEXXZ
@@ -262,8 +248,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 5:
   - 0x0003D204 ??0HiStrikerMain@@QAE@PAVSwampSceneNode@@@Z
   - 0x0003D235 ?creationFunc@HiStrikerMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
@@ -282,8 +266,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 7 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 2:
   - 0x000542DA ?AnimationFinished@CircusCannonMain@@UAEXXZ
   - 0x000545A4 ?Load@CircusCannonMain@@UAEXABVBeepTDF@@@Z
@@ -299,8 +281,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 4 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded, near-edge
-  - searched: not routed yet
 - rows 10:
   - 0x00051FCF ?FrameTick@TrickLiftMain@@UAEXXZ
   - 0x00052273 ??0KosmobotHead_KJDMain@@QAE@PAVSwampSceneNode@@@Z
@@ -320,8 +300,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range, 0 explained
   - searched: KosmoAppearsSarHusCutscene::FrameTick proto 0x0044C69C -> 0x0008E7B1: single masked copy (proto_map hits 1), LIS bracket 0x0008E765 TumblerRoom.obj#348 .. 0x0008EA51 TumblerRoomCutscenes.obj#349, in TumblerRoomCutscenes.obj#349
   - fails: copy bracketed by anchors of two different units
-- reason: checked 2026-11-13 (6.4 T6): identical
-  - searched: not routed yet
 - rows 2:
   - 0x00060313 ?AnimationFinished@KosmoAppearsSarHusCutscene@@UAEXI@Z
   - 0x0006037C ?SetState@KosmoAppearsSarHusCutscene@@EAEXH@Z
@@ -333,8 +311,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range, 0 explained
   - searched: TheGatesOpenCutscene::AnimationFinished proto 0x0044F1E4 -> 0x0006887C: single masked copy (proto_map hits 1), LIS bracket 0x000680E1 RatRaceRodeo.obj#282 .. 0x0006888A RatRaceRodeoCutscenes.obj#283, in RatRaceRodeo.obj#282
   - fails: copy bracketed by anchors of two different units
-- reason: checked 2026-11-13 (6.4 T6): identical
-  - searched: not routed yet
 - rows 1:
   - 0x0006393C ?SetState@TheGatesOpenCutscene@@EAEXH@Z
 
@@ -342,16 +318,12 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 13 main-run procs 2, identical hits-1 copies 0, pin delta -0x3EC3FE \| start: pin ??0RegisterMe@FireFlies@@QAE@XZ FireFlies::RegisterMe::RegisterMe 0x0006A55A, 11 procs, FireFlies::Update not masked-equal at 0x0006A12D
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\OfficialRelease\VinceSwipe.obj#291
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 5 main-run procs 2, identical hits-1 copies 0, pin delta -0x3EC51B \| start: pin ?creationFunc@VinceSwipe@@CAPAVSwampScri VinceSwipe::creationFunc 0x00069FB0, 3 procs, VinceSwipe::LosingControl not masked-equal at 0x00069E9C
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\Official_Release\FFlyEffect.obj#293
@@ -365,8 +337,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): identical
-  - searched: not routed yet
 - rows 9:
   - 0x0014E50B std::_Copy_backward_opt<FFlyCtrlData::Key *,FFlyCtrlData::Key *>
   - 0x0014E9D3 ??0FFlyCtrlData@@QAE@XZ
@@ -389,8 +359,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 12:
   - 0x000902AC ?TimerEvent@BusyButlerMain@@UAEXI@Z
   - 0x000902DD ?creationFunc@ButlerStartTumblerRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
@@ -416,8 +384,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 23:
   - 0x00099D15 ?Render@KosmoEggHud@@UBEXABUMatrix@@@Z
   - 0x00099D62 ?RestartTimer@KosmoEggMain@@QAEXXZ
@@ -451,8 +417,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: M27 end: ManorHouseLevelMain::`scalar deleting destructor proto 0x004785B8 class ambiguous candidateVA null, form (a): needs disasm-verified pin ??_GBayouLevelMain@@UAEPAXI@Z, form (b): class ambiguous, candidateVA null: no form (b)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
-- reason: checked 2026-11-13 (6.4 T6): excluded, near-edge
-  - searched: not routed yet
 - rows 3:
   - 0x0008C7E3 ?Load@ManorHouseLevelMain@@UAEXABVBeepTDF@@@Z
   - 0x0008C8EA ?Save@ManorHouseLevelMain@@UAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ
@@ -469,8 +433,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 3 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): identical, near-edge
-  - searched: not routed yet
 - rows 3:
   - 0x000992D4 ?SetState@DollyDestructionCutscene@@EAEXH@Z
   - 0x00099C31 ??0DollyPreludeCutscene@@QAE@PAVSwampSceneNode@@@Z
@@ -487,8 +449,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 21:
   - 0x00095EDD ?creationFunc@DollySkirtMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
   - 0x00095F01 ?creationFunc@BattleBeginRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
@@ -523,8 +483,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 4 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 1:
   - 0x000923C4 ?creationFunc@DollGivesMissionCutscene@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
 
@@ -539,8 +497,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): start-ambiguous, near-edge
-  - searched: not routed yet
 - rows 20:
   - 0x0009248D ?TimerEvent@ChicoryMain@@UAEXI@Z
   - 0x000924CA ?Message@RecordOnPlayerMain@@UAEXPAVSwampScript@@HPAX@Z
@@ -574,8 +530,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 2:
   - 0x00094451 ?creationFunc@VinceArrivalFrontPorchCutscene@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
   - 0x0009457B ?AnimationFinished@VinceArrivalFrontPorchCutscene@@UAEXI@Z
@@ -591,8 +545,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 3 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 32:
   - 0x0008CAEA ?Message@TumblerRoomFloorMain@@UAEXPAVSwampScript@@HPAX@Z
   - 0x0008CB62 ?TimerEvent@TumblerRoomFloorMain@@UAEXI@Z
@@ -631,24 +583,18 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 4 main-run procs 1, identical hits-1 copies 0, pin delta -0x3EB07A \| start: pin ??0SewersLevelMain@@QAE@PAVSwampSceneNod SewersLevelMain::SewersLevelMain 0x0009D76F, 3 procs, SewersLevelMain::Message not masked-equal at 0x0009D4ED
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\OfficialRelease\StealthRoom.obj#360
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 4 main-run procs 3, identical hits-1 copies 0, pin delta -0x3EB0DC \| end: pin ??0RegisterMe@StealthRoomRegionMain@@QAE StealthRoomRegionMain::RegisterMe::Regis 0x000A385E, 1 procs, StealthRoomRegionMain::DoProgressHint not masked-equal at 0x000A389A
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\OfficialRelease\JaniceBoss.obj#361
 - reason: range 0x000A5FB5-0x000A82A9
   - searched: widened part 0x000A5FB5-0x000A6042
   - fails: covers 0x000A6021 of HouseOfMirrors.obj#260
-- reason: checked 2026-11-13 (6.4 T6): start-ambiguous, near-edge
-  - searched: not routed yet
 - rows 11:
   - 0x000A6042 ?SetColor@FogZone@@QAEXABUVector3@@@Z
   - 0x000A6064 ?creationFunc@StartJaniceBattleRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
@@ -673,8 +619,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 15:
   - 0x000A4CC6 ?TimerEvent@ProfessorEthelMain@@UAEXI@Z
   - 0x000A4CD5 ??0VinceExitGasCanisterMain@@QAE@PAVSwampSceneNode@@@Z
@@ -703,8 +647,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): identical
-  - searched: not routed yet
 - rows 11:
   - 0x000B6E38 ?erase@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE?AViterator@12@V312@0@Z
   - 0x000B6F35 ?Stop@AnimationControl@@QAEXXZ
@@ -729,8 +671,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 3 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 84:
   - 0x000B36CA ?SetCurrentTree@SwampScene@@QAEPAVRootNode@@PAV2@@Z
   - 0x000B36D5 ?capacity@?$vector@UZoneRenderInfo@DrawLevel@@V?$allocator@UZoneRenderInfo@DrawLevel@@@std@@@std@@QBEIXZ
@@ -821,8 +761,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 39 main-run procs 9, identical hits-1 copies 27 (delta -0x3E8202 x27), pin delta -0x3E8202 \| start: pin ?Update@MovieTexture@@QAEXXZ MovieTexture::Update 0x000CEA07, 10 procs, GetPixelFormat not masked-equal at 0x000CE5CA
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\Official_Release\SwampMayaData.obj#415
@@ -836,8 +774,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: range 0x00124B4A-0x00125249
   - searched: widened part 0x00124B4A-0x00124B8E
   - fails: covers 0x00124B4A of FontManager.obj#433
-- reason: checked 2026-11-13 (6.4 T6): identical
-  - searched: not routed yet
 - rows 5:
   - 0x00124B8E ?Update@GameUI@@UAEXXZ
   - 0x00124BBE ?Render@GameUI@@UBEXABUMatrix@@@Z
@@ -856,8 +792,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 5:
   - 0x0012CB82 ??0LevelFlythroughCamMain@@QAE@PAVSwampSceneNode@@@Z
   - 0x0012CBAA ?creationFunc@LevelFlythroughCamMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
@@ -883,8 +817,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): excluded
-  - searched: not routed yet
 - rows 9:
   - 0x0011D938 ?Activate@BumperCarMain@@UAEXXZ
   - 0x0011DA2B ?Reset@AirplaneMain@@QAEXXZ
@@ -900,16 +832,12 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 10 main-run procs 3, identical hits-1 copies 0, pin delta -0x3E8A33 \| start: pin ??0RegisterMe@CharmPage@@QAE@XZ CharmPage::RegisterMe::RegisterMe 0x001314FB, 6 procs, CharmPage::CharmPage not masked-equal at 0x001312DE
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\DustCluster.obj#470
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 8 main-run procs 1, identical hits-1 copies 0, pin delta -0x3E8A2A \| start: pin ??0RegisterMe@DustCluster@@QAE@XZ DustCluster::RegisterMe::RegisterMe 0x0012C18F, 4 procs, DustCluster::DustCluster not masked-equal at 0x0012C086 \| end: pin ??0RegisterMe@DustCluster@@QAE@XZ DustCluster::RegisterMe::RegisterMe 0x0012C18F, 3 procs, DustClusterMain::VinceGotUs not masked-equal at 0x0012C1CB
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\DustMote.obj#471
@@ -923,8 +851,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 5:
   - 0x0012C3E7 ?Message@DustMoteMain@@UAEXPAVSwampScript@@HPAX@Z
   - 0x0012C409 ?Blink@DustMoteMain@@AAEXXZ
@@ -943,8 +869,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 1:
   - 0x00117DF9 ?creationFunc@ExtraLifeMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z
 
@@ -959,8 +883,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 5:
   - 0x00130DD3 ?FrameTick@MysteryBoxMain@@UAEXXZ
   - 0x00130E3C ?TestActivate@MysteryBoxMain@@UBE_NXZ
@@ -979,8 +901,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 2 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 3:
   - 0x0012BD78 ?Message@PotionOfKnowledgeMain@@UAEXPAVSwampScript@@HPAX@Z
   - 0x0012BD9C ?Load@PotionOfKnowledgeMain@@UAEXABVBeepTDF@@@Z
@@ -990,16 +910,12 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 5 main-run procs 0, identical hits-1 copies 0
   - fails: no pin anchor
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\VinceFadeIn.obj#488
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 2 main-run procs 0, identical hits-1 copies 0
   - fails: no pin anchor
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\VinceFlying.obj#490
@@ -1013,8 +929,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 4 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 4:
   - 0x0011C7E2 ?AnimationInterrupted@VinceFlying@@UAEXXZ
   - 0x0011CA04 ?Render@AimingUI@@UBEXABUMatrix@@@Z
@@ -1029,8 +943,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: M27 end: VinceHang::`scalar deleting destructor' proto 0x005111B7 class ambiguous candidateVA null, form (a): needs disasm-verified pin ??_GWhammyResultCutHorizontalMain@@UAEPAXI@Z, form (b): class ambiguous, candidateVA null: no form (b)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
-- reason: checked 2026-11-13 (6.4 T6): end-ambiguous, near-edge
-  - searched: not routed yet
 - rows 4:
   - 0x00127B51 ?AnimationTrigger@VinceHang@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z
   - 0x00127B58 ?LosingControl@VinceHang@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z
@@ -1041,24 +953,18 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 2 main-run procs 0, identical hits-1 copies 0
   - fails: no pin anchor
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\VinceSoftLand.obj#493
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 2 main-run procs 0, identical hits-1 copies 0
   - fails: no pin anchor
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\BrackishCrab.obj#498
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 38 main-run procs 2, identical hits-1 copies 1 (delta -0x4D976F x1), pin delta -0x402C34 \| start: pin ??0RegisterMe@BrackishCrabMain@@QAE@XZ BrackishCrabMain::RegisterMe::RegisterMe 0x0011AE5B, 36 procs, BrackishCrabMain::GetWalkSpeed not masked-equal at 0x0011966E
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## core\XBox\OfficialRelease\FireBug.obj#500
@@ -1069,8 +975,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: M27 start: FireBug::GetGravity proto 0x005028C1 class ambiguous candidateVA null, form (a): needs disasm-verified pin ?GetGravity@FireBug@@UAEMXZ, form (b): class ambiguous, candidateVA null: no form (b)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
-- reason: checked 2026-11-13 (6.4 T6): start-ambiguous, near-edge
-  - searched: not routed yet
 - rows 7:
   - 0x0011AEDA ?TimerEvent@FireBugFireMain@@UAEXI@Z
   - 0x0011B01E ?TimerEvent@FireBugMain@@UAEXI@Z
@@ -1084,16 +988,12 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: no range: no anchor in main run
   - searched: LIS anchors 0, disasm-verified pins of 11 main-run procs 1, identical hits-1 copies 4 (delta -0x3EF1EB x2 delta -0x3EF1E2 x1 delta -0x3EF1C6 x1), pin delta -0x3EF1C6 \| start: pin ??0RegisterMe@ImpMain@@QAE@XZ ImpMain::RegisterMe::RegisterMe 0x001196E3, 10 procs, ImpMain::CollidedWith not masked-equal at 0x001180C3
   - fails: pin chain fails
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
 - rows 0.
 
 ## Xbox\OfficialRelease\Credits.obj#506
 - reason: no range: no anchor in main run
-  - searched: LIS anchors 0, disasm-verified pins of 32 main-run procs 2, identical hits-1 copies 1 (delta -0x3ED117 x1)
-  - fails: pins disagree on delta -0x50435E -0x3ECFBB
-- reason: checked 2026-11-13 (6.4 T6): no-range
-  - searched: not routed yet
+  - searched: LIS anchors 0, disasm-verified pins of 32 main-run procs 3, identical hits-1 copies 1 (delta -0x3ED117 x1) \| pin ?Update@CreditsScroll@@UAEXXZ 0x0013C36F
+  - fails: pin not masked-equal
 - rows 0.
 
 ## Xbox\OfficialRelease\VoodooShopCutscene.obj#509
@@ -1107,8 +1007,6 @@ Units 53. Total `unit not delink` rows: 473.
 - reason: inconsistent: 1 procs outside range
   - searched: not searched
   - fails: edges not fixed
-- reason: checked 2026-11-13 (6.4 T6): near-identical, near-edge
-  - searched: not routed yet
 - rows 4:
   - 0x0013F489 ?AnimationFinished@VoodooShopCutscene@@UAEXI@Z
   - 0x0013F497 ?AnimationTrigger@VoodooShopCutscene@@UAEXIABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z

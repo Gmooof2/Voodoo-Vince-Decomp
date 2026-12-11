@@ -5,9 +5,12 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
+    basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
+    basic_string& assign(const E* _Ptr);
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     int compare(const basic_string& _Right) const;
     const E* c_str() const { return _Myptr(); }
@@ -80,6 +83,10 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+protected:
+    SwampScript(SwampSceneNode* node);
+
+public:
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -89,11 +96,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
 
-    int _state;                        // 0x4C
+public:
+    int _state;                       // 0x4C
     char field_50[0x6C];               // 0x50
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
@@ -101,6 +111,10 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line);
 
 class SwampGamePad; // NAME: proto-pdb:default.pdb
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
+};
 class SoundNode;    // NAME: proto-pdb:default.pdb
 
 class AnimCam { // NAME: proto-pdb:default.pdb
@@ -131,6 +145,7 @@ public:
 
     DialogueRegionMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void EnteringRegion(SwampSceneNode* node);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
 
@@ -151,15 +166,22 @@ DECOMP_SIZE_ASSERT(DialogueRegionMain, 0xA4);
 
 class VinceCutScene : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    VinceCutScene(SwampSceneNode* node);
+    Vince* GetVince() { return (Vince*)_node; }
     virtual void FrameTick();
 };
 DECOMP_SIZE_ASSERT(VinceCutScene, 0xBC);
 
 class VinceThinkAloud : public VinceCutScene { // NAME: proto-pdb:default.pdb
 public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_DIALOGUE = 0x14
+    };
+
     VinceThinkAloud(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void SoundFinished(const SwampString& name);
+    virtual void Message(SwampScript* source, int message, void* data);
 
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -211,6 +233,13 @@ void VinceThinkAloud::SoundFinished(const SwampString& name)
     }
 }
 
+// FUNCTION: USA 0x001220E8
+// PROTOTYPE: PREVIEW 0x0050ADB6 identical
+// NAME: proto-pdb:default.pdb
+DialogueRegionMain::DialogueRegionMain(SwampSceneNode* node) : SwampScript(node), _hintDone(false)
+{
+}
+
 // FUNCTION: USA 0x00122122
 // NAME: proto-pdb:default.pdb
 SwampScript* DialogueRegionMain::creationFunc(SwampSceneNode* node)
@@ -225,6 +254,16 @@ DialogueRegionMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("DialogueRegionMain", creationFunc);
 }
+
+// FUNCTION: USA 0x00122149
+// PROTOTYPE: PREVIEW 0x0050AE17 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; relink .rdata digest: ??_7 slot +0x60 is VinceCutScene::InvalidateScript 0x000F55F5, unnamed fold (needs a pin)
+VinceThinkAloud::VinceThinkAloud(SwampSceneNode* node) : VinceCutScene(node), _sound(0)
+{
+}
+#endif
 
 // FUNCTION: USA 0x00122173
 // PROTOTYPE: PREVIEW 0x0050AE41 identical
@@ -251,6 +290,21 @@ void DialogueRegionMain::Load(const BeepTDF& tdf)
     _dialogueFilename = tdf.GetStringRecord("dialogue", "");
     _camName = tdf.GetStringRecord("camera", "");
     _hintDone = tdf.GetBoolRecord("hintdone", false);
+}
+
+// FUNCTION: USA 0x001223E3
+// PROTOTYPE: PREVIEW 0x0050AFB3 identical
+// NAME: proto-pdb:default.pdb
+void VinceThinkAloud::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DIALOGUE:
+        _name = (const char*)data;
+        GetVince()->PlayHint(_name, "");
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+    }
 }
 
 // FUNCTION: USA 0x0012243F

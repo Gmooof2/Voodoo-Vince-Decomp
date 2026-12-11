@@ -182,7 +182,9 @@ public:
     void ClearPositionFixed();
 
     float _speed;                      // 0x11C
-    char field_120[0x238 - 0x120];     // 0x120
+    bool _controlEnabled;              // 0x120
+    bool _triggerEnabled;              // 0x121
+    char field_122[0x238 - 0x122];     // 0x122
 };
 DECOMP_SIZE_ASSERT(VinceCam, 0x238);
 
@@ -271,6 +273,39 @@ private:
 };
 DECOMP_SIZE_ASSERT(BumperSwitchMain, 0x150); // was 0x14C (PDB); retail push 0x150
 
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x30 - 0x24];        // 0x24
+};
+DECOMP_SIZE_ASSERT(TextureResource, 0x30);
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+
+    T* _Resource;                      // 0x00
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+// ??_GBumperCarMain: match_one 100 with ~BumperCarMain un-guarded (7.3 T20.c4); waits on the dtor's slot pins
+// FUNCTION: USA 0x0004844D
+// NAME: proto-pdb:default.pdb
 class BumperCarMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum States { // NAME: proto-pdb:default.pdb
@@ -283,6 +318,7 @@ public:
         STATE_CRASHREVERSE = 6
     };
     BumperCarMain(SwampSceneNode* node);
+    virtual ~BumperCarMain();
     virtual bool TestActivate() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -293,9 +329,23 @@ private:
     void RestoreVinceCam();
 
 public:
-    char field_BC[0x144 - 0xBC];       // 0xBC
+    char field_BC[0xF4 - 0xBC];        // 0xBC
+    ResourceHandle<AnimationResource> _animIdle;              // 0xF4
+    ResourceHandle<AnimationResource> _animDriving;           // 0xF8
+    ResourceHandle<AnimationResource> _animCrashForward;      // 0xFC
+    ResourceHandle<AnimationResource> _animCrashReverse;      // 0x100
+    ResourceHandle<AnimationResource> _animFlatten;           // 0x104
+    ResourceHandle<AnimationResource> _vinceAnimIdle;         // 0x108
+    ResourceHandle<AnimationResource> _vinceAnimForward;      // 0x10C
+    ResourceHandle<AnimationResource> _vinceAnimReverse;      // 0x110
+    ResourceHandle<AnimationResource> _vinceAnimCrashForward; // 0x114
+    ResourceHandle<AnimationResource> _vinceAnimCrashReverse; // 0x118
+    ResourceHandle<AnimationResource> _vinceAnimFlatten;      // 0x11C
+    char field_120[0x144 - 0x120];     // 0x120
     float _oldCamSpeed;                // 0x144
-    char field_148[0x19C - 0x148];     // 0x148
+    char field_148[0x164 - 0x148];     // 0x148
+    SwampString _curPad;               // 0x164
+    char field_180[0x19C - 0x180];     // 0x180
 };
 DECOMP_SIZE_ASSERT(BumperCarMain, 0x19C);
 
@@ -347,6 +397,22 @@ void VinceEnterBumperCar::AnimationFinished()
     ((VinceCam*)g_CameraManager->Find("vincecam"))->ClearPositionFixed();
     tmp->CheckRegions();
 }
+
+// FUNCTION: USA 0x00047498
+// PROTOTYPE: PREVIEW 0x00434C9A identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; vtable screen: slots +10, +18, +34, +4C (0x00048DDC, 0x00046E4F, 0x00048511, 0x00048CA6) unnamed, need pins
+BumperCarMain::~BumperCarMain()
+{
+    // !FAKE: c1xx front end; stand-in local; the PDB records no local, retail keeps the Find result in edi
+    VinceCam* tmp = (VinceCam*)g_CameraManager->Find("vincecam");
+    if (tmp) {
+        tmp->_triggerEnabled = true;
+        tmp->_speed = _oldCamSpeed;
+    }
+}
+#endif
 
 // FUNCTION: USA 0x00047592
 // PROTOTYPE: PREVIEW 0x00434D94 identical
@@ -426,33 +492,6 @@ void BumperTargetMain::AnimationFinished()
         break;
     }
 }
-
-class ResourceBase { // NAME: proto-pdb:default.pdb
-public:
-    void SubRef() { _RefCount--; }
-
-    char field_0[0x1C];                // 0x00
-    unsigned int _RefCount;            // 0x1C
-    bool _valid;                       // 0x20
-};
-DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
-
-class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
-public:
-    char field_24[0x30 - 0x24];        // 0x24
-};
-DECOMP_SIZE_ASSERT(TextureResource, 0x30);
-
-template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
-public:
-    ~ResourceHandle()
-    {
-        if (_Resource)
-            _Resource->SubRef();
-    }
-
-    T* _Resource;                      // 0x00
-};
 
 struct Vector2 { // NAME: proto-pdb:default.pdb
     float u;                           // 0x00

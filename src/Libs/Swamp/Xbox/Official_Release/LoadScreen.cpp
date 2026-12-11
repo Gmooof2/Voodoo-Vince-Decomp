@@ -1,4 +1,5 @@
 #include "../../../../include/decomp.h"
+#include <xmmintrin.h>
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -95,6 +96,41 @@ extern "C" long __stdcall D3DXLoadSurfaceFromSurface(D3DSurface* pDestSurface, c
 
 inline unsigned long D3DResource::Release() { return D3DResource_Release(this); }
 
+struct D3DBaseTexture; // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_SetTexture(unsigned long, D3DBaseTexture*); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_DrawVerticesUP(unsigned long, unsigned int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][0x20]; // NAME: proto-pdb:default.pdb
+
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    void Set(float u_, float v_) { u = u_; v = v_; }
+
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Vertex2D { // NAME: proto-pdb:default.pdb
+    Vertex2D() {}
+    static unsigned int FormatFlags() { return 0x144; }
+
+    Vector4 loc;                       // 0x00
+    unsigned int color;                // 0x10
+    Vector2 tex;                       // 0x14
+};
+DECOMP_SIZE_ASSERT(Vertex2D, 0x1C);
+
 struct D3DTexture { // NAME: proto-pdb:default.pdb
     long GetSurfaceLevel(unsigned int Level, D3DSurface** ppSurfaceLevel) { *ppSurfaceLevel = D3DTexture_GetSurfaceLevel2(this, Level); return 0; }
 };
@@ -116,11 +152,20 @@ public:
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     D3DDevice* GetDevice() const { return _D3DDevice; }
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
     bool EnableDepthBuffering(bool);
     void RenderToScreen();
+    long SetVertexShader(unsigned long handle);
+    void SetBasicPixelShader();
+    void SetTexture(unsigned long stage, const ResourceHandle<TextureResource>& tex);
+    void SetEmptyTexture(unsigned long stage);
 
     char field_0[0x20];                // 0x00
     D3DDevice* _D3DDevice;             // 0x20
+    char field_24[0x2C - 0x24];        // 0x24
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
 };
 
 class SwampInput { // NAME: proto-pdb:default.pdb
@@ -202,6 +247,9 @@ void LoadScreen::DisplayLoadScreen()
     g_swamp->EndScene();
 }
 
+// 7.1 T10.c3: re-test 97.64 unchanged, first diff +0x33 (retail stores txtmgr, then reloads g_swamp); no pin need,
+// a codegen-order wall; PDB locals/types already as drafted
+// 7.3 T19.c3: re-check 97.64, first diff +0x33 (g_swamp reload) unchanged
 // FUNCTION: USA 0x000DC16E
 // PROTOTYPE: PREVIEW 0x004C76A6 identical
 // NAME: proto-pdb:default.pdb
@@ -282,6 +330,59 @@ void LoadScreen::Transition(bool bFromGame, float time)
     EndOfTransition(bFromGame);
 }
 #endif
+
+// FUNCTION: USA 0x000DC28F
+// NAME: proto-pdb:default.pdb
+void LoadScreen::RenderScreen(float alpha, bool usePersistedScreen) const
+{
+    // !FAKE: c2 register allocation; stand-in local; renderer held in esi (no PDB local)
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    renderer.SetVertexShader(Vertex2D::FormatFlags());
+    renderer.SetBasicPixelShader();
+    D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+    D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+    D3DDevice_SetRenderState_Simple(0x40304, 1);
+    bool wasDepth = renderer.EnableDepthBuffering(false);
+    Vertex2D v[4];
+    {
+        // !FAKE: c2 float conversion; stand-in local for the cvttss2si operand; no PDB local
+        float v1 = alpha * 255.5f;
+        // !FAKE: provenance; neutral stand-in loop index; the PDB records no local
+        for (int v2 = 0; v2 < 4; v2++)
+            v[v2].color = (_mm_cvtt_ss2si(_mm_load_ss(&v1)) << 24) | 0xFFFFFF;
+    }
+    if (usePersistedScreen)
+        renderer.SetTexture(0, _persistedScreen);
+    else
+        D3DDevice_SetTexture(0, (D3DBaseTexture*)&_loadScreen);
+    // !FAKE: inliner; hand form of the inline SwampRenderer::SetTextureStageState bodies; retail constant-folds them
+    // Stands in for: renderer.SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP); (0, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP)
+    D3D__DirtyFlags |= 1 << 0;
+    D3D__TextureState[0][0] = 3;
+    D3D__TextureState[0][1] = 3;
+    const int width = renderer.GetScreenWidth();
+    const int height = renderer.GetScreenHeight();
+    v[0].tex.Set(0.0f, 0.0f);
+    v[1].tex.Set(width, 0.0f);
+    v[2].tex.Set(width, height);
+    v[3].tex.Set(0.0f, height);
+    v[0].loc.Set(0.0f, 0.0f, 0.0f, 1.0f);
+    v[1].loc.Set(width - 1, 0.0f, 0.0f, 1.0f);
+    v[2].loc.Set(width - 1, height - 1, 0.0f, 1.0f);
+    v[3].loc.Set(0.0f, height - 1, 0.0f, 1.0f);
+    D3DDevice_DrawVerticesUP(8, 4, v, sizeof(Vertex2D));
+    if (usePersistedScreen)
+        renderer.SetEmptyTexture(0);
+    else
+        D3DDevice_SetTexture(0, 0);
+    // !FAKE: inliner; hand form of the inline SwampRenderer::SetTextureStageState bodies; retail constant-folds them
+    // Stands in for: renderer.SetTextureStageState(0, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP); (0, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP)
+    D3D__DirtyFlags |= 1 << 0;
+    D3D__TextureState[0][0] = 1;
+    D3D__TextureState[0][1] = 1;
+    D3DDevice_SetRenderState_Simple(0x40304, 0);
+    renderer.EnableDepthBuffering(wasDepth);
+}
 
 // FUNCTION: USA 0x000DC584
 // PROTOTYPE: PREVIEW 0x004C7ABC identical

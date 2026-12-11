@@ -7,11 +7,20 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
+    const E* _Myptr() const { return (16 <= _Myres ? _Bx._Ptr : _Bx._Buf); }
+    unsigned int size() const { return (_Mysize); }
+    const E* c_str() const { return (_Myptr()); }
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[16];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -85,12 +94,34 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle&);
     T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x68 - 0x1C];        // 0x1C
+};
+DECOMP_SIZE_ASSERT(Swamp, 0x68);
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -106,8 +137,11 @@ public:
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
+    const SwampString& GetName() const { return _Name; }
 
-    char field_4[0xA4 - 0x4];          // 0x04
+    char field_4[0x8 - 0x4];           // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -121,6 +155,7 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
@@ -157,6 +192,19 @@ public:
     int _id;                           // 0xC0
 };
 DECOMP_SIZE_ASSERT(SwitchMuseumMain, 0xC4);
+
+// FUNCTION: USA 0x0008B485
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: relink: our ranges overlap at 0x0006C681 (??_G fold); pins for unnamed slots 0x0007C169, 0x0008B523, 0x0008B638, 0x0008B7A0
+SwitchMuseumMain::SwitchMuseumMain(SwampSceneNode* node)
+    : CritterMain(node)
+{
+    _turnOn = g_swamp->GetAnimationManager().Load("switchMuseum_down");
+    _id = _node->GetName().c_str()[_node->GetName().size() - 1];
+    _state = Off;
+}
+#endif
 
 // FUNCTION: USA 0x0008B96D
 // PROTOTYPE: PREVIEW 0x00477461 identical

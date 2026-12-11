@@ -14,6 +14,7 @@ import json
 import os
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tomllib
@@ -694,6 +695,69 @@ def _c_bytes_two_objs(d):  # 3.5 T4 N9: a second unit row of the same name (LocS
     return {"src_root": s, "units_path": d / "units.toml"}, lambda r, v, g, i: (
         "2 built objs" in v[LOC_SYM]["bytes"] and "2 built objs" in v[LOC_SYM]["objdiff"],
         f"{LOC_SYM} bytes + objdiff (two objs)")
+
+
+def _bytes_static_plant(d, tag, unit, sym, edit, what):
+    """7.1 T6.c2: byte_compare.compare wrapped (restored by the runner's undo): for sym (of unit) it reads a scratch copy
+    d/<tag>.obj of the built obj in which edit(buf, c, fsym, at) planted a COFF edit (at(y): y's symbol record offset)."""
+    orig = byte_compare.compare
+
+    def fake(obj, symbol, *a, **k):
+        if symbol != sym:
+            return orig(obj, symbol, *a, **k)
+        data = Path(obj).read_bytes()
+        c = coff_info.parse(data)
+        fsym = next(y for y in c["symbols"].values() if y["name"] == symbol and byte_compare.is_func(y))
+        symptr = struct.unpack_from("<I", data, 8)[0]
+        buf = bytearray(data)
+        edit(buf, c, fsym, lambda y: symptr + 18 * y["index"])
+        cp = d / f"{tag}.obj"
+        cp.write_bytes(bytes(buf))
+        return orig(cp, symbol, *a, **k)
+    byte_compare.compare = fake
+    print(f"control bytes-static-{tag}: built {unit} copy, {sym} {what}")
+    return lambda: setattr(byte_compare, "compare", orig)
+
+
+def _static_body(buf, c, fsym, at):  # class 3 (type 0x20 kept) + one body byte outside every reloc field flipped
+    buf[at(fsym) + 16] = coff_info.SC_STATIC
+    sec, lo, hi = byte_compare.extent(c, fsym)
+    i = next(i for i in range(lo, hi) if not any(r["offset"] <= i < r["offset"] + 4 for r in sec["relocs"]))
+    buf[sec["rawPtr"] + i] ^= 0xFF
+
+
+def _static_data(buf, c, fsym, at):  # class 3, type 0: static data
+    buf[at(fsym) + 16] = coff_info.SC_STATIC
+    struct.pack_into("<H", buf, at(fsym) + 14, 0)
+
+
+def _static_dup(buf, c, fsym, at):  # class 3 + a second function symbol renamed to it (its name8), set class 3
+    o = next((y for y in c["symbols"].values() if byte_compare.is_func(y) and y["index"] != fsym["index"]), None)
+    if o is None:
+        raise RuntimeError(f"{fsym['name']}: no second function symbol in its obj")
+    buf[at(o):at(o) + 8] = buf[at(fsym):at(fsym) + 8]
+    buf[at(o) + 16] = buf[at(fsym) + 16] = coff_info.SC_STATIC
+
+
+def _c_bytes_static_body(d):  # 7.1 T6.c2: a C static function is compared (bytes), so a flipped byte is a mismatch
+    undo = _bytes_static_plant(d, "body", LOC_UNIT, LOC_SYM, _static_body, "-> class 3 type 0x20, one body byte flipped")
+    return {"undo": undo}, lambda r, v, g, i: (
+        v[LOC_SYM]["bytes"].startswith("fail: mismatch"), f"{LOC_SYM} bytes (static function mismatch)")
+
+
+def _c_bytes_static_data(d):  # 7.1 T6.c2: static data (class 3, type 0) is still not a function
+    undo = _bytes_static_plant(d, "data", LOC_UNIT, LOC_SYM, _static_data, "-> class 3 type 0")
+    return {"undo": undo}, lambda r, v, g, i: (
+        v[LOC_SYM]["bytes"].startswith("fail: REFUSED symbol") and "not a function" in v[LOC_SYM]["bytes"],
+        f"{LOC_SYM} bytes (static data REFUSED)")
+
+
+def _c_bytes_static_dup(d):  # 7.1 T6.c2: two class-3 function symbols of one name in one obj -> REFUSED, naming 2
+    undo = _bytes_static_plant(d, "dup", FLOUR_UNIT, FLOUR_SYM, _static_dup,
+                               "-> class 3, a second function symbol renamed to it, class 3")
+    return {"undo": undo}, lambda r, v, g, i: (
+        v[FLOUR_SYM]["bytes"].startswith("fail: REFUSED symbol") and "2 function candidates" in v[FLOUR_SYM]["bytes"],
+        f"{FLOUR_SYM} bytes (two static function candidates REFUSED)")
 
 
 def _lock_repo(d):
@@ -2249,6 +2313,34 @@ def _c_prov_untagged_helper(d):  # 5.5 T13.c3 (I52): an untagged free helper bef
     return _prov_exact("untagged", {"src_root": s}, [f"src/{LOC_SRC.as_posix()}:{_line_of(s / LOC_SRC, 'zz_helper')}"])
 
 
+V3_PLANT = "struct Vector3 { float x, y, z; };\n"  # 7.3 T14.c1 (D157): a compilable Vector3 for the planted operators
+
+
+def _prov_d157(d, tag, defn, mark, what):  # 7.3 T14.c1 (D157): one tagged free def after the body; one untagged FAIL
+    s = _src_copy(d)
+    _edit_text(s / LOC_SRC, TAIL, TAIL + V3_PLANT + tag + defn)
+    print(f"control prov: {what} planted after the body; want one `untagged` FAIL there")
+    return _prov_exact("untagged", {"src_root": s}, [f"src/{LOC_SRC.as_posix()}:{_line_of(s / LOC_SRC, mark)}"])
+
+
+def _c_prov_d157_other_helper(d):  # a non-operator helper under D157's full tag stays refused
+    return _prov_d157(d, "// !FAKE: inliner; gate control; LocString_GetStringID 0x00140B98 84.18 -> 100\n",
+                      "inline Vector3 zz_gate_v3(const Vector3& a) { return a; }\n", "zz_gate_v3",
+                      "a free Vector3 helper under a full `!FAKE: inliner` tag")
+
+
+def _c_prov_d157_nobeforeafter(d):  # an operator under `!FAKE: inliner` with no `->`
+    return _prov_d157(d, "// !FAKE: inliner; gate control; LocString_GetStringID 0x00140B98 84.18\n",
+                      "inline Vector3 operator+(const Vector3& a, const Vector3& b) { return a; }\n",
+                      "operator+(const Vector3& a", "a Vector3 operator+ whose tag has no before/after")
+
+
+def _c_prov_d157_norow(d):  # an operator whose cited VA is no live FUNCTION line of the file
+    return _prov_d157(d, "// !FAKE: inliner; gate control; ZzGate 0x00012345 84.18 -> 100\n",
+                      "inline Vector3 operator+(const Vector3& a, const Vector3& b) { return a; }\n",
+                      "operator+(const Vector3& a", "a Vector3 operator+ citing 0x00012345 (no FUNCTION of the file)")
+
+
 def _c_prov_names(d):  # 6.2 T7: a NAMES head line puts each untagged name site under the proto-pdb lookup
     s = _src_copy(d)
     p = s / LOC_SRC
@@ -2797,6 +2889,86 @@ def _c_pin_unruled(d, config=None):
     return {"direct": True, "undo": undo}, expect
 
 
+# D155 (7.3 T12): near-corr pin 0x00105BA2 (symbols_pin.txt), one ambiguous-lane candidates row in LevelLoader.obj
+NEAR_SYM, NEAR_VA = "?push_back@?$vector@VLevelStats@@V?$allocator@VLevelStats@@@std@@@std@@QAEXABVLevelStats@@@Z", 0x00105BA2
+
+
+def _ms_near(pid, plant, why):
+    """kw `direct` (D155, 7.3 T12): a scratch candidates.jsonl copy with one plant at NEAR_VA (plant(rows) -> rows);
+    matched_set add of NEAR_SYM on a list copy is refused with exactly `why`; the same add with the real candidates
+    on a second list copy passes (matched_set.CANDIDATES restored by undo)."""
+    def make(d):
+        c0 = matched_set.CANDIDATES
+        rows = [json.loads(x) for x in c0.read_text(encoding="utf-8").splitlines() if x.strip()]
+        p = _pin_scratch(d, c0, "".join(json.dumps(r) + "\n" for r in plant(rows)))
+        lp, lr = d / "matched_set.toml", d / "matched_set_real.toml"
+        shutil.copy2(FIX_LIST, lp)
+        shutil.copy2(FIX_LIST, lr)
+
+        def undo():
+            matched_set.CANDIDATES = c0
+
+        def expect(r, v, g, i_):
+            matched_set.CANDIDATES = p
+            try:
+                matched_set.add_function(lp, NEAR_SYM)
+                got = None
+            except matched_set.Refuse as e:
+                got = str(e)
+            undo()
+            print(f"control ms-near-{pid}: planted candidates, add NEAR_SYM: {got or 'NOT refused'}")
+            matched_set.add_function(lr, NEAR_SYM)  # real candidates: D155 admits (raises if not)
+            print(f"control ms-near-{pid}: real candidates, add NEAR_SYM: added")
+            return got == why, f"matched_set add refused ({why})"
+        return {"direct": True, "undo": undo}, expect
+    return make
+
+
+def _at_near(r):
+    return r.get("va") == NEAR_VA and r.get("symbol") == NEAR_SYM
+
+
+_c_ms_near_nocand = _ms_near("nocand", lambda rows: [r for r in rows if not _at_near(r)],
+                             f"{NEAR_SYM} near-corr pin has 0 candidates.jsonl rows of it at 0x{NEAR_VA:08X} (need 1)")
+_c_ms_near_unit = _ms_near("unit", lambda rows: [dict(r, unit=LOC_UNIT) if _at_near(r) else r for r in rows],
+                           f"{NEAR_SYM} near-corr pin: candidates.jsonl row unit is not the one units.toml unit "
+                           f"covering 0x{NEAR_VA:08X}")
+_c_ms_near_name = _ms_near("name", lambda rows: rows + [dict(next(r for r in rows if _at_near(r)), symbol=LOC_SYM)],
+                           f"{NEAR_SYM} near-corr pin: candidates.jsonl has a row of another symbol at 0x{NEAR_VA:08X}")
+
+
+def _c_ms_near_symtab(d, config=None):
+    """kw `direct` (D155's 4th check, 7.3 T13): a scratch symbols_pin.txt copy with one extra func line at NEAR_VA
+    under LOC_SYM; matched_set add of NEAR_SYM on a list copy is refused naming another func name at NEAR_VA; the same
+    add with the real pins on a second list copy passes (matched_set.PINS restored by undo). No pin_rows replant: the
+    near-corr route of _pin_row reads no pin-row check."""
+    pins0 = matched_set.PINS
+    L = pins0.read_text(encoding="utf-8").splitlines()
+    f = next(ln.split() for ln in L if ln.split()[:1] == [f"0x{NEAR_VA:08X}"] and ln.split()[3:-2] == [NEAR_SYM])
+    p = _pin_scratch(d, pins0, "\n".join(L + [" ".join(f[:3] + [LOC_SYM] + f[-2:])]) + "\n")
+    lp, lr = d / "matched_set.toml", d / "matched_set_real.toml"
+    shutil.copy2(FIX_LIST, lp)
+    shutil.copy2(FIX_LIST, lr)
+    why = f"{NEAR_SYM} near-corr pin: another func name at 0x{NEAR_VA:08X} in symbols.txt or symbols_pin.txt"
+
+    def undo():
+        matched_set.PINS = pins0
+
+    def expect(r, v, g, i_):
+        matched_set.PINS = p
+        try:
+            matched_set.add_function(lp, NEAR_SYM)
+            got = None
+        except matched_set.Refuse as e:
+            got = str(e)
+        undo()
+        print(f"control ms-near-symtab: planted pins, add NEAR_SYM: {got or 'NOT refused'}")
+        matched_set.add_function(lr, NEAR_SYM)  # real pins: D155 admits (raises if not)
+        print("control ms-near-symtab: real pins, add NEAR_SYM: added")
+        return got == why, f"matched_set add refused ({why})"
+    return {"direct": True, "undo": undo}, expect
+
+
 def _c_pin_i10_static(d, config=None):
     """kw `direct` (4.5 T16.2.c4, G14): the fixture built; a same-section static a fixture function relocates through
     inside its own extent, given a pin row (status site-corr) on a State stub -> I10 fails `i10` at it
@@ -3103,6 +3275,82 @@ def _c_pin_slotnames_own_base(d, config=None):
         return (_pin_has(new, "route-slotnames:slot-not-independent", at),
                 f"pin-row route-slotnames:slot-not-independent {at}")
     return {"direct": True}, expect
+
+
+def _pin_corr_plant(pid, route, moves, want, passes=None, inplace=None):
+    """kw `direct` (7.3 T10; D153 class V, D154 class S): moves [(name, to VA)], route "vptr" | "single". Unplanted:
+    each name of passes (default the moved names) has its own pin row retagged `route`'s tag corr-verified in memory,
+    corr_route on the base State -> no fail. In place (inplace (name, reason)): that name's own row retagged the same ->
+    fails equal [reason]. Planted: a pin file copy where each moved name's line is rewritten at its to VA (retagged
+    the same) and any other line at a to VA is dropped; State.replant (the gate's dispatch) -> each moved row's
+    `route-<route>:` fails equal [want] (want None: 1+ such fail, the reason printed, V7.3-B1 / X9)."""
+    tag = _PP + ("site-corr+vptr-store" if route == "vptr" else "site-corr+single-caller")
+
+    def make(d, config=None):
+        base = pin_rows.state(config)
+        L = pin_rows.PIN.read_text(encoding="utf-8").splitlines()
+        src = {}
+        for name, _to in moves:
+            ks = [k for k, ln in enumerate(L) if not ln.startswith("#") and ln.split()[3:4] == [name]]
+            assert len(ks) == 1, f"{pid}: {name} has {len(ks)} pin lines"
+            src[name] = ks[0]
+        tos = {f"0x{to:08X}" for _n, to in moves}
+        out = []
+        for k, ln in enumerate(L):
+            f = ln.split()
+            mv = next(((n, to) for n, to in moves if src[n] == k), None)
+            if mv:
+                f[0], f[4], f[5] = f"0x{mv[1]:08X}", tag, "corr-verified"
+                out.append(" ".join(f))
+            elif not (f and not ln.startswith("#") and f[0] in tos):
+                out.append(ln)
+        p = _pin_scratch(d, pin_rows.PIN, "\n".join(out) + "\n")
+        print(f"control {pid}: pin copy, " + "; ".join(f"{n} 0x{int(L[src[n]].split()[0], 16):08X} -> 0x{to:08X}"
+                                                         for n, to in moves) + f", retagged {tag} corr-verified")
+
+        def retag(n):  # n's own row on the base State, retagged in memory, its class route alone
+            r0 = next(r for r in base.by_row_name[n] if "grammar" not in r["fails"])
+            r = dict(r0, tag=tag, status="corr-verified", cls=pin_rows.TAGS[("data", tag)], fails=[], notes=[])
+            base.vcorr = {}  # the base pin file's correspondences (run_rows sets it; a fresh one per control)
+            pin_rows.State.corr_route(base, r)
+            return r0, r["fails"]
+
+        def expect(r_, v, g, i):
+            ok = True
+            for n in passes or [m for m, _to in moves]:
+                r0, fails = retag(n)
+                print(f"control {pid}: unplanted: 0x{r0['va']:08X} {n} fails {fails}")
+                ok = ok and fails == []
+            if inplace:
+                r0, fails = retag(inplace[0])
+                print(f"control {pid}: in place: 0x{r0['va']:08X} {inplace[0]} fails {fails}")
+                ok = ok and fails == [inplace[1]]
+            s = base.replant(p)
+            for n, to in moves:
+                rs = [r for r in s.by_row_name.get(n, ()) if r.get("va") == to]
+                fails = rs[0]["fails"] if len(rs) == 1 else ["no-planted-row"]
+                rf = [x for x in fails if x.startswith(f"route-{route}:")]
+                print(f"control {pid}: planted: 0x{to:08X} {n} fails {fails}")
+                ok = ok and (rf == [want] if want else bool(rf))
+            return ok, f"pin-row {want or f'route-{route}:<any>'}" + (f", {inplace[1]} in place" if inplace else "")
+        return {"direct": True}, expect
+    return make
+
+
+# 7.3 T10: V7.2-C8's plant, V7.3-B1's sibling, V7.2-C9's swap, V7.3-X9's swap with callers outside the site index
+_c_pin_vptr_plant = _pin_corr_plant("pin-vptr-plant", "vptr", [("??_7GateFrogMain@@6B@", 0x001CEC78)],
+                                    "route-vptr:store-va-differs")
+# pin-vptr-sibling: D153's plant at 0x001DB09C (refused, any reason) and V7.3-B1's sibling-storer case in place: the
+# table's own row at 0x001DB0AC, whose storer's retail image is masked-equal to ??_EFFlyController's, no second storer
+_c_pin_vptr_sibling = _pin_corr_plant("pin-vptr-sibling", "vptr", [("??_7FFlyControllerV3@@6B@", 0x001DB09C)], None,
+                                      ["??_7FrogOfMysteryMain@@6B@"],
+                                      ("??_7FFlyControllerV3@@6B@", "route-vptr:storer-sibling"))
+_c_pin_single_swap = _pin_corr_plant("pin-single-swap", "single", [("?_debug_state@ZoneNode@@1IA", 0x00238114),
+                                     ("?_debug_enable_view_collision@ZoneNode@@1_NA", 0x00238110)],
+                                     "route-single:ref-va-differs")
+_c_pin_single_outside = _pin_corr_plant("pin-single-outside", "single", [
+    ("?$S3@?1??Instance@SwampScriptManager@@SAAAV2@XZ@4IA", 0x002250EC),
+    ("?$S1@?1??Instance@SwampNodeManager@@SAAAV2@XZ@4IA", 0x00225088)], None)
 
 
 def _c_pin_data_two_names(d, config=None):
@@ -4476,6 +4724,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("build-refuse", _c_build_refuse), ("target-missing", _c_target_missing),
             ("target-unhashed", _c_target_unhashed), ("bytes-refuse", _c_bytes_refuse),
             ("bytes-two-objs", _c_bytes_two_objs), ("toolchain-split", _c_toolchain_split),
+            ("bytes-static-body", _c_bytes_static_body), ("bytes-static-data", _c_bytes_static_data),  # 7.1 T6.c2
+            ("bytes-static-dup", _c_bytes_static_dup),
             ("audit-env", _c_audit_env), ("audit-null-key", _c_audit_null_key), ("audit-tail", _c_audit_tail),
             ("audit-line-pin", _c_audit_line_pin), ("audit-literal-pin", _c_audit_literal_pin),
             ("audit-short-blob", _c_audit_short_blob), ("audit-gzip-disasm", _c_audit_gzip_disasm),
@@ -4499,6 +4749,9 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("annotations-header-norow", _c_annotations_header_norow),  # 6.2 T6
             *((f"pin-plant-{p[0]}", _pin_plant(*p)) for p in PIN_PLANTS),  # 4.2 T5: 30 pin-row plants (was 28; 4.5 T16.1 +near, +V6)
             ("pin-literal-list", _c_pin_literal_list), ("pin-unruled", _c_pin_unruled),
+            ("ms-near-nocand", _c_ms_near_nocand), ("ms-near-unit", _c_ms_near_unit),  # 7.3 T12 (D155)
+            ("ms-near-name", _c_ms_near_name),  # 7.3 T12 (D155)
+            ("ms-near-symtab", _c_ms_near_symtab),  # 7.3 T13 (D155)
             ("toolchain-hash", _c_toolchain_hash), ("size-list", _c_size_list),  # 4.5 T16.2.c3 (G14)
             ("annotations-refused", _c_annotations_refused), ("annotations-error", _c_annotations_error),
             ("pin-refused", _c_pin_refused), ("pin-error", _c_pin_error), ("pin-fold-site", _c_pin_fold_site),
@@ -4571,6 +4824,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
             ("pin-data-two-names", _c_pin_data_two_names),  # 5.5 T28.c5 (G12)
             ("pin-symbols-second-label", _c_pin_symbols_second_label),  # 6.3 T13 (I92)
+            ("pin-vptr-plant", _c_pin_vptr_plant), ("pin-vptr-sibling", _c_pin_vptr_sibling),  # 7.3 T10 (D153)
+            ("pin-single-swap", _c_pin_single_swap), ("pin-single-outside", _c_pin_single_outside),  # 7.3 T10 (D154)
             ("prov-baseline-stale", _c_prov_baseline_stale), ("prov-locals-neutral", _c_prov_locals_neutral),  # 5.5 T13
             ("prov-locals-noproc", _c_prov_locals_noproc), ("prov-scratch-shared", _c_prov_scratch_shared),
             ("prov-attr", _c_prov_attr), ("prov-pragma-scope", _c_prov_pragma_scope),
@@ -4578,6 +4833,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-two-names-stale", _c_pin_two_names_stale),  # 5.5 T13 (T28 leftover)
             ("prov-member-invented", _c_prov_member_invented),  # 5.5 T13.c3
             ("prov-untagged-helper", _c_prov_untagged_helper),
+            ("prov-d157-other-helper", _c_prov_d157_other_helper),  # 7.3 T14.c1 (D157)
+            ("prov-d157-nobeforeafter", _c_prov_d157_nobeforeafter), ("prov-d157-norow", _c_prov_d157_norow),
             ("prov-names", _c_prov_names),  # 6.2 T7
             ("prov-header-locals", _c_prov_header_locals),  # 6.2 T7.c2
             ("prov-params", _c_prov_params),  # 6.2 T7.c3
@@ -4612,6 +4869,7 @@ CFG_CONTROLS = (_c_data_impostor, _c_xbe_wrong, _c_objdiff_cli, _c_objdiff_noexe
                 _c_pin_bracket_unit_range, _c_pin_hand_retag, _c_pin_hand_unused,  # 5.5 T28.c4 (G7, G15)
                 _c_pin_slotnames_own_base, _c_pin_data_two_names,  # 5.5 T28.c5 (G8, G12)
                 _c_pin_symbols_second_label,  # 6.3 T13 (I92)
+                _c_pin_vptr_plant, _c_pin_vptr_sibling, _c_pin_single_swap, _c_pin_single_outside,  # 7.3 T10
                 _c_prov_scratch_shared, _c_pin_two_names_stale,  # 5.5 T13
                 _c_prov_header_locals, _c_prov_fake_reword_stands,  # 6.2 T7.c2
                 _c_audit_utf16,  # 5.5 T14.c1

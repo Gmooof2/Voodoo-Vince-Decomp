@@ -1,4 +1,9 @@
 #include "../../../../include/decomp.h"
+#ifdef NON_MATCHING
+// !FAKE: c2 intrinsics; file-scope pragma; retail inlines fptan in SwampSpookyRenderer::FinishRender under /O1 /Oy
+extern "C" double __cdecl tan(double);
+#pragma intrinsic(tan)
+#endif
 
 struct D3DResource { // NAME: proto-pdb:default.pdb
     unsigned long Common;              // 0x00
@@ -22,6 +27,12 @@ DECOMP_SIZE_ASSERT(D3DSurface, 0x18);
 
 extern "C" long __stdcall D3DDevice_SetRenderTarget(D3DSurface* pRenderTarget, D3DSurface* pNewZStencil); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_SetRenderState_StencilEnable(unsigned long value); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_SetTexture(unsigned long, D3DBaseTexture*); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetVertexShaderConstant4(int, const void*); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_DrawVerticesUP(unsigned long, unsigned int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][0x20]; // NAME: proto-pdb:default.pdb
 
 class ResourceCache { // NAME: proto-pdb:default.pdb
 public:
@@ -71,10 +82,6 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 
 struct _D3DVERTEXATTRIBUTEFORMAT; // NAME: proto-pdb:default.pdb
 
-struct SpookyVertex { // NAME: proto-pdb:default.pdb
-    static const _D3DVERTEXATTRIBUTEFORMAT* GetVAF();
-};
-
 struct D3DTexture; // NAME: proto-pdb:default.pdb
 struct D3DDevice; // NAME: proto-pdb:default.pdb
 
@@ -83,13 +90,75 @@ extern "C" long __stdcall D3DXCreateTexture(D3DDevice*, unsigned int, unsigned i
 template <class T> void RELEASE(T*& p); // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    void Set(float x_, float y_, float z_)
+    {
+        x = x_;
+        y = y_;
+        z = z_;
+    }
 
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+#ifdef NON_MATCHING
+// !FAKE: inliner; hand forms of the inlined Vector3 free operators; retail FinishRender shows them (no PDB record), no before/after recorded
+inline Vector3 operator-(const Vector3& v) { return Vector3(-v.x, -v.y, -v.z); }
+inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.y * f, v.z * f); }
+#endif
+
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    Vector2() {}
+    void Set(float u_, float v_)
+    {
+        u = u_;
+        v = v_;
+    }
+
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    Vector4() {}
+    void Set(float x_, float y_, float z_, float w_)
+    {
+        x = x_;
+        y = y_;
+        z = z_;
+        w = w_;
+    }
+    operator Vector3() const { return *(const Vector3*)this; }
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Matrix { // NAME: proto-pdb:default.pdb
+    Vector4 row[4];                    // 0x00
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
+Vector4 GetPlaneEquation(const Vector3&, const Vector3&); // NAME: proto-pdb:default.pdb
+
+struct SpookyVertex { // NAME: proto-pdb:default.pdb
+    SpookyVertex() {}
+    static const _D3DVERTEXATTRIBUTEFORMAT* GetVAF();
+
+    Vector3 loc;                       // 0x00
+    Vector4 color;                     // 0x0C
+    Vector2 tex;                       // 0x1C
+};
+DECOMP_SIZE_ASSERT(SpookyVertex, 0x24);
 
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Vector3 v;                         // 0x00
@@ -157,11 +226,16 @@ public:
     ResourceHandle<TextureResource> CreateCubemap(int size, _D3DFORMAT format);
 };
 
+struct AABox; // NAME: proto-pdb:default.pdb
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     const Vector3& SetLocation(const Vector3&);
     const Quaternion& SetFacing(const Vector3&);
+    Vector3 GetFacing() const;
 
     char field_4[0xA4 - 0x4];          // 0x04
 };
@@ -174,8 +248,12 @@ public:
     void SetFOV(float);
     void SetAspectRatio(float);
     void SetUp(const Vector3& up) { _up = up; }
+    float GetFOV() const { return _fov; }
+    float GetAspectRatio() const { return _aspectRatio; }
 
-    char field_A4[0xB4 - 0xA4];        // 0xA4
+    float _fov;                        // 0xA4
+    float _aspectRatio;                // 0xA8
+    char field_AC[0xB4 - 0xAC];        // 0xAC
     Vector3 _up;                       // 0xB4
     char field_C0[0x10C - 0xC0];       // 0xC0
 };
@@ -186,6 +264,11 @@ public:
     void ClearScreen(unsigned int, bool, bool, bool) const;
     void RenderToTexture(const ResourceHandle<TextureResource>&, D3DTexture*, unsigned int);
     void RenderToScreen();
+    void SetCullMode(unsigned long);
+    bool EnableDepthBuffering(bool);
+    long SetVertexShader(const ResourceHandle<VertexShaderResource>&);
+    long SetPixelShader(const ResourceHandle<PixelShaderResource>&);
+    void GetProjectionTransform(Matrix&) const;
     D3DDevice* GetDevice() const { return _D3DDevice; }
 
     char field_0[0x20];                // 0x00
@@ -204,6 +287,7 @@ public:
     TextureManager& GetTextureManager() const { return *_textureManager; }
     PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
     VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
+    SwampCamera* GetCamera() const { return _currentCamera; }
     SwampCamera* SetCamera(SwampCamera* camera)
     {
         SwampCamera* old = _currentCamera;
@@ -231,10 +315,12 @@ public:
     static bool AreWeMirroring() { return _mirroringHappening; }
     static bool AreMirrorsEnabled() { return _mirrorsEnabled; }
     static void EnableMirrors(bool);
+    static const Vector4& GetMirrorPlane() { return _mirrorPlane; }
 
 protected:
     static bool _mirroringHappening;
     static bool _mirrorsEnabled;
+    static Vector4 _mirrorPlane;
 };
 
 class SwampTextureEffects { // NAME: proto-pdb:default.pdb
@@ -247,6 +333,7 @@ public:
     SwampSpookyRenderer(unsigned int bufferWidth, unsigned int bufferHeight, unsigned int backgroundColor, unsigned int flags);
     ~SwampSpookyRenderer();
     void BeginRender();
+    void FinishRender(const Vector3& objPos, float alpha);
 
     unsigned int _bufferWidth;         // 0x00
     unsigned int _bufferHeight;        // 0x04
@@ -299,6 +386,146 @@ void SwampSpookyRenderer::BeginRender()
     }
     p->ClearScreen(_backgroundColor, true, true, true);
 }
+
+// FUNCTION: USA 0x000D64A2
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.24362, bytes mismatch +0x59 (mirror dot: cl emits plane x,y,z products where retail emits y,x,z, no term order or grouping moves it; then proj's Matrix() stays an out-of-line call, C0076 wall: a POD Vector4 inlines it but loses the direct GetPlaneEquation return into billBoardPlane, T7.c6)
+void SwampSpookyRenderer::FinishRender(const Vector3& objPos, float alpha)
+{
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    renderer.SetCullMode(0);
+    const SwampCamera* camera = g_swamp->GetCamera();
+    Vector3 camPos = camera->GetWorldPosition();
+    Vector3 camFacing = camera->GetFacing();
+    Vector3 ourObjPos = objPos;
+    if (DrawLevel::AreWeMirroring()) {
+        ourObjPos = objPos - (Vector3)DrawLevel::GetMirrorPlane() *
+                                 (2.0f * (DrawLevel::GetMirrorPlane().x * objPos.x + DrawLevel::GetMirrorPlane().y * objPos.y +
+                                          DrawLevel::GetMirrorPlane().z * objPos.z + DrawLevel::GetMirrorPlane().w));
+    }
+    Vector4 billBoardPlane = GetPlaneEquation(-camFacing, ourObjPos);
+    // !FAKE: provenance; neutral stand-in local; the PDB records only y (an FPU-register value)
+    // !FAKE: c2 x87 scheduling; reordered terms; x,y,z source order emits the products z,y,x, retail x,z,y (probe p3 -> p5)
+    float v0 = camPos.x * billBoardPlane.x + camPos.z * billBoardPlane.z + camPos.y * billBoardPlane.y + billBoardPlane.w;
+    // !FAKE: provenance; neutral stand-in local; the PDB records only y (an FPU-register value)
+    float v1 = (float)tan((double)(camera->GetFOV() * 0.5f)) * v0;
+    const float y = v1 / camera->GetAspectRatio();
+    SpookyVertex v[4];
+    v[0].loc.Set(-v1, y, v0);
+    v[1].loc.Set(v1, y, v0);
+    v[2].loc.Set(v1, -y, v0);
+    v[3].loc.Set(-v1, -y, v0);
+    for (unsigned int i = 0; i < 4; i++)
+        v[i].color.Set(1.0f, 1.0f, 1.0f, alpha);
+    v[0].tex.Set(0.0f, 0.0f);
+    v[1].tex.Set((float)_bufferWidth, 0.0f);
+    v[2].tex.Set((float)_bufferWidth, (float)_bufferHeight);
+    v[3].tex.Set(0.0f, (float)_bufferHeight);
+    for (unsigned int i = 0; i < 4; i++) {
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState bodies; retail constant-folds them
+        // Stands in for: D3DDevice_SetTextureStageState(i, D3DTSS_ADDRESSU, D3DTADDRESS_CLAMP); (i, D3DTSS_ADDRESSV, D3DTADDRESS_CLAMP)
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][0] = 3;
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][1] = 3;
+    }
+    if (_flags & 1) {
+        renderer.SetVertexShader(vertexShaderBlur);
+        renderer.SetPixelShader(pixelShaderBlur);
+        Vector4 texOffsets[16];
+        texOffsets[0].Set(0.5f, 0.0f, 0.0f, 1.0f);
+        texOffsets[1].Set(1.5f, 0.0f, 0.0f, 1.0f);
+        texOffsets[2].Set(2.5f, 0.0f, 0.0f, 1.0f);
+        texOffsets[3].Set(3.5f, 0.0f, 0.0f, 1.0f);
+        for (unsigned int i = 0; i < 4; i++)
+            texOffsets[i + 4].Set(-texOffsets[i].x, 0.0f, 0.0f, 1.0f);
+        for (unsigned int i = 0; i < 8; i++)
+            texOffsets[i + 8].Set(texOffsets[i].y, texOffsets[i].x, 0.0f, 1.0f);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+        // Stands in for: D3DDevice_SetRenderState(D3DRS_SRCBLEND, D3DBLEND_CONSTANTCOLOR); (D3DRS_DESTBLEND, D3DBLEND_CONSTANTCOLOR); (D3DRS_BLENDCOLOR, 0x80808080)
+        D3DDevice_SetRenderState_Simple(0x40344, 0x8001);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x8001);
+        D3DDevice_SetRenderState_Simple(0x4034C, 0x80808080);
+        bool wasDepth = renderer.EnableDepthBuffering(false);
+        D3DDevice_SetRenderTarget(&_depthTargetAlias, 0);
+        for (unsigned int i = 0; i < 4; i++)
+            D3DDevice_SetTexture(i, (D3DBaseTexture*)&_renderTarget);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+        D3DDevice_SetRenderState_Simple(0x40304, 0);
+        // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+        // defines that member out of line, so ours stays decl-only (LNK2005)
+        // Stands in for: renderer.SetVertexShaderConstant(4, &texOffsets[0], 4);
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &texOffsets[0]);
+        D3DDevice_DrawVerticesUP(8, 4, v, sizeof(SpookyVertex));
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+        // defines that member out of line, so ours stays decl-only (LNK2005)
+        // Stands in for: renderer.SetVertexShaderConstant(4, &texOffsets[4], 4);
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &texOffsets[4]);
+        D3DDevice_DrawVerticesUP(8, 4, v, sizeof(SpookyVertex));
+        D3DDevice_SetRenderTarget(&_renderTarget, 0);
+        for (unsigned int i = 0; i < 4; i++)
+            D3DDevice_SetTexture(i, (D3DBaseTexture*)&_depthTargetAlias);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
+        D3DDevice_SetRenderState_Simple(0x40304, 0);
+        // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+        // defines that member out of line, so ours stays decl-only (LNK2005)
+        // Stands in for: renderer.SetVertexShaderConstant(4, &texOffsets[8], 4);
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &texOffsets[8]);
+        D3DDevice_DrawVerticesUP(8, 4, v, sizeof(SpookyVertex));
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+        // defines that member out of line, so ours stays decl-only (LNK2005)
+        // Stands in for: renderer.SetVertexShaderConstant(4, &texOffsets[12], 4);
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &texOffsets[12]);
+        D3DDevice_DrawVerticesUP(8, 4, v, sizeof(SpookyVertex));
+        renderer.EnableDepthBuffering(wasDepth);
+        for (unsigned int i = 0; i < 4; i++)
+            D3DDevice_SetTexture(i, 0);
+    }
+    renderer.RenderToScreen();
+    if (DrawLevel::AreWeMirroring()) {
+        D3DDevice_SetRenderState_StencilEnable(1);
+    }
+    renderer.SetVertexShader(vertexShader);
+    renderer.SetPixelShader(pixelShader);
+    D3DDevice_SetTexture(0, (D3DBaseTexture*)&_renderTarget);
+    Matrix proj;
+    renderer.GetProjectionTransform(proj);
+    // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+    // defines that member out of line, so ours stays decl-only (LNK2005)
+    // Stands in for: renderer.SetVertexShaderConstant(0, proj.row, 4);
+    D3DDevice_SetVertexShaderConstant4(0 + 96, proj.row);
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE); (D3DRS_SRCBLEND, D3DBLEND_SRCALPHA); (D3DRS_DESTBLEND, (_flags & 2) ? D3DBLEND_ONE : D3DBLEND_INVSRCALPHA); (D3DRS_ZWRITEENABLE, FALSE)
+    D3DDevice_SetRenderState_Simple(0x40304, 1);
+    D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+    D3DDevice_SetRenderState_Simple(0x40348, (_flags & 2) ? 1 : 0x303);
+    D3DDevice_SetRenderState_Simple(0x4035C, 0);
+    D3DDevice_DrawVerticesUP(8, 4, v, sizeof(SpookyVertex));
+    for (unsigned int i = 0; i < 4; i++) {
+        D3DDevice_SetTexture(i, 0);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState bodies; retail constant-folds them
+        // Stands in for: D3DDevice_SetTextureStageState(i, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP); (i, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP)
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][0] = 1;
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][1] = 1;
+    }
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: D3DDevice_SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE); (D3DRS_ZWRITEENABLE, TRUE)
+    D3DDevice_SetRenderState_Simple(0x40304, 0);
+    D3DDevice_SetRenderState_Simple(0x4035C, 1);
+    renderer.SetCullMode(0x901);
+}
+#endif
 
 // FUNCTION: USA 0x000D69DF
 // PROTOTYPE: PREVIEW 0x004C1F70 identical

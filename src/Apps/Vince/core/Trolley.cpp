@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     basic_string(const basic_string& _Right);
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
@@ -232,7 +233,9 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle() { if (_Resource) --_Resource->_RefCount; }
+    ResourceHandle& operator=(const ResourceHandle&);
     T* _Resource;                      // 0x00
 };
 
@@ -255,19 +258,45 @@ public:
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
-class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetCollidable(bool c) { _collidable = c; }
+
+    char field_50[0xA8 - 0x50];        // 0x50
+    bool _collidable;                  // 0xA8
+    char field_A9[0xAC - 0xA9];        // 0xA9
+};
+class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_AC[0xB4 - 0xAC];        // 0xAC
+};
+class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+
+    char field_B4[0x200 - 0xB4];       // 0xB4
 };
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_STATIC = 0x4
+};
+// Retail layout (C0147): Critter _CritterType 0x258 -> 0x268 (+0x10).
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_200[0x268 - 0x200];     // 0x200
+    CritterType _CritterType;          // 0x268
+    char field_26C[0x2C8 - 0x26C];     // 0x26C
 };
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
     int _state;                        // 0x4C
@@ -275,6 +304,8 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
+// FUNCTION: USA 0x0013064C
+// NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x00130668
 // PROTOTYPE: PREVIEW 0x0051909B identical
 // NAME: proto-pdb:default.pdb
@@ -322,7 +353,7 @@ DECOMP_SIZE_ASSERT(TrolleyMain, 0xEC);
 // Retail layout: Vince _startPos 0x354 -> 0x368 (+0x14).
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
-    char field_50[0x368 - 0x50];       // 0x50
+    char field_2C8[0x368 - 0x2C8];     // 0x2C8
     Vector3 _startPos;                 // 0x368
 };
 
@@ -356,6 +387,20 @@ extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
 void pin_emit_TrolleyMain_dtor(TrolleyMain* p)
 {
     p->TrolleyMain::~TrolleyMain();
+}
+
+// FUNCTION: USA 0x00130513
+// NAME: proto-pdb:default.pdb
+TrolleyMain::TrolleyMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _signScript = 0;
+    GetCritter()->_CritterType = CRITTER_TYPE_STATIC;
+    _arrive = g_swamp->GetAnimationManager().Load("trolley_arrive");
+    _boarding = g_swamp->GetAnimationManager().Load("trolley_boarding");
+    _depart = g_swamp->GetAnimationManager().Load("trolley_depart");
+    _node->SetOption(2, true, false);
+    GetCritter()->SetCollidable(false);
+    _state = STATE_HIDDEN;
 }
 
 // FUNCTION: USA 0x001304A9

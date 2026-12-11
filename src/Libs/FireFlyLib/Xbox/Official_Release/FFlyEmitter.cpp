@@ -524,7 +524,13 @@ float FFlyEmitter::GetRenderSize(float life, float size) const
 // best: probe va_dis obj 84 B vs retail 106 B, first difference +0x25; wall: inliner, /O1 keeps the inline AABox() of
 // _bounds out of line (call ??0AABox; retail inlines its six stores between the _rotation and _color ??_H calls);
 // forms tried: Clear() call, ctor body x/y/z and z/y/x chains, separate stores, Vector3 member inits (C0005, C0284)
+// 7.1 T11.c4: with AABox() deleted (no ??0AABox in retail) this gives 95.0, 106 B, one slot at +0x2B: push edi before
+// the first fst [esi+0x54], retail after; same for separate stores, _renderEffects comma, x/y/z (94.9); Clear() 82.0
 FFlyData::FFlyData()
+    // !FAKE: inliner; comma in _pivot's initializer; hand form of AABox() of _bounds in member-init order (C0347)
+    // Stands in for: the implicit _bounds() (AABox() { Clear(); })
+    : _pivot((_bounds.low.z = _bounds.low.y = _bounds.low.x = 3.402823466e+38F,
+              _bounds.high.z = _bounds.high.y = _bounds.high.x = -3.402823466e+38F, _pivot))
 {
 }
 #endif

@@ -53,14 +53,26 @@ stops `gen_creationfunc.py` and the census from writing or counting it. Never re
 The second annotation line stays `// PROTOTYPE: PREVIEW 0x<protoVA> <class>` (`CONVENTIONS.md` §1). The word is
 never `FUNCTION`, so no reccmp-style parser reads a prototype address as a match target. No tool changes.
 
-### 1.5 `!FAKE`: the label stays; `Stands in for:` where a plain form exists (from T7)
+### 1.5 `!FAKE`: the label stays; `Stands in for:` on every hand form (from T7; amended 7.1 T1, D150)
 - The label and its three fields are unchanged: `// !FAKE: <pass>; <instrument>; <reason>` (`CONVENTIONS.md` §4).
   The word is not renamed.
-- Where the construct replaces one plain line the original plausibly had (in practice a hand form of an inline
-  call), a second line follows the `!FAKE` line: `// Stands in for: <that line>`. It is a line the code and the
-  PDB support (a PDB-recorded operator or method); where the PDB records no such member, the line says so or is
-  left out. Never a guess.
-- Not written for a dummy local, a retail string literal or a scaffold: there is no plain line to show.
+- A hand form is a `!FAKE` construct that writes out, in components, temporaries or a callee's body, one operation
+  that a single expression or call would state (Vector3 or Quaternion component temporaries, a hand-inlined
+  call). In a new match its instrument field reads `hand form of <the operation>`.
+- Every hand form in a new match or draft has, as the line after its `!FAKE` line,
+  `// Stands in for: <plain form>`: one line per hand form, also where the PDB records no such operator.
+- The plain form is read off the hand form and nothing else: its operands, in its order and grouping, in the
+  code's own identifiers. Where the PDB records the operator, constructor or method, the plain form is that call
+  (`// Stands in for: _node->SetRotation(Quaternion(xr, yr, zr));`). Where it records none, the plain form uses
+  ordinary operator notation and the same line says so
+  (`// Stands in for: SetRotation(rot * _baseRotation);   no operator* in the PDB; v0 and v1 are our names.`).
+  Operator notation is the only thing it may write that the PDB does not record: never a named function, method
+  or constant.
+- The line is a comment. It invents no code, is not evidence of how the original was spelled or of a match (D81),
+  and gives no ground to declare the operator (D78, D117). It is a record line like `!FAKE:` and `best:` (the
+  census counts it so), not a D145 comment.
+- Not written for a dummy or stand-in local, a retail string literal or a scaffold (there is no plain form to
+  show), nor on code that carries no `!FAKE` line (unlabelled code is not a stand-in).
 - Text-only edits: an edit that changes only the text of a `!FAKE` line, with its three fields still present and
   no code line changed in the same hunk, passes fake-diff. Removing the line still fails. (Corrected at T10.1, R757:
   the lint has paired a removed and an added label in one hunk since 4.1 T4, `fake_pairs`, so a reword never was
@@ -104,6 +116,34 @@ The census's uncited-comment count is not a target; fewer comments is the aim.
 - T7 recounts before it writes the list. If its count is far from the 490 the 5.5 gate review recorded, T7 returns
   the figure as a question and writes no list.
 
+### 3.1 Enum constants for literals (from 7.1 T1; D150)
+- In every new match an integer literal is written as a PDB enumerator when exactly one enumerator fits the site;
+  otherwise the literal stays. An enumerator fits when it has the literal's value and its enum governs the site:
+  1. the enum is the PDB type of the parameter, field or variable the value goes to or is compared with; or
+  2. the value is a state, timer id or message of the function's own class (a `case` or comparison on what its
+     own `Message`, `TimerEvent` or `SetState` receives, its own `_state`, the id it gives its own
+     `RegisterTimerEvent`) and the PDB records the enum in that class or a base class; or
+  3. the value is given to another object whose class the code fixes (the declared type of the pointer the call
+     goes through, a cast the matched code has) and the PDB records the enum in that class or a base class; or
+  4. the value is a message that no class enum of 2 or 3 holds, and one enumerator alone of the PDB's file-scope
+     unnamed message enums has it (the common messages below the class range, values 0x0-0x13:
+     `MESSAGE_WHOSYOURDADDY` 0x7). The file-scope enum's 0x14 `MESSAGE_USERDEFINED` opens the class range and is
+     never written for a class message.
+- A value alone never picks an enumerator: `0x14` is the first message of dozens of script classes under a
+  different name in each, and `TIMER_FINISH` is 0 in one Whammy class and 1 in another. Where the receiver's class
+  is not fixed (`_parent`, a script found by name), where the PDB records no such enum for the class, or where two
+  enumerators fit, the literal stays (`reference_unit.md`, FanHurricane: `0x14` to the `_switchName` critter stays
+  bare). A literal that is not an enumeration value (a count, an index, a size, a null pointer) is not touched,
+  nor is an SDK `#define` (no PDB enum; ruled with the clean-up).
+- A flag word takes the governing enum's enumerator of the whole value where one exists; else its single-bit
+  enumerators joined by `|`, lowest bit first, when every set bit has one; else the literal stays.
+- The enumerator is declared as the PDB records it, in its class or, for a file-scope unnamed enum, at file scope
+  (`CONVENTIONS.md` §2 `members`; `reference_unit.md`), only the enumerators the unit uses. Which shared header a
+  repeated enum ends in is consolidation, not stage 1 (R940).
+- Lookup: `PY tools/pdb_types.py enum <Class>` (by enum name; there is no lookup by value).
+- The gate decides the bytes as for any edit. An enumerator that changes them (another overload or template
+  instance chosen, a value with the top bit set compared as signed) is not used; the literal stays.
+
 ## 4. Name sources: which wins
 Text only: each line restates rules in force and adds none. Checked against the rule bodies in T4.1.
 1. Retail decides what exists and where. An imported address or name is never assumed valid for another build
@@ -134,7 +174,10 @@ Not in the order, because no rule states them:
 ## 5. The rollout
 - Stage 1, at match time, from 6.4. A coder writes the ruled form in every file it creates: a NAMES line, no UNIT
   line, src-rooted includes, no doc comment required. In every new match, whatever the file's form: PDB parameter
-  names where the proc exists, and `Stands in for:` where a plain form exists. An existing file is not converted
+  names where the proc exists (§3), `Stands in for:` on every `!FAKE` hand form (§1.5), and PDB enumerators for
+  literals where the governing enum is established (§3.1). These bind every new match; the rewrite passes (scaffold
+  removal, shared-header consolidation, a registration macro, inferred names for register-only locals) wait until
+  matching levels off (R940). An existing file is not converted
   in a matching task; a function added to it follows that file's form.
 - Stage 2, the per-unit pass, no earlier than 6.5: batches by folder, after the matching waves of that folder,
   each batch one review task (a pass can move declarations into headers, which stales LISTED accepted entries,
@@ -163,7 +206,7 @@ points:
 - steps 2 and 7, the NAMES line and class-line tags: adopted, §1.2.
 - step 3, includes: adopted, §1.3. Open point `__FILE__`: no site today; a standing check, §1.3.
 - step 4, `PROTOTYPE: PREVIEW`: kept, §1.4.
-- step 5, `!FAKE` wording: `Stands in for:` where a plain form exists, §1.5. Open point text-only edits: allowed
+- step 5, `!FAKE` wording: `Stands in for:` on every hand form, §1.5 (amended 7.1 T1). Open point text-only edits: allowed
   from T7, §1.5.
 - step 6, scaffold removal: only where proved unneeded, §1.6. Open point a header FUNCTION line: legal through
   its matched row, §1.6.
@@ -204,32 +247,36 @@ public:
 - D146, the parameter floor (point 3): worded from T7's `params` check (535 baseline entries, shrink-only).
 - D147, this page as the form of a source file: points 1.1, 1.3-1.7 and 4-8 of the sitting, each with the tool or
   `CONVENTIONS.md` section that holds it, and the three rollout stages. It adds no form beyond this page.
+- D150 (7.1 T1), amending D147's stage-1 notes: §1.5 as amended and §3.1.
 
-## 9. The five showcases, checked step by step (6.2 T10.1, at `b13719bf6`)
+## 9. The five showcases, checked step by step (refreshed 7.1 T14, at `bf0690b21`)
 Files per unit: the `.cpp` and its own headers. SearchlightBeam: `.cpp`, `SearchlightBeam.h`. Whammy: `.cpp`,
 `Whammy.h`. SwampQuat: `.cpp` (no own header). FanHurricane: `.cpp`, `FanHurricane.h`. SoundStreamer: `.cpp`,
 `SoundStreamer.h`, `xdk/dsound.h`, `xdk/tWAVEFORMATEX.h`. Every row also rests on the gate at that commit
-(`2797 passed, 0 failed of 2797`, PASS relink; its annotations and provenance layers read these files).
+(`3801 passed, 0 failed of 3801`, PASS relink; its annotations and provenance layers read these files).
+
+Every row re-checked at `bf0690b21` (7.1 T14) against §1.5 and §3.1 as amended (D150).
 
 | Unit | Step | Result | How it was checked |
 |---|---|---|---|
 | all five | 1.1 no UNIT line | holds | `grep -rl "// UNIT:" src`: 0 files |
-| all five | 1.2 NAMES line, no per-name tag | holds; fixed at T10.1: the two `xdk/` headers took the line and lost their struct tags | line 1 of each `.cpp`, line 2 of each own header read; `grep -c "NAME: "`: 0 in all 11 files; the lint's lookup passes (gate) |
+| all five | 1.2 NAMES line, no per-name tag | holds; fixed at T10.1: the two `xdk/` headers took the line and lost their struct tags; T14 dropped the 5 tags `Whammy.cpp` had gained since | line 1 of each `.cpp`, line 2 of each own header read; `grep -c "NAME: "`: 0 in all 11 files; the lint's lookup passes (gate) |
 | all five | 1.3 includes from `src/` | holds | grep for a quoted include with `../` or without a folder: 0 in all 11 files; `file-macro` passes (gate) |
 | all five | 1.4 `PROTOTYPE: PREVIEW` | holds | every second annotation line reads `// PROTOTYPE: PREVIEW` (1, 32, 6, 6 and 6 lines); annotations layer (gate) |
 | SearchlightBeam | 1.5 `!FAKE`, `Stands in for:` | fixed at T10.1: the line now carries its trial (five forms, best 98.61) and a `Stands in for:` line saying no `operator*` is in the PDB | text-only edit, fake-diff passes; match_one Update 100.0 |
-| Whammy | 1.5 | holds: 28 labels; one `Stands in for:` (the PDB-recorded `Quaternion(xr, yr, zr)` ctor); none on the Vector3 hand forms (no free Vector3 operator in the PDB), the stand-in locals, the 15 retail string literals or the 5 scaffolds | each `!FAKE` line read against §1.5 |
+| Whammy | 1.5 | holds: 33 labels: 15 retail string literals, 5 scaffolds, 5 stand-in locals, 3 hand forms, 5 dummy locals; three `Stands in for:` lines, one per hand form (`Quaternion(xr, yr, zr)`; the two Vector3 expressions, no Vector3 operator in the PDB, added at T14); none on the locals, literals or scaffolds | each `!FAKE` line read against amended §1.5 |
 | SwampQuat | 1.5 | holds: 5 labels, all dummy locals (no plain line to show) | each line read |
 | FanHurricane | 1.5 | holds: 1 label, a retail string literal | read |
 | SoundStreamer | 1.5 | holds: 1 label, a stand-in local | read |
 | SearchlightBeam | 1.6 scaffolds, header FUNCTION lines | holds: `pin_emit_FogZone_dtor` removed at T9, `~FogZone`'s FUNCTION line in `FogZone.h` | `grep pin_emit_`: 0 |
 | FanHurricane | 1.6 | fixed at T10.1: `pin_emit_FanHurricaneMain_dtor` removed by `matched_set.py remove --emitter`; the `??_G`/`??1` FUNCTION lines sit on the class in `FanHurricane.h` | match_one `??1` and `??_G` 100.0; matched_set.toml diff is the one emitter row |
-| Whammy | 1.6 | kept, with the reason: its 5 scaffolds are needed. Four emit an implicit dtor no matched function odr-uses (those classes' ctors are not matched rows, Whammy.cpp:99-102); `pin_emit_WhammyResultScript_dtor` makes `??_G` inline `??1` as retail does. T9's removal case (a matched ctor odr-uses the dtor) does not apply; retry when a ctor matches | each scaffold's `!FAKE` text and its `[[emitter]]` reason read; no trial run |
+| Whammy | 1.6 | kept, with the reason: its 5 scaffolds are needed. Four emit an implicit dtor no matched function odr-uses (Whammy.cpp:111-115: the ProjectileMain, VinceWhammyMain, WhammyPropMain ctors are not passing rows); `pin_emit_WhammyResultScript_dtor` makes `??_G` inline `??1` as retail does. Ctor 0x0013469C (`??0WhammyResultFrozenMain`) is matched since (`matched_set.toml:26518-26522`), so T9's removal case may now apply to `pin_emit_WhammyResultFrozenMain_dtor`; `??_GWhammyResultFrozenMain` 0x001349BD not retried | each scaffold's `!FAKE` text and its `[[emitter]]` reason read; no trial run |
 | SwampQuat, SoundStreamer | 1.6 | holds: no scaffold | `grep pin_emit_`: 0 |
 | SoundStreamer | 1.7 SDK declarations | fixed at T10.1: the four `extern "C"` DirectSound declarations moved from the `.cpp` into `xdk/dsound.h` | match_one Pause 100.0; only the CRT `memset` declaration stays in the `.cpp` |
 | Whammy | 1.7 | holds: its one `extern "C"` is the CRT's `_strnicmp`, not an SDK declaration | read |
-| all five | 2 comments (D145) | holds; fixed at T10.1: Whammy's two `(_effect; not reached)` comments took their `// src proto-pdb` locator. Each own class has one summary of at most 3 lines (SearchlightBeam 2 plus a 2-line sourced note on the PDB's two class records; Whammy's 16 in `Whammy.h` and 2 in the `.cpp`; FanHurricaneMain 3; SoundStreamer 2; Quaternion's is in the shared `SwampVector.h`). Function comments only on NON_MATCHING or unmatched functions (Whammy.cpp:96-107, :145, :276; SoundStreamer's four drafts) | every free-text comment line listed by grep (annotation lines excluded) and read against the four clauses |
+| all five | 2 comments (D145) | holds; fixed at T10.1: Whammy's `(_effect; not reached)` comment (now 1, `Whammy.h:296`) carries its `// src proto-pdb` locator. Each own class has one summary of at most 3 lines (SearchlightBeam 2 plus a 2-line sourced note on the PDB's two class records; Whammy's 14 in `Whammy.h` and 2 in the `.cpp`; FanHurricaneMain 3; SoundStreamer 2, plus a 2-line retail-layout note on its size assert (`SoundStreamer.h:68-70`, 0x138, T14). Function comments only on NON_MATCHING or unmatched functions (Whammy.cpp:108-120, :158-159, :297-298, the five NON_MATCHING ctors' notes :414-565; SoundStreamer's four drafts) | every free-text comment line listed by grep (annotation lines excluded) and read against the four clauses |
 | all five | 3 parameter names (D146) | holds: no `params` baseline entry names a showcase file | grep of `config/provenance_accepted.txt`; the `params` check passes (gate) |
+| all five | 3.1 enumerators | applied at T14: `Whammy.h` declares `Timers {TIMER_FINISH}` (PDB value per class) in the 8 classes that lacked it, and the 8 `RegisterTimerEvent` literals use it; file-scope `MESSAGE_WHAMMY_FINISH = 0xA` replaces `10` (Whammy.cpp:246); FanHurricane.cpp:88 back to `0x14` (`MESSAGE_TURNOFF` is FanHurricaneMain's own; the "hannah" receiver is not fixed). Literal by reason, receiver not fixed: `0x14` to `_parent` (Whammy.cpp:219), to the `_switchName` critter (FanHurricane.cpp:55) | PDB enums (`pdb_types.py`); gate bytes unchanged |
 
 Left for stage 2, by R757 (shared headers convert with their folder, §5): the engine headers these units include
 (`FogZone.h`, `SwampVector.h`, `Matrix.h`, `Swamp.h` and the others) keep per-name tags and relative includes.

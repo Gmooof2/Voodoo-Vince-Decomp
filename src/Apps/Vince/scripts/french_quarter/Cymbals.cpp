@@ -230,9 +230,11 @@ void CymbalsMain::Activate()
         vince->GetScript()->Message(this, 0x19, 0); // VinceMain::MESSAGE_USEOBJECT
 }
 
+// 7.1 T10.c2: re-test unchanged (94.35, first diff +0x7 push esi vs retail push edi); early-return form and --control
+// "/O1 /Oy /Ob1" unchanged: retail saves esi inside the if block only (same class as VinceGatekeeperJam::SetState)
 // FUNCTION: USA 0x0007DE6D
 #ifdef NON_MATCHING
-// best: match_one objdiff 94.35, bytes mismatch +0x7 (6.5 T11.c5); wall: codegen class (register save placement), retail saves esi only inside the if block (_node CSE'd through eax, then mov esi, eax), ours keeps _node in esi from the floor check and saves it in the prologue; rest byte-equal in probe; forms tried: _node args, a block-local critter, ==true/==false, nested ifs, a bool for the check (unchanged); `!v0 && IsOnFloor()` moves the save into the block but tests in the wrong order
+// best: match_one objdiff 94.35, bytes mismatch +0x7 (6.5 T11.c5; 7.1 T10.c2 re-test same); wall: codegen class (register save placement), retail saves esi only inside the if block (_node CSE'd through eax, then mov esi, eax), ours keeps _node in esi from the floor check and saves it in the prologue; rest byte-equal in probe; forms tried: _node args, a block-local critter, ==true/==false, nested ifs, a bool for the check (unchanged); `!v0 && IsOnFloor()` moves the save into the block but tests in the wrong order
 // NAME: proto-pdb:default.pdb
 void CymbalsMain::FrameTick()
 {

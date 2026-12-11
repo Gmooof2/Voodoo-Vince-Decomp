@@ -38,11 +38,44 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    virtual ~SwampSceneNode();
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        UpdateOnlyOnRender = 0x400
+    };
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const struct AABox& GetBounds() const;                 // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual struct Quaternion GetWorldRotation() const;            // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    const Vector3& SetLocation(const Vector3&);
+    void AddChild(SwampSceneNode*);
+    void SetOption(unsigned int, bool, bool);
 
     char field_4[0xA0];                // 0x04
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
+
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetUseParentBone(int index) { _useParentBoneIndex = index; }
+
+    char field_A4[0xD4 - 0xA4];        // 0xA4 (not reached)
+    int _useParentBoneIndex;           // 0xD4
+};
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString&, const SwampString&, bool);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
+};
 
 class HeatShimmer : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -74,9 +107,13 @@ public:
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     const ResourceHandle<ModelResource>& GetModel() const { return _model; }
+    void EnableAnimatedLight(bool enable) { _enableAnimatedLight = enable; }
 
     char field_A4[0x10];               // 0xA4
     ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xC6 - 0xB8];        // 0xB8 (not reached)
+    bool _enableAnimatedLight;         // 0xC6
+    char field_C7[0xC8 - 0xC7];        // 0xC7 (not reached)
 };
 
 enum CritterType { // NAME: proto-pdb:default.pdb
@@ -86,7 +123,7 @@ enum CritterType { // NAME: proto-pdb:default.pdb
 // Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_B8[0x268 - 0xB8];       // 0xB8
+    char field_C8[0x268 - 0xC8];       // 0xC8
     CritterType _CritterType;          // 0x268
 };
 
@@ -138,6 +175,7 @@ public:
     CritterMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    SwampSceneNode* GetNode() { return _node; }
 
     char field_4C[0xBC - 0x4C];        // 0x4C
 };
@@ -197,11 +235,8 @@ SwampSceneNode* CreateFlameHeatShimmer()
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1), T15.c4: needs pin ??_7PipeGasMain@@6B@ 0x001DFDE8
-// 5.5 T8.c1: match_one PASS (objdiff 100, masked 0) with the vtable pin; precheck gate_check rc 2 "relink: our ranges
-// overlap at 0x000E2D89": the emitted vtable's slot 0 ??_GPipeGasMain@@UAEPAXI@Z lands on the fold VA 0x000E2D89
-// (40 ??_E fold-alias pins there, none for ??_GPipeGasMain); needs that fold-alias pin (C0250)
-// 6.5 T13.c8: match_one PASS (100, masked 0) with the ??_G fold-alias pin; precheck still overlaps at 0x000E2D89 (C0039)
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
+// (emitted ??_GPipeGasMain lands on the shared ??_G fold)
 // FUNCTION: USA 0x000816C8
 // PROTOTYPE: PREVIEW 0x0046D5BA near-identical
 // NAME: proto-pdb:default.pdb
@@ -213,6 +248,32 @@ PipeGasMain::PipeGasMain(SwampSceneNode* node) : CritterMain(node), _emitter(0),
     _pipeJointId = ((Critter*)_node)->GetModel()().GetBoneIndex("locator_gas", false);
 }
 #endif
+
+// FUNCTION: USA 0x00081771
+// NAME: proto-pdb:default.pdb
+void PipeGasMain::TurnOnFlame()
+{
+    if (_lit) {
+        if (_emitter)
+            _emitter->Invalidate();
+        _emitter = g_particleManager->Create("pipegas", "blueGasBurning", true);
+        if (_sound)
+            _sound->Invalidate();
+        _sound = SoundManager::CreateSound("qms_gasburn", 0xD, GetNode(), true);
+        SwampSceneNode* shimmer = CreateFlameHeatShimmer();
+        shimmer->SetLocation(Vector3(0.0f, 0.1f, 0.1f));
+        _emitter->AddChild(shimmer);
+    } else {
+        if (_sound)
+            _sound->Invalidate();
+        _sound = SoundManager::CreateSound("qms_gashiss", 0xD, GetNode(), true);
+        _emitter = g_particleManager->Create("blueGas", "blueGas", true);
+    }
+    _emitter->SetOption(SwampSceneNode::UpdateOnlyOnRender, true, false);
+    _emitter->SetUseParentBone(_pipeJointId);
+    ((Critter*)_node)->EnableAnimatedLight(_lit);
+    _node->AddChild(_emitter);
+}
 
 // FUNCTION: USA 0x00081929
 // PROTOTYPE: PREVIEW 0x0046D81B identical

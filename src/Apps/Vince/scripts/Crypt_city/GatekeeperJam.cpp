@@ -879,9 +879,10 @@ void SkeletonJazzGuyCCMain::AnimationFinished()
     }
 }
 
+// 7.1 T10.c2: re-test unchanged (81.45); --control "/O1 /Oy /Ob1" unchanged; Quaternion(float, float, float) wall per C0041
 // FUNCTION: USA 0x00061379
 #ifdef NON_MATCHING
-// best: match_one objdiff 81.45, bytes mismatch at +0x5 (frame 0x84 vs retail 0x88): inlining decision, our /O1 build
+// best: match_one objdiff 81.45, bytes mismatch at +0x5 (frame 0x84 vs retail 0x88; 7.1 T10.c2 re-test same): inlining decision, our /O1 build
 // keeps Quaternion(float, float, float) out of line (retail and proto inline it to a Set call; no out-of-line copy in
 // retail); retail also spills pManager to a slot before GetZone. Hand forms (named v0 + Set, comma Set) move Set before
 // the string temps (T11.c6 log)
@@ -900,9 +901,11 @@ void VinceGatekeeperJam::Setup()
 }
 #endif
 
+// 7.1 T10.c2: re-test unchanged (81.78, first diff +0x9 push ebx vs retail push esi); switch (_state), --control
+// "/O2 /Oy-" (jump table), "/O1 /Oy /Ob2" and "/O1 /Oy /Ob1" unchanged: retail saves ebx inside case STATE_IDLE only
 // FUNCTION: USA 0x000614F6
 #ifdef NON_MATCHING
-// best: match_one objdiff 81.78, bytes mismatch (6.5 T11.c5); wall: codegen class, ours keeps the constant 1 in ebx for the whole function (prologue push ebx, cmp-tree switch), retail saves ebx only inside case STATE_IDLE and dispatches with a dec chain; 4 probe forms (empty WAITNOTEHIT/PLAYNOTE cases, (void*)true, return in IDLE) unchanged
+// best: match_one objdiff 81.78, bytes mismatch (6.5 T11.c5; 7.1 T10.c2 re-test same); wall: codegen class, ours keeps the constant 1 in ebx for the whole function (prologue push ebx, cmp-tree switch), retail saves ebx only inside case STATE_IDLE and dispatches with a dec chain; 4 probe forms (empty WAITNOTEHIT/PLAYNOTE cases, (void*)true, return in IDLE) unchanged
 // NAME: proto-pdb:default.pdb
 void VinceGatekeeperJam::SetState(int state)
 {
@@ -1087,13 +1090,10 @@ GateHarpMain::RegisterMe::RegisterMe()
 }
 
 // FUNCTION: USA 0x00062700
-#ifdef NON_MATCHING
-// best: match_one objdiff 5.77, bytes match (masked 0) (6.4 T16.c1); wall: cut extent, the delinked symbol runs on past the row end (C0418 LAB_ extent); lift = a row-end pin + re-cut
 VincePinHitMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("VincePinHitMain", creationFunc);
 }
-#endif
 
 // FUNCTION: USA 0x00062BBF
 SkeletonJazzGuyCCCollapseMain::RegisterMe::RegisterMe()

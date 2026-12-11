@@ -323,7 +323,8 @@ void VinceWalkOut::FrameTick()
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1); T15.c5 va_dis byte-equal but the vptr store: needs ??_7VinceWalkOut@@6B@ 0x001F9BB0 pinned
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `external ??1VinceWalkOut@@UAE@XZ
+// does not resolve by name` (emitted ??_GVinceWalkOut at 0x00136462 calls it; no ??1 pin)
 // FUNCTION: USA 0x00136386
 // PROTOTYPE: PREVIEW 0x00520576 near-identical
 // NAME: proto-pdb:default.pdb

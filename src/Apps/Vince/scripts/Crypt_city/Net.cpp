@@ -16,6 +16,7 @@ private:
 };
 template <class T, class A = allocator<T> > class vector {
 public:
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     ~vector() { _Tidy(); }
 
 protected:
@@ -68,6 +69,10 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+protected:
+    void RegisterSaveLoadVar(const SwampString&, bool*, bool);
+
+public:
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -79,8 +84,10 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
 
+public:
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
 };
@@ -105,6 +112,8 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
     ~ResourceHandle()
     {
         if (_Resource)
@@ -113,6 +122,23 @@ public:
 
     T* _Resource;                      // 0x00
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x18];                // 0x00
+    AnimationManager* GetAnimationManager() { return _animationManager; }
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -141,6 +167,7 @@ public:
         STATE_USE = 2,
         STATE_OBJECTSPECIFIC = 3
     };
+    CarriedObjectMain(SwampSceneNode* node);
     virtual ~CarriedObjectMain();
 private:
 
@@ -161,6 +188,7 @@ public:
         STATE_SWIPING = 3
     };
     NetMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int);
     virtual void AnimationFinished();
     virtual void AnimationInterrupted();
 private:
@@ -196,6 +224,19 @@ void NetMain::AnimationFinished()
         pManager->_vinceCache->GetScript()->Message(this, 0x14, 0); // src proto-pdb:default.pdb MESSAGE_OBJECT_FINISHED
     }
 }
+
+// FUNCTION: USA 0x00069CBD
+// PROTOTYPE: PREVIEW 0x004561E9 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_GNetMain 0x00069D82 too); relink: ??_7 slots +0x08 0x00069917 and +0x14 TimerEvent 0x00069B3B have no retail name (need pins)
+NetMain::NetMain(SwampSceneNode* node) : CarriedObjectMain(node), _caughtFlies(false)
+{
+    _swipe = g_swamp->GetAnimationManager()->Load("Net_swipenet");
+    _state = 0;
+    RegisterSaveLoadVar("caughtflies", &_caughtFlies, false);
+}
+#endif
 
 // FUNCTION: USA 0x00069DC1
 // PROTOTYPE: PREVIEW 0x004562D6 identical

@@ -1,0 +1,22 @@
+## registerme: rows 760 = R7/A6 callee-bytes 44 + settled 716
+- one-body rows by landing: R7/A6 callee-bytes unpinned/unmatched 44, settled pinned/matched 537, settled pinned/unmatched 179
+- example R7/A6 callee-bytes: 0x00408CAE Onion::RegisterMe::RegisterMe [105021]
+- example settled: 0x00401111 VoodooShopLevelMain::RegisterMe::RegisterMe 0x00011F1D already-named
+## abs-site: rows 55 = settled 55
+- one-body rows by landing: settled pinned/matched 28, settled pinned/unmatched 27
+- example settled: 0x0040046C FrenchquarterLevelMain::creationFunc 0x0001106C already-named
+## abs-site near/absent rows: 13
+- 0x005215E0 AccumulateQuestItems (near outside the lane) rd 0x001373B4 sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0040E4A9 SausageMakerMain::creationFunc (absent) rd 0x0001F17E sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x00410929 Activator_DockAMain::creationFunc (absent) rd 0x000217DB sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0043916B KosmoBotLegsMain::creationFunc (absent) rd 0x0004DB38 sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0044C0C9 MoleTomb_GMain::creationFunc (absent) rd 0x0005FC5F sites 1: N1 not masked-equal (site-corr only); rd named own; matched
+- 0x0044C11D MoleGate_AMain::creationFunc (absent) rd 0x0005FCB3 sites 1: N1 not masked-equal (site-corr only); rd named own; matched
+- 0x0044C147 MoleGate_BMain::creationFunc (absent) rd 0x0005FCDD sites 1: N1 not masked-equal (site-corr only); rd named own; matched
+- 0x0045D87A DialogueJazzRegionMain::creationFunc (absent) rd 0x00071769 sites 1: N1 not masked-equal (site-corr only); rd named own; matched
+- 0x00478C54 BellTrophyHungMain::creationFunc (absent) rd 0x0008D0EF sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x00479581 VincePullCord::creationFunc (absent) rd 0x0008DDAD sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0051DA41 BrackishCrabMain::creationFunc (absent) rd 0x0011AE0D sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0051DA68 BrackishCrabJrMain::creationFunc (absent) rd 0x0011AE34 sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- 0x0052A3A3 VinceCredits::creationFunc (absent) rd 0x0013D3E8 sites 1: N1 not masked-equal (site-corr only); rd named own; unmatched
+- by reason: N1 not masked-equal (site-corr only); rd named own; matched 4; N1 not masked-equal (site-corr only); rd named own; unmatched 9

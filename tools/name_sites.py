@@ -84,6 +84,11 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   from the plan heading as .run/<phase>, task from the required --task T<n>; was the literal `# 4.2 T7`). --doc
   adds "Pins not promoted (4.2 T7, for T11)" when corr.jsonl exists. --control planted-corr: names swapped between
   two passing slots, bundle, func and near rows (where 2 exist), replanted: every planted row must be refused. Writes nothing.
+--promote-class [--apply --task T<n>] (7.3 T10, D153, D154): EXISTING site-corr data rows (`+site-corr site-corr`,
+  ??_C@/__real@ never) retagged in a copy: ??_7 -> +site-corr+vptr-store (class V), other data -> +site-corr+single-caller
+  (class S), corr-verified; replanted through pin_rows (the locked checker, strict: no other row may change); the
+  passing set replanted again alone (each must still pass). Prints counts per class and first fail reason; --apply
+  rewrites the passing lines in place plus one `# <phase> <T<n>>` comment line. Writes no new rows (7.3 T16 does).
 --ambiguous CLS [--max N] [--apply] (5.3 T3, D128-D130): the recounted ambiguous rows (pool_buckets.ruled_state, C0366)
   settled by pool_buckets' bracket / fold_alias / fold_k1 predicate, in order unit of the body then VA; each pair through
   the writer's chain (fold-k1: at an already-named body; the publics not yet at the body; callee bytes, D114), then one
@@ -823,16 +828,14 @@ def _pointer_fails(key):
         out.append(f"POINTER {key}: {path} carries {mark!r} on {n} line(s)")
     return out
 ACCEPTED_SITES = {
-    (0x0012BC8C, 0x7, 0x0012B64E): "puddle",
     (0x000D3ABA, 0x15, 0x001672D4): "indexdata",
     (0x000FF37C, 0xF0, 0x000FEF28): "font",
     (0x000DAC88, 0x4, 0x000DAA98): "bbl",
     (0x000C2038, 0x4, 0x000C1C27): "buynode",  # 5.3 T13.2.c5; was 22 accepted sites, now 23
     (0x000C7FA1, 0x6E, 0x000C7B97): "vecsize",  # 5.3 T13.2; was 23 accepted sites, now 24 (pinned-target branch)
     # 5.5 T26.c1: the 67 T7.c7 pinpending keys removed (targets pinned); was 94 accepted sites, now 31
-    (0x0013EB42, 0x24, 0x0013E895): "t26samebody",
-    (0x0013EB42, 0x36, 0x0013EAD3): "t26samebody",
-    (0x0005DFB9, 0xDB, 0x0005DBE0): "t26samebody",
+    # 7.3 T21: 1 puddle and 3 t26samebody keys removed (STALE at HEAD after 7.3's re-cuts and matches); was 35 accepted
+    # sites, now 31
     # 5.5 T27: sites the T27 ctor-pin retag opened (66 ctor rows site-corr -> +callee-bytes, commit 641b39eba, put
     # them in the pool); targets (base ctors, data) need pins and a re-cut: gen 6 (INBOX). was 52 accepted sites, now 150
     # 6.4 T6.c2: 20 t27ctorbody, 21 t27path, 15 whammy, 1 union sites removed (STALE after re-cut t64a, targets pinned
@@ -1351,6 +1354,65 @@ def run_promote_corr(bss, apply, task=None):
                      "place; checker tools/pin_rows.py corr-verified / callee route (D113), near route (D115, 4.2 T9)\n")
             SYMS_PIN.write_bytes(text.encode("utf-8"))
         print(f"  promoted {len(good)} line(s) in place in {SYMS_PIN}")
+    return 0
+
+
+CLASS_SRC = {"vptr": "proto-pdb-public+site-corr+vptr-store corr-verified",  # 7.3 T10: D153 class V (pin_rows TAGS)
+             "single": "proto-pdb-public+site-corr+single-caller corr-verified"}  # 7.3 T10: D154 class S
+
+
+def run_promote_class(apply, task=None):
+    """7.3 T10 (D153, D154): EXISTING site-corr data rows retagged in place to class V (??_7) or class S (other data
+    but ??_C@/__real@) corr-verified where pin_rows' route passes; no new rows (7.3 T16). Replant with every candidate
+    retagged (strict), then with the passing ones alone (each must still pass; strict)."""
+    import pin_rows
+    try:
+        st = pin_rows.state()
+        if SYMS_PIN.resolve() != pin_rows.PIN.resolve():
+            st = st.replant(SYMS_PIN)
+    except pin_rows.Refuse as e:
+        raise Refuse(f"pin_rows: {e}")
+    lines = SYMS_PIN.read_bytes().decode("utf-8").split("\n")
+    cands = {}  # line -> (route, retagged text, row)
+    for r in st.rows:
+        if (r["kind"] != "data" or r["status"] != "site-corr" or r["tag"] != "proto-pdb-public+site-corr"
+                or r["name"].startswith(("??_C@", "__real@"))):
+            continue
+        f = lines[r["line"] - 1].split()
+        if len(f) != 6 or int(f[0], 16) != r["va"] or f[3] != r["name"]:
+            raise Refuse(f"--promote-class: pin line {r['line']} is not 0x{r['va']:08X} {r['name']}")
+        route = "vptr" if r["name"].startswith("??_7") else "single"
+        cands[r["line"]] = (route, " ".join(f[:4] + [CLASS_SRC[route]]), r)
+    by = corr_replant(st, lines, {i: c[1] for i, c in cands.items()}, "promote_class")
+    res = {}
+    for i, (_route, _t, r) in cands.items():
+        if by[i].get("va") != r["va"] or by[i].get("name") != r["name"]:
+            raise Refuse(f"--promote-class: replanted line {i} is not 0x{r['va']:08X}")
+        res[i] = by[i]["fails"]
+    good = {i: cands[i][1] for i in cands if not res[i]}
+    if good:
+        by2 = corr_replant(st, lines, good, "promote_class_pass")
+        moved = [i for i in good if by2[i]["fails"]]
+        if moved:
+            raise Refuse(f"--promote-class: {len(moved)} passing row(s) fail when retagged alone, e.g. lines "
+                         + ", ".join(map(str, moved[:4])))
+    rv = Counter((cands[i][0], "fail" if res[i] else "pass") for i in cands)
+    rc = Counter((cands[i][0], next((x for x in res[i] if x.startswith("route-")), res[i][0])) for i in cands if res[i])
+    print(f"name_sites --promote-class: {len(cands)} candidate(s); pass {len(good)}, fail {len(cands) - len(good)}")
+    print("  classes: " + ", ".join(f"{k} pass {rv[(k, 'pass')]} fail {rv[(k, 'fail')]}" for k in CLASS_SRC))
+    for (k, why), m in sorted(rc.items()):
+        print(f"  reason {k}: {why} {m}")
+    if apply and good:
+        out = list(lines)
+        for i, t in good.items():
+            out[i - 1] = t
+        text = "\n".join(out)
+        sep = "" if text.endswith("\n") else "\n"
+        run = f"{byte_compare._phase_run_dir().name} {task}"
+        text += (sep + f"# {run} name_sites --promote-class: {len(good)} lines retagged in place; checker "
+                 "tools/pin_rows.py class V +vptr-store (D153), class S +single-caller (D154)\n")
+        SYMS_PIN.write_bytes(text.encode("utf-8"))
+    print(f"  {'retagged' if apply else 'would retag (dry run)'} {len(good)} line(s) in place in {SYMS_PIN}")
     return 0
 
 
@@ -1923,7 +1985,10 @@ def main(argv):
                     help="3.3 T8 data byte route over site-corr data pins; --apply rewrites the passing lines in place")
     ap.add_argument("--promote-corr", action="store_true",
                     help="4.2 T7 site-corr pins through pin_rows' corr/callee routes; --apply rewrites passing lines")
-    ap.add_argument("--task", help="T<n>, required with --promote-corr --apply: names the run in the pin file's comment line (4.3 T15)")
+    ap.add_argument("--promote-class", action="store_true",
+                    help="7.3 T10 (D153, D154): existing site-corr data rows through pin_rows' class V/S routes; --apply "
+                         "rewrites passing lines")
+    ap.add_argument("--task", help="T<n>, required with --promote-corr/--promote-class --apply: names the run in the pin file's comment line (4.3 T15)")
     ap.add_argument("--bss", action="store_true", help="--promote-corr, --control planted-corr: include bss data rows (off by default)")
     ap.add_argument("--min-rows", type=int, default=MIN_ROWS, metavar="N",
                     help=f"4.2 T10: second pass over residue targets blocking >= N pool rows (default {MIN_ROWS})")
@@ -1975,9 +2040,21 @@ def main(argv):
     if a.promote_corr and (a.control or a.check_cut or a.unit or a.near or a.promote_data or a.doc):
         print("name_sites: REFUSED --promote-corr takes no --control/--check-cut/--unit/--near/--promote-data/--doc")
         return 2
-    if a.promote_corr and a.apply and not re.fullmatch(r"T\d+(\.c\d+)?", a.task or "") or a.task and not (a.promote_corr and a.apply):
-        print(f"name_sites: REFUSED --task T<n> goes with --promote-corr --apply, and that needs it (got {a.task!r})")
+    pc = a.promote_corr or a.promote_class  # 7.3 T10: --promote-class takes --task the same way
+    if pc and a.apply and not re.fullmatch(r"T\d+(\.c\d+)?", a.task or "") or a.task and not (pc and a.apply):
+        print(f"name_sites: REFUSED --task T<n> goes with --promote-corr/--promote-class --apply, and that needs it "
+              f"(got {a.task!r})")
         return 2
+    if a.promote_class:  # 7.3 T10 (D153, D154)
+        if [x for x in argv if x.startswith("--") and x not in ("--promote-class", "--apply", "--task", "--pins")
+                and not x.startswith(("--task=", "--pins="))]:
+            print("name_sites: REFUSED --promote-class takes only --apply --task T<n> and --pins")
+            return 2
+        try:
+            return run_promote_class(a.apply, a.task)
+        except Refuse as e:
+            print(f"name_sites: REFUSED {e}")
+            return 2
     if a.bss and not (a.promote_corr or a.control == "planted-corr"):
         print("name_sites: REFUSED --bss goes with --promote-corr or --control planted-corr")
         return 2

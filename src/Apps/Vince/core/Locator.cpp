@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
@@ -272,6 +273,11 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+protected:
+    void RegisterSaveLoadVar(const SwampString& name, bool* addr, bool defaultval);
+    void RegisterSaveLoadVar(const SwampString& name, SwampString* addr, const char* defaultval);
+public:
+
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -330,6 +336,7 @@ public:
         MESSAGE_AREA_LOAD_ACTIVATE = 0x17,
         MESSAGE_LOCATOR_USERDEFINED = 0x18
     };
+    LocatorMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     const SwampString& GetName() const { return _instanceName; }
 
@@ -349,6 +356,7 @@ public:
         MESSAGE_AREALOCATOR_USERDEFINED = 0x1C
     };
     AreaLoadLocatorMain(SwampSceneNode* node);
+    virtual void Activate();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     static void FinishedLevelIntro(SwampScript* source);
@@ -507,6 +515,24 @@ void LocatorMain::Message(SwampScript* source, int message, void* data)
         break;
     }
 }
+
+// FUNCTION: USA 0x0010A871
+// PROTOTYPE: PREVIEW 0x004F5187 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest: FrameTick override at unnamed 0x0010B0A3 (slot +10)
+AreaLoadLocatorMain::AreaLoadLocatorMain(SwampSceneNode* node)
+    : LocatorMain(node), _didFlyThrough(false), _chapterStart(false), _delayMusic(false)
+{
+    RegisterSaveLoadVar("didflythrough", &_didFlyThrough, false);
+    RegisterSaveLoadVar("chapterstart", &_chapterStart, false);
+    RegisterSaveLoadVar("delaymusic", &_delayMusic, false);
+    RegisterSaveLoadVar("musicname", &_musicName, "");
+    RegisterSaveLoadVar("cutscenename", &_cutsceneName, "");
+    RegisterSaveLoadVar("hint", &_hintName, "");
+    RegisterSaveLoadVar("vincewalkin", &_vinceWalkInName, "vince_walkstop");
+}
+#endif
 
 // FUNCTION: USA 0x0010AA05
 // PROTOTYPE: PREVIEW 0x004F531B identical

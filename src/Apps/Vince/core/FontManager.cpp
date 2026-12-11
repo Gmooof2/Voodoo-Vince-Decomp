@@ -755,10 +755,7 @@ void pin_emit_pair_LangInfo_copy(void* p, const std::pair<const SwampString, Fon
 
 // FUNCTION: USA 0x000FE3FF
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: not built; emits ??_G_Node<LangInfo>, a fold at 0x000BE279 SwampResourceManager defines (C0039)
 template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Node *);
-#endif
 
 // FUNCTION: USA 0x000FE5B2
 // NAME: proto-pdb:default.pdb
@@ -766,10 +763,7 @@ template std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<ch
 
 // FUNCTION: USA 0x000FE8B4
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0) (6.5 T13.c1); wall: pin, near-corr pin has no lane near row at 0x000FE8B4
 template std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::insert(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> const &);
-#endif
 
 // FUNCTION: USA 0x000FE9D3
 // PROTOTYPE: PREVIEW 0x004E9589 identical

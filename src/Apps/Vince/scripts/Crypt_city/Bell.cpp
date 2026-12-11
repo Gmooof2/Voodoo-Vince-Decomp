@@ -102,10 +102,21 @@ public:
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void DoCelebration();
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    void NotifyMatchingCritters(const char* match, SwampScript* from, unsigned int message, void* data);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -174,7 +185,18 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 // NAME: proto-pdb:default.pdb
 class BellMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_IDLE = 0x0,
+        STATE_CUTSCENE = 0x1,
+        STATE_CUTSCENEDOOROPEN = 0x2
+    };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_RINGBELL = 0x0,
+        TIMER_CUTSCENE = 0x1,
+        TIMER_DOOROPENED = 0x2
+    };
     BellMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int id);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -278,6 +300,50 @@ bool BellMain::ReadyToOpenDoor()
     Critter* p = pManager->Find("lantern");
     p->GetScript()->Message(this, 0x14, &light); // src proto-pdb:default.pdb MESSAGE_LIGHTLEVEL
     return _mirrors == 3 && light;
+}
+
+class AnimCam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float);
+};
+
+// FUNCTION: USA 0x0006C290
+// NAME: proto-pdb:default.pdb
+void BellMain::TimerEvent(unsigned int id)
+{
+    switch (id) {
+    case TIMER_RINGBELL:
+        if (_mirrors > 0 && _state != STATE_CUTSCENEDOOROPEN) {
+            if (!_ringers[0]) {
+                _ringers[0] = pManager->Find("bellringerleft");
+                _ringers[1] = pManager->Find("bellringerright");
+            }
+            if (!_lantern)
+                _lantern = pManager->Find("lantern");
+            int light;
+            _lantern->GetScript()->Message(this, 0x14, &light); // src proto-pdb:default.pdb MESSAGE_LIGHTLEVEL
+            if (light || _state == STATE_CUTSCENE) {
+                _ringers[_nextRinger]->GetScript()->Message(this, 0x16, 0); // src proto-pdb:default.pdb MESSAGE_STRIKE
+                _nextRinger = _nextRinger == 0;
+            }
+            RegisterTimerEvent(TIMER_RINGBELL, 3.0f / _mirrors, false);
+        }
+        break;
+    case TIMER_CUTSCENE: {
+        Critter* door = pManager->Find("doorExit");
+        door->GetScript()->Message(this, 0x14, 0); // src proto-pdb:default.pdb MESSAGE_OPEN
+        float timer = 0.001f;
+        pManager->NotifyMatchingCritters("flyball", this, 0x7A, &timer);
+        RegisterTimerEvent(TIMER_DOOROPENED, 4.0f, false);
+        SetState(STATE_CUTSCENEDOOROPEN);
+        break;
+    }
+    case TIMER_DOOROPENED:
+        AnimCam::Return(0.0f);
+        SetState(STATE_IDLE);
+        pManager->GetVince()->DoCelebration();
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0006C471

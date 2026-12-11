@@ -696,6 +696,62 @@ def _demote_labels(outdir, files):
     return sum(len(v) for v in demoted.values()), len(demoted)
 
 
+OFFCUT_LABEL = re.compile(r"\+\d+$")
+
+
+def _drop_offcut_labels(outdir, units, files):
+    """7.3 T3: a Ghidra offcut label `<name>+N` (type != 0x20) inside a function's extent splits that function in
+    objdiff whatever its class (V7.3-S8 NeedleHat ...+4, class 3); LAB_/switchD_ names (GHIDRA_LABEL) do not. Move each
+    non-GHIDRA_LABEL one out of its section (section number -> IMAGE_SYM_DEBUG, -2) in place: no renumbering, so
+    relocation symbol indices stay valid. Refused when any relocation targets one (by index in its own object, by name
+    from another). 7.3 T16 (V7.3-B2): the extent is the preceding type-0x20 symbol's sized func row (_func_rows, by
+    VA = unit text_start + .text offset; the objects carry no size aux records); a label past that extent, or whose
+    preceding function has no sized row, is kept and counted. -> (dropped, objects, kept) or an error string."""
+    import coff_info
+    sizes = {va: size for va, size, _n in _func_rows()}
+    base = {f: u["text_start"] for u, f in zip(units, files)}
+    dropped, ext_refs, blobs, kept = {}, {}, {}, 0
+    for f in sorted(files):
+        data = bytearray((outdir / f).read_bytes())
+        try:
+            c = coff_info.parse(bytes(data))
+        except (coff_info.BadCoff, struct.error, ValueError, IndexError) as e:
+            return f"unparseable object {f}: {e}"
+        syms = c["symbols"]
+        own = {r["symbol"] for s in c["sections"] for r in s["relocs"]}
+        ext_refs[f] = {syms[r["symbol"]]["name"] for s in c["sections"] for r in s["relocs"]
+                       if syms[r["symbol"]]["section"] == 0}
+        symptr = struct.unpack_from("<I", data, 8)[0]
+        hits = []
+        for s in c["sections"]:
+            starts = sorted(y["value"] for y in syms.values() if y["section"] == s["number"] and y["type"] == 0x20)
+            for y in syms.values():
+                if y["section"] != s["number"] or y["type"] == 0x20 or not OFFCUT_LABEL.search(y["name"]) \
+                        or GHIDRA_LABEL.search(y["name"]) or y["value"] in starts \
+                        or not any(v < y["value"] for v in starts):
+                    continue
+                lo = max(v for v in starts if v < y["value"])
+                size = sizes.get(base[f] + lo) if s["name"] == ".text" else None
+                if not size or y["value"] >= lo + size:
+                    kept += 1
+                    continue
+                if y["index"] in own:
+                    return f"offcut label {y['name']} of {f} is referenced by a relocation in {f}"
+                hits.append(y)
+        for y in hits:
+            struct.pack_into("<h", data, symptr + 18 * y["index"] + 12, -2)
+        if hits:
+            dropped[f] = {y["name"] for y in hits}
+            blobs[f] = bytes(data)
+    for f, names in dropped.items():
+        for g, refs in ext_refs.items():
+            if g != f and names & refs:
+                return f"offcut label {sorted(names & refs)[0]} of {f} is referenced by a relocation in {g}"
+    for f, b in blobs.items():
+        (outdir / f).write_bytes(b)
+    return sum(len(v) for v in dropped.values()), len(dropped), kept
+
+
 def _func_rows():
     """symbols.txt and sized symbols_pin.txt func rows -> [(va, size, name)], one per VA (first seen, symbols.txt
     first: fold-alias pins put several names on one VA); pin rows with size '-' or 0 are skipped."""
@@ -803,6 +859,7 @@ def fresh(args, snapshot=True):
     import tomllib
     import xbe_info
     t0 = time.monotonic()
+    print("PROGRESS: stages 0/3", flush=True)  # 7.1 T12: guard counts (long-run recipe)
     if ghidra_mem_guard("--fresh"):  # 5.4 T3.c2: before the cut marker is unlinked
         return 2
     pin = pinned_sha1() if PIN.is_file() else None
@@ -836,6 +893,7 @@ def fresh(args, snapshot=True):
     if failed or renamed + created + labelled != lines:
         return fail("ApplySymbols failures (names in the script log)")
     print(f"stage ingest+apply {t1 - t0:.1f}s")
+    print("PROGRESS: stages 1/3", flush=True)
 
     cfg = vv_inputs.load_config(args.config)
     got = _pinned_inputs(cfg)
@@ -888,12 +946,17 @@ def fresh(args, snapshot=True):
     if isinstance(got, str):
         return fail(f"labels: {got}")
     print(f"labels: demoted {got[0]} in {got[1]} objects")
+    got = _drop_offcut_labels(outdir, units, files)
+    if isinstance(got, str):
+        return fail(f"offcut labels: {got}")
+    print(f"offcut labels: dropped {got[0]} in {got[1]} objects; kept {got[2]} outside a sized function extent")
     got = _add_rel32(outdir, units, xbe_bytes, xbe_info.parse_xbe(xbe_bytes))  # T5 (2.1): every delink unit
     if isinstance(got, str):
         return fail(f"rel32: {got}")
     print(f"rel32: added {got[0]} in {got[1]} objects (section-symbol {got[2]})")
     t2 = time.monotonic()
     print(f"units {len(units)} objects {len(files)} export calls {len(chunks)}; stage export {t2 - t1:.1f}s")
+    print("PROGRESS: stages 2/3", flush=True)
 
     hashes = "".join(f"{hashlib.sha256((outdir / f).read_bytes()).hexdigest()}  {f}\n" for f in sorted(files))
     (outdir / "hashes.txt").write_text(hashes, encoding="ascii", newline="\n")
@@ -915,6 +978,7 @@ def fresh(args, snapshot=True):
     t3 = time.monotonic()
     print(f"objdiff report rc {orc} units {len(got & set(names))}/{len(names)}; stage objdiff {t3 - t2:.1f}s; "
           f"total {t3 - t0:.1f}s")
+    print("PROGRESS: stages 3/3", flush=True)
     if absent:
         return fail(f"{len(absent)} units missing from report.json: {absent[:10]}")
     write_marker(outdir, len(files))
@@ -973,6 +1037,7 @@ def repro(args):
     for k, snapshot in ((1, False), (2, True)):
         route = "snapshot" if snapshot else "full"
         print(f"--- repro run {k} ({route} route)")
+        print(f"PROGRESS: runs {k - 1}/2", flush=True)  # 7.1 T12: guard counts
         tk = time.monotonic()
         if snapshot:
             if _snapshot_verdict(snap, _snapshot_inputs(cfg, sha1))[0] != "hit":
@@ -989,6 +1054,7 @@ def repro(args):
         runs.append(h.read_bytes())
         print(f"run {k} hashes.txt sha256 {hashlib.sha256(runs[-1]).hexdigest()}; "
               f"repro run {k} ({route}) wall {time.monotonic() - tk:.1f}s")
+    print("PROGRESS: runs 2/2", flush=True)
     print(f"repro: total wall {time.monotonic() - t0:.1f}s")
     rc = compare_hashes(*runs) or _pin_check([hashlib.sha256(r).hexdigest() for r in runs])
     if rc:

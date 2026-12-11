@@ -7,6 +7,7 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    bool empty() const { return _Mysize == 0; }
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
@@ -58,8 +59,64 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
+enum _D3DFORMAT { // NAME: proto-pdb:default.pdb
+    D3DFMT_X8R8G8B8 = 0x7
+};
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef();
+    void SetAnimationSpeed(float);
+    void SetAnimationTime(float time) { _time = time; }
+
+    char field_20[0x38 - 0x20];        // 0x20
+    float _time;                       // 0x38
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    bool IsValid() const { return _Resource != 0; }
+    T& operator()() { return *_Resource; }
+
+    T* _Resource;                      // 0x00
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<TextureResource> CreateTexture(const void*, int, int, _D3DFORMAT, bool);
+};
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void OverrideTexture(const ResourceHandle<TextureResource>&, const ResourceHandle<TextureResource>&);
+    ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
+
+    char field_A4[0x140 - 0xA4];       // 0xA4
+    ResourceHandle<AnimationControl> _currentAnim; // 0x140
+};
+
 // src proto-pdb:default.pdb Vince base Critter : GatorNode : CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0; only Critter and SwampSceneNode modelled
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// (7.2 T7.c4: GatorNode added for CarnivalRideMain::Message; CollidableCylinder/CollidableNode still not modelled)
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -94,17 +151,45 @@ class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
 
+    TextureManager& GetTextureManager() const { return *_textureManager; }
+
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x68 - 0x8];          // 0x08
+    char field_8[0x38 - 0x8];          // 0x08
+    TextureManager* _textureManager;   // 0x38
+    char field_3C[0x68 - 0x3C];        // 0x3C
 };
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class Level { // NAME: proto-pdb:default.pdb
+public:
+    SwampScript* GetScript() { return _script; }
+
+    char field_0[0xC];                 // 0x00
+    SwampScript* _script;              // 0x0C
+};
 
 class LevelLoader { // NAME: proto-pdb:default.pdb
 public:
     static LevelLoader& Instance();
     void RequestArea(const SwampString&, const SwampString&, bool, float, bool);
+    Level* GetCurLevel() { return _curLevel; }
+
+    char field_0[0x4];                 // 0x00
+    Level* _curLevel;                  // 0x04
+};
+
+class SoundNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetMinDistance(float);
+    void SetMaxDistance(float);
+    void Play();
+};
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
 };
 
 class AnimCam { // NAME: proto-pdb:default.pdb
@@ -154,7 +239,10 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
+    Critter* GetCritter() { return (Critter*)_node; }
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -219,8 +307,10 @@ public:
 };
 
 class CarnivalRideMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Message(SwampScript* source, int message, void* data);
 
-    char field_BC[0xD8 - 0xBC];        // 0xBC (not reached)
+    SwampString _loopSoundName;        // 0xBC
 };
 DECOMP_SIZE_ASSERT(CarnivalRideMain, 0xD8);
 
@@ -488,6 +578,18 @@ SwampScript* ChopperMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\landorides\\LandORides.h", 32) ChopperMain(node);
 }
 
+// FUNCTION: USA 0x0004FE45
+// PROTOTYPE: PREVIEW 0x0043CD2C identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins: vtable 0x001D3B50 slot +04 0x00051F8C
+// unnamed (TestActivate), +14 boundary_00050261 (TimerEvent); slot 0 shared ??_G fold 0x000E2D89 (overlap, C0297)
+RidesCannonMain::RidesCannonMain(SwampSceneNode* node) : CritterMain(node), _moveScale(0.0f)
+{
+    _state = STATE_IDLE;
+}
+#endif
+
 // FUNCTION: USA 0x000501E3
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
@@ -739,6 +841,47 @@ void ChopperMain::Message(SwampScript* source, int message, void* data)
         InvalidateScript();
         break;
     }
+    }
+}
+
+// FUNCTION: USA 0x0005127F
+// NAME: proto-pdb:default.pdb
+void CarnivalRideMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case 6: { // proto-pdb:default.pdb SwampScript::SOUND_STREAMER_FINISHED
+        bool homSolved = false;
+        bool shSolved = false;
+        LevelLoader::Instance().GetCurLevel()->GetScript()->Message(this, 0x19, &homSolved);
+        LevelLoader::Instance().GetCurLevel()->GetScript()->Message(this, 0x17, &shSolved);
+        // !FAKE: provenance; neutral name; the sum lives in esi across both tests (no PDB local: enregistered)
+        int v0 = homSolved + shSolved;
+        // !FAKE: provenance; neutral name; the critter lives in edi across both blocks (no PDB local: enregistered)
+        Critter* v1 = GetCritter();
+        if (v0 < 1) {
+            unsigned int colordata[1] = { 0xFF000000 };
+            ResourceHandle<TextureResource> tex = g_swamp->GetTextureManager().CreateTexture(colordata, 1, 1, D3DFMT_X8R8G8B8, false);
+            v1->OverrideTexture(g_swamp->GetTextureManager().Load("Ride_FerrisWheel001"), tex);
+            v1->OverrideTexture(g_swamp->GetTextureManager().Load("wharfLight_jb"), tex);
+            v1->OverrideTexture(g_swamp->GetTextureManager().Load("lights"), tex);
+        }
+        if (v0 < 2) {
+            ResourceHandle<AnimationControl> tmp = v1->GetCurrentAnimation();
+            if (tmp.IsValid()) {
+                tmp().SetAnimationTime(0.0f);
+                tmp().SetAnimationSpeed(0.0f);
+            }
+        } else if (!_loopSoundName.empty()) {
+            SoundNode* p = SoundManager::CreateSound(_loopSoundName, 9, v1, true);
+            p->SetMaxDistance(30.0f);
+            p->SetMinDistance(15.0f);
+            p->Play();
+        }
+        break;
+    }
+    default:
+        CritterMain::Message(source, message, data);
+        break;
     }
 }
 

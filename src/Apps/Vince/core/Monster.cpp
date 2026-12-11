@@ -319,6 +319,7 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); MonsterFall::FrameTick 0x000F3786 84.18 -> 100 (retail inlines the sum; one Vector3 temporary in its frame, V7.3-B3)
 inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
 #ifdef NON_MATCHING // D78: no PDB record for these operators; only the guarded Giblet::Update draft uses them
 // !FAKE: inliner; hand forms of the inlined Vector3 free operators; retail Giblet::Update shows them (no PDB record), no before/after recorded
@@ -848,6 +849,8 @@ void MonsterMain::KnockBack(float amount)
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.07407, bytes mismatch +0x135 (544 B, size equal); codegen class: x87 scheduling, one lea esi
 // of the reflect's copy lands one fmul early; follows from the operator+ hand form below (retail inlines it, ours won't)
+// T11.c1 (7.1): 11 free probes (dot term operand orders, 2.0f placement, v2/v3 order, const v3, split/temp/pointer forms of
+// the reflect statement) leave lea esi one fmul early or worsen
 bool MonsterGiblets::Giblet::Update()
 {
     if (!active)

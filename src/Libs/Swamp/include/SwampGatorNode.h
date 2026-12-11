@@ -38,6 +38,7 @@ public:
     void SetShadow(bool b, float radius);
     void SetShadowTexture(const ResourceHandle<TextureResource>& tex);
     void SetProjectedShadow(const ResourceHandle<ModelResource>& mh);
+    void SetEdgeGlowParams(const ResourceHandle<ModelResource>& mh, const Vector3& color, float sizeMin, float sizeMax, float pulseFactor);
     void SetEdgeGlow(bool edgeGlow) { _edgeGlow = edgeGlow; }
     void GetBoneOrientation(int, Quaternion&, Vector3&) const;
     const ResourceHandle<ModelResource>& GetModel() const;

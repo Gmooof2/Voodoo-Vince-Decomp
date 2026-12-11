@@ -117,10 +117,11 @@ int LocString_GetStringID(...)
   `EH state`, `linker ...`, `preprocessor`), or `retail string literal` (text copied from retail's strings, not a lever;
   instrument e.g. `__FILE__/__LINE__ text`), or `provenance` (a neutral name stand-in, the construct itself plausibly
   original). A reason with no evidence recorded reads `no before/after recorded`; a cookbook id is never the whole reason.
-- `Stands in for:` (from T7, standard §1.5): where the construct replaces one plain line the original plausibly had
-  (a hand form of an inline call), the next line reads `// Stands in for: <that line>`, a line the code and the PDB
-  support; where the PDB records no such member it says so or is left out. Never for a dummy local, a retail string
-  literal or a scaffold.
+- `Stands in for:` (from T7, standard §1.5; amended 7.1 T1, D150): every new `!FAKE` hand form (component
+  temporaries, a hand-inlined call) has `// Stands in for: <plain form>` as its next line: the hand form's own operands
+  and order; the PDB's call where it records the operator or method, else operator notation with `no <operator> in the
+  PDB` on the same line. A comment only: it invents no code and is never evidence. Never for a dummy local, a retail
+  string literal or a scaffold, nor on code without a `!FAKE` line.
 - Text-only edits (from T7): an edit changing only a `!FAKE` line's text, three fields still present, no code line
   changed in its hunk, passes fake-diff; removal still fails (a removed and an added label in one hunk or function
   pair, 4.1 T4; control `prov-fake-reword-stands`, 6.2 T7).
@@ -137,6 +138,8 @@ int LocString_GetStringID(...)
 - A call retail inlined that /O1 keeps out of line (D117): no `__forceinline`, no helper the prototype PDB does not
   record. Allowed: a pointer local to the call (`const T* p = &f();`) or hand forms of the body (C0191), each stand-in
   local neutral ("Locals" below) and marked `!FAKE`. A row no allowed form matches is a question for the developer.
+  D157 (amends D117): a unit-local free `inline` Vector3 operator under `// !FAKE: inliner; ...; <row> 0x<VA> <before> -> 100`,
+  only for a live row of the same .cpp at 100 with equal bytes (`untagged`); `__forceinline` and every other helper stay barred.
 
 ## 5. NON_MATCHING (D127, was D41/D124; G4)
 ```
@@ -225,6 +228,8 @@ every point below is evidence-bound.
   function's `NAME:` tag), else a neutral form (`v<N>`, `tmp`, `i`, `p`); never a name stating purpose or meaning (D78).
   Where the PDB proc has locals, a neutral local outside them needs a `!FAKE` line on or above it (`neutral`,
   5.5 T13; R5.5-003 S5). Parameters: §2.
+- Enum constants (standard §3.1; D150): a literal takes a PDB enumerator only from the enum that governs the site;
+  a value alone never picks one; in doubt the literal stays.
 - No rename for readability: placeholders change only with evidence (§2); PDB names stay, in the public release too (D108,
   developer 2026-10-30). D42's "no renaming while private" is unchanged; D108 amends nothing.
 - What a later rename would need, none being planned; it takes a new developer decision reversing D108, plus a

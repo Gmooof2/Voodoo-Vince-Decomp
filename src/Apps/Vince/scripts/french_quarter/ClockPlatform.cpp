@@ -65,6 +65,9 @@ public:
     void RegisterTimerEvent(unsigned int, float, bool);
     void UnregisterTimerEvent(unsigned int);
     void RegisterFrameTick();
+protected:
+    void RegisterSaveLoadVar(const SwampString& name, int* addr, int defaultval);
+public:
     void UnRegisterFrameTick();
 
 protected:
@@ -79,6 +82,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript {
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
@@ -94,9 +98,25 @@ template <class T> class allocator {
 };
 template <class _Ty, class _Ax = allocator<_Ty> > class vector {
 public:
+    class const_iterator {
+    public:
+        const_iterator(_Ty* _Ptr) { _Myptr = _Ptr; }
+        const _Ty& operator*() const { return (*_Myptr); }
+        const_iterator& operator+=(int _Off) { _Myptr += _Off; return (*this); }
+        const_iterator& operator-=(int _Off) { return (*this += -_Off); }
+
+        _Ty* _Myptr;                   // 0x00
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator(_Ty* _Ptr) : const_iterator(_Ptr) {}
+        _Ty& operator*() const { return ((_Ty&)**(const_iterator*)this); }
+        iterator& operator-=(int _Off) { (*(const_iterator*)this) -= _Off; return (*this); }
+        iterator operator-(int _Off) const { iterator _Tmp = *this; return (_Tmp -= _Off); }
+    };
     unsigned int size() const;
-    // !FAKE: inliner; hand form of the VC 7.1 back() (*(end() - 1)) without the iterator class; no before/after recorded
-    _Ty& back() { return (*(_Mylast - 1)); }
+    iterator end() { return (iterator(_Mylast)); }
+    _Ty& back() { return (*(end() - 1)); }
 private:
     _Ax _Alval;                        // 0x00
     _Ty* _Myfirst;                     // 0x04
@@ -125,6 +145,7 @@ class SwampScene {
 public:
     SwampSceneNodeStack* GetNodeStack() const;
     RootNode* GetRootNode() const { return _root; }
+    void AddNode(SwampSceneNode* node, unsigned int zone);
 
     RootNode* _root;                   // 0x00
 };
@@ -154,6 +175,7 @@ public:
         DontDraw = 0x2
     };
     enum SwampSceneNodeTypes { // NAME: proto-pdb:default.pdb
+        UI = 0x9,
         Sky = 0xA
     };
     class iterator {
@@ -168,6 +190,7 @@ public:
         int _type;                     // 0x00
         SwampSceneNodeStack* _nodeStack; // 0x04
     };
+    SwampSceneNode(int type);
     virtual ~SwampSceneNode();         // vtable+0x00
     virtual const struct AABox& GetBounds() const;                 // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -183,8 +206,11 @@ public:
     const Vector3& GetLocation() const { return _Location; }
     const Quaternion& SetFacing(const Vector3&);
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    bool IsValid() const { return !GetRenderingOption(Invalid); }
+    iterator begin(int type) const { return iterator((SwampSceneNode*)this, type); }
+    iterator end() const { return iterator(); }
 
-    int _Type;                         // 0x04
+    int _Type;                       // 0x04
     char field_8[0x34 - 0x8];          // 0x08 (not reached)
     Vector3 _Location;                 // 0x34
     char field_40[0x88 - 0x40];        // 0x40 (not reached)
@@ -208,6 +234,7 @@ class CXBFont;
 
 class DigitalClockHud : public SwampSceneNode {
 public:
+    DigitalClockHud();
     void FadeIn();
     void FadeOut();
 
@@ -246,6 +273,18 @@ public:
     T* _Resource;                      // 0x00
 };
 
+// visible body: cl 13.10 /O1 elides a null temporary's dtor after operator= only with it (C0136; as LevelLoader.cpp)
+// NAME: proto-pdb:default.pdb
+template <class T> ResourceHandle<T>& ResourceHandle<T>::operator=(const ResourceHandle& h)
+{
+    if (_Resource)
+        _Resource->SubRef();
+    _Resource = h._Resource;
+    if (_Resource)
+        _Resource->AddRef();
+    return *this;
+}
+
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
@@ -270,6 +309,7 @@ public:
     ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
     void SetAnimSpeed(float);
     virtual void SetModel(const ResourceHandle<ModelResource>&);  // vtable+0x30
+    void SetShadow(bool b, float radius);
 
     char field_B4[0x140 - 0xB4];       // 0xB4 (not reached)
     ResourceHandle<AnimationControl> _currentAnim; // 0x140
@@ -294,6 +334,9 @@ public:
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x320 - 0x2C8];     // 0x2C8
+    float field_320;                   // 0x320
 };
 
 class ClockFigure : public Critter { // NAME: proto-pdb:default.pdb
@@ -381,6 +424,7 @@ extern Globals gSettings; // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 unsigned int Random();
+double RandomFloat(float, float);
 }
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
@@ -428,7 +472,12 @@ DECOMP_SIZE_ASSERT(VinceShared, 0xE4);
 
 class VinceMain : public VinceShared {
 public:
+    VinceMain(SwampSceneNode* node, int dummy);
+    virtual void SetState(int);
     void ResetIdleCount();
+protected:
+    void CacheAnims();
+public:
 
     int _idleCount;                    // 0xE4
     char field_E8[0x18C - 0xE8];       // 0xE8 (not reached)
@@ -469,6 +518,7 @@ public:
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int timerId);
     void UpdatePlatform();
     void UpdateStores();
     void UpdateStoreDoor(float opentime, float closetime, const SwampString& doorname);
@@ -584,6 +634,23 @@ public:
 };
 DECOMP_SIZE_ASSERT(ClockDoorMain, 0x110);
 
+class FontManager { // NAME: proto-pdb:default.pdb
+public:
+    CXBFont* Load(const char* name);
+};
+FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00083F7A
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink: ?Render@SwampSceneNode does not resolve (slots: ??_G 0x000841A6, ??1 0x00083FB4, Update 0x000841C2, Render 0x00084DF8 unnamed)
+DigitalClockHud::DigitalClockHud() : SwampSceneNode(UI)
+{
+    _fade = 0.0f;
+    _on = false;
+    _font = GetFontManager().Load("menus");
+}
+#endif
+
 // FUNCTION: USA 0x00083FBF
 void DigitalClockHud::FadeIn()
 {
@@ -681,9 +748,10 @@ int SwampSceneNode::iterator::operator!=(const iterator& r)
     return _nodeStack->_stack.size() != tmp;
 }
 
+// 7.1 T10.c2: PDB begin(int)/end()/IsValid() and the VC 7.1 vector iterator back() fixed the loop; the one wall left is
+// the unit opt: --control "/O1 /Oy /Ob1" passes (100, bytes match) and keeps the unit's 45 other rows byte-equal (va_dis);
+// 7.1 T8 set the unit opt to /O1 /Oy /Ob1
 // FUNCTION: USA 0x000843F2
-#ifdef NON_MATCHING
-// best: match_one objdiff 92.94, bytes mismatch +0x10 (6.5 T11.c5); wall: inlining decision, /O1 (/Ob2) inlines this unit's DigitalClockHud::FadeIn/FadeOut (0x00083FBF, 0x00083FC7, matched here) into the calls, retail calls them (moving this body above them: unchanged); also open: retail top() reads end() - 1 through the iterator (sub eax, 4) and tests a byte of _RenderingOptions (not cl)
 // NAME: proto-pdb:default.pdb
 void ClockPlatformMain::Message(SwampScript* source, int message, void* data)
 {
@@ -691,9 +759,9 @@ void ClockPlatformMain::Message(SwampScript* source, int message, void* data)
     case MESSAGE_GAMESTART: {
         // !FAKE: c2 code order; stand-in local; no PDB local for the found sky (no before/after recorded)
         SwampSky* v0 = 0;
-        for (SwampSceneNode::iterator nit((SwampSceneNode*)g_swamp->_scene->GetRootNode(), -1); nit != SwampSceneNode::iterator(); ++nit) {
+        for (SwampSceneNode::iterator nit = g_swamp->_scene->GetRootNode()->begin(-1); nit != g_swamp->_scene->GetRootNode()->end(); ++nit) {
             SwampSceneNode* v1 = *nit;
-            if ((~v1->_RenderingOptions & SwampSceneNode::Invalid) && v1->_Type == SwampSceneNode::Sky) {
+            if (v1->IsValid() && v1->_Type == SwampSceneNode::Sky) {
                 v0 = (SwampSky*)v1;
                 v0->_nightDayScroll = _timeOfDay * (1.0f / 24.0f);
                 break;
@@ -719,7 +787,6 @@ void ClockPlatformMain::Message(SwampScript* source, int message, void* data)
         break;
     }
 }
-#endif
 
 // FUNCTION: USA 0x0008431F
 void ClockDoorMain::SetState(int state)
@@ -735,6 +802,20 @@ void ClockDoorMain::SetState(int state)
     }
 }
 
+// FUNCTION: USA 0x0008459D
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink: .text vsize 0x145014 != 0x14515C (??_G at VinceMain fold 0x000F89C0, no class-own pin)
+VinceClockPlatform::VinceClockPlatform(SwampSceneNode* node) : VinceMain(node, 0)
+{
+    RegisterFrameTick();
+    ResetIdleCount();
+    SetState(0x17);
+    ((Vince*)_node)->field_320 = ((Vince*)_node)->_radius * 0.2f;
+    ((GatorNode*)_node)->SetShadow(true, 0.0f);
+    CacheAnims();
+}
+#endif
+
 // FUNCTION: USA 0x000845FA
 // PROTOTYPE: PREVIEW 0x00470473 identical
 SwampScript* VinceClockPlatform::creationFunc(SwampSceneNode* node)
@@ -742,6 +823,26 @@ SwampScript* VinceClockPlatform::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\thesquare\\ClockPlatform.h", 168) VinceClockPlatform(node);
 }
+
+// FUNCTION: USA 0x00084624
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink: our ranges overlap at 0x000E2D89 (??_G fold, no class-own pin; HitBy override unnamed)
+ClockPlatformMain::ClockPlatformMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _angle = 0.0f;
+    _turnRate = 0.0f;
+    _active = false;
+    _firstSet = true;
+    _timeOfDay = 0.0f;
+    _sky = 0;
+    _hud = 0;
+    RegisterFrameTick();
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    _hud = new("theSquare\\ClockPlatform.cpp", 65) DigitalClockHud;
+    g_swamp->_scene->AddNode(_hud, 0);
+    RegisterSaveLoadVar("touchedonce", &_touchedOnce, 0);
+}
+#endif
 
 // FUNCTION: USA 0x000846E1
 void ClockPlatformMain::OpenClockDoors()
@@ -850,6 +951,22 @@ void ClockPlatformMain::RestoreVinceCamera()
     VinceCam* cam = (VinceCam*)g_CameraManager->Find("vincecam");
     cam->CopyCamera(g_CameraManager->Find(g_CameraManager->_curCamName));
     AnimCam::Return(1.0f);
+}
+
+// FUNCTION: USA 0x00084A92
+// NAME: proto-pdb:default.pdb
+void ClockPlatformMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_RANDOMBELL:
+        if (!_active)
+            SoundManager::PlaySound("BellChime", 0x20, _node, true, 0.0f, 0.0f);
+        RegisterTimerEvent(TIMER_RANDOMBELL, BeepLib::RandomFloat(5.0f, 15.0f), false);
+        break;
+    case TIMER_HIDETIME:
+        _hud->FadeOut();
+        break;
+    }
 }
 
 // FUNCTION: USA 0x00084B28
@@ -966,10 +1083,6 @@ void ClockPlatformMain::KnockVinceOff()
 }
 
 // FUNCTION: USA 0x000857AD
-#ifdef NON_MATCHING
-// best: probe va_dis obj 75 B vs retail 65 B, first difference +0x2E: retail assigns _animIdle from a zeroed slot
-// (node's, [ebp+8]) through ??4 with no destructor check after; a ResourceHandle temporary keeps its inline dtor
-// `if (_Resource) SubRef` (6.5 T18)
 ClockFigureMain::ClockFigureMain(SwampSceneNode* node)
     : SwampScript(node), _canHitVince(false)
 {
@@ -977,7 +1090,6 @@ ClockFigureMain::ClockFigureMain(SwampSceneNode* node)
     SetState(STATE_IDLE);
     _sound = 0;
 }
-#endif
 
 // FUNCTION: USA 0x000858C8
 void ClockFigureMain::Message(SwampScript* source, int message, void* data)

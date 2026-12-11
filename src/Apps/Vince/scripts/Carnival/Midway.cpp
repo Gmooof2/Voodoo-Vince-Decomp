@@ -394,10 +394,10 @@ void MidwayRegionMain::EnteringRegion(SwampSceneNode* node)
     }
 }
 
+// T19.c1 (7.3): wall-vtable-relink; slot +0x3C fold 0x00023083 has no ?LeavingRegion@BubbaTrapRegionMain pin
 // FUNCTION: USA 0x0003E1A5
 #ifdef NON_MATCHING
-// best: probe bytes equal (va_dis obj rc 0); precheck relink: our ranges overlap at 0x00025012 (the ??_G this ctor's
-// vtable emits; slot 0 is a shared fold with no ??_GBubbaTrapRegionMain pin, C0430) (6.5 T18)
+// best: match_one PASS 100 + bytes (T19.c1); precheck relink: .rdata digest (slot +0x3C); with LeavingRegion declared: external does not resolve by name
 BubbaTrapRegionMain::BubbaTrapRegionMain(SwampSceneNode* node)
     : SwampScript(node), _gatorCount(0), _didCamera(false), _active(false)
 {

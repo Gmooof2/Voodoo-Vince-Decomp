@@ -1,0 +1,893 @@
+class V candidates (??_7 pin rows, status outside ACCEPTED_STATUS): 466
+settled 424; refused no-own-store 26, slot-count-differs 16
+settled with 1+ differing slot: 346; slot bytes all equal: 78
+unrowed ??_7 publics the class would name (no table name at name or VA): 111
+  unrowed 0x001C7E60 ??_7DockTextRegionMain@@6B@
+  unrowed 0x001C7ED0 ??_7BayouLevelMain@@6B@
+  unrowed 0x001C94E8 ??_7ConveyorAMain@@6B@
+  unrowed 0x001C9570 ??_7ConveyorBMain@@6B@
+  unrowed 0x001C95F8 ??_7ConveyorCMain@@6B@
+  unrowed 0x001C9680 ??_7ConveyorDMain@@6B@
+  unrowed 0x001C9708 ??_7ConveyorEMain@@6B@
+  unrowed 0x001C9790 ??_7ConveyorFMain@@6B@
+  unrowed 0x001C9818 ??_7ConveyorGMain@@6B@
+  unrowed 0x001C99A8 ??_7ConveyorHMain@@6B@
+  unrowed 0x001C9A30 ??_7SwitchSausageMain@@6B@
+  unrowed 0x001C9BA0 ??_7PistonLineMain@@6B@
+  unrowed 0x001C9D54 ??_7SausageWorksHud@@6B@
+  unrowed 0x001C9DF0 ??_7SausageMakerMain@@6B@
+  unrowed 0x001C9F98 ??_7SausageGrinderMain@@6B@
+  unrowed 0x001CA898 ??_7Activator_DockBMain@@6B@
+  unrowed 0x001CA910 ??_7Switch_GateBigMain@@6B@
+  unrowed 0x001CB458 ??_7SpeedBoostRegionMain@@6B@
+  unrowed 0x001CB4C0 ??_7RaceBeginRegionMain@@6B@
+  unrowed 0x001CB528 ??_7RaceMidPointRegionMain@@6B@
+  unrowed 0x001CB590 ??_7RaceEndRegionMain@@6B@
+  unrowed 0x001CB760 ??_7LeadIndicatorRegionMain@@6B@
+  unrowed 0x001CB868 ??_7SwampBirdMain@@6B@
+  unrowed 0x001CB918 ??_7GateRaceMain@@6B@
+  unrowed 0x001CB9A0 ??_7JimmysFanboatRegionMain@@6B@
+  unrowed 0x001CBB90 ??_7RacingHudMain@@6B@
+  unrowed 0x001CBC18 ??_7RacingHud@@6B@
+  unrowed 0x001CC0E8 ??_7HannahDebrisMain@@6B@
+  unrowed 0x001CD6D0 ??_7VinceEnterBoat@@6B@
+  unrowed 0x001CEE48 ??_7FortuneCoinMain@@6B@
+  unrowed 0x001CF218 ??_7HiStrikerMain@@6B@
+  unrowed 0x001CF388 ??_7HiStrkerWeightMain@@6B@
+  unrowed 0x001CF428 ??_7GlassShopBrokenMain@@6B@
+  unrowed 0x001D22C8 ??_7BumperBlockMain@@6B@
+  unrowed 0x001D4818 ??_7KosmobotHead_KJDMain@@6B@
+  unrowed 0x001D4AB8 ??_7TrickLiftMain@@6B@
+  unrowed 0x001D4CB0 ??_7SwingingCrapMain@@6B@
+  unrowed 0x001D8950 ??_7KosmoAppearsSarHusCutscene@@6B@
+  unrowed 0x001D9F60 ??_7MrsGCollapsedMain@@6B@
+  unrowed 0x001DB09C ??_7FFlyController@@6B@
+  unrowed 0x001DCD90 ??_7SkeletonJazzGuyMain@@6B@
+  unrowed 0x001DD6C0 ??_7TrainingFrogAMain@@6B@
+  unrowed 0x001DD748 ??_7TrainingFrogBMain@@6B@
+  unrowed 0x001DF000 ??_7bigPigExitDoorsMain@@6B@
+  unrowed 0x001E1C50 ??_7DoorEntranceMain@@6B@
+  unrowed 0x001E27F8 ??_7ManorHouseLevelMain@@6B@
+  unrowed 0x001E29F0 ??_7HealthWaypointRegionMain@@6B@
+  unrowed 0x001E2EF8 ??_7VincePullCord@@6B@
+  unrowed 0x001E3070 ??_7AreaLoadTumblerLocatorMain@@6B@
+  unrowed 0x001E30D8 ??_7TumblerRoomSwitchMain@@6B@
+  unrowed 0x001E31C8 ??_7SwitchAMain@@6B@
+  unrowed 0x001E3258 ??_7SwitchBMain@@6B@
+  unrowed 0x001E32E8 ??_7SwitchCMain@@6B@
+  unrowed 0x001E34E8 ??_7TumblerRoomRegionMain@@6B@
+  unrowed 0x001E3EC0 ??_7ButlerStartTumblerRegionMain@@6B@
+  unrowed 0x001E3F28 ??_7ButlerResetTumblerRegionMain@@6B@
+  unrowed 0x001E4060 ??_7BusyButlerMain@@6B@
+  unrowed 0x001E4140 ??_7ButlerTumblerRoomMain@@6B@
+  unrowed 0x001E45F0 ??_7RecordAlbumMain@@6B@
+  unrowed 0x001E46A0 ??_7AreaLoad_TumblerRoomRegionMain@@6B@
+  unrowed 0x001E48A8 ??_7PhonographMain@@6B@
+  unrowed 0x001E4988 ??_7VincePlayPhonograph@@6B@
+  unrowed 0x001E4A80 ??_7VinceGettingChewed@@6B@
+  unrowed 0x001E4D10 ??_7FrontPorchRegionMain@@6B@
+  unrowed 0x001E4E10 ??_7VinceArrivalFrontPorchCutscene@@6B@
+  unrowed 0x001E5708 ??_7DollySkirtMain@@6B@
+  unrowed 0x001E5770 ??_7BattleBeginRegionMain@@6B@
+  unrowed 0x001E5888 ??_7PoodleGrenadeMain@@6B@
+  unrowed 0x001E5908 ??_7PoodleTargetMain@@6B@
+  unrowed 0x001E59B8 ??_7BulletMain@@6B@
+  unrowed 0x001E5DE0 ??_7DollyBossMain@@6B@
+  unrowed 0x001E61F0 ??_7DollyPreludeCutscene@@6B@
+  unrowed 0x001E6288 ??_7PowderKegMain@@6B@
+  unrowed 0x001E63A8 ??_7EggImpMain@@6B@
+  unrowed 0x001E652C ??_7KosmoEggHud@@6B@
+  unrowed 0x001E6590 ??_7KosmoEggMain@@6B@
+  unrowed 0x001E66B0 ??_7EggFireBugMain@@6B@
+  unrowed 0x001E6810 ??_7Switch_diningRoomMain@@6B@
+  unrowed 0x001E7090 ??_7SewersLevelMain@@6B@
+  unrowed 0x001E88C0 ??_7StealthRoomRegionMain@@6B@
+  unrowed 0x001E93C0 ??_7LoadFromMainTunnelLowerLocatorMain@@6B@
+  unrowed 0x001E9448 ??_7WallPlatformsMain@@6B@
+  unrowed 0x001E9730 ??_7ProfessorEthelMain@@6B@
+  unrowed 0x001E9848 ??_7WrathOfJaniceRegionMain@@6B@
+  unrowed 0x001E9AC0 ??_7StartJaniceBattleRegionMain@@6B@
+  unrowed 0x001E9B78 ??_7VinceJaniceTrampoline@@6B@
+  unrowed 0x001E9F08 ??_7JaniceMain@@6B@
+  unrowed 0x001EB000 ??_7RootNode@@6B@
+  unrowed 0x001F0030 ??_7HeavyObjectMain@@6B@
+  unrowed 0x001F00D8 ??_7SwitchMain@@6B@
+  unrowed 0x001F0F00 ??_7ExtraLifeMain@@6B@
+  unrowed 0x001F1048 ??_7ImpMain@@6B@
+  unrowed 0x001F18B8 ??_7FireBugFireMain@@6B@
+  unrowed 0x001F1CA0 ??_7FireBugMain@@6B@
+  unrowed 0x001F1D4C ??_7AimingUI@@6B@
+  unrowed 0x001F1F68 ??_7AirplaneMain@@6B@
+  unrowed 0x001F32F8 ??_7KillerDilloMain@@6B@
+  unrowed 0x001F33C4 ??_7GameUI@@6B@
+  unrowed 0x001F7548 ??_7VinceCarryHeavy@@6B@
+  unrowed 0x001F75F0 ??_7VinceDeath@@6B@
+  unrowed 0x001F7698 ??_7VinceHang@@6B@
+  unrowed 0x001F7F90 ??_7PotionOfKnowledgeMain@@6B@
+  unrowed 0x001F8218 ??_7LevelFlythroughCamMain@@6B@
+  unrowed 0x001F9FA8 ??_7VoodooShopCameraMain@@6B@
+  unrowed 0x001FB5F8 ??_7VoodooShopCutscene@@6B@
+  unrowed 0x001FC388 ??_7CD3DXCodec@@6B@
+  unrowed 0x001FC3AC ??_7CD3DXCodecYUV@@6B@
+  unrowed 0x001FC58C ??_7CDirectSoundSettings@DirectSound@@6B@
+  unrowed 0x001FC624 ??_7CMcpxBuffer@DirectSound@@6B@
+  unrowed 0x001FC668 ??_7CMcpxCore@DirectSound@@6B@
+  unrowed 0x001FC7C0 ??_7Activator_ShrimpSubBMain@@6B@
+function rows freed (candidates.jsonl, only reloc fails, all provisional targets settled): 338; rows with a settled target still blocked by another: 95
+  freed 0x00017FF8 ??0OnionTrapRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0001930D ??0TrapOnionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0001A004 ??0Activator_FanBoatAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0001A01C ??0Activator_FanBoatBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0001A034 ??0Activator_FanBoatCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0001A525 ??0CrawdadJimmyMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00022358 ??0BoatgateRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00022898 ??0OuthouseDoorRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00022EA8 ??0JeanLaFittesShipRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00027694 ??0JimmyVictoryDanceCutscene@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00027A42 ??0SwitchSwampMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00027F76 ??0VinceInWindmill@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000281E1 ??0VinceWindmillGibletsMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0002861C ??0HurricaneHannahRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000289E3 ??0VinceInWind@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00028CCB ??0HannahStartBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00029E9F ??0HannahMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0002D00E ??0Switch_DrawBridgeMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0002D061 ??0Switch_TrapMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0002D0B4 ??0Switch_GateMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0002D9BC ??0TheBogWallowRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000303EA ??0FanBoatExitArea@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00032E34 ??1FanBoatMain@@UAE@XZ identical
+  freed 0x00036F03 ??0FileHandler@@IAE@XZ identical
+  freed 0x00036F10 ??1FileHandler@@UAE@XZ identical
+  freed 0x00036F95 ??0StandardFileHandler@@QAE@XZ identical
+  freed 0x00037090 ??0ZipFileHandler@@QAE@PAX@Z identical
+  freed 0x00037187 ??0AsyncFileHandler@@QAE@I@Z identical
+  freed 0x0003729B ??0MemoryFileHandler@@QAE@I@Z near
+  freed 0x000372DD ??0MemoryFileHandler@@QAE@PBXI@Z identical
+  freed 0x00037303 ??1MemoryFileHandler@@UAE@XZ identical
+  freed 0x00037475 ??1StandardFileHandler@@UAE@XZ ambiguous
+  freed 0x0003748B ??1ZipFileHandler@@UAE@XZ ambiguous
+  freed 0x000374A1 ??1AsyncFileHandler@@UAE@XZ ambiguous
+  freed 0x0003B4BA ??0GeneratorMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0003B5A0 ??0SwitchCarnivalMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0003B6C1 ??0ExtraLifeOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0003B727 ??0WheelOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0003BF6D ??0switch_wheelOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0003C202 ??0FrogOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0003DF74 ??0BowlingBallMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0003E815 ??0MidwayRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0003E87D ??0CageBubbaMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0003E917 ??0TrapBubbaGatorMain@@AAE@PAVSwampSceneNode@@@Z near
+  freed 0x00040070 ??0NeedleHatMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000404C0 ??0CarRideMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000412BC ??0SewingBulletMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00041F2C ??0DoorAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00041F8E ??0DoorBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00041FF0 ??0DoorCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00042052 ??0DoorDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000420B4 ??0DoorEMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000421E8 ??0ScareHouseRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004300B ??0EvilVinceBeginRegionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00043095 ??0EvilVinceMirrorBrokenMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00043720 ??0MirrorMonsterRegionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00043A1F ??0Switch_GeneratorMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00047498 ??1BumperCarMain@@UAE@XZ identical
+  freed 0x00047B78 ??0BumperCarExitArea@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00049BB8 ??0Camera_elevatorMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00049BD5 ??0OnBotRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004A6A3 ??0ClownMissileMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0004C846 ??0KosmoBotHeadMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0004DDD3 ??0BcboStartBattleARegionMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004DDEB ??0BcboStartBattleBRegionMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004DE03 ??0BcboStartBattleCRegionMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004DF0F ??0AreaLoad_insideKosmobotRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004DF51 ??0TentPlaneMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0004E844 ??0BumpercarBumpoffRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FA56 ??0KosmobotPreludeCutscene@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0004FB16 ??0ChopperMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FE45 ??0RidesCannonMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0004FE69 ??0CannonAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FE81 ??0CannonBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FE99 ??0CannonCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FEB1 ??0CannonDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0004FEC9 ??0CannonEMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00054873 ??0KJDFinalCamera@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00056BC5 ??0KosmoJustDessertsCutscene@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000576F5 ??0ShootingCam@@QAE@XZ identical
+  freed 0x0005775D ??0ShootingUI@@QAE@XZ identical
+  freed 0x00057819 ??0OverheatUI@@QAE@XZ identical
+  freed 0x00057F9A ??0CryptImpMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x000585CA ??0GbcmlMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00058A18 ??0ZombieCryptMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00058D5B ??0ZombieGuidanceCounselorHud@@QAE@XZ identical
+  freed 0x000591AE ??0CryptHulaMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000591D8 ??0CryptBakerMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00059202 ??0CryptClownMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005922C ??0CryptBelleMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00059256 ??0CryptFootballMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005BA03 ??0ZombieGuidanceCounselorRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005C1C3 ??0SarcophagusHustleRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005C23D ??0SpringMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0005C616 ??1VinceSpring@@UAE@XZ identical
+  freed 0x0005CB52 ??0VinceSpring@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0005E4AC ??0SwitchCryptMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0005E8BF ??0CryptBlockMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0005E937 ??0CryptBlock_AaMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E94F ??0CryptBlock_AbMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E967 ??0CryptBlock_BaMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E97F ??0CryptBlock_BbMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E997 ??0CryptBlock_CaMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E9AF ??0CryptBlock_CbMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E9C7 ??0CryptBlock_DaMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005E9DF ??0CryptBlock_DbMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005F06C ??0MondoMolePuzzleRegionMain@@IAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0005F92A ??0MoleTombMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0005F9E5 ??0MoleTomb_AMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005F9FD ??0MoleTomb_BMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FA15 ??0MoleTomb_CMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FA2D ??0MoleTomb_DMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FA45 ??0MoleTomb_EMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FA5D ??0MoleTomb_FMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FA75 ??0MoleTomb_GMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FAB4 ??0MoleGateMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0005FB33 ??0MoleGate_AMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FB4B ??0MoleGate_BMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0005FEED ??0GateMoleMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00060615 ??0SkeletonJazzGuyCCCollapseMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000615D3 ??0BarMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00061953 ??0GateHarpMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00061AE6 ??0VincePinHitMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00061BE3 ??0VinceGatekeeperJam@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00062596 ??0GatekeeperJamRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00063CBD ??0StartBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006413A ??0ExitRampMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006415B ??0EntranceRampMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00064301 ??0RatRaceTryAgainMenu@@QAE@PAVSwampScript@@@Z ambiguous
+  freed 0x00064515 ??0RodeoRatMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00065C84 ??0VinceOnRatMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00066AF3 ??0RockImpactWeaponMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00067B3D ??0FloorHoleMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00067C3F ??0MrsGMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000680C7 ??0RatRaceRodeoRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00069388 ??0RatRacePreludeCutscene@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000693C1 ??0RatRaceDeathCutscene@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000696B3 ??0GwistlethorpeMausoleumRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00069CBD ??0NetMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0006A615 ??0LanternMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0006ACA0 ??0LightBeamMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006C088 ??0BellRingerMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0006C550 ??0BellRingerLeftMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006C5B2 ??0BellRingerRightMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006C614 ??0DoorExitMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0006DEC6 ??_GFFlyMinMaxCtrlV3@@UAEPAXI@Z ambiguous
+  freed 0x0006ED86 ??0FFlyLinearCurveCtrl@@QAE@XZ ambiguous
+  freed 0x0006EDA3 ??0FFlyCubicCurveCtrl@@QAE@XZ ambiguous
+  freed 0x0006EDE5 ??0FFlyLinearCurveCtrlV3@@QAE@XZ ambiguous
+  freed 0x0006EE3E ??0FFlyCubicCurveCtrlV3@@QAE@XZ ambiguous
+  freed 0x0006FE0A ??0CourtyardRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0007021B ??0BakeryRegionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0007048B ??0BigPigRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00070570 ??0RewardPowerIconMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000705A4 ??0RewardGateFrogMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000707B9 ??0GatesRegionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00071194 ??0GateFrogMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007123A ??0BurlesqueClubRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00071252 ??0CostumeBallRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0007126A ??0PawnShopRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00071293 ??0JazzClubRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000713BF ??0MasqueradeMaskMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007151A ??0MoneyMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007167B ??0DialogueHorseRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00071693 ??0StoreDialogueRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000716C7 ??0DialogueJazzRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000716DF ??0DialoguePawnRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000716F7 ??0DialogueCostumeRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0007170F ??0DialogueBurlesqueRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00071727 ??0DialogueMovieRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000718D9 ??0PopcornMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x000719F5 ??0BeretMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00071B49 ??0HornMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00071CE0 ??0VinceLeaveTheater@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00071F19 ??0VinceLeaveStore1@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000720CF ??0VincePlayHorn@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00072A10 ??0VinceLeaveBurlesque@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00073AF7 ??0StoreDoorMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00073BFC ??0DoorMovieTheaterMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00073C14 ??0DoorBurlesqueClubMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00073C2C ??0DoorCostumeBallMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00073C44 ??0DoorJazzClubMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00073C5C ??0DoorPawnShopMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00073D67 ??0VinceKickedOut@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000753BD ??0MuseumUpperDeckCam@@QAE@XZ identical
+  freed 0x0007603F ??0TrainingFrogBAltMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00077F2A ??0VinceShared@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00077F7E ??0BlenderWeaponMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00077FD9 ??0VinceInBlender@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00078E5E ??0BlenderMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000793AB ??0DoorStorageRoomMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000796AD ??0DialogueVinceCarryRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000796EC ??0FlourSackMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007A139 ??1GingerDeadMan@@UAE@XZ identical
+  freed 0x0007AA42 ??0GingerDeadManMain@@AAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007BB1B ??0ScaleMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0007C190 ??0WallSwitchMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0007C814 ??0RewardBigPigMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0007DD2B ??0NocymbaldropRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0007E082 ??0CymbalsMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007F83C ??0GasPumpMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0007F8C3 ??0WrenchMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0008023B ??0PrimoMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000806B5 ??0ReggieMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00080967 ??0ReggieWreckageMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00081F90 ??0SteamRollerMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00081FCF ??0RewardReggiePrimoMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00083F38 ??0ClockHandLittleMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00083F50 ??0ClockHandBigMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00083F7A ??0DigitalClockHud@@QAE@XZ identical
+  freed 0x000843AB ??0Sky_TheSquare_DayNightSkyMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0008459D ??0VinceClockPlatform@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00084624 ??0ClockPlatformMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008580A ??0ClockFigureDayMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00085869 ??0ClockFigureNightMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00085F61 ??0AppleMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00086091 ??0VinceThrowApple@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00086624 ??0VinceKickedByHorse@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0008AAE0 ??0WalkwayDebrisMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0008AB4C ??0WalkWayIntactMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008B14A ??0PterybombMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0008B485 ??0SwitchMuseumMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008BABE ??0TerradactylMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0008C008 ??0TeslaCoilLowerMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008ED38 ??0ButlerStartRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0008ED50 ??0ButlerResetRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0008F03A ??0CaptainBrusqueMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008F3D8 ??0DollyMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0008F7B7 ??0CaptainsRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0008FF1D ??0PathHiddenMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000946C3 ??0TrainCollideRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00095317 ??0Train_AaMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00095401 ??0Train_AbMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00095BA3 ??0BoltroidBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009BDEC ??0FloorSwitchMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009C186 ??0TinToyTerrorRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009C3D4 ??0AreaLoad_Playroom2TumblerRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009C3EC ??0CrossBowMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0009C480 ??0LeverTNTMain@@AAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009D248 ??0PlayroomRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009D461 ??0GlowberryTangleRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009D8D9 ??0FlameWallMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0009DA98 ??0Airplane_RocketLabMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009DEE6 ??0QuickCanisterMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009DEFE ??0FlamePipesMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0009EC00 ??0RocketLabRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0009F87B ??0BoxGateHintRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A010B ??0Switch_SwitchBoxGateMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A01FF ??0Switch_ReverseElevatorMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A02F3 ??0Switch_ArmorDilloChuteMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A052A ??0DoorRockBlockHintRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A0A15 ??0MainTunnelRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A0D59 ??0ChuteKillerDilloMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x000A179C ??0BasketCaseTryAgainMenu@@QAE@PAVSwampScript@@@Z ambiguous
+  freed 0x000A20BC ??0LaundryCarMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000A425E ??0Switch_ElevatorPropellorRoomMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000A45BA ??0PropellerRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000AA656 ??0AreaLoad_TURegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000AA66E ??0AreaLoad_WrathOfJaniceTURegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000AA686 ??0AreaLoad_RocketLabTURegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000AA726 ??0ThrottleUpAirplaneMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x000E0C3C ??0UIMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000E13B7 ??1OptionsMenuGuts@@UAE@XZ identical
+  freed 0x000E3DB9 ??0UIBagIconMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000E4114 ??0UIPageIconMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000E41E9 ??0UIBoxIconMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000E43A7 ??0UIHeartIconMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000E6194 ??1PauseUI@@UAE@XZ identical
+  freed 0x000E86A5 ??0HealthUI@@QAE@XZ identical
+  freed 0x000F0B14 ??1Critter@@UAE@XZ near
+  freed 0x000F2A01 ??0TextRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000F36C6 ??0WaitForWhammyMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000F4E73 ??0MonsterGiblets@@QAE@ABV?$ResourceHandle@VModelResource@@@@@Z identical
+  freed 0x000F5020 ??0MonsterMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x000F5F04 ??0HeadslamWeaponMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x000F88BB ??0VinceMain@@QAE@PAVSwampSceneNode@@H@Z identical
+  freed 0x000FDA9A ??0AnimCam@@QAE@XZ identical
+  freed 0x000FDAC3 ??1AnimCam@@UAE@XZ identical
+  freed 0x0010A871 ??0AreaLoadLocatorMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0010B97E ??0VinceCam@@QAE@XZ identical
+  freed 0x001124C7 ??0AmbientBirdMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0011286D ??0MusicRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0011740E ??0PitFrogMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00120AFE ??0MondoMoleMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0012150E ??0WeaponMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00121A8B ??0HoldText@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00121CEF ??0PowerIconMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x001220E8 ??0DialogueRegionMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00122149 ??0VinceThinkAloud@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x0012264A ??0VinceCutScene@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00123308 ??0potion_boomerangMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00126472 ??0Bead2Main@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x001264EA ??0Bead3Main@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00128885 ??0VinceSwitch@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00129E56 ??0VinceCarryLight@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x0012A13A ??0ShimmerRegionMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00130426 ??0VinceExitTrolley@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00130513 ??0TrolleyMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00132326 ??0CeilingFanMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001333B2 ??0RoachMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00134914 ??0WhammyResultBurstMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00134D1B ??0VinceWhammyMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00135939 ??0WhammyPropMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00136655 ??0VinceWalkIn@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x00136907 ??0TrainingSignMain@@QAE@PAVSwampSceneNode@@@Z near
+  freed 0x001369D4 ??0EyeCam@@QAE@XZ identical
+  freed 0x00136A01 ??1EyeCam@@UAE@XZ ambiguous
+  freed 0x00136C72 ??0AllSeeingEyeMain@@QAE@PAVSwampSceneNode@@@Z identical
+  freed 0x00138658 ??0Camera_NewGameMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138670 ??0Camera_NewGameAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138688 ??0Camera_NewGameBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001386A0 ??0Camera_NewGameCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001386B8 ??0Camera_NewGameDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001386D0 ??0Camera_SavedGameMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001386E8 ??0Camera_SavedGameAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138700 ??0Camera_SavedGameBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138718 ??0Camera_SavedGameCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138730 ??0Camera_SavedGameDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138748 ??0Camera_ChaptersMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138760 ??0Camera_OptionsMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138778 ??0Camera_GameABMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138790 ??0Camera_GameBCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001387A8 ??0Camera_GameCDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x001387C0 ??0Camera_chaptersCloseUpMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138E1E ??0PictureFrameMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138E36 ??0PictureFrameAMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138E51 ??0PictureFrameBMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138E6D ??0PictureFrameCMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x00138E85 ??0PictureFrameDMain@@QAE@PAVSwampSceneNode@@@Z ambiguous
+  freed 0x0013A51E ??1VoodooShopLevelMain@@UAE@XZ identical
+  freed 0x0013C326 ??0CreditsScroll@@QAE@PAVVinceCredits@@@Z identical
+  freed 0x0013E01B ??1FrontEndMenu@@UAE@XZ identical
+  freed 0x0013E079 ??0FrontEndMenu@@QAE@XZ identical
+  freed 0x0013E10E ??1AttractMode@@UAE@XZ ambiguous
+  freed 0x0013E119 ??0ExtrasMenu@@QAE@XZ identical
+  freed 0x0013E1F9 ??1ExtrasMenu@@UAE@XZ identical
+  freed 0x0013EB82 ??1ChaptersMenu@@UAE@XZ identical
+  freed 0x0013F0F1 ??0ChaptersMenu@@QAE@H@Z identical
+  settled 0x001C7F50 ??_7OnionTrapRegionMain@@6B@ slots 25 differ 0 own ??0OnionTrapRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x17ff8 same-offset
+  settled 0x001C8178 ??_7TrapOnionMain@@6B@ slots 28 differ 3 own ??0TrapOnionMain@@QAE@PAVSwampSceneNode@@@Z@0x1930d same-offset
+  settled 0x001C8228 ??_7OnionMain@@6B@ slots 33 differ 0 own ??0OnionMain@@QAE@PAVSwampSceneNode@@@Z@0x196ca same-offset
+  settled 0x001C8370 ??_7Activator_FanBoatMain@@6B@ slots 28 differ 4 own ??0Activator_FanBoatMain@@QAE@PAVSwampSceneNode@@@Z@0x19fec same-offset
+  settled 0x001C83E0 ??_7Activator_FanBoatAMain@@6B@ slots 28 differ 4 own ??0Activator_FanBoatAMain@@QAE@PAVSwampSceneNode@@@Z@0x1a004 same-offset
+  settled 0x001C8450 ??_7Activator_FanBoatBMain@@6B@ slots 28 differ 4 own ??0Activator_FanBoatBMain@@QAE@PAVSwampSceneNode@@@Z@0x1a01c same-offset
+  settled 0x001C84C0 ??_7Activator_FanBoatCMain@@6B@ slots 28 differ 4 own ??0Activator_FanBoatCMain@@QAE@PAVSwampSceneNode@@@Z@0x1a034 same-offset
+  settled 0x001C8648 ??_7CrawdadJimmyMain@@6B@ slots 28 differ 6 own ??0CrawdadJimmyMain@@QAE@PAVSwampSceneNode@@@Z@0x1a525 same-offset
+  settled 0x001C86F8 ??_7GrateExitMain@@6B@ slots 29 differ 4 own ??0GrateExitMain@@QAE@PAVSwampSceneNode@@@Z@0x1a6b9 same-offset
+  settled 0x001C8780 ??_7TimberGateMain@@6B@ slots 29 differ 5 own ??0TimberGateMain@@QAE@PAVSwampSceneNode@@@Z@0x1a71b same-offset
+  settled 0x001C8DD8 ??_7VinceMeetsJimmyCutscene@@6B@ slots 30 differ 3 own ??0VinceMeetsJimmyCutscene@@QAE@PAVSwampSceneNode@@@Z@0x1c669 same-offset
+  settled 0x001C8E50 ??_7JimmyChallengeCutscene@@6B@ slots 30 differ 2 own ??0JimmyChallengeCutscene@@QAE@PAVSwampSceneNode@@@Z@0x1c690 same-offset
+  settled 0x001C8EC8 ??_7JimmyEvilPlanCutscene@@6B@ slots 30 differ 3 own ??0JimmyEvilPlanCutscene@@QAE@PAVSwampSceneNode@@@Z@0x1c6bd same-offset
+  settled 0x001CAEF8 ??_7BoatgateRegionMain@@6B@ slots 25 differ 0 own ??0BoatgateRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x22358 same-offset
+  settled 0x001CAF88 ??_7GateSmallMain@@6B@ slots 29 differ 5 own ??0GateSmallMain@@QAE@PAVSwampSceneNode@@@Z@0x22637 same-offset
+  settled 0x001CB040 ??_7OuthouseDoorRegionMain@@6B@ slots 25 differ 2 own ??0OuthouseDoorRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x22898 same-offset
+  settled 0x001CB328 ??_7WindowShipMain@@6B@ slots 29 differ 5 own ??0WindowShipMain@@QAE@PAVSwampSceneNode@@@Z@0x22e36 same-offset
+  settled 0x001CB3B0 ??_7JeanLaFittesShipRegionMain@@6B@ slots 26 differ 1 own ??0JeanLaFittesShipRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x22ea8 same-offset
+  settled 0x001CBFC8 ??_7JimmyVictoryDanceCutscene@@6B@ slots 30 differ 0 own ??0JimmyVictoryDanceCutscene@@QAE@PAVSwampSceneNode@@@Z@0x27694 same-offset
+  settled 0x001CC198 ??_7SwitchSwampMain@@6B@ slots 28 differ 4 own ??0SwitchSwampMain@@QAE@PAVSwampSceneNode@@@Z@0x27a42 same-offset
+  settled 0x001CC298 ??_7VinceInWindmill@@6B@ slots 25 differ 1 own ??0VinceInWindmill@@QAE@PAVSwampSceneNode@@@Z@0x27f76 same-offset
+  settled 0x001CC340 ??_7VinceWindmillGibletsMain@@6B@ slots 25 differ 1 own ??0VinceWindmillGibletsMain@@QAE@PAVSwampSceneNode@@@Z@0x281e1 same-offset
+  settled 0x001CC460 ??_7EntranceWallMain@@6B@ slots 29 differ 5 own ??0EntranceWallMain@@QAE@PAVSwampSceneNode@@@Z@0x285ba same-offset
+  settled 0x001CC4E8 ??_7HurricaneHannahRegionMain@@6B@ slots 26 differ 0 own ??0HurricaneHannahRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x2861c same-offset
+  settled 0x001CC658 ??_7VinceInWind@@6B@ slots 28 differ 9 own ??0VinceInWind@@QAE@PAVSwampSceneNode@@@Z@0x289e3 same-offset
+  settled 0x001CC718 ??_7HannahStartBattleRegionMain@@6B@ slots 25 differ 0 own ??0HannahStartBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x28ccb same-offset
+  settled 0x001CC968 ??_7HannahMain@@6B@ slots 28 differ 5 own ??0HannahMain@@QAE@PAVSwampSceneNode@@@Z@0x29e9f same-offset
+  settled 0x001CCC98 ??_7HannaPreludeCutscene@@6B@ slots 30 differ 2 own ??0HannaPreludeCutscene@@QAE@PAVSwampSceneNode@@@Z@0x2b909 same-offset
+  settled 0x001CCDE8 ??_7HannaDeathCutscene@@6B@ slots 30 differ 2 own ??0HannaDeathCutscene@@QAE@PAVSwampSceneNode@@@Z@0x2bee0 same-offset
+  settled 0x001CD0E0 ??_7Switch_DrawBridgeMain@@6B@ slots 28 differ 4 own ??0Switch_DrawBridgeMain@@QAE@PAVSwampSceneNode@@@Z@0x2d00e same-offset
+  settled 0x001CD150 ??_7Switch_TrapMain@@6B@ slots 28 differ 4 own ??0Switch_TrapMain@@QAE@PAVSwampSceneNode@@@Z@0x2d061 same-offset
+  settled 0x001CD1C0 ??_7Switch_GateMain@@6B@ slots 28 differ 4 own ??0Switch_GateMain@@QAE@PAVSwampSceneNode@@@Z@0x2d0b4 same-offset
+  settled 0x001CD2C0 ??_7DrawBridgeMain@@6B@ slots 29 differ 3 own ??0DrawBridgeMain@@QAE@PAVSwampSceneNode@@@Z@0x2d5be same-offset
+  settled 0x001CD358 ??_7GatePipeMain@@6B@ slots 29 differ 3 own ??0GatePipeMain@@QAE@PAVSwampSceneNode@@@Z@0x2d68e same-offset
+  settled 0x001CD418 ??_7CrawdadTrapMain@@6B@ slots 29 differ 5 own ??0CrawdadTrapMain@@QAE@PAVSwampSceneNode@@@Z@0x2d741 same-offset
+  settled 0x001CD498 ??_7DockSubMain@@6B@ slots 29 differ 6 own ??0DockSubMain@@QAE@PAVSwampSceneNode@@@Z@0x2d815 same-offset
+  settled 0x001CD510 ??_7TheBogWallowRegionMain@@6B@ slots 26 differ 0 own ??0TheBogWallowRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x2d9bc same-offset
+  settled 0x001CD7C0 ??_7FanBoatExitArea@@6B@ slots 25 differ 0 own ??0FanBoatExitArea@@QAE@PAVSwampSceneNode@@@Z@0x303ea same-offset
+  settled 0x001CD998 ??_7FanBoatMain@@6B@ slots 28 differ 4 own ??0FanBoatMain@@QAE@PAVSwampSceneNode@@@Z@0x32a6a same-offset; ??1FanBoatMain@@UAE@XZ@0x32e34 same-offset
+  settled 0x001CDC3C ??_7FileHandler@@6B@ slots 14 differ 3 own ??0FileHandler@@IAE@XZ@0x36f03 same-offset; ??1FileHandler@@UAE@XZ@0x36f10 same-offset
+  settled 0x001CDC84 ??_7StandardFileHandler@@6B@ slots 14 differ 3 own ??0StandardFileHandler@@QAE@XZ@0x36f95 same-offset; ??1StandardFileHandler@@UAE@XZ@0x37475 same-offset
+  settled 0x001CDCBC ??_7ZipFileHandler@@6B@ slots 14 differ 3 own ??0ZipFileHandler@@QAE@PAX@Z@0x37090 same-offset; ??1ZipFileHandler@@UAE@XZ@0x3748b same-offset
+  settled 0x001CDCF4 ??_7AsyncFileHandler@@6B@ slots 14 differ 5 own ??0AsyncFileHandler@@QAE@I@Z@0x37187 same-offset; ??1AsyncFileHandler@@UAE@XZ@0x374a1 same-offset
+  settled 0x001CDD2C ??_7MemoryFileHandler@@6B@ slots 14 differ 3 own ??0MemoryFileHandler@@QAE@I@Z@0x3729b same-offset; ??0MemoryFileHandler@@QAE@PBXI@Z@0x372dd same-offset; ??1MemoryFileHandler@@UAE@XZ@0x37303 same-offset
+  settled 0x001CE750 ??_7GeneratorMain@@6B@ slots 28 differ 2 own ??0GeneratorMain@@QAE@PAVSwampSceneNode@@@Z@0x3b4ba same-offset
+  settled 0x001CE800 ??_7SwitchCarnivalMain@@6B@ slots 28 differ 4 own ??0SwitchCarnivalMain@@QAE@PAVSwampSceneNode@@@Z@0x3b5a0 same-offset
+  settled 0x001CE8E8 ??_7ExtraLifeOfMysteryMain@@6B@ slots 28 differ 2 own ??0ExtraLifeOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z@0x3b6c1 same-offset
+  settled 0x001CE960 ??_7WheelOfMysteryMain@@6B@ slots 28 differ 2 own ??0WheelOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z@0x3b727 same-offset
+  settled 0x001CEB30 ??_7switch_wheelOfMysteryMain@@6B@ slots 28 differ 3 own ??0switch_wheelOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z@0x3bf6d same-offset
+  settled 0x001CEBA0 ??_7WheelOfMysteryDoorsMain@@6B@ slots 29 differ 3 own ??0WheelOfMysteryDoorsMain@@QAE@PAVSwampSceneNode@@@Z@0x3c000 same-offset
+  settled 0x001CEC78 ??_7FrogOfMysteryMain@@6B@ slots 33 differ 6 own ??0FrogOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z@0x3c202 same-offset
+  settled 0x001CED88 ??_7DoorPulleyBucketMain@@6B@ slots 29 differ 7 own ??0DoorPulleyBucketMain@@QAE@PAVSwampSceneNode@@@Z@0x3c5a8 same-offset
+  settled 0x001CF628 ??_7TrailerFrogsMain@@6B@ slots 29 differ 4 own ??0TrailerFrogsMain@@QAE@PAVSwampSceneNode@@@Z@0x3dd0f same-offset
+  settled 0x001CF6C0 ??_7TrailerFrogMain@@6B@ slots 33 differ 6 own ??0TrailerFrogMain@@QAE@PAVSwampSceneNode@@@Z@0x3de5d same-offset
+  settled 0x001CF768 ??_7BowlingBallMain@@6B@ slots 28 differ 1 own ??0BowlingBallMain@@QAE@PAVSwampSceneNode@@@Z@0x3df74 same-offset
+  settled 0x001CF9A0 ??_7BreakableWindowMain@@6B@ slots 29 differ 4 own ??0BreakableWindowMain@@QAE@PAVSwampSceneNode@@@Z@0x3e681 same-offset
+  settled 0x001CFA48 ??_7FiveLeggedChairMain@@6B@ slots 29 differ 3 own ??0FiveLeggedChairMain@@QAE@PAVSwampSceneNode@@@Z@0x3e6f3 same-offset
+  settled 0x001CFAC0 ??_7BubbaGatorDoorsMain@@6B@ slots 29 differ 3 own ??0BubbaGatorDoorsMain@@QAE@PAVSwampSceneNode@@@Z@0x3e75f same-offset
+  settled 0x001CFB50 ??_7MidwayRegionMain@@6B@ slots 26 differ 0 own ??0MidwayRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x3e815 same-offset
+  settled 0x001CFBB8 ??_7CageBubbaMain@@6B@ slots 33 differ 4 own ??0CageBubbaMain@@QAE@PAVSwampSceneNode@@@Z@0x3e87d same-offset
+  settled 0x001CFC80 ??_7TrapBubbaGatorMain@@6B@ slots 33 differ 4 own ??0TrapBubbaGatorMain@@AAE@PAVSwampSceneNode@@@Z@0x3e917 same-offset
+  settled 0x001CFF58 ??_7CarnivalEntranceCutscene@@6B@ slots 30 differ 3 own ??0CarnivalEntranceCutscene@@QAE@PAVSwampSceneNode@@@Z@0x3f8ee same-offset
+  settled 0x001D0110 ??_7NeedleHatMain@@6B@ slots 28 differ 1 own ??0NeedleHatMain@@QAE@PAVSwampSceneNode@@@Z@0x40070 same-offset
+  settled 0x001D0270 ??_7CarRideMain@@6B@ slots 28 differ 2 own ??0CarRideMain@@QAE@PAVSwampSceneNode@@@Z@0x404c0 same-offset
+  settled 0x001D0420 ??_7SewingBulletMain@@6B@ slots 28 differ 2 own ??0SewingBulletMain@@QAE@PAVSwampSceneNode@@@Z@0x412bc same-offset
+  settled 0x001D06E0 ??_7ScareHouseDoor@@6B@ slots 29 differ 5 own ??0ScareHouseDoor@@QAE@PAVSwampSceneNode@@@Z@0x41ec2 same-offset
+  settled 0x001D0768 ??_7DoorAMain@@6B@ slots 29 differ 5 own ??0DoorAMain@@QAE@PAVSwampSceneNode@@@Z@0x41f2c same-offset
+  settled 0x001D07E8 ??_7DoorBMain@@6B@ slots 29 differ 5 own ??0DoorBMain@@QAE@PAVSwampSceneNode@@@Z@0x41f8e same-offset
+  settled 0x001D0868 ??_7DoorCMain@@6B@ slots 29 differ 5 own ??0DoorCMain@@QAE@PAVSwampSceneNode@@@Z@0x41ff0 same-offset
+  settled 0x001D08E8 ??_7DoorDMain@@6B@ slots 29 differ 5 own ??0DoorDMain@@QAE@PAVSwampSceneNode@@@Z@0x42052 same-offset
+  settled 0x001D0968 ??_7DoorEMain@@6B@ slots 29 differ 5 own ??0DoorEMain@@QAE@PAVSwampSceneNode@@@Z@0x420b4 same-offset
+  settled 0x001D09E8 ??_7ScareHouseRegionMain@@6B@ slots 26 differ 0 own ??0ScareHouseRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x421e8 same-offset
+  settled 0x001D0B28 ??_7VinceCarRide@@6B@ slots 28 differ 4 own ??0VinceCarRide@@QAE@PAVSwampSceneNode@@@Z@0x4261b same-offset
+  settled 0x001D0C48 ??_7EvilVinceBeginRegionMain@@6B@ slots 25 differ 3 own ??0EvilVinceBeginRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x4300b same-offset
+  settled 0x001D0D38 ??_7EvilVinceMirrorBrokenMain@@6B@ slots 25 differ 0 own ??0EvilVinceMirrorBrokenMain@@QAE@PAVSwampSceneNode@@@Z@0x43095 same-offset
+  settled 0x001D0EB8 ??_7MirrorMonsterRegionMain@@6B@ slots 25 differ 1 own ??0MirrorMonsterRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x43720 same-offset
+  settled 0x001D0F68 ??_7Switch_GeneratorMain@@6B@ slots 28 differ 3 own ??0Switch_GeneratorMain@@QAE@PAVSwampSceneNode@@@Z@0x43a1f same-offset
+  settled 0x001D1040 ??_7EvilVinceMirrorMain@@6B@ slots 29 differ 5 own ??0EvilVinceMirrorMain@@QAE@PAVSwampSceneNode@@@Z@0x43d77 same-offset
+  settled 0x001D10D0 ??_7BattleDoorsMain@@6B@ slots 29 differ 4 own ??0BattleDoorsMain@@QAE@PAVSwampSceneNode@@@Z@0x43edf same-offset
+  settled 0x001D14D8 ??_7MirrorMonsterAMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterAMain@@QAE@PAVSwampSceneNode@@@Z@0x44466 same-offset
+  settled 0x001D1560 ??_7MirrorMonsterBMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterBMain@@QAE@PAVSwampSceneNode@@@Z@0x4447e same-offset
+  settled 0x001D15E8 ??_7MirrorMonsterCMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterCMain@@QAE@PAVSwampSceneNode@@@Z@0x44496 same-offset
+  settled 0x001D1670 ??_7MirrorMonsterDMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterDMain@@QAE@PAVSwampSceneNode@@@Z@0x444ae same-offset
+  settled 0x001D16F8 ??_7MirrorMonsterEMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterEMain@@QAE@PAVSwampSceneNode@@@Z@0x444c6 same-offset
+  settled 0x001D1780 ??_7MirrorMonsterFMain@@6B@ slots 33 differ 7 own ??0MirrorMonsterFMain@@QAE@PAVSwampSceneNode@@@Z@0x444de same-offset
+  settled 0x001D1DB0 ??_7BumperCarMain@@6B@ slots 28 differ 5 own ??0BumperCarMain@@QAE@PAVSwampSceneNode@@@Z@0x4708d same-offset; ??1BumperCarMain@@UAE@XZ@0x47498 same-offset
+  settled 0x001D1EB8 ??_7VinceExitBumperCar@@6B@ slots 25 differ 1 own ??0VinceExitBumperCar@@QAE@PAVSwampSceneNode@@@Z@0x47a63 same-offset
+  settled 0x001D1F20 ??_7BumperCarExitArea@@6B@ slots 25 differ 0 own ??0BumperCarExitArea@@QAE@PAVSwampSceneNode@@@Z@0x47b78 same-offset
+  settled 0x001D2240 ??_7BumperTargetMain@@6B@ slots 28 differ 2 own ??0BumperTargetMain@@QAE@PAVSwampSceneNode@@@Z@0x48c33 same-offset
+  settled 0x001D23E0 ??_7Camera_elevatorMain@@6B@ slots 25 differ 0 own ??0Camera_elevatorMain@@QAE@PAVSwampSceneNode@@@Z@0x49bb8 same-offset
+  settled 0x001D2448 ??_7OnBotRegionMain@@6B@ slots 25 differ 0 own ??0OnBotRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x49bd5 same-offset
+  settled 0x001D2660 ??_7ClownMissileMain@@6B@ slots 28 differ 1 own ??0ClownMissileMain@@QAE@PAVSwampSceneNode@@@Z@0x4a6a3 same-offset
+  settled 0x001D29F8 ??_7KosmoBotHeadMain@@6B@ slots 28 differ 4 own ??0KosmoBotHeadMain@@QAE@PAVSwampSceneNode@@@Z@0x4c846 same-offset
+  settled 0x001D2E30 ??_7BcboStartBattleARegionMain@@6B@ slots 25 differ 0 own ??0BcboStartBattleARegionMain@@AAE@PAVSwampSceneNode@@@Z@0x4ddd3 same-offset
+  settled 0x001D2E98 ??_7BcboStartBattleBRegionMain@@6B@ slots 25 differ 0 own ??0BcboStartBattleBRegionMain@@AAE@PAVSwampSceneNode@@@Z@0x4ddeb same-offset
+  settled 0x001D2F00 ??_7BcboStartBattleCRegionMain@@6B@ slots 25 differ 0 own ??0BcboStartBattleCRegionMain@@AAE@PAVSwampSceneNode@@@Z@0x4de03 same-offset
+  settled 0x001D2FF8 ??_7AreaLoad_insideKosmobotRegionMain@@6B@ slots 25 differ 1 own ??0AreaLoad_insideKosmobotRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x4df0f same-offset
+  settled 0x001D3060 ??_7TentPlaneMain@@6B@ slots 29 differ 3 own ??0TentPlaneMain@@QAE@PAVSwampSceneNode@@@Z@0x4df51 same-offset
+  settled 0x001D3250 ??_7DoorExitBumpoffMain@@6B@ slots 29 differ 5 own ??0DoorExitBumpoffMain@@QAE@PAVSwampSceneNode@@@Z@0x4e7e2 same-offset
+  settled 0x001D32E0 ??_7BumpercarBumpoffRegionMain@@6B@ slots 26 differ 0 own ??0BumpercarBumpoffRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x4e844 same-offset
+  settled 0x001D3780 ??_7KosmobotPreludeCutscene@@6B@ slots 30 differ 3 own ??0KosmobotPreludeCutscene@@QAE@PAVSwampSceneNode@@@Z@0x4fa56 same-offset
+  settled 0x001D3838 ??_7ChopperMain@@6B@ slots 25 differ 0 own ??0ChopperMain@@QAE@PAVSwampSceneNode@@@Z@0x4fb16 same-offset
+  settled 0x001D3AE0 ??_7LandORidesLightsMain@@6B@ slots 28 differ 2 own ??0LandORidesLightsMain@@QAE@PAVSwampSceneNode@@@Z@0x4fe2d same-offset
+  settled 0x001D3B50 ??_7RidesCannonMain@@6B@ slots 28 differ 3 own ??0RidesCannonMain@@QAE@PAVSwampSceneNode@@@Z@0x4fe45 same-offset
+  settled 0x001D3BC0 ??_7CannonAMain@@6B@ slots 28 differ 3 own ??0CannonAMain@@QAE@PAVSwampSceneNode@@@Z@0x4fe69 same-offset
+  settled 0x001D3C30 ??_7CannonBMain@@6B@ slots 28 differ 3 own ??0CannonBMain@@QAE@PAVSwampSceneNode@@@Z@0x4fe81 same-offset
+  settled 0x001D3CA0 ??_7CannonCMain@@6B@ slots 28 differ 3 own ??0CannonCMain@@QAE@PAVSwampSceneNode@@@Z@0x4fe99 same-offset
+  settled 0x001D3D10 ??_7CannonDMain@@6B@ slots 28 differ 3 own ??0CannonDMain@@QAE@PAVSwampSceneNode@@@Z@0x4feb1 same-offset
+  settled 0x001D3D80 ??_7CannonEMain@@6B@ slots 28 differ 3 own ??0CannonEMain@@QAE@PAVSwampSceneNode@@@Z@0x4fec9 same-offset
+  settled 0x001D3DF0 ??_7SwingCatsMain@@6B@ slots 28 differ 2 own ??0SwingCatsMain@@QAE@PAVSwampSceneNode@@@Z@0x50007 same-offset
+  settled 0x001D3E70 ??_7ZipperMain@@6B@ slots 28 differ 2 own ??0ZipperMain@@QAE@PAVSwampSceneNode@@@Z@0x5002f same-offset
+  settled 0x001D3EF0 ??_7FerrisWheelMain@@6B@ slots 28 differ 2 own ??0FerrisWheelMain@@QAE@PAVSwampSceneNode@@@Z@0x50057 same-offset
+  settled 0x001D4050 ??_7TrucksMain@@6B@ slots 28 differ 2 own ??0TrucksMain@@QAE@PAVSwampSceneNode@@@Z@0x500cf same-offset
+  settled 0x001D40D0 ??_7RoundAMain@@6B@ slots 28 differ 2 own ??0RoundAMain@@QAE@PAVSwampSceneNode@@@Z@0x500f7 same-offset
+  settled 0x001D4260 ??_7LandORidesRegionMain@@6B@ slots 26 differ 2 own ??0LandORidesRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x5087f same-offset
+  settled 0x001D4548 ??_7VinceListeningToKosmoLOR@@6B@ slots 25 differ 0 own ??0VinceListeningToKosmoLOR@@QAE@PAVSwampSceneNode@@@Z@0x51621 same-offset
+  settled 0x001D4668 ??_7VinceRidesChopperCutscene@@6B@ slots 30 differ 1 own ??0VinceRidesChopperCutscene@@QAE@PAVSwampSceneNode@@@Z@0x51b18 same-offset
+  settled 0x001D46F8 ??_7KosmoAppearsLORCutscene@@6B@ slots 30 differ 2 own ??0KosmoAppearsLORCutscene@@QAE@PAVSwampSceneNode@@@Z@0x51e68 same-offset
+  settled 0x001D5578 ??_7KJDFinalCamera@@6B@ slots 25 differ 0 own ??0KJDFinalCamera@@QAE@PAVSwampSceneNode@@@Z@0x54873 same-offset
+  settled 0x001D5EB8 ??_7KosmoJustDessertsCutscene@@6B@ slots 30 differ 3 own ??0KosmoJustDessertsCutscene@@QAE@PAVSwampSceneNode@@@Z@0x56bc5 same-offset
+  settled 0x001D5FAC ??_7ShootingCam@@6B@ slots 14 differ 3 own ??0ShootingCam@@QAE@XZ@0x576f5 same-offset
+  settled 0x001D5FF8 ??_7ShootingUI@@6B@ slots 9 differ 2 own ??0ShootingUI@@QAE@XZ@0x5775d same-offset
+  settled 0x001D6040 ??_7OverheatUI@@6B@ slots 9 differ 2 own ??0OverheatUI@@QAE@XZ@0x57819 same-offset
+  settled 0x001D6490 ??_7ZGCImpMain@@6B@ slots 33 differ 6 own ??0ZGCImpMain@@QAE@PAVSwampSceneNode@@@Z@0x57a8e same-offset
+  settled 0x001D6578 ??_7CryptImpMain@@6B@ slots 28 differ 1 own ??0CryptImpMain@@QAE@PAVSwampSceneNode@@@Z@0x57f9a same-offset
+  settled 0x001D6638 ??_7GbcmlMain@@6B@ slots 28 differ 4 own ??0GbcmlMain@@QAE@PAVSwampSceneNode@@@Z@0x585ca same-offset
+  settled 0x001D6798 ??_7ZombieCryptMain@@6B@ slots 31 differ 3 own ??0ZombieCryptMain@@QAE@PAVSwampSceneNode@@@Z@0x58a18 same-offset
+  settled 0x001D6844 ??_7ZombieGuidanceCounselorHud@@6B@ slots 9 differ 1 own ??0ZombieGuidanceCounselorHud@@QAE@XZ@0x58d5b same-offset
+  settled 0x001D6870 ??_7ZombieHulaGirlMain@@6B@ slots 30 differ 1 own ??0ZombieHulaGirlMain@@QAE@PAVSwampSceneNode@@@Z@0x590de same-offset
+  settled 0x001D6908 ??_7ZombieBakerMain@@6B@ slots 30 differ 1 own ??0ZombieBakerMain@@QAE@PAVSwampSceneNode@@@Z@0x59102 same-offset
+  settled 0x001D69A8 ??_7ZombieClownMain@@6B@ slots 30 differ 1 own ??0ZombieClownMain@@QAE@PAVSwampSceneNode@@@Z@0x59126 same-offset
+  settled 0x001D6A48 ??_7ZombieBelleMain@@6B@ slots 30 differ 1 own ??0ZombieBelleMain@@QAE@PAVSwampSceneNode@@@Z@0x5914a same-offset
+  settled 0x001D6AE8 ??_7ZombieFootballMain@@6B@ slots 30 differ 1 own ??0ZombieFootballMain@@QAE@PAVSwampSceneNode@@@Z@0x5916e same-offset
+  settled 0x001D6B88 ??_7CryptHulaMain@@6B@ slots 31 differ 3 own ??0CryptHulaMain@@QAE@PAVSwampSceneNode@@@Z@0x591ae same-offset
+  settled 0x001D6C40 ??_7CryptBakerMain@@6B@ slots 31 differ 3 own ??0CryptBakerMain@@QAE@PAVSwampSceneNode@@@Z@0x591d8 same-offset
+  settled 0x001D6CF8 ??_7CryptClownMain@@6B@ slots 31 differ 3 own ??0CryptClownMain@@QAE@PAVSwampSceneNode@@@Z@0x59202 same-offset
+  settled 0x001D6DB0 ??_7CryptBelleMain@@6B@ slots 31 differ 3 own ??0CryptBelleMain@@QAE@PAVSwampSceneNode@@@Z@0x5922c same-offset
+  settled 0x001D6E68 ??_7CryptFootballMain@@6B@ slots 31 differ 3 own ??0CryptFootballMain@@QAE@PAVSwampSceneNode@@@Z@0x59256 same-offset
+  settled 0x001D71C0 ??_7DoorExitZGCMain@@6B@ slots 29 differ 5 own ??0DoorExitZGCMain@@QAE@PAVSwampSceneNode@@@Z@0x5b952 same-offset
+  settled 0x001D7248 ??_7ZombieGuidanceCounselorRegionMain@@6B@ slots 26 differ 0 own ??0ZombieGuidanceCounselorRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x5ba03 same-offset
+  settled 0x001D7460 ??_7SarcophagusHustleRegionMain@@6B@ slots 26 differ 0 own ??0SarcophagusHustleRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x5c1c3 same-offset
+  settled 0x001D7510 ??_7SpringMain@@6B@ slots 28 differ 3 own ??0SpringMain@@QAE@PAVSwampSceneNode@@@Z@0x5c23d same-offset
+  settled 0x001D7690 ??_7VinceSpring@@6B@ slots 28 differ 4 own ??1VinceSpring@@UAE@XZ@0x5c616 same-offset; ??0VinceSpring@@QAE@PAVSwampSceneNode@@@Z@0x5cb52 same-offset
+  settled 0x001D7B30 ??_7SwitchCryptMain@@6B@ slots 28 differ 3 own ??0SwitchCryptMain@@QAE@PAVSwampSceneNode@@@Z@0x5e4ac same-offset
+  settled 0x001D7C40 ??_7CryptBlockMain@@6B@ slots 28 differ 3 own ??0CryptBlockMain@@QAE@PAVSwampSceneNode@@@Z@0x5e8bf same-offset
+  settled 0x001D7CB8 ??_7CryptBlock_AaMain@@6B@ slots 28 differ 3 own ??0CryptBlock_AaMain@@AAE@PAVSwampSceneNode@@@Z@0x5e937 same-offset
+  settled 0x001D7D28 ??_7CryptBlock_AbMain@@6B@ slots 28 differ 3 own ??0CryptBlock_AbMain@@AAE@PAVSwampSceneNode@@@Z@0x5e94f same-offset
+  settled 0x001D7D98 ??_7CryptBlock_BaMain@@6B@ slots 28 differ 3 own ??0CryptBlock_BaMain@@AAE@PAVSwampSceneNode@@@Z@0x5e967 same-offset
+  settled 0x001D7E08 ??_7CryptBlock_BbMain@@6B@ slots 28 differ 3 own ??0CryptBlock_BbMain@@AAE@PAVSwampSceneNode@@@Z@0x5e97f same-offset
+  settled 0x001D7E78 ??_7CryptBlock_CaMain@@6B@ slots 28 differ 3 own ??0CryptBlock_CaMain@@AAE@PAVSwampSceneNode@@@Z@0x5e997 same-offset
+  settled 0x001D7EE8 ??_7CryptBlock_CbMain@@6B@ slots 28 differ 3 own ??0CryptBlock_CbMain@@AAE@PAVSwampSceneNode@@@Z@0x5e9af same-offset
+  settled 0x001D7F58 ??_7CryptBlock_DaMain@@6B@ slots 28 differ 3 own ??0CryptBlock_DaMain@@AAE@PAVSwampSceneNode@@@Z@0x5e9c7 same-offset
+  settled 0x001D7FC8 ??_7CryptBlock_DbMain@@6B@ slots 28 differ 3 own ??0CryptBlock_DbMain@@AAE@PAVSwampSceneNode@@@Z@0x5e9df same-offset
+  settled 0x001D8198 ??_7MondoMolePuzzleRegionMain@@6B@ slots 25 differ 1 own ??0MondoMolePuzzleRegionMain@@IAE@PAVSwampSceneNode@@@Z@0x5f06c same-offset
+  settled 0x001D82E8 ??_7MoleTombMain@@6B@ slots 28 differ 2 own ??0MoleTombMain@@QAE@PAVSwampSceneNode@@@Z@0x5f92a same-offset
+  settled 0x001D8360 ??_7MoleTomb_AMain@@6B@ slots 28 differ 2 own ??0MoleTomb_AMain@@QAE@PAVSwampSceneNode@@@Z@0x5f9e5 same-offset
+  settled 0x001D83D0 ??_7MoleTomb_BMain@@6B@ slots 28 differ 2 own ??0MoleTomb_BMain@@QAE@PAVSwampSceneNode@@@Z@0x5f9fd same-offset
+  settled 0x001D8440 ??_7MoleTomb_CMain@@6B@ slots 28 differ 2 own ??0MoleTomb_CMain@@QAE@PAVSwampSceneNode@@@Z@0x5fa15 same-offset
+  settled 0x001D84B0 ??_7MoleTomb_DMain@@6B@ slots 28 differ 2 own ??0MoleTomb_DMain@@QAE@PAVSwampSceneNode@@@Z@0x5fa2d same-offset
+  settled 0x001D8520 ??_7MoleTomb_EMain@@6B@ slots 28 differ 2 own ??0MoleTomb_EMain@@QAE@PAVSwampSceneNode@@@Z@0x5fa45 same-offset
+  settled 0x001D8590 ??_7MoleTomb_FMain@@6B@ slots 28 differ 2 own ??0MoleTomb_FMain@@QAE@PAVSwampSceneNode@@@Z@0x5fa5d same-offset
+  settled 0x001D8600 ??_7MoleTomb_GMain@@6B@ slots 28 differ 2 own ??0MoleTomb_GMain@@QAE@PAVSwampSceneNode@@@Z@0x5fa75 same-offset
+  settled 0x001D8680 ??_7MoleGateMain@@6B@ slots 28 differ 1 own ??0MoleGateMain@@QAE@PAVSwampSceneNode@@@Z@0x5fab4 same-offset
+  settled 0x001D86F0 ??_7MoleGate_AMain@@6B@ slots 28 differ 1 own ??0MoleGate_AMain@@AAE@PAVSwampSceneNode@@@Z@0x5fb33 same-offset
+  settled 0x001D8760 ??_7MoleGate_BMain@@6B@ slots 28 differ 1 own ??0MoleGate_BMain@@AAE@PAVSwampSceneNode@@@Z@0x5fb4b same-offset
+  settled 0x001D8800 ??_7GateMoleMain@@6B@ slots 33 differ 2 own ??0GateMoleMain@@QAE@PAVSwampSceneNode@@@Z@0x5feed same-offset
+  settled 0x001D8A18 ??_7SkeletonJazzGuyCCCollapseMain@@6B@ slots 25 differ 0 own ??0SkeletonJazzGuyCCCollapseMain@@QAE@PAVSwampSceneNode@@@Z@0x60615 same-offset
+  settled 0x001D8BF8 ??_7BarMain@@6B@ slots 28 differ 1 own ??0BarMain@@QAE@PAVSwampSceneNode@@@Z@0x615d3 same-offset
+  settled 0x001D8C78 ??_7GateHarpMain@@6B@ slots 28 differ 1 own ??0GateHarpMain@@QAE@PAVSwampSceneNode@@@Z@0x61953 same-offset
+  settled 0x001D8CF8 ??_7VincePinHitMain@@6B@ slots 28 differ 1 own ??0VincePinHitMain@@QAE@PAVSwampSceneNode@@@Z@0x61ae6 same-offset
+  settled 0x001D8E48 ??_7VinceGatekeeperJam@@6B@ slots 28 differ 2 own ??0VinceGatekeeperJam@@QAE@PAVSwampSceneNode@@@Z@0x61be3 same-offset
+  settled 0x001D8F80 ??_7SkeletonJazzGuyCCMain@@6B@ slots 28 differ 3 own ??0SkeletonJazzGuyCCMain@@QAE@PAVSwampSceneNode@@@Z@0x622d3 same-offset
+  settled 0x001D8FF0 ??_7GatekeeperJamRegionMain@@6B@ slots 26 differ 0 own ??0GatekeeperJamRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x62596 same-offset
+  settled 0x001D94C0 ??_7StartBattleRegionMain@@6B@ slots 25 differ 0 own ??0StartBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x63cbd same-offset
+  settled 0x001D95B8 ??_7ExitRampMain@@6B@ slots 28 differ 1 own ??0ExitRampMain@@QAE@PAVSwampSceneNode@@@Z@0x6413a same-offset
+  settled 0x001D9628 ??_7EntranceRampMain@@6B@ slots 28 differ 1 own ??0EntranceRampMain@@QAE@PAVSwampSceneNode@@@Z@0x6415b same-offset
+  settled 0x001D972C ??_7RatRaceTryAgainMenu@@6B@ slots 9 differ 1 own ??0RatRaceTryAgainMenu@@QAE@PAVSwampScript@@@Z@0x64301 same-offset
+  settled 0x001D9880 ??_7RodeoRatMain@@6B@ slots 28 differ 5 own ??0RodeoRatMain@@QAE@PAVSwampSceneNode@@@Z@0x64515 same-offset
+  settled 0x001D9B28 ??_7VinceOnRatMain@@6B@ slots 28 differ 3 own ??0VinceOnRatMain@@QAE@PAVSwampSceneNode@@@Z@0x65c84 same-offset
+  settled 0x001D9C38 ??_7RockImpactWeaponMain@@6B@ slots 28 differ 3 own ??0RockImpactWeaponMain@@QAE@PAVSwampSceneNode@@@Z@0x66af3 same-offset
+  settled 0x001D9D78 ??_7FloorHoleMain@@6B@ slots 28 differ 2 own ??0FloorHoleMain@@QAE@PAVSwampSceneNode@@@Z@0x67b3d same-offset
+  settled 0x001D9E30 ??_7MrsGMain@@6B@ slots 28 differ 3 own ??0MrsGMain@@QAE@PAVSwampSceneNode@@@Z@0x67c3f same-offset
+  settled 0x001D9FF0 ??_7RatRaceRodeoRegionMain@@6B@ slots 26 differ 0 own ??0RatRaceRodeoRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x680c7 same-offset
+  settled 0x001DA2F0 ??_7RatRacePreludeCutscene@@6B@ slots 30 differ 2 own ??0RatRacePreludeCutscene@@QAE@PAVSwampSceneNode@@@Z@0x69388 same-offset
+  settled 0x001DA368 ??_7RatRaceDeathCutscene@@6B@ slots 30 differ 2 own ??0RatRaceDeathCutscene@@QAE@PAVSwampSceneNode@@@Z@0x693c1 same-offset
+  settled 0x001DA428 ??_7GwistlethorpeMausoleumRegionMain@@6B@ slots 26 differ 1 own ??0GwistlethorpeMausoleumRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x696b3 same-offset
+  settled 0x001DA578 ??_7NetMain@@6B@ slots 28 differ 6 own ??0NetMain@@QAE@PAVSwampSceneNode@@@Z@0x69cbd same-offset
+  settled 0x001DA8D8 ??_7LanternMain@@6B@ slots 28 differ 5 own ??0LanternMain@@QAE@PAVSwampSceneNode@@@Z@0x6a615 same-offset
+  settled 0x001DAA18 ??_7LightBeamMain@@6B@ slots 25 differ 0 own ??0LightBeamMain@@QAE@PAVSwampSceneNode@@@Z@0x6aca0 same-offset; ??_ELightBeamMain@@UAEPAXI@Z@None storer-unnamed
+  settled 0x001DAC90 ??_7BellRingerMain@@6B@ slots 28 differ 1 own ??0BellRingerMain@@QAE@PAVSwampSceneNode@@@Z@0x6c088 same-offset
+  settled 0x001DAE10 ??_7BellRingerLeftMain@@6B@ slots 28 differ 1 own ??0BellRingerLeftMain@@AAE@PAVSwampSceneNode@@@Z@0x6c550 same-offset
+  settled 0x001DAE98 ??_7BellRingerRightMain@@6B@ slots 28 differ 1 own ??0BellRingerRightMain@@AAE@PAVSwampSceneNode@@@Z@0x6c5b2 same-offset
+  settled 0x001DAF18 ??_7DoorExitMain@@6B@ slots 28 differ 2 own ??0DoorExitMain@@QAE@PAVSwampSceneNode@@@Z@0x6c614 same-offset
+  settled 0x001DB0AC ??_7FFlyControllerV3@@6B@ slots 4 differ 0 own ??_EFFlyControllerV3@@UAEPAXI@Z@0x6dec6 same-offset
+  settled 0x001DB0DC ??_7FFlyLinearCurveCtrl@@6B@ slots 4 differ 0 own ??0FFlyLinearCurveCtrl@@QAE@XZ@0x6ed86 same-offset
+  settled 0x001DB0EC ??_7FFlyCubicCurveCtrl@@6B@ slots 4 differ 0 own ??0FFlyCubicCurveCtrl@@QAE@XZ@0x6eda3 same-offset
+  settled 0x001DB0FC ??_7FFlyLinearCurveCtrlV3@@6B@ slots 4 differ 0 own ??0FFlyLinearCurveCtrlV3@@QAE@XZ@0x6ede5 same-offset
+  settled 0x001DB10C ??_7FFlyCubicCurveCtrlV3@@6B@ slots 4 differ 0 own ??0FFlyCubicCurveCtrlV3@@QAE@XZ@0x6ee3e same-offset
+  settled 0x001DB260 ??_7CourtyardRegionMain@@6B@ slots 26 differ 0 own ??0CourtyardRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x6fe0a same-offset
+  settled 0x001DB3B0 ??_7BakeryRegionMain@@6B@ slots 26 differ 3 own ??0BakeryRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7021b same-offset
+  settled 0x001DB478 ??_7BigPigRegionMain@@6B@ slots 26 differ 1 own ??0BigPigRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7048b same-offset
+  settled 0x001DB518 ??_7RewardPowerIconMain@@6B@ slots 28 differ 2 own ??0RewardPowerIconMain@@QAE@PAVSwampSceneNode@@@Z@0x70570 same-offset
+  settled 0x001DB588 ??_7RewardGateFrogMain@@6B@ slots 28 differ 2 own ??0RewardGateFrogMain@@QAE@PAVSwampSceneNode@@@Z@0x705a4 same-offset
+  settled 0x001DB668 ??_7GatesRegionMain@@6B@ slots 25 differ 1 own ??0GatesRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x707b9 same-offset
+  settled 0x001DB8E8 ??_7GateFrogMain@@6B@ slots 33 differ 6 own ??0GateFrogMain@@QAE@PAVSwampSceneNode@@@Z@0x71194 same-offset
+  settled 0x001DB9E8 ??_7BurlesqueClubRegionMain@@6B@ slots 25 differ 2 own ??0BurlesqueClubRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7123a same-offset
+  settled 0x001DBA50 ??_7CostumeBallRegionMain@@6B@ slots 25 differ 1 own ??0CostumeBallRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x71252 same-offset
+  settled 0x001DBAB8 ??_7PawnShopRegionMain@@6B@ slots 25 differ 1 own ??0PawnShopRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7126a same-offset
+  settled 0x001DBB20 ??_7JazzClubRegionMain@@6B@ slots 25 differ 2 own ??0JazzClubRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x71293 same-offset
+  settled 0x001DBC10 ??_7MasqueradeMaskMain@@6B@ slots 28 differ 3 own ??0MasqueradeMaskMain@@QAE@PAVSwampSceneNode@@@Z@0x713bf same-offset
+  settled 0x001DBC80 ??_7MoneyMain@@6B@ slots 28 differ 3 own ??0MoneyMain@@QAE@PAVSwampSceneNode@@@Z@0x7151a same-offset
+  settled 0x001DBD08 ??_7DialogueHorseRegionMain@@6B@ slots 25 differ 1 own ??0DialogueHorseRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7167b same-offset
+  settled 0x001DBD70 ??_7StoreDialogueRegionMain@@6B@ slots 25 differ 1 own ??0StoreDialogueRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x71693 same-offset
+  settled 0x001DBDD8 ??_7DialogueJazzRegionMain@@6B@ slots 25 differ 1 own ??0DialogueJazzRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x716c7 same-offset
+  settled 0x001DBE40 ??_7DialoguePawnRegionMain@@6B@ slots 25 differ 1 own ??0DialoguePawnRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x716df same-offset
+  settled 0x001DBEA8 ??_7DialogueCostumeRegionMain@@6B@ slots 25 differ 1 own ??0DialogueCostumeRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x716f7 same-offset
+  settled 0x001DBF10 ??_7DialogueBurlesqueRegionMain@@6B@ slots 25 differ 1 own ??0DialogueBurlesqueRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7170f same-offset
+  settled 0x001DBF78 ??_7DialogueMovieRegionMain@@6B@ slots 25 differ 1 own ??0DialogueMovieRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x71727 same-offset
+  settled 0x001DC018 ??_7PopcornMain@@6B@ slots 28 differ 3 own ??0PopcornMain@@QAE@PAVSwampSceneNode@@@Z@0x718d9 same-offset
+  settled 0x001DC088 ??_7BeretMain@@6B@ slots 28 differ 1 own ??0BeretMain@@QAE@PAVSwampSceneNode@@@Z@0x719f5 same-offset
+  settled 0x001DC130 ??_7HornMain@@6B@ slots 28 differ 3 own ??0HornMain@@QAE@PAVSwampSceneNode@@@Z@0x71b49 same-offset
+  settled 0x001DC1C8 ??_7VinceLeaveTheater@@6B@ slots 25 differ 1 own ??0VinceLeaveTheater@@QAE@PAVSwampSceneNode@@@Z@0x71ce0 same-offset
+  settled 0x001DC2A0 ??_7VinceLeaveStore1@@6B@ slots 25 differ 1 own ??0VinceLeaveStore1@@QAE@PAVSwampSceneNode@@@Z@0x71f19 same-offset
+  settled 0x001DC398 ??_7VincePlayHorn@@6B@ slots 25 differ 1 own ??0VincePlayHorn@@QAE@PAVSwampSceneNode@@@Z@0x720cf same-offset
+  settled 0x001DC598 ??_7VinceLeaveBurlesque@@6B@ slots 25 differ 1 own ??0VinceLeaveBurlesque@@QAE@PAVSwampSceneNode@@@Z@0x72a10 same-offset
+  settled 0x001DC888 ??_7StoreDoorMain@@6B@ slots 28 differ 1 own ??0StoreDoorMain@@QAE@PAVSwampSceneNode@@@Z@0x73af7 same-offset
+  settled 0x001DC8F8 ??_7DoorMovieTheaterMain@@6B@ slots 28 differ 1 own ??0DoorMovieTheaterMain@@QAE@PAVSwampSceneNode@@@Z@0x73bfc same-offset
+  settled 0x001DC968 ??_7DoorBurlesqueClubMain@@6B@ slots 28 differ 1 own ??0DoorBurlesqueClubMain@@QAE@PAVSwampSceneNode@@@Z@0x73c14 same-offset
+  settled 0x001DC9D8 ??_7DoorCostumeBallMain@@6B@ slots 28 differ 1 own ??0DoorCostumeBallMain@@QAE@PAVSwampSceneNode@@@Z@0x73c2c same-offset
+  settled 0x001DCA48 ??_7DoorJazzClubMain@@6B@ slots 28 differ 1 own ??0DoorJazzClubMain@@QAE@PAVSwampSceneNode@@@Z@0x73c44 same-offset
+  settled 0x001DCAB8 ??_7DoorPawnShopMain@@6B@ slots 28 differ 1 own ??0DoorPawnShopMain@@QAE@PAVSwampSceneNode@@@Z@0x73c5c same-offset
+  settled 0x001DCB60 ??_7VinceKickedOut@@6B@ slots 25 differ 1 own ??0VinceKickedOut@@QAE@PAVSwampSceneNode@@@Z@0x73d67 same-offset
+  settled 0x001DD244 ??_7MuseumUpperDeckCam@@6B@ slots 14 differ 1 own ??0MuseumUpperDeckCam@@QAE@XZ@0x753bd same-offset
+  settled 0x001DD490 ??_7DoorsCourtyardMain@@6B@ slots 29 differ 4 own ??0DoorsCourtyardMain@@QAE@PAVSwampSceneNode@@@Z@0x75ccd same-offset
+  settled 0x001DD560 ??_7DoorsHallwayMain@@6B@ slots 29 differ 5 own ??0DoorsHallwayMain@@QAE@PAVSwampSceneNode@@@Z@0x75d56 same-offset
+  settled 0x001DD7F8 ??_7TrainingFrogBAltMain@@6B@ slots 33 differ 5 own ??0TrainingFrogBAltMain@@QAE@PAVSwampSceneNode@@@Z@0x7603f same-offset
+  settled 0x001DDD78 ??_7VinceShared@@6B@ slots 28 differ 3 own ??0VinceShared@@QAE@PAVSwampSceneNode@@@Z@0x77f2a same-offset
+  settled 0x001DDE00 ??_7BlenderWeaponMain@@6B@ slots 28 differ 3 own ??0BlenderWeaponMain@@QAE@PAVSwampSceneNode@@@Z@0x77f7e same-offset
+  settled 0x001DDEC0 ??_7VinceInBlender@@6B@ slots 28 differ 4 own ??0VinceInBlender@@QAE@PAVSwampSceneNode@@@Z@0x77fd9 same-offset
+  settled 0x001DE060 ??_7BlenderMain@@6B@ slots 28 differ 3 own ??0BlenderMain@@QAE@PAVSwampSceneNode@@@Z@0x78e5e same-offset
+  settled 0x001DE190 ??_7DoorStorageRoom@@6B@ slots 18 differ 5 own ??0DoorStorageRoom@@QAE@XZ@0x792c9 same-offset; ??1DoorStorageRoom@@UAE@XZ@None storer-unnamed
+  settled 0x001DE238 ??_7DoorStorageRoomMain@@6B@ slots 28 differ 1 own ??0DoorStorageRoomMain@@QAE@PAVSwampSceneNode@@@Z@0x793ab same-offset
+  settled 0x001DE2E8 ??_7DialogueVinceCarryRegionMain@@6B@ slots 25 differ 0 own ??0DialogueVinceCarryRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x796ad same-offset
+  settled 0x001DE3C0 ??_7FlourSackMain@@6B@ slots 28 differ 3 own ??0FlourSackMain@@QAE@PAVSwampSceneNode@@@Z@0x796ec same-offset
+  settled 0x001DE550 ??_7GingerDeadMan@@6B@ slots 18 differ 4 own ??1GingerDeadMan@@UAE@XZ@0x7a139 same-offset; ??0GingerDeadMan@@QAE@XZ@0x7a185 same-offset
+  settled 0x001DE8A0 ??_7GingerDeadManMain@@6B@ slots 33 differ 2 own ??0GingerDeadManMain@@AAE@PAVSwampSceneNode@@@Z@0x7aa42 same-offset
+  settled 0x001DEB90 ??_7ScaleMain@@6B@ slots 28 differ 5 own ??0ScaleMain@@QAE@PAVSwampSceneNode@@@Z@0x7bb1b same-offset
+  settled 0x001DECC0 ??_7WallSwitchMain@@6B@ slots 28 differ 3 own ??0WallSwitchMain@@QAE@PAVSwampSceneNode@@@Z@0x7c190 same-offset
+  settled 0x001DEDA0 ??_7RewardBigPigMain@@6B@ slots 28 differ 2 own ??0RewardBigPigMain@@QAE@PAVSwampSceneNode@@@Z@0x7c814 same-offset
+  settled 0x001DF100 ??_7NocymbaldropRegionMain@@6B@ slots 25 differ 0 own ??0NocymbaldropRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x7dd2b same-offset
+  settled 0x001DF248 ??_7CymbalsMain@@6B@ slots 28 differ 3 own ??0CymbalsMain@@QAE@PAVSwampSceneNode@@@Z@0x7e082 same-offset
+  settled 0x001DF5D8 ??_7KosmoPigCutscene@@6B@ slots 30 differ 2 own ??0KosmoPigCutscene@@QAE@PAVSwampSceneNode@@@Z@0x7f14a same-offset
+  settled 0x001DF728 ??_7GasPumpMain@@6B@ slots 29 differ 2 own ??0GasPumpMain@@QAE@PAVSwampSceneNode@@@Z@0x7f83c same-offset
+  settled 0x001DF7A0 ??_7WrenchMain@@6B@ slots 28 differ 2 own ??0WrenchMain@@QAE@PAVSwampSceneNode@@@Z@0x7f8c3 same-offset
+  settled 0x001DF908 ??_7PrimoMain@@6B@ slots 29 differ 2 own ??0PrimoMain@@QAE@PAVSwampSceneNode@@@Z@0x8023b same-offset
+  settled 0x001DFA48 ??_7ReggieMain@@6B@ slots 29 differ 3 own ??0ReggieMain@@QAE@PAVSwampSceneNode@@@Z@0x806b5 same-offset
+  settled 0x001DFC70 ??_7ReggieWreckageMain@@6B@ slots 28 differ 3 own ??0ReggieWreckageMain@@QAE@PAVSwampSceneNode@@@Z@0x80967 same-offset
+  settled 0x001DFFA8 ??_7SteamRollerMain@@6B@ slots 28 differ 3 own ??0SteamRollerMain@@QAE@PAVSwampSceneNode@@@Z@0x81f90 same-offset
+  settled 0x001E0040 ??_7RewardReggiePrimoMain@@6B@ slots 28 differ 2 own ??0RewardReggiePrimoMain@@QAE@PAVSwampSceneNode@@@Z@0x81fcf same-offset
+  settled 0x001E0520 ??_7ReggiePrimoDieCutscene@@6B@ slots 30 differ 2 own ??0ReggiePrimoDieCutscene@@QAE@PAVSwampSceneNode@@@Z@0x83c1f same-offset
+  settled 0x001E0740 ??_7ClockHandLittleMain@@6B@ slots 25 differ 1 own ??0ClockHandLittleMain@@QAE@PAVSwampSceneNode@@@Z@0x83f38 same-offset
+  settled 0x001E07A8 ??_7ClockHandBigMain@@6B@ slots 25 differ 1 own ??0ClockHandBigMain@@QAE@PAVSwampSceneNode@@@Z@0x83f50 same-offset
+  settled 0x001E0810 ??_7ClockPlatform@@6B@ slots 18 differ 5 own ??0ClockPlatform@@QAE@XZ@0x83f68 same-offset
+  settled 0x001E0858 ??_7DigitalClockHud@@6B@ slots 9 differ 2 own ??0DigitalClockHud@@QAE@XZ@0x83f7a same-offset; ??1DigitalClockHud@@UAE@XZ@None storer-unnamed
+  settled 0x001E0A08 ??_7Sky_TheSquare_DayNightSkyMain@@6B@ slots 28 differ 2 own ??0Sky_TheSquare_DayNightSkyMain@@QAE@PAVSwampSceneNode@@@Z@0x843ab same-offset
+  settled 0x001E0AA0 ??_7VinceClockPlatform@@6B@ slots 28 differ 11 own ??0VinceClockPlatform@@QAE@PAVSwampSceneNode@@@Z@0x8459d same-offset
+  settled 0x001E0B20 ??_7ClockPlatformMain@@6B@ slots 28 differ 2 own ??0ClockPlatformMain@@QAE@PAVSwampSceneNode@@@Z@0x84624 same-offset
+  settled 0x001E0D50 ??_7ClockFigureDayMain@@6B@ slots 25 differ 0 own ??0ClockFigureDayMain@@QAE@PAVSwampSceneNode@@@Z@0x8580a same-offset
+  settled 0x001E0DD0 ??_7ClockFigureNightMain@@6B@ slots 25 differ 0 own ??0ClockFigureNightMain@@QAE@PAVSwampSceneNode@@@Z@0x85869 same-offset
+  settled 0x001E0E68 ??_7ClockDoorMain@@6B@ slots 29 differ 4 own ??0ClockDoorMain@@QAE@PAVSwampSceneNode@@@Z@0x85bc4 same-offset
+  settled 0x001E0FA8 ??_7AppleMain@@6B@ slots 28 differ 2 own ??0AppleMain@@QAE@PAVSwampSceneNode@@@Z@0x85f61 same-offset
+  settled 0x001E1078 ??_7VinceThrowApple@@6B@ slots 28 differ 3 own ??0VinceThrowApple@@QAE@PAVSwampSceneNode@@@Z@0x86091 same-offset
+  settled 0x001E11E0 ??_7VinceKickedByHorse@@6B@ slots 25 differ 1 own ??0VinceKickedByHorse@@QAE@PAVSwampSceneNode@@@Z@0x86624 same-offset
+  settled 0x001E1288 ??_7StatueHorseMain@@6B@ slots 28 differ 7 own ??0StatueHorseMain@@QAE@PAVSwampSceneNode@@@Z@0x8686c same-offset
+  settled 0x001E14E0 ??_7GatekeeperNoOpenCutscene@@6B@ slots 30 differ 2 own ??0GatekeeperNoOpenCutscene@@QAE@PAVSwampSceneNode@@@Z@0x87490 same-offset
+  settled 0x001E1558 ??_7GatekeeperIntroDinoBossCutscene@@6B@ slots 30 differ 2 own ??0GatekeeperIntroDinoBossCutscene@@QAE@PAVSwampSceneNode@@@Z@0x874b7 same-offset
+  settled 0x001E1B60 ??_7VinceMeetsDinoCutscene@@6B@ slots 30 differ 3 own ??0VinceMeetsDinoCutscene@@QAE@PAVSwampSceneNode@@@Z@0x8a475 same-offset
+  settled 0x001E1D78 ??_7DoorDomeMain@@6B@ slots 29 differ 6 own ??0DoorDomeMain@@QAE@PAVSwampSceneNode@@@Z@0x8a8ad same-offset
+  settled 0x001E1E10 ??_7WalkwayDebrisMain@@6B@ slots 25 differ 0 own ??0WalkwayDebrisMain@@QAE@PAVSwampSceneNode@@@Z@0x8aae0 same-offset
+  settled 0x001E1EA8 ??_7WalkWayIntactMain@@6B@ slots 25 differ 1 own ??0WalkWayIntactMain@@QAE@PAVSwampSceneNode@@@Z@0x8ab4c same-offset
+  settled 0x001E2018 ??_7PterybombMain@@6B@ slots 25 differ 0 own ??0PterybombMain@@QAE@PAVSwampSceneNode@@@Z@0x8b14a same-offset
+  settled 0x001E20D8 ??_7SwitchMuseumMain@@6B@ slots 28 differ 6 own ??0SwitchMuseumMain@@QAE@PAVSwampSceneNode@@@Z@0x8b485 same-offset
+  settled 0x001E2220 ??_7TerradactylMain@@6B@ slots 28 differ 0 own ??0TerradactylMain@@QAE@PAVSwampSceneNode@@@Z@0x8babe same-offset
+  settled 0x001E23D0 ??_7TeslaCoilLowerMain@@6B@ slots 29 differ 7 own ??0TeslaCoilLowerMain@@QAE@PAVSwampSceneNode@@@Z@0x8c008 same-offset
+  settled 0x001E36F0 ??_7KosmoAppearsTumblerCutscene@@6B@ slots 30 differ 2 own ??0KosmoAppearsTumblerCutscene@@QAE@PAVSwampSceneNode@@@Z@0x8ec47 same-offset
+  settled 0x001E37B0 ??_7ButlerStartRegionMain@@6B@ slots 25 differ 0 own ??0ButlerStartRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x8ed38 same-offset
+  settled 0x001E3818 ??_7ButlerResetRegionMain@@6B@ slots 25 differ 0 own ??0ButlerResetRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x8ed50 same-offset
+  settled 0x001E3940 ??_7CaptainBrusqueMain@@6B@ slots 28 differ 1 own ??0CaptainBrusqueMain@@QAE@PAVSwampSceneNode@@@Z@0x8f03a same-offset
+  settled 0x001E39E8 ??_7PassageExitMain@@6B@ slots 29 differ 5 own ??0PassageExitMain@@QAE@PAVSwampSceneNode@@@Z@0x8f376 same-offset
+  settled 0x001E3B08 ??_7DollyMain@@6B@ slots 28 differ 4 own ??0DollyMain@@QAE@PAVSwampSceneNode@@@Z@0x8f3d8 same-offset
+  settled 0x001E3B78 ??_7PassageEnterMain@@6B@ slots 29 differ 5 own ??0PassageEnterMain@@QAE@PAVSwampSceneNode@@@Z@0x8f707 same-offset
+  settled 0x001E3C00 ??_7CaptainsRoomRegionMain@@6B@ slots 26 differ 0 own ??0CaptainsRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x8f7b7 same-offset
+  settled 0x001E3E18 ??_7PathHiddenMain@@6B@ slots 29 differ 3 own ??0PathHiddenMain@@QAE@PAVSwampSceneNode@@@Z@0x8ff1d same-offset
+  settled 0x001E4EE8 ??_7TrainCollideRegionMain@@6B@ slots 25 differ 0 own ??0TrainCollideRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x946c3 same-offset
+  settled 0x001E4F98 ??_7TrainMain@@6B@ slots 28 differ 3 own ??0TrainMain@@QAE@PAVSwampSceneNode@@@Z@0x948a6 same-offset
+  settled 0x001E5188 ??_7Train_AaMain@@6B@ slots 28 differ 3 own ??0Train_AaMain@@QAE@PAVSwampSceneNode@@@Z@0x95317 same-offset
+  settled 0x001E5228 ??_7Train_AbMain@@6B@ slots 28 differ 3 own ??0Train_AbMain@@QAE@PAVSwampSceneNode@@@Z@0x95401 same-offset
+  settled 0x001E5380 ??_7TrainSwitchAMain@@6B@ slots 30 differ 4 own ??0TrainSwitchAMain@@QAE@PAVSwampSceneNode@@@Z@0x95989 same-offset
+  settled 0x001E5428 ??_7TrainSwitchBMain@@6B@ slots 30 differ 4 own ??0TrainSwitchBMain@@QAE@PAVSwampSceneNode@@@Z@0x959db same-offset
+  settled 0x001E54D0 ??_7TrainSwitchCMain@@6B@ slots 30 differ 4 own ??0TrainSwitchCMain@@QAE@PAVSwampSceneNode@@@Z@0x95a2d same-offset
+  settled 0x001E5570 ??_7EntryHatchMain@@6B@ slots 29 differ 4 own ??0EntryHatchMain@@QAE@PAVSwampSceneNode@@@Z@0x95afd same-offset
+  settled 0x001E55F8 ??_7BoltroidBattleRegionMain@@6B@ slots 26 differ 1 own ??0BoltroidBattleRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x95ba3 same-offset
+  settled 0x001E6790 ??_7FloorSwitchMain@@6B@ slots 28 differ 4 own ??0FloorSwitchMain@@QAE@PAVSwampSceneNode@@@Z@0x9bdec same-offset
+  settled 0x001E6938 ??_7ChandelierMain@@6B@ slots 29 differ 2 own ??0ChandelierMain@@QAE@PAVSwampSceneNode@@@Z@0x9c0be same-offset
+  settled 0x001E69C0 ??_7TinToyTerrorRegionMain@@6B@ slots 26 differ 1 own ??0TinToyTerrorRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9c186 same-offset
+  settled 0x001E6A98 ??_7AreaLoad_Playroom2TumblerRoomRegionMain@@6B@ slots 25 differ 0 own ??0AreaLoad_Playroom2TumblerRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9c3d4 same-offset
+  settled 0x001E6B00 ??_7CrossBowMain@@6B@ slots 28 differ 3 own ??0CrossBowMain@@QAE@PAVSwampSceneNode@@@Z@0x9c3ec same-offset
+  settled 0x001E6BB0 ??_7LeverTNTMain@@6B@ slots 28 differ 1 own ??0LeverTNTMain@@AAE@PAVSwampSceneNode@@@Z@0x9c480 same-offset
+  settled 0x001E6E88 ??_7PlayroomRegionMain@@6B@ slots 26 differ 1 own ??0PlayroomRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9d248 same-offset
+  settled 0x001E6F68 ??_7GlowberryTangleRegionMain@@6B@ slots 26 differ 0 own ??0GlowberryTangleRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9d461 same-offset
+  settled 0x001E70F8 ??_7FlameWallMain@@6B@ slots 25 differ 1 own ??0FlameWallMain@@QAE@PAVSwampSceneNode@@@Z@0x9d8d9 same-offset
+  settled 0x001E71C8 ??_7Airplane_RocketLabMain@@6B@ slots 29 differ 4 own ??0Airplane_RocketLabMain@@QAE@PAVSwampSceneNode@@@Z@0x9da98 same-offset
+  settled 0x001E7330 ??_7QuickCanisterMain@@6B@ slots 28 differ 3 own ??0QuickCanisterMain@@QAE@PAVSwampSceneNode@@@Z@0x9dee6 same-offset
+  settled 0x001E73B0 ??_7FlamePipesMain@@6B@ slots 28 differ 2 own ??0FlamePipesMain@@QAE@PAVSwampSceneNode@@@Z@0x9defe same-offset
+  settled 0x001E74D8 ??_7LiftMain@@6B@ slots 29 differ 4 own ??0LiftMain@@QAE@PAVSwampSceneNode@@@Z@0x9ea70 same-offset
+  settled 0x001E7550 ??_7RocketLabRegionMain@@6B@ slots 26 differ 0 own ??0RocketLabRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9ec00 same-offset
+  settled 0x001E75B8 ??_7ShortcutHatchMain@@6B@ slots 29 differ 3 own ??0ShortcutHatchMain@@QAE@PAVSwampSceneNode@@@Z@0x9ec41 same-offset
+  settled 0x001E7870 ??_7EthelRocketLabCutscene@@6B@ slots 30 differ 2 own ??0EthelRocketLabCutscene@@QAE@PAVSwampSceneNode@@@Z@0x9f650 same-offset
+  settled 0x001E7928 ??_7BoxGateHintRegionMain@@6B@ slots 25 differ 0 own ??0BoxGateHintRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x9f87b same-offset
+  settled 0x001E7CA8 ??_7Switch_SwitchBoxGateMain@@6B@ slots 28 differ 4 own ??0Switch_SwitchBoxGateMain@@QAE@PAVSwampSceneNode@@@Z@0xa010b same-offset
+  settled 0x001E7D48 ??_7Switch_ReverseElevatorMain@@6B@ slots 28 differ 4 own ??0Switch_ReverseElevatorMain@@QAE@PAVSwampSceneNode@@@Z@0xa01ff same-offset
+  settled 0x001E7DE8 ??_7Switch_ArmorDilloChuteMain@@6B@ slots 28 differ 4 own ??0Switch_ArmorDilloChuteMain@@QAE@PAVSwampSceneNode@@@Z@0xa02f3 same-offset
+  settled 0x001E7F38 ??_7DoorRockBlockHintRegionMain@@6B@ slots 25 differ 0 own ??0DoorRockBlockHintRegionMain@@QAE@PAVSwampSceneNode@@@Z@0xa052a same-offset
+  settled 0x001E7FE8 ??_7SwitchBoxGateMain@@6B@ slots 29 differ 5 own ??0SwitchBoxGateMain@@QAE@PAVSwampSceneNode@@@Z@0xa09b3 same-offset
+  settled 0x001E8070 ??_7MainTunnelRegionMain@@6B@ slots 26 differ 0 own ??0MainTunnelRegionMain@@QAE@PAVSwampSceneNode@@@Z@0xa0a15 same-offset
+  settled 0x001E81C8 ??_7ChuteKillerDilloMain@@6B@ slots 33 differ 5 own ??0ChuteKillerDilloMain@@QAE@PAVSwampSceneNode@@@Z@0xa0d59 same-offset
+  settled 0x001E8330 ??_7VinceListeningToKosmoMT@@6B@ slots 25 differ 0 own ??0VinceListeningToKosmoMT@@QAE@PAVSwampSceneNode@@@Z@0xa1265 same-offset
+  settled 0x001E83A8 ??_7KosmoAppearsMainTunnelCutscene@@6B@ slots 30 differ 2 own ??0KosmoAppearsMainTunnelCutscene@@QAE@PAVSwampSceneNode@@@Z@0xa1413 same-offset
+  settled 0x001E84F4 ??_7BasketCaseTryAgainMenu@@6B@ slots 9 differ 0 own ??0BasketCaseTryAgainMenu@@QAE@PAVSwampScript@@@Z@0xa179c same-offset
+  settled 0x001E8688 ??_7LaundryCarMain@@6B@ slots 28 differ 3 own ??0LaundryCarMain@@QAE@PAVSwampSceneNode@@@Z@0xa20bc same-offset
+  settled 0x001E8A10 ??_7PlatformsAMain@@6B@ slots 28 differ 2 own ??0PlatformsAMain@@QAE@PAVSwampSceneNode@@@Z@0xa3b8b same-offset
+  settled 0x001E8A80 ??_7PlatformsBMain@@6B@ slots 28 differ 2 own ??0PlatformsBMain@@QAE@PAVSwampSceneNode@@@Z@0xa3ba3 same-offset
+  settled 0x001E8AF0 ??_7PlatformsCMain@@6B@ slots 28 differ 2 own ??0PlatformsCMain@@QAE@PAVSwampSceneNode@@@Z@0xa3bbb same-offset
+  settled 0x001E8B60 ??_7PlatformsDMain@@6B@ slots 28 differ 2 own ??0PlatformsDMain@@QAE@PAVSwampSceneNode@@@Z@0xa3bd3 same-offset
+  settled 0x001E8D20 ??_7ElevatorPropellorRoomMain@@6B@ slots 28 differ 4 own ??0ElevatorPropellorRoomMain@@QAE@PAVSwampSceneNode@@@Z@0xa4155 same-offset
+  settled 0x001E8DB0 ??_7Switch_ElevatorPropellorRoomMain@@6B@ slots 28 differ 4 own ??0Switch_ElevatorPropellorRoomMain@@QAE@PAVSwampSceneNode@@@Z@0xa425e same-offset
+  settled 0x001E9100 ??_7PropellerRoomRegionMain@@6B@ slots 26 differ 0 own ??0PropellerRoomRegionMain@@QAE@PAVSwampSceneNode@@@Z@0xa45ba same-offset
+  settled 0x001EA008 ??_7LeavingRoachfortCutscene@@6B@ slots 30 differ 2 own ??0LeavingRoachfortCutscene@@QAE@PAVSwampSceneNode@@@Z@0xa83b8 same-offset
+  settled 0x001EA830 ??_7JaniceDefeatCutscene@@6B@ slots 30 differ 2 own ??0JaniceDefeatCutscene@@QAE@PAVSwampSceneNode@@@Z@0xaa499 same-offset
+  settled 0x001EA8C0 ??_7AreaLoad_TURegionMain@@6B@ slots 25 differ 1 own ??0AreaLoad_TURegionMain@@QAE@PAVSwampSceneNode@@@Z@0xaa656 same-offset
+  settled 0x001EA928 ??_7AreaLoad_WrathOfJaniceTURegionMain@@6B@ slots 25 differ 0 own ??0AreaLoad_WrathOfJaniceTURegionMain@@QAE@PAVSwampSceneNode@@@Z@0xaa66e same-offset
+  settled 0x001EA990 ??_7AreaLoad_RocketLabTURegionMain@@6B@ slots 25 differ 1 own ??0AreaLoad_RocketLabTURegionMain@@QAE@PAVSwampSceneNode@@@Z@0xaa686 same-offset
+  settled 0x001EAA80 ??_7ThrottleUpAirplaneMain@@6B@ slots 29 differ 4 own ??0ThrottleUpAirplaneMain@@QAE@PAVSwampSceneNode@@@Z@0xaa726 same-offset
+  settled 0x001EC848 ??_7UIMain@@6B@ slots 25 differ 0 own ??0UIMain@@QAE@PAVSwampSceneNode@@@Z@0xe0c3c same-offset
+  settled 0x001EC8BC ??_7OptionsMenuGuts@@6B@ slots 9 differ 1 own ??1OptionsMenuGuts@@UAE@XZ@0xe13b7 same-offset; ??0OptionsMenuGuts@@QAE@XZ@0xe4764 same-offset
+  settled 0x001ECCA8 ??_7UIBagIconMain@@6B@ slots 28 differ 2 own ??0UIBagIconMain@@QAE@PAVSwampSceneNode@@@Z@0xe3db9 same-offset
+  settled 0x001ECD70 ??_7UIPageIconMain@@6B@ slots 28 differ 2 own ??0UIPageIconMain@@QAE@PAVSwampSceneNode@@@Z@0xe4114 same-offset
+  settled 0x001ECE00 ??_7UIBoxIconMain@@6B@ slots 28 differ 2 own ??0UIBoxIconMain@@QAE@PAVSwampSceneNode@@@Z@0xe41e9 same-offset
+  settled 0x001ECEB8 ??_7UIHeartIconMain@@6B@ slots 28 differ 2 own ??0UIHeartIconMain@@QAE@PAVSwampSceneNode@@@Z@0xe43a7 same-offset
+  settled 0x001ED0C8 ??_7PauseUI@@6B@ slots 9 differ 2 own ??0PauseUI@@QAE@XZ@None storer-unnamed; ??1PauseUI@@UAE@XZ@0xe6194 same-offset
+  settled 0x001ED208 ??_7HealthUIMain@@6B@ slots 25 differ 1 own ??0HealthUIMain@@QAE@PAVSwampSceneNode@@@Z@0xe6ce1 same-offset
+  settled 0x001ED544 ??_7HealthUI@@6B@ slots 9 differ 2 own ??0HealthUI@@QAE@XZ@0xe86a5 same-offset
+  settled 0x001ED940 ??_7Critter@@6B@ slots 18 differ 5 own ??0Critter@@QAE@XZ@None storer-unnamed; ??1Critter@@UAE@XZ@0xf0b14 same-offset
+  settled 0x001EDBF8 ??_7TextRegionMain@@6B@ slots 25 differ 2 own ??0TextRegionMain@@QAE@PAVSwampSceneNode@@@Z@0xf2a01 same-offset
+  settled 0x001EE218 ??_7WaitForWhammyMain@@6B@ slots 25 differ 0 own ??0WaitForWhammyMain@@QAE@PAVSwampSceneNode@@@Z@0xf36c6 same-offset
+  settled 0x001EE34C ??_7MonsterGiblets@@6B@ slots 13 differ 1 own ??0MonsterGiblets@@QAE@ABV?$ResourceHandle@VModelResource@@@@@Z@0xf4e73 same-offset
+  settled 0x001EE380 ??_7MonsterMain@@6B@ slots 33 differ 2 own ??0MonsterMain@@QAE@PAVSwampSceneNode@@@Z@0xf5020 same-offset
+  settled 0x001EE518 ??_7HeadslamWeaponMain@@6B@ slots 28 differ 3 own ??0HeadslamWeaponMain@@QAE@PAVSwampSceneNode@@@Z@0xf5f04 same-offset
+  settled 0x001EEA70 ??_7VinceMain@@6B@ slots 28 differ 10 own ??0VinceMain@@QAE@PAVSwampSceneNode@@H@Z@0xf88bb same-offset; ??0VinceMain@@QAE@PAVSwampSceneNode@@@Z@None storer-unnamed
+  settled 0x001EEF90 ??_7AnimCam@@6B@ slots 14 differ 1 own ??0AnimCam@@QAE@XZ@0xfda9a same-offset; ??1AnimCam@@UAE@XZ@0xfdac3 same-offset
+  settled 0x001EFBB0 ??_7AreaLoadLocatorMain@@6B@ slots 25 differ 1 own ??0AreaLoadLocatorMain@@QAE@PAVSwampSceneNode@@@Z@0x10a871 same-offset
+  settled 0x001EFC6C ??_7VinceCam@@6B@ slots 14 differ 1 own ??0VinceCam@@QAE@XZ@0x10b97e same-offset
+  settled 0x001F0648 ??_7BubbaGatorMain@@6B@ slots 33 differ 5 own ??0BubbaGatorMain@@QAE@PAVSwampSceneNode@@@Z@0x110b55 same-offset
+  settled 0x001F07D8 ??_7AmbientBirdMain@@6B@ slots 28 differ 2 own ??0AmbientBirdMain@@QAE@PAVSwampSceneNode@@@Z@0x1124c7 same-offset
+  settled 0x001F0890 ??_7MusicRegionMain@@6B@ slots 25 differ 0 own ??0MusicRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x11286d same-offset
+  settled 0x001F0E38 ??_7PitFrogMain@@6B@ slots 33 differ 7 own ??0PitFrogMain@@QAE@PAVSwampSceneNode@@@Z@0x11740e same-offset
+  settled 0x001F26C0 ??_7MondoMoleMain@@6B@ slots 33 differ 3 own ??0MondoMoleMain@@QAE@PAVSwampSceneNode@@@Z@0x120afe same-offset
+  settled 0x001F2770 ??_7WeaponMain@@6B@ slots 28 differ 3 own ??0WeaponMain@@QAE@PAVSwampSceneNode@@@Z@0x12150e same-offset
+  settled 0x001F2970 ??_7HoldText@@6B@ slots 25 differ 1 own ??0HoldText@@QAE@PAVSwampSceneNode@@@Z@0x121a8b same-offset
+  settled 0x001F2A20 ??_7PowerIconMain@@6B@ slots 28 differ 2 own ??0PowerIconMain@@QAE@PAVSwampSceneNode@@@Z@0x121cef same-offset
+  settled 0x001F2B20 ??_7DialogueRegionMain@@6B@ slots 25 differ 1 own ??0DialogueRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x1220e8 same-offset
+  settled 0x001F2BB0 ??_7VinceThinkAloud@@6B@ slots 28 differ 2 own ??0VinceThinkAloud@@QAE@PAVSwampSceneNode@@@Z@0x122149 same-offset
+  settled 0x001F2CA0 ??_7VinceCutScene@@6B@ slots 28 differ 3 own ??0VinceCutScene@@QAE@PAVSwampSceneNode@@@Z@0x12264a same-offset
+  settled 0x001F2E00 ??_7potion_boomerangMain@@6B@ slots 28 differ 1 own ??0potion_boomerangMain@@QAE@PAVSwampSceneNode@@@Z@0x123308 same-offset
+  settled 0x001F2EA8 ??_7Boomerang@@6B@ slots 20 differ 7 own ??1Boomerang@@UAE@XZ@None storer-unnamed; ??0Boomerang@@QAE@XZ@0x12346f same-offset
+  settled 0x001F7178 ??_7Bead2@@6B@ slots 18 differ 8 own ??0Bead2@@QAE@XZ@0x126052 same-offset; ??_EBead2@@UAEPAXI@Z@None storer-unnamed
+  settled 0x001F71C0 ??_7Bead3@@6B@ slots 18 differ 8 own ??0Bead3@@QAE@XZ@0x12608b same-offset; ??_EBead3@@UAEPAXI@Z@None storer-unnamed
+  settled 0x001F72E8 ??_7Bead2Main@@6B@ slots 28 differ 3 own ??0Bead2Main@@QAE@PAVSwampSceneNode@@@Z@0x126472 same-offset
+  settled 0x001F7368 ??_7Bead3Main@@6B@ slots 28 differ 3 own ??0Bead3Main@@QAE@PAVSwampSceneNode@@@Z@0x1264ea same-offset
+  settled 0x001F7458 ??_7SwingHookTarget@@6B@ slots 18 differ 5 own ??0SwingHookTarget@@QAE@XZ@0x126d88 same-offset; ??1SwingHookTarget@@UAE@XZ@None storer-unnamed
+  settled 0x001F7808 ??_7VinceSwitch@@6B@ slots 25 differ 1 own ??0VinceSwitch@@QAE@PAVSwampSceneNode@@@Z@0x128885 same-offset
+  settled 0x001F7940 ??_7VinceSwing@@6B@ slots 28 differ 2 own ??0VinceSwing@@QAE@PAVSwampSceneNode@@@Z@0x1298f2 same-offset
+  settled 0x001F7AA8 ??_7VinceCarryLight@@6B@ slots 28 differ 8 own ??0VinceCarryLight@@QAE@PAVSwampSceneNode@@@Z@0x129e56 same-offset
+  settled 0x001F7B18 ??_7ShimmerRegionMain@@6B@ slots 25 differ 0 own ??0ShimmerRegionMain@@QAE@PAVSwampSceneNode@@@Z@0x12a13a same-offset
+  settled 0x001F85C8 ??_7VinceExitTrolley@@6B@ slots 25 differ 0 own ??0VinceExitTrolley@@QAE@PAVSwampSceneNode@@@Z@0x130426 same-offset
+  settled 0x001F8678 ??_7TrolleyMain@@6B@ slots 28 differ 1 own ??0TrolleyMain@@QAE@PAVSwampSceneNode@@@Z@0x130513 same-offset
+  settled 0x001F8C60 ??_7CeilingFanMain@@6B@ slots 28 differ 2 own ??0CeilingFanMain@@QAE@PAVSwampSceneNode@@@Z@0x132326 same-offset
+  settled 0x001F9018 ??_7RoachMain@@6B@ slots 33 differ 3 own ??0RoachMain@@QAE@PAVSwampSceneNode@@@Z@0x1333b2 same-offset
+  settled 0x001F9130 ??_7WaitForWhammyProjectileMain@@6B@ slots 25 differ 1 own ??0WaitForWhammyProjectileMain@@QAE@PAVSwampSceneNode@@@Z@0x133bb5 same-offset
+  settled 0x001F9620 ??_7WhammyResultBurstMain@@6B@ slots 26 differ 1 own ??0WhammyResultBurstMain@@QAE@PAVSwampSceneNode@@@Z@0x134914 same-offset
+  settled 0x001F96E8 ??_7VinceWhammyMain@@6B@ slots 29 differ 2 own ??0VinceWhammyMain@@QAE@PAVSwampSceneNode@@@Z@0x134d1b same-offset
+  settled 0x001F99E8 ??_7WhammyPropMain@@6B@ slots 25 differ 1 own ??0WhammyPropMain@@QAE@PAVSwampSceneNode@@@Z@0x135939 same-offset
+  settled 0x001F9BB0 ??_7VinceWalkOut@@6B@ slots 25 differ 0 own ??0VinceWalkOut@@QAE@PAVSwampSceneNode@@@Z@0x136386 same-offset
+  settled 0x001F9C48 ??_7VinceWalkIn@@6B@ slots 25 differ 1 own ??0VinceWalkIn@@QAE@PAVSwampSceneNode@@@Z@0x136655 same-offset
+  settled 0x001F9CE0 ??_7TrainingSignMain@@6B@ slots 28 differ 2 own ??0TrainingSignMain@@QAE@PAVSwampSceneNode@@@Z@0x136907 same-offset
+  settled 0x001F9D84 ??_7EyeCam@@6B@ slots 14 differ 3 own ??0EyeCam@@QAE@XZ@0x1369d4 same-offset; ??1EyeCam@@UAE@XZ@0x136a01 same-offset
+  settled 0x001F9DC0 ??_7AllSeeingEyeMain@@6B@ slots 28 differ 2 own ??0AllSeeingEyeMain@@QAE@PAVSwampSceneNode@@@Z@0x136c72 same-offset
+  settled 0x001FA078 ??_7Camera_NewGameMain@@6B@ slots 25 differ 0 own ??0Camera_NewGameMain@@QAE@PAVSwampSceneNode@@@Z@0x138658 same-offset
+  settled 0x001FA0E0 ??_7Camera_NewGameAMain@@6B@ slots 25 differ 0 own ??0Camera_NewGameAMain@@QAE@PAVSwampSceneNode@@@Z@0x138670 same-offset
+  settled 0x001FA148 ??_7Camera_NewGameBMain@@6B@ slots 25 differ 0 own ??0Camera_NewGameBMain@@QAE@PAVSwampSceneNode@@@Z@0x138688 same-offset
+  settled 0x001FA1B0 ??_7Camera_NewGameCMain@@6B@ slots 25 differ 0 own ??0Camera_NewGameCMain@@QAE@PAVSwampSceneNode@@@Z@0x1386a0 same-offset
+  settled 0x001FA218 ??_7Camera_NewGameDMain@@6B@ slots 25 differ 0 own ??0Camera_NewGameDMain@@QAE@PAVSwampSceneNode@@@Z@0x1386b8 same-offset
+  settled 0x001FA280 ??_7Camera_SavedGameMain@@6B@ slots 25 differ 0 own ??0Camera_SavedGameMain@@QAE@PAVSwampSceneNode@@@Z@0x1386d0 same-offset
+  settled 0x001FA2E8 ??_7Camera_SavedGameAMain@@6B@ slots 25 differ 0 own ??0Camera_SavedGameAMain@@QAE@PAVSwampSceneNode@@@Z@0x1386e8 same-offset
+  settled 0x001FA350 ??_7Camera_SavedGameBMain@@6B@ slots 25 differ 0 own ??0Camera_SavedGameBMain@@QAE@PAVSwampSceneNode@@@Z@0x138700 same-offset
+  settled 0x001FA3B8 ??_7Camera_SavedGameCMain@@6B@ slots 25 differ 0 own ??0Camera_SavedGameCMain@@QAE@PAVSwampSceneNode@@@Z@0x138718 same-offset
+  settled 0x001FA420 ??_7Camera_SavedGameDMain@@6B@ slots 25 differ 0 own ??0Camera_SavedGameDMain@@QAE@PAVSwampSceneNode@@@Z@0x138730 same-offset
+  settled 0x001FA488 ??_7Camera_ChaptersMain@@6B@ slots 25 differ 0 own ??0Camera_ChaptersMain@@QAE@PAVSwampSceneNode@@@Z@0x138748 same-offset
+  settled 0x001FA4F0 ??_7Camera_OptionsMain@@6B@ slots 25 differ 0 own ??0Camera_OptionsMain@@QAE@PAVSwampSceneNode@@@Z@0x138760 same-offset
+  settled 0x001FA558 ??_7Camera_GameABMain@@6B@ slots 25 differ 0 own ??0Camera_GameABMain@@QAE@PAVSwampSceneNode@@@Z@0x138778 same-offset
+  settled 0x001FA5C0 ??_7Camera_GameBCMain@@6B@ slots 25 differ 0 own ??0Camera_GameBCMain@@QAE@PAVSwampSceneNode@@@Z@0x138790 same-offset
+  settled 0x001FA628 ??_7Camera_GameCDMain@@6B@ slots 25 differ 0 own ??0Camera_GameCDMain@@QAE@PAVSwampSceneNode@@@Z@0x1387a8 same-offset
+  settled 0x001FA690 ??_7Camera_chaptersCloseUpMain@@6B@ slots 25 differ 0 own ??0Camera_chaptersCloseUpMain@@QAE@PAVSwampSceneNode@@@Z@0x1387c0 same-offset
+  settled 0x001FA7C8 ??_7PictureFrameMain@@6B@ slots 29 differ 1 own ??0PictureFrameMain@@QAE@PAVSwampSceneNode@@@Z@0x138e1e same-offset
+  settled 0x001FA840 ??_7PictureFrameAMain@@6B@ slots 29 differ 1 own ??0PictureFrameAMain@@QAE@PAVSwampSceneNode@@@Z@0x138e36 same-offset
+  settled 0x001FA8B8 ??_7PictureFrameBMain@@6B@ slots 29 differ 1 own ??0PictureFrameBMain@@QAE@PAVSwampSceneNode@@@Z@0x138e51 same-offset
+  settled 0x001FA930 ??_7PictureFrameCMain@@6B@ slots 29 differ 1 own ??0PictureFrameCMain@@QAE@PAVSwampSceneNode@@@Z@0x138e6d same-offset
+  settled 0x001FA9A8 ??_7PictureFrameDMain@@6B@ slots 29 differ 1 own ??0PictureFrameDMain@@QAE@PAVSwampSceneNode@@@Z@0x138e85 same-offset
+  settled 0x001FAAD8 ??_7VoodooShopLevelMain@@6B@ slots 26 differ 3 own ??1VoodooShopLevelMain@@UAE@XZ@0x13a51e same-offset; ??0VoodooShopLevelMain@@QAE@PAVSwampSceneNode@@@Z@0x13aae9 same-offset
+  settled 0x001FAF84 ??_7CreditsScroll@@6B@ slots 9 differ 2 own ??0CreditsScroll@@QAE@PAVVinceCredits@@@Z@0x13c326 same-offset
+  settled 0x001FB1B4 ??_7FrontEndMenu@@6B@ slots 9 differ 1 own ??1FrontEndMenu@@UAE@XZ@0x13e01b same-offset; ??0FrontEndMenu@@QAE@XZ@0x13e079 same-offset
+  settled 0x001FB1D8 ??_7AttractMode@@6B@ slots 9 differ 0 own ??1AttractMode@@UAE@XZ@0x13e10e same-offset; ??0AttractMode@@QAE@XZ@None storer-unnamed
+  settled 0x001FB200 ??_7ExtrasMenu@@6B@ slots 9 differ 1 own ??0ExtrasMenu@@QAE@XZ@0x13e119 same-offset; ??1ExtrasMenu@@UAE@XZ@0x13e1f9 same-offset
+  settled 0x001FB26C ??_7ChaptersMenu@@6B@ slots 9 differ 1 own ??1ChaptersMenu@@UAE@XZ@0x13eb82 same-offset; ??0ChaptersMenu@@QAE@H@Z@0x13f0f1 same-offset
+== class V shown row 0x001CEC78 ??_7FrogOfMysteryMain@@6B@ (HEAD proto-pdb-public+site-corr site-corr); blocks 0x0003C202 ??0FrogOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z
+HEAD class V check: settled; slots 33 differ 6; own ??0FrogOfMysteryMain@@QAE@PAVSwampSceneNode@@@Z@0x3c202 same-offset
+HEAD pin_rows row fails: none
+pin_rows on X retagged D113 slot-bytes (corr-verified): ['route-slots:slot-bytes-differ']
+pin_rows on X retagged M30 slot-names (corr-verified): ['route-slotnames:slot-not-independent']
+pin_rows on X retagged class V (corr-verified): ['unclassified']
+scratch pin_v_shown.txt: class V check on the retagged row: settled
+candidates reloc of 0x0003C202 at HEAD pins: ('near', {'pass': False, 'reason': 'provisional: 1 target(s) with status outside STATUSES'})
+candidates reloc of 0x0003C202 on pin_v_shown.txt: ('near', {'pass': True, 'reason': '11 site(s) resolved'})
+siblings (same proto slot count 33, same base ctor ['??0PitFrogMain@@QAE@PAVSwampSceneNode@@@Z']): 3; top ??_7GateFrogMain@@6B@ shared 31, ??_7TrailerFrogMain@@6B@ shared 30, ??_7TrainingFrogMain@@6B@ shared 27
+PLANT 0x001CEC78 ??_7GateFrogMain@@6B@ (X's row renamed, Y's own rows dropped: 1): class V REFUSED store-va-differs; own ??0GateFrogMain@@QAE@PAVSwampSceneNode@@@Z@0x71194 same-offset
+plant pin_rows (HEAD, proto-pdb-public+site-corr site-corr): pass
+plant pin_rows (D113 slot-bytes, proto-pdb-public+site-corr+slot-bytes corr-verified): ['route-slots:slot-bytes-differ']
+plant pin_rows (M30 slot-names, proto-pdb-public+site-corr+slot-names corr-verified): ['route-slotnames:slot-name-differs']
+plant pin_rows (class V, proto-pdb-public+site-corr+vptr-store corr-verified): ['unclassified']

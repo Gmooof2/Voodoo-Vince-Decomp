@@ -54,8 +54,17 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
   - a file you create: line 1 `// NAMES: proto-pdb:default.pdb` (headers: after `// HEADER:`), no `// UNIT:` line, no
     `// NAME:` line except on a name from another source, includes written from `src/`;
   - every new function, in any file: parameter names from `PY tools/pdb_types.py locals <proc>` where the PDB has the
-    proc (else neutral: `v<N>`, `tmp`, `i`, `p`); under a new `!FAKE` that replaces one plain line (a hand form of
-    an inline call), `// Stands in for: <that line>`;
+    proc (else neutral: `v<N>`, `tmp`, `i`, `p`); under every new `!FAKE` hand form (component temporaries, a
+    hand-inlined call), `// Stands in for: <plain form>`, in the hand form's own operands and order, also where the
+    PDB records no such operator (then the line says so: `no operator* in the PDB`); a comment only, it invents no
+    code (standard §1.5);
+  - every new function, in any file: a literal that is a state, timer, message or flag takes the PDB's enumerator
+    from the enum that governs the site (its PDB type, the class's own enum, the enum of a receiver whose class the
+    code fixes, or for a message 0x0-0x13 the one file-scope message enum; `PY tools/pdb_types.py enum <Class>`);
+    a value alone never picks one, and where the governing enum
+    is not established the literal stays (standard §3.1);
+  - these bind every new match; the rewrite passes (scaffold removal, shared headers, a registration macro, inferred
+    local names) wait for the plateau (R940);
   - no doc comment is required; a NON_MATCHING function keeps its `best:` line and may say what differs;
   - an existing file is never converted in a matching task: a function added to it follows that file's form. No
     scaffold is removed, no declaration moved into a header (stage 2, reviewed batches).

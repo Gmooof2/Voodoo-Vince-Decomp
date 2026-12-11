@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
 
 protected:
@@ -60,12 +61,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+class Critter;               // NAME: proto-pdb:default.pdb
+
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
+    Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -77,6 +83,10 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 // NAME: proto-pdb:default.pdb
 class PotionOfKnowledgeMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    PotionOfKnowledgeMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void Activate();
+
     SwampString _activatorName;        // 0xBC
     SwampString _dialogue;             // 0xD8
     int _move;                         // 0xF4
@@ -104,9 +114,75 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
 
     T* _Resource;                      // 0x00
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationControl;      // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
+struct Quaternion;           // NAME: proto-pdb:default.pdb
+class Matrix;                // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+    void InvalidateChildren();
+
+    char field_4[0xA4 - 0x4];          // 0x04
+};
+
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+};
+
+class GatorNode : public CollidableNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -132,4 +208,49 @@ DECOMP_SIZE_ASSERT(BoomerangMain, 0x11C);
 void pin_emit_BoomerangMain_dtor(BoomerangMain* p)
 {
     p->BoomerangMain::~BoomerangMain();
+}
+
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class potion_boomerangMain : public PotionOfKnowledgeMain { // NAME: proto-pdb:default.pdb
+public:
+    potion_boomerangMain(SwampSceneNode* node);
+    virtual void Activate();
+};
+
+// FUNCTION: USA 0x00123308
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: pin ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ at fold 0x00051F8C (relink .rdata digest: vtable slot +0x04)
+potion_boomerangMain::potion_boomerangMain(SwampSceneNode* node)
+    : PotionOfKnowledgeMain(node)
+{
+    _node->InvalidateChildren();
+    GetCritter()->SetModel(g_swamp->GetModelManager().Load("boomerangPin_base"));
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("boomerangPin_airspin"), true, false);
+    GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+    _move = 2;
+}
+#endif
+
+// FUNCTION: USA 0x001233E0
+// PROTOTYPE: PREVIEW 0x0050BFA9 identical
+// NAME: proto-pdb:default.pdb
+void potion_boomerangMain::Activate()
+{
+    pManager->GetVince()->PlayHint("charmaine_bm_gt_01", "");
+    PotionOfKnowledgeMain::Activate();
 }

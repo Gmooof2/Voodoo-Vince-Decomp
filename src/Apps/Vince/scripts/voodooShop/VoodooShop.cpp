@@ -190,6 +190,7 @@ public:
     virtual Quaternion GetWorldRotation() const;           // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);         // vtable+0x10
     virtual void Invalidate();                             // vtable+0x14
+    void RemoveTreeFromScene();
 
     char field_4[0xA4 - 0x4];          // 0x04
 };
@@ -228,10 +229,6 @@ template <> std::vector<FrontEndMenu::CaptionLine>::size_type std::vector<FrontE
 // FUNCTION: USA 0x0013A0D1
 // NAME: proto-pdb:default.pdb
 template std::vector<FrontEndMenu::CaptionLine>::iterator std::vector<FrontEndMenu::CaptionLine>::insert(std::vector<FrontEndMenu::CaptionLine>::iterator, const FrontEndMenu::CaptionLine&);
-#ifndef NON_MATCHING
-// push_back<CaptionLine> 0x0013A3C0 is guarded below (pin); PushCaption/SetCaption call it out of line at its pin
-template <> void std::vector<FrontEndMenu::CaptionLine>::push_back(const FrontEndMenu::CaptionLine&);
-#endif
 
 class FrontEndUI : public FrontEndMenu { // NAME: proto-pdb:default.pdb
 public:
@@ -349,6 +346,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~LevelScript();
     struct ProgressHint { // NAME: proto-pdb:default.pdb
         SwampString _name;             // 0x00
         unsigned int _time;            // 0x1C
@@ -467,6 +465,7 @@ DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 // fail row) (C0320, C0377); match_one: `not defined in VoodooShop.obj`. Lift: match the ctor (and ??1) as companions.
 class VoodooShopLevelMain : public LevelScript { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~VoodooShopLevelMain();
     void SetCamera(const char* name, bool reverse);
 
 private:
@@ -479,6 +478,17 @@ private:
     static bool _controlOff;
 };
 DECOMP_SIZE_ASSERT(VoodooShopLevelMain, 0x98);
+
+// FUNCTION: USA 0x0013A51E
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_G 0x0013A54A 100 beside it); the vptr store emits ??_7: needs pins for unnamed slots 0x0013BDB3 (+10), 0x0013BC5E (+34), 0x0013BCB5 (+38)
+VoodooShopLevelMain::~VoodooShopLevelMain()
+{
+    _frontEndUI->RemoveTreeFromScene();
+    delete _frontEndUI;
+}
+#endif
 
 // FUNCTION: USA 0x001390B7
 // PROTOTYPE: PREVIEW 0x00523109 identical
@@ -620,13 +630,9 @@ template void std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu:
 // NAME: proto-pdb:default.pdb
 template void std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::_Tidy();
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); precheck refuses: near-corr pin has no lane near row at
-// 0x0013A3C0 in candidates.jsonl (C0011; needs a pin pass)
 // FUNCTION: USA 0x0013A3C0
 // NAME: proto-pdb:default.pdb
 template void std::vector<FrontEndMenu::CaptionLine,std::allocator<FrontEndMenu::CaptionLine> >::push_back(FrontEndMenu::CaptionLine const &);
-#endif
 
 // FUNCTION: USA 0x0013A4DE
 // NAME: proto-pdb:default.pdb

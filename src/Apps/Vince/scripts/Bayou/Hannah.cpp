@@ -328,6 +328,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class HannahStartBattleRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     HannahStartBattleRegionMain(SwampSceneNode* node);
+    virtual void EnteringRegion(SwampSceneNode* node);
     virtual void LeavingRegion(SwampSceneNode* node);
     virtual void FrameTick();
 };
@@ -1002,6 +1003,14 @@ template <class T> D3DVertexBuffer* SwampRenderer::CreateVertexBuffer(const T* v
 template D3DVertexBuffer* SwampRenderer::CreateVertexBuffer<WindyBits::Floater>(const WindyBits::Floater*,
     unsigned int) const;
 
+// FUNCTION: USA 0x00029271
+// NAME: proto-pdb:default.pdb
+void HannahStartBattleRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (node == pManager->GetVince())
+        RegisterFrameTick();
+}
+
 // FUNCTION: USA 0x00029288
 // NAME: proto-pdb:default.pdb
 WindyBits::~WindyBits()
@@ -1105,6 +1114,10 @@ void pin_emit_HannahMain_dtor(HannahMain* p)
 // ?EnteringRegion@FireRegionMain 0x00029271 unmatched, no draft; fold-name wall: FireRegionMain is FireRegion.obj's;
 // this unit's copy is HannahStartBattleRegionMain::EnteringRegion (not pinned); match_one `not defined in Hannah.obj`.
 // Lift: pin/rename the row to ?EnteringRegion@HannahStartBattleRegionMain@@UAEXPAVSwampSceneNode@@@Z.
+// 7.1 T9.c1: still `not defined in Hannah.obj` (pin 0x17 fold-alias, sole name FireRegionMain); va_dis vt 0x001CC718
+// slot +0x38 = 0x00029271; PDB proc HannahStartBattleRegionMain::EnteringRegion exists (stream 232). Need: that name
+// pinned last at 0x00029271 (C0199) + re-cut.
+// 7.2 T7.c4: pin sized 0x17 landed; HannahStartBattleRegionMain::EnteringRegion drafted at 0x00029271 above.
 
 // FUNCTION: USA 0x0002A0FC
 // PROTOTYPE: PREVIEW 0x00418EB9 identical

@@ -54,6 +54,7 @@ template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
 struct Matrix;              // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
+class ModelResource;         // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
@@ -232,6 +233,9 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
     void SetCollidable(bool collidable) { _collidable = collidable; }
 
     char field_A4[0x4];                // 0xA4
@@ -251,6 +255,7 @@ DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
     void SetAnimSpeed(float);
@@ -261,7 +266,16 @@ DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_200[0xC8];              // 0x200
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+    ResourceHandle<AnimationResource> GetDefaultIdleAnim() const; // out of line in CrawdadJimmys.cpp (0x19E39)
+
+    char field_200[0x288 - 0x200];     // 0x200
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
+    char field_28C[0x2C8 - 0x28C];     // 0x28C
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -270,6 +284,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetWhammyReady(bool);
     void SetTargetLocation(const SwampString&, bool);
+    void PlayHint(const SwampString&, const SwampString&);
 
     char field_2C8[0x448 - 0x2C8];     // 0x2C8
     bool _whammyReady;                 // 0x448
@@ -336,6 +351,10 @@ public:
     CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)GetNode(); }
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
+    virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -372,6 +391,7 @@ public:
     VinceLaundryCar(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void AnimationFinished();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void InvalidateScript();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -392,6 +412,9 @@ public:
     ResourceHandle<AnimationResource> _animCrash; // 0xCC
 };
 DECOMP_SIZE_ASSERT(VinceLaundryCar, 0xD0);
+
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
 
 class LaundryCarMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -426,6 +449,7 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
     void ResetLaundry();
     bool SetLine(int segment, int line, int transition);
+    virtual void SetState(int state);
 public:
 
     int _laundryBits;                  // 0xBC
@@ -445,9 +469,10 @@ public:
     ResourceHandle<AnimationResource> _animJump;        // 0x10C
     ResourceHandle<AnimationResource> _animCornerRight; // 0x110
     ResourceHandle<AnimationResource> _animCornerLeft;  // 0x114
-    char field_118[0x11C - 0x118];     // 0x118
+    SoundNode* _sound;                 // 0x118
     bool _switchingLines;              // 0x11C
-    char field_11D[0x120 - 0x11D];     // 0x11D
+    bool _hintPlayed;                  // 0x11D
+    char field_11E[0x120 - 0x11E];     // 0x11E
 };
 DECOMP_SIZE_ASSERT(LaundryCarMain, 0x120);
 
@@ -835,14 +860,11 @@ void BasketCaseTryAgainMenu::Update()
 
 // FUNCTION: USA 0x000A18D9
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1: literal ??_C@_0L@ELICBOBH@bctryagain?$AA@ unpinned, retail 0x001E8518)
 void BasketCaseTryAgainMenu::Render(const Matrix& m) const
 {
-    SwampWString s = LocalizedStrings::Instance().GetGameString("bctryagain");
-    _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, s.c_str(), 2, 0.0f);
+    SwampWString str = LocalizedStrings::Instance().GetGameString("bctryagain");
+    _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, str.c_str(), 2, 0.0f);
 }
-#endif
 
 // FUNCTION: USA 0x000A196A
 // PROTOTYPE: PREVIEW 0x0048CA35 identical
@@ -904,6 +926,84 @@ BasketStopperPanMain::BasketStopperPanMain(SwampSceneNode* node)
     _idle = g_swamp->GetAnimationManager().Load("basketStopperPan_idle");
     _hit = g_swamp->GetAnimationManager().Load("basketStopperPan_hit");
     GetStopper()->StartAnimation(_idle, true, false);
+}
+
+// FUNCTION: USA 0x000A1C3F
+// NAME: proto-pdb:default.pdb
+void LaundryCarMain::SetState(int state)
+{
+    _state = state;
+    // !FAKE: c2 register allocation; dummy local; the PDB records no local, retail holds _node in edi from the entry
+    Critter* v0 = GetCritter();
+    switch (state) {
+    case STATE_IDLE:
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        // !FAKE: inliner; inline copy; retail inlines GetDefaultIdleAnim here, which CrawdadJimmys.cpp defines out of line (0x19E39)
+        // Stands in for: v0->GetDefaultIdleAnim()
+        v0->StartAnimation(ResourceHandle<AnimationResource>(v0->_defaultIdleAnim), true, false);
+        v0->ReturnToHome();
+        break;
+    case STATE_RIDING:
+        v0->StartAnimation(_animRide, true, false);
+        _linet = 0.0f;
+        _speed = gSettings._basketCaseMinSpeed;
+        SetLine(0, 1, SETLINE_SNAP);
+        break;
+    case STATE_CRASH:
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        if (!_hintPlayed) {
+            pManager->GetVince()->PlayHint("charmaine_r_bc_02", "");
+            _hintPlayed = true;
+        }
+        v0->TransitionAnimation(v0->GetDefaultIdleAnim(), 1.0f, true, false);
+        break;
+    case STATE_DYING:
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        v0->TransitionAnimation(v0->GetDefaultIdleAnim(), 1.0f, true, false);
+        break;
+    case STATE_MENU:
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        // !FAKE: inliner; inline copy; retail inlines GetDefaultIdleAnim here, which CrawdadJimmys.cpp defines out of line (0x19E39)
+        // Stands in for: v0->GetDefaultIdleAnim()
+        v0->StartAnimation(ResourceHandle<AnimationResource>(v0->_defaultIdleAnim), true, false);
+        break;
+    case STATE_END: {
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        SetLine(15, 3, SETLINE_SNAP);
+        // !FAKE: inliner; value local; by-value scalar of the hand-inlined operator* (match_one 94.77 -> 100.0)
+        const float v2 = _lineLength;
+        // !FAKE: inliner; component temporary; hand form of the inline Vector3 operator* (C0223)
+        // Stands in for: v2 * _lineDir
+        Vector3 v3(v2 * _lineDir.x, v2 * _lineDir.y, v2 * _lineDir.z);
+        // !FAKE: inliner; pointer local; by-reference operand of the hand-inlined operator+ (match_one 92.46 -> 94.77)
+        // Stands in for: v3 + _lineStart
+        const Vector3* v1 = &_lineStart;
+        Vector3 carpos(v3.x + v1->x, v3.y + v1->y, v3.z + v1->z);
+        v0->SetWorldPosition(carpos);
+        Vector3 dir(_lineDir.x, 0.0f, _lineDir.z);
+        dir.Normalize();
+        v0->SetFacing(dir);
+        // !FAKE: inliner; inline copy; retail inlines GetDefaultIdleAnim here, which CrawdadJimmys.cpp defines out of line (0x19E39)
+        // Stands in for: v0->GetDefaultIdleAnim()
+        v0->StartAnimation(ResourceHandle<AnimationResource>(v0->_defaultIdleAnim), true, false);
+        break;
+    }
+    }
 }
 
 // FUNCTION: USA 0x000A1ECF
@@ -1016,9 +1116,8 @@ SwampScript* LaundryCarMain::creationFunc(SwampSceneNode* node)
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1); T15.c5 va_dis byte-equal but the vptr store: needs ??_7VinceLaundryCar@@6B@ 0x001E8798 pinned
-// 5.4 wall (T12.1.c3): candidates fail `reloc: 1 unresolved target(s): 0x1E8798` (vptr store target unpinned after
-// T11.1); ??_GVinceLaundryCar 0x000A27B2 is emitted only with this ctor's vtable (C0320) and stays unclaimed
+// best: match_one 100.0 + bytes PASS, precheck green (7.3 T19.c2); wall: pin_rows I10 `?_tryagainmenu@VinceLaundryCar@@0_NA
+// 0x00236998 status site-corr` (still unsettled at 7.3 T19); ??_GVinceLaundryCar 0x000A27B2 waits on this ctor
 // FUNCTION: USA 0x000A26B8
 // PROTOTYPE: PREVIEW 0x0048D7A5 near-identical
 // NAME: proto-pdb:default.pdb

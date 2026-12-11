@@ -21,6 +21,8 @@ struct Vector3 {
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
 struct Quaternion {
+    Quaternion() {}
+    Quaternion(const Vector3& axis, float angle) { Set(axis, angle); }
     void Set(const Vector3& axis, float angle);
     void Apply(const Vector3&, Vector3&) const;
     Vector3 Apply(const Vector3& v0) const { Vector3 r; Apply(v0, r); return r; }
@@ -234,26 +236,29 @@ void PterybombMain::FrameTick()
 }
 
 // FUNCTION: USA 0x0008B20D
-#ifdef NON_MATCHING
-// best: match_one objdiff 83.73, bytes mismatch at +0x7 (frame 0x9C vs 0xA8): inlining decision, our /O1 build keeps the
-// by-value Quaternion::Apply out of line (retail inlines it: Apply(v, r) + movsd copy; /O2 also keeps it out); retail
-// evaluates RandomFloat before the axis temp and keeps the loop counter in a stack slot, `this` in ebx (T11.c6 log)
 void PterybombMain::BOOM()
 {
     GetBomb()->PlaySound("DactylEggImpact", 8, false, 0.0f, 0.0f);
     Vector3 loc = _node->GetWorldPosition();
     for (int i = 0; i < 20; i++) {
-        Quaternion qrot;
-        qrot.Set(Vector3(0.0f, 1.0f, 0.0f), (float)BeepLib::RandomFloat(6.283185307179586));
-        Vector3 offset = qrot.Apply(Vector3(0.0f, 0.0f, GetBomb()->GetRadius()));
+        // !FAKE: c2 scheduling; neutral stand-in local; retail calls RandomFloat before the axis temp
+        // Stands in for: Quaternion qrot(Vector3(0.0f, 1.0f, 0.0f), (float)BeepLib::RandomFloat(6.283185307179586));
+        float v3 = (float)BeepLib::RandomFloat(6.283185307179586);
+        Quaternion qrot(Vector3(0.0f, 1.0f, 0.0f), v3);
+        // !FAKE: inliner; hand form of the inline by-value Quaternion::Apply overload; retail applies into a temp and copies it (movsd)
+        // Stands in for: Vector3 offset = qrot.Apply(Vector3(0.0f, 0.0f, GetBomb()->GetRadius()));
+        Vector3 v4;
+        qrot.Apply(Vector3(0.0f, 0.0f, GetBomb()->GetRadius()), v4);
+        Vector3 offset = v4;
         // !FAKE: inliner; hand form of the inlined Vector3 free operator+; no PDB record of the operator (D78)
-        // Stands in for: Particle::LandDust(offset + loc);
-        Particle::LandDust(Vector3(offset.x + loc.x, offset.y + loc.y, offset.z + loc.z));
+        // Stands in for: Particle::LandDust(loc + offset);
+        Particle::LandDust(Vector3(loc.x + offset.x, loc.y + offset.y, loc.z + offset.z));
     }
     Vince* v0 = pManager->GetVince(); // !FAKE: c2 register allocation; neutral stand-in local; retail keeps the vince in esi
     if (v0) {
         // !FAKE: inliner; hand form of the inlined Vector3 free operator- and ApproxLength (no PDB record); stand-ins v1, v2
         const Vector3* v1 = &v0->GetWorldPosition();
+        // !FAKE: inliner; neutral stand-in local v2; holds the inlined ApproxLength's squared length
         float v2 = Vector3(v1->x - loc.x, v1->y - loc.y, v1->z - loc.z).LengthSquared();
         if (FastReciprocalSquareRoot(v2) * v2 < 0.35f) {
             DamageSourceInfo dsi;
@@ -264,7 +269,6 @@ void PterybombMain::BOOM()
     }
     InvalidateScript();
 }
-#endif
 
 class SwampScriptManager {
 public:

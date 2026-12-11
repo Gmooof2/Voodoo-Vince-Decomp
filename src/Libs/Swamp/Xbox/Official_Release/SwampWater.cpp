@@ -4,6 +4,43 @@ extern "C" void* __cdecl memset(void*, int, unsigned int);
 #pragma intrinsic(memset)
 #include "../../../../include/decomp.h"
 
+namespace std { // NAME: proto-pdb:default.pdb
+template <class E> struct char_traits;
+template <class T> class allocator;
+template <class E, class T, class A> class basic_string {
+public:
+    basic_string(const char* s);
+    ~basic_string() { _Tidy(true); }
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+private:
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
+};
+}
+
+struct _D3DVERTEXSHADERINPUT { // NAME: proto-pdb:default.pdb
+    unsigned long StreamIndex;         // 0x00
+    unsigned long Offset;              // 0x04
+    unsigned long Format;              // 0x08
+    unsigned char TessType;            // 0x0C
+    unsigned char TessSource;          // 0x0D
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXSHADERINPUT, 0x10);
+
+struct _D3DVERTEXATTRIBUTEFORMAT { // NAME: proto-pdb:default.pdb
+    _D3DVERTEXSHADERINPUT Input[16];   // 0x00
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXATTRIBUTEFORMAT, 0x100);
+
+void InitVAF(_D3DVERTEXATTRIBUTEFORMAT& vaf); // NAME: proto-pdb:default.pdb
+
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 unsigned int Random();
 double RandomFloat(float, float);
@@ -84,6 +121,12 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
+class PixelShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class VertexShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle() : _Resource(0) {}
@@ -105,6 +148,20 @@ public:
     T* _Resource;                      // 0x00
 };
 DECOMP_SIZE_ASSERT(ResourceHandle<TextureResource>, 0x4);
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name);
+};
+
+class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME: proto-pdb:default.pdb
+};
+
+class VertexShaderManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<VertexShaderResource> CreateShader(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& shaderName,
+                                                      const _D3DVERTEXATTRIBUTEFORMAT* declaration);
+};
 
 enum _D3DFORMAT { // NAME: proto-pdb:default.pdb
     D3DFMT_A8R8G8B8 = 0x6,
@@ -189,15 +246,19 @@ public:
     SwampRenderer& GetRenderer() const { return *_renderer; }
     MaterialManager& GetMaterialManager() const { return *_materialManager; }
     TextureManager& GetTextureManager() const { return *_textureManager; }
+    PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
+    VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
     char field_C[0x24 - 0xC];          // 0x0C
     MaterialManager* _materialManager; // 0x24
-    char field_28[0x38 - 0x28];        // 0x28
+    char field_28[0x2C - 0x28];        // 0x28
+    PixelShaderManager* _pixelShaderManager;   // 0x2C
+    char field_30[0x38 - 0x30];        // 0x30
     TextureManager* _textureManager;   // 0x38
-    char field_3C[0x4];                // 0x3C
+    VertexShaderManager* _vertexShaderManager; // 0x3C
     SwampCamera* _currentCamera;       // 0x40
 };
 
@@ -285,6 +346,9 @@ public:
     void InitSurfaceDistortions();
 protected:
     static void InitShaders();
+    static ResourceHandle<VertexShaderResource> _vertexShaders[2];
+    static ResourceHandle<PixelShaderResource> _pixelShaders[2];
+    static _D3DVERTEXATTRIBUTEFORMAT _vaf;
 public:
 
     unsigned int _width;               // 0x00
@@ -542,6 +606,34 @@ void SwampPuddle::Update()
 SwampWaterNode::~SwampWaterNode()
 {
     RELEASE(_vertexBuffer);
+}
+
+// FUNCTION: USA 0x001509D7
+// NAME: proto-pdb:default.pdb
+void WaterField::InitShaders()
+{
+    if (_vaf.Input[0].Format == 0) {
+        InitVAF(_vaf);
+        _vaf.Input[0].StreamIndex = 0;
+        _vaf.Input[0].Offset = 0;
+        _vaf.Input[0].Format = 0x32; // retail
+        _vaf.Input[2].StreamIndex = 0;
+        _vaf.Input[2].Offset = 0xC;
+        _vaf.Input[2].Format = 0x32; // retail
+        _vaf.Input[9].StreamIndex = 0;
+        _vaf.Input[9].Offset = 0x18;
+        _vaf.Input[9].Format = 0x22; // retail
+        _vaf.Input[10].StreamIndex = 0;
+        _vaf.Input[10].Offset = 0x20;
+        _vaf.Input[10].Format = 0x21; // retail
+        _vaf.Input[11].StreamIndex = 0;
+        _vaf.Input[11].Offset = 0x24;
+        _vaf.Input[11].Format = 0x21; // retail
+        _vertexShaders[0] = g_swamp->GetVertexShaderManager().CreateShader("WaterShader1", &_vaf);
+        _vertexShaders[1] = g_swamp->GetVertexShaderManager().CreateShader("WaterShader2", &_vaf);
+        _pixelShaders[0] = g_swamp->GetPixelShaderManager().Load("WaterPS1");
+        _pixelShaders[1] = g_swamp->GetPixelShaderManager().Load("WaterPS2");
+    }
 }
 
 // FUNCTION: USA 0x00150C75

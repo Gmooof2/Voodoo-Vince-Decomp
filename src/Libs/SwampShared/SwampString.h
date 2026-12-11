@@ -10,6 +10,7 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string();
     basic_string(const E* _Ptr);
+    basic_string(const basic_string& _Right);
     basic_string(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     ~basic_string() { _Tidy(true); }
     const E* c_str() const { return (_Myptr()); }
@@ -21,6 +22,7 @@ public:
     int compare(const E* _Ptr) const;
     int compare(const basic_string& _Right) const;
     unsigned int size() const { return (_Mysize); }
+    const E& operator[](unsigned int _Off) const;
     bool empty() const { return (size() == 0); }
 
 protected:

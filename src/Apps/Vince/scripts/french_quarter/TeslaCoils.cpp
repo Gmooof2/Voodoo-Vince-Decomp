@@ -119,6 +119,7 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
+    void SetRadius(float);
     char field_AC[0xB4 - 0xAC];        // 0xAC
 };
 
@@ -170,6 +171,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
     SwampSceneNode* GetNode() { return _node; }
+    void RegisterFrameTick();
 protected:
     void RegisterSaveLoadVar(const SwampString&, SwampString*, const char*);
 public:
@@ -363,6 +365,11 @@ void pin_emit_TeslaCoilPartMain_dtor(TeslaCoilPartMain* p)
 // (+4, 0x0008BFE1), but retail inlines ??1 there (no call), so the misread rel32 put it at 0x0009D06B, inside
 // TrophyRoom's real REL32 field 0x0009D068..0x0009D06C. Not a tool fault. Ctor + scaffold unguarded: precheck
 // gate_check rc 0. Stays guarded for pin_rows (below).
+// 7.1 T9.c1: ctor + ??_G + scaffold unguarded: match_one 100.0 bytes match both; precheck gate_check rc 0 (relink
+// clear), fails only the missing [[emitter]] row for ?pin_emit_TeslaCoilPartMain_dtor; pin_rows.check on the
+// precheck build: `i10 0x00107C33 ??0BasicDoorMain ... symbols_pin.txt:296: status site-corr` (??_7 now
+// corr-verified). Lift: ??0BasicDoorMain pin to an accepted status, then emitter row + finish
+// 7.3 T19.c3: ctor + ??_G 100 + bytes, relink pass; precheck: no [[emitter]] row; i10 ??0BasicDoorMain site-corr
 // FUNCTION: USA 0x0008BFB5
 // PROTOTYPE: PREVIEW 0x00477AD8 identical
 // NAME: proto-pdb:default.pdb
@@ -373,6 +380,20 @@ void pin_emit_TeslaCoilPartMain_dtor(TeslaCoilPartMain* p)
 TeslaCoilPartMain::TeslaCoilPartMain(SwampSceneNode* node) : BasicDoorMain(node)
 {
     SetState(Closed);
+}
+#endif
+
+// FUNCTION: USA 0x0008C008
+// PROTOTYPE: PREVIEW 0x00477B2B identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at vtable 0x001E23D0 +04
+// TestActivate boundary_0008BD11, +08 Activate 0x0008C232, +10 FrameTick 0x0008BD46 (unnamed); base ctor 0x0008BFB5 guarded (I10)
+TeslaCoilLowerMain::TeslaCoilLowerMain(SwampSceneNode* node) : TeslaCoilPartMain(node)
+{
+    _animOpen = g_swamp->GetAnimationManager().Load("TeslaCoilLower_turnOn");
+    GetBasicDoor()->SetRadius(0.35f);
+    RegisterFrameTick();
 }
 #endif
 

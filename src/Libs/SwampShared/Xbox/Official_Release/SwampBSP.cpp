@@ -50,6 +50,7 @@ DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class DumbBase { // NAME: proto-pdb:default.pdb
 public:
+    DumbBase() : _RefCount(0) {}
     void AddRef() { _RefCount++; }
     void SubRef() { _RefCount--; }
 
@@ -81,6 +82,7 @@ public:
 
 private:
     Ptr<BSPQueryResultObject> Reset();
+    friend class BSPResultManager;
 };
 DECOMP_SIZE_ASSERT(BSPQueryResultObject, 0x40);
 
@@ -331,6 +333,7 @@ public:
         else if (_Newsize < _Mysize)
             erase(begin() + _Newsize, end());
     }
+    size_type size() const { return (_Mysize); }
     bool empty() const { return (_Mysize == 0); }
     void pop_front();
     void pop_back()
@@ -427,6 +430,15 @@ protected:
     size_type _Mysize;                 // 0x10
 };
 }
+
+class BSPResultManager { // NAME: proto-pdb:default.pdb
+public:
+    static Ptr<BSPQueryResultObject> GetNewResult();
+
+private:
+    static std::deque<BSPQueryResultObject> _objectPool;
+    static unsigned int _currIndex;
+};
 
 // FUNCTION: USA 0x000DE6F2
 // PROTOTYPE: PREVIEW 0x004C9AAD identical
@@ -563,7 +575,33 @@ template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObjec
 
 // FUNCTION: USA 0x000DE9F6
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); precheck: near-corr pin has no lane near row (pin for T16)
 template std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::erase(std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator,std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::iterator);
+
+// FUNCTION: USA 0x000DF12C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (7.3 T19.c5); precheck relink `our ranges overlap at 0x000DF12C`: the
+// call instantiates deque::resize (0x000DF0EC, ours 0x42 B vs 0x40, guarded 91.94); needs that row first
+Ptr<BSPQueryResultObject> BSPResultManager::GetNewResult()
+{
+    unsigned int poolSize = _objectPool.size();
+    unsigned int i;
+    for (i = _currIndex; i < poolSize; i++) {
+        BSPQueryResultObject& p = _objectPool[i];
+        if (p._RefCount == 0) {
+            _currIndex = i + 1;
+            return p.Reset();
+        }
+    }
+    for (i = 0; i < _currIndex; i++) {
+        BSPQueryResultObject& p = _objectPool[i];
+        if (p._RefCount == 0) {
+            _currIndex = i + 1;
+            return p.Reset();
+        }
+    }
+    _objectPool.resize(poolSize + 16, BSPQueryResultObject());
+    _currIndex = poolSize + 1;
+    return _objectPool[poolSize].Reset();
+}
 #endif

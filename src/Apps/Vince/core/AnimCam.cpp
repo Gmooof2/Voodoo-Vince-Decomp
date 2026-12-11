@@ -39,6 +39,7 @@ public:
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     ResourceHandle& operator=(const ResourceHandle&);
 
@@ -83,6 +84,7 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampCamera();
     ResourceHandle<AnimationControl> StartPlayback(const ResourceHandle<AnimationResource>&, bool, bool);
 
     char field_A4[0xC4 - 0xA4];        // 0xA4
@@ -93,6 +95,8 @@ DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
 
 class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
+    GameCam();
+    virtual ~GameCam() {}
     virtual void Activate();
 
     float _shakeFactor;                // 0x10C
@@ -105,13 +109,37 @@ DECOMP_SIZE_ASSERT(GameCam, 0x11C);
 
 class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
+    AnimCam();
+    virtual ~AnimCam();
     virtual void Activate();
+protected:
+    virtual void Update();
+public:
 
     float _holdTime;                               // 0x11C
     float _delay;                                  // 0x120
     ResourceHandle<AnimationControl> _camPath;     // 0x124
 };
 DECOMP_SIZE_ASSERT(AnimCam, 0x128);
+
+// FUNCTION: USA 0x000FDA9A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; relink refuses: needs a pin for unnamed slot 0x000FDD0F (?Update@AnimCam), and ??_7GameCam overlap at 0x001D5F74 (inline ~GameCam)
+AnimCam::AnimCam()
+    : _holdTime(0.0f), _delay(0.0f)
+{
+}
+#endif
+
+// FUNCTION: USA 0x000FDAC3
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; ??_G 0x000FDAE9 matches beside it; relink refuses as the ctor (slot 0x000FDD0F unnamed, ??_7GameCam overlap 0x001D5F74)
+AnimCam::~AnimCam()
+{
+}
+#endif
 
 // FUNCTION: USA 0x000FDB05
 // PROTOTYPE: PREVIEW 0x004E8961 identical

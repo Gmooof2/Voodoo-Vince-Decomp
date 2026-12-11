@@ -95,6 +95,12 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
 struct Vector4 { // NAME: proto-pdb:default.pdb
     float x;                           // 0x00
     float y;                           // 0x04
@@ -145,6 +151,11 @@ public:
 
     void RegisterFrameTick();
     void UnRegisterFrameTick();
+    SwampSceneNode* GetNode() { return _node; }
+
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -192,6 +203,7 @@ public:
     void SetOption(unsigned int option, bool value, bool recursive);
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     void SetScript(const SwampString& name);
+    const Quaternion& SetFacing(const Vector3&);
 
     char field_4[0x4];                 // 0x04
     SwampString _Name;                 // 0x08
@@ -332,6 +344,24 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(VinceWindmillGibletsMain, 0x4C);
+
+class VinceInWindmill : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    VinceInWindmill(SwampSceneNode* node);
+
+    Vector3 _oldpos;                   // 0x4C
+};
+DECOMP_SIZE_ASSERT(VinceInWindmill, 0x58);
+
+class AnimCam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+};
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
 
 class BasicDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 
@@ -488,6 +518,34 @@ void HurricaneHannahRegionMain::EnteringRegion(SwampSceneNode* node)
         CutsceneDriver::SetStream(didflythru ? "hannaDeath" : "hannaPrelude", false);
     }
 }
+
+// FUNCTION: USA 0x00027F76
+// PROTOTYPE: PREVIEW 0x00416DA9 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GVinceInWindmill pin, slot +18 (0x00028091) unnamed
+VinceInWindmill::VinceInWindmill(SwampSceneNode* node) : SwampScript(node)
+{
+    _oldpos = _node->GetWorldPosition();
+    AnimCam::SwitchTo("camera_windmill", 0.0f, false, 0.0f);
+    _node->SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+    _node->SetFacing(Vector3(0.0f, 0.0f, 1.0f));
+    ((GatorNode*)GetNode())->StartAnimation(g_swamp->GetAnimationManager().Load("vince_HH_windmillDeath"), false, false);
+    SoundManager::PlaySound("bhh_windmillchopnblow", 0x20, _node, true, 0.0f, 0.0f);
+}
+#endif
+
+// FUNCTION: USA 0x000281E1
+// PROTOTYPE: PREVIEW 0x00416FD9 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GVinceWindmillGibletsMain pin
+VinceWindmillGibletsMain::VinceWindmillGibletsMain(SwampSceneNode* node) : SwampScript(node)
+{
+    ((GatorNode*)node)->StartAnimation(g_swamp->GetAnimationManager().Load("vince_giblets_HH_windmillDeath"), false, false);
+    ((GatorNode*)node)->SetAnimSpeed(0.25f);
+}
+#endif
 
 // FUNCTION: USA 0x000282AB
 // NAME: proto-pdb:default.pdb

@@ -124,10 +124,20 @@ public:
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 template <class T> class Ptr { // NAME: proto-pdb:default.pdb
@@ -295,6 +305,24 @@ void SwitchSafeMain::Message(SwampScript* source, int message, void* data)
         break;
     case 6: // name unknown
         SetSparks(false);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0007EC2B
+// PROTOTYPE: PREVIEW 0x0046AB35 identical
+// NAME: proto-pdb:default.pdb
+void SwitchSafeMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_POPUP:
+        GetCritter()->StartAnimation(_off, false, false);
+        SetState(STATE_UP);
+        if (pManager->Find("bigpig") == 0)
+            RegisterTimerEvent(TIMER_PIGDEAD, 4.0f, false);
+        break;
+    case TIMER_PIGDEAD:
+        pManager->GetVince()->PlayHint("vince_q_d_07", "");
         break;
     }
 }

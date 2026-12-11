@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
@@ -45,6 +46,8 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
     ~ResourceHandle()
     {
         if (_Resource)
@@ -53,6 +56,23 @@ public:
 
     T* _Resource;                      // 0x00
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x18];                // 0x00
+    AnimationManager* GetAnimationManager() { return _animationManager; }
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -118,6 +138,11 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+protected:
+    SwampScript(SwampSceneNode* node);
+    void RegisterSaveLoadVar(const SwampString&, int*, int);
+
+public:
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -126,11 +151,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
 
+public:
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
 };
@@ -154,6 +182,8 @@ public:
     };
 
     WallSwitchMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void Activate();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void AnimationFinished();
     Critter* GetSwitch() { return (Critter*)_node; }
@@ -184,6 +214,19 @@ void pin_emit_WallSwitchMain_dtor(WallSwitchMain* p)
 {
     p->WallSwitchMain::~WallSwitchMain();
 }
+
+// FUNCTION: USA 0x0007C190
+// PROTOTYPE: PREVIEW 0x00468166 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_GWallSwitchMain 0x0007C238 too); relink: ??_7 slots +0x04 TestActivate 0x0007C169 and +0x08 Activate 0x0007C27B have no retail name (need pins)
+WallSwitchMain::WallSwitchMain(SwampSceneNode* node) : CritterMain(node), _pulledOnce(0)
+{
+    _turnOn = g_swamp->GetAnimationManager()->Load("wallSwitch_down");
+    _state = 0;
+    RegisterSaveLoadVar("pulledonce", &_pulledOnce, 0);
+}
+#endif
 
 // FUNCTION: USA 0x0007C359
 // PROTOTYPE: PREVIEW 0x00468308 identical

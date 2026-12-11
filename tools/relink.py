@@ -921,16 +921,21 @@ def _ours(units, cfg_path, layout, bdir=None, list_path=None, control=None):
         if not path.is_file():
             refuse(f"our object missing: {path} (run tools/build.py --src src --out {path.parent})")
         o = _obj_load(path.read_bytes())
-        defs, und = {}, []
+        defs, und, ndef, stat = {}, [], {}, set()
         for e in o["syms"]:
-            if e[4] == 2 and e[2] > 0:
-                defs[_obj_name(o, e[0])] = (e[2], e[1])
+            if (e[4] == 2 or e[4] == 3 and e[3] == 0x20 and not _obj_name(o, e[0]).startswith("$")) and e[2] > 0:
+                defs[_obj_name(o, e[0])] = (e[2], e[1])  # 7.1 T6.c2: + a C static function (class 3, not a `$L` label);
+                ndef[_obj_name(o, e[0])] = ndef.get(_obj_name(o, e[0]), 0) + 1  # the stored defs keep the listed ones
+                if e[4] == 3 and _obj_name(o, o["secs"][e[2] - 1]["name8"]) != ".text":  # and those in a plain .text
+                    stat.add(_obj_name(o, e[0]))  # (an EH funclet `__ehhandler$...` in .text$x names no hole)
             elif e[4] == 2 and e[2] == 0:
                 if e[1]:
                     refuse(f"{path.name}: common symbol {_obj_name(o, e[0])}")
                 und.append(_obj_name(o, e[0]))
         mine = [r for r in rows if r["unit"] == unit]
         for r in mine:
+            if ndef.get(r["symbol"], 0) > 1:  # 7.1 T6.c2
+                refuse(f"{path.name}: {r['symbol']} has {ndef[r['symbol']]} definitions")
             num, v = defs.get(r["symbol"], (0, None))
             t = o["secs"][num - 1] if num else None
             if t is None or v != 0 or not t["chars"] & 0x1000 or t["size"] != r["size"] \
@@ -1031,7 +1036,9 @@ def _ours(units, cfg_path, layout, bdir=None, list_path=None, control=None):
                 secva[num] = va
                 print(f"ours: {path.name} {sname} (#{num}, 0x{t['size']:X} B) at 0x{va:08X} in retail {d['rsec']} "
                       f"from reloc site {why[0]}" + (f" (+{len(why) - 1} agreeing)" if len(why) > 1 else ""))
-        objs.append({"unit": unit, "path": path, "o": o, "rows": mine, "defs": defs, "und": und, "data": data,
+        objs.append({"unit": unit, "path": path, "o": o, "rows": mine, "und": und, "data": data,
+                     "defs": {k: d for k, d in defs.items() if k not in stat or any(r["symbol"] == k for r in mine)},
+                     # 7.1 T6.c2; was: "defs": defs
                      "code": code, "unref": nunref, "kept": kept})
     return {"objs": objs, "byname": byname, "pins": pins, "units": units}
 
@@ -1562,6 +1569,20 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
                 for r in t["relocs"]:
                     if r[1] == k and r[2] in (REL_DIR32, REL_REL32):
                         r[1] = len(o["syms"]) - 1
+    promoted = {}  # 7.1 T6.c2: a C static function of ours named in /ORDER + /INCLUDE (LINK takes public names only:
+    for h in holes:  # LNK2001) -> external (class 2) in its object's staged copy
+        nm, p = h["sym"], h["ob"]["path"]
+        if nm is None or nm not in order or not any(e[4] == 3 and e[3] == 0x20 and e[2] > 0
+                                                    and _obj_name(h["ob"]["o"], e[0]) == nm for e in h["ob"]["o"]["syms"]):
+            continue
+        if promoted.setdefault(nm, p) != p:
+            refuse(f"static function {nm} of ours in /ORDER from two objects: {promoted[nm].name}, {p.name}")
+        if p not in ocopy:
+            ocopy[p] = (_obj_load(p.read_bytes()), od / "ours" / f"{len(ocopy):03d}_{p.name}")
+        o = ocopy[p][0]
+        for e in o["syms"]:
+            if e[4] == 3 and e[3] == 0x20 and e[2] > 0 and _obj_name(o, e[0]) == nm:
+                e[4] = 2
     if control == "unit-key" and len({p.name.lower() for p in ocopy}) == len(ocopy):  # 5.1 T14.c3: the control's teeth
         refuse("control unit-key: no two staged objects of ours share a basename")
     for o, q in ocopy.values():

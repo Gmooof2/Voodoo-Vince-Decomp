@@ -1,4 +1,7 @@
 #include "../../../../include/decomp.h"
+#include <math.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (AnimationResource::EvaluateGatorCurve)
+#pragma intrinsic(fmod)
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -166,6 +169,9 @@ public:
     void GetTriggerName(int index, SwampString& name, unsigned int& boneindex, unsigned int& flags) const;
     float CalculateTrigger(int index, float t) const;
     LightNode* CreateLight() const;
+private:
+    static float EvaluateGatorCurve(int numCurves, const float* times, float t, bool wrap);
+public:
 
     const GatorAnimationFile* _anim;   // 0x24
     void* _myAnim;                     // 0x28
@@ -220,6 +226,42 @@ LightNode* AnimationResource::CreateLight() const
 unsigned int AnimationResource::NumTracks() const
 {
     return _anim ? _anim->numTracks : 0;
+}
+
+// FUNCTION: USA 0x000D2937
+// NAME: proto-pdb:default.pdb
+float AnimationResource::EvaluateGatorCurve(int numCurves, const float* times, float t, bool wrap)
+{
+    if (wrap) {
+        const float T0 = times[0];
+        const float T1 = times[numCurves];
+        const float range = T1 - T0;
+        if (t < T0)
+            t = T1 - (float)fmod((double)(T0 - t), (double)range);
+        else if (t > T1)
+            t = fmod((double)(t - T1), (double)range) + T0;
+    } else {
+        if (t < times[0])
+            return times[numCurves + 1 + 3];
+        if (t > times[numCurves]) {
+            const float* v1 = &times[numCurves + 1 + (numCurves - 1) * 4];
+            return v1[3] + v1[2] + v1[1] + v1[0];
+        }
+    }
+    int v2 = 0;
+    int bot = numCurves;
+    for (;;) {
+        int v3 = (bot - v2) / 2 + v2;
+        if (t < times[v3]) {
+            bot = v3;
+        } else if (t > times[v3 + 1]) {
+            v2 = v3;
+        } else {
+            float u = (t - times[v3]) / (times[v3 + 1] - times[v3]);
+            const float* v1 = &times[numCurves + 1 + v3 * 4];
+            return ((u * v1[0] + v1[1]) * u + v1[2]) * u + v1[3];
+        }
+    }
 }
 
 // FUNCTION: USA 0x000D2A3C

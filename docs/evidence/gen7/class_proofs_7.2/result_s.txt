@@ -1,0 +1,50 @@
+class S candidates (data pin rows not ??_7/??_C@/__real@, status outside ACCEPTED_STATUS): 55; in retail zero-fill: 52
+settled 20; refused not-bss 3, proto-callers-2 21, proto-callers-3 6, proto-callers-3+ 4, retail-other-ref 1
+function rows freed (candidates.jsonl, only reloc fails, all provisional targets settled): 7; rows with a settled target still blocked by another: 11
+callers with 2+ settled statics (swap-plant pairs): 1
+  freed 0x0002CB72 ?HitBy@DockSubMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z identical
+  freed 0x0007FB02 ?Message@GasPumpMain@@UAEXPAVSwampScript@@HPAX@Z identical
+  freed 0x000C1074 ?DebugTrigger@ZoneNode@@SAXXZ identical
+  freed 0x000DA729 ?GetMemoryPool@BundleWrapper@@SAAAVResourceCache@@XZ identical
+  freed 0x000DF12C ?GetNewResult@BSPResultManager@@SA?AV?$Ptr@VBSPQueryResultObject@@@@XZ identical
+  freed 0x000E1527 ??0UINode@@QAE@XZ identical
+  freed 0x001376D9 ?WordWrap_SetCallback@@YAXP6AMG@ZP6AIXZ@Z identical
+  settled 0x00225088 ?$S3@?1??Instance@SwampScriptManager@@SAAAV2@XZ@4IA ext 0x4 caller ?Instance@SwampScriptManager@@SAAAV1@XZ@0x00011EF2 refs 2 same-offset
+  settled 0x002250EC ?$S1@?1??Instance@SwampNodeManager@@SAAAV2@XZ@4IA ext 0x4 caller ?Instance@SwampNodeManager@@SAAAV1@XZ@0x00019973 refs 2 same-offset
+  settled 0x002252BC ?$S6@?1??Instance@LevelLoader@@SAAAV2@XZ@4IA ext 0x4 caller ?Instance@LevelLoader@@SAAAV1@XZ@0x00019BA2 refs 2 same-offset
+  settled 0x0022532C ?$S8@?1??Instance@LocalizedStrings@@SAAAV2@XZ@4IA ext 0x4 caller ?Instance@LocalizedStrings@@SAAAV1@XZ@0x00019E4F refs 2 same-offset
+  settled 0x00225518 ?_vaf@WindyBits@@1U_D3DVERTEXATTRIBUTEFORMAT@@A ext 0x100 caller ?InitShaders@WindyBits@@KAXXZ@0x000299C0 refs 8 same-offset
+  settled 0x00225627 ?_hintDone@DockSubMain@@2_NA ext 0x1 caller ?HitBy@DockSubMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z@0x0002CB72 refs 2 same-offset
+  settled 0x00235774 ?$S1@?1??GetAllocationTracker@AllocationTracker@@SAAAV2@XZ@4IA ext 0x4 caller ?GetAllocationTracker@AllocationTracker@@SAAAV1@XZ@0x00033EF7 refs 2 same-offset
+  settled 0x002366C8 ?_hintTime@GasPumpMain@@1MA ext 0x4 caller ?Message@GasPumpMain@@UAEXPAVSwampScript@@HPAX@Z@0x0007FB02 refs 2 same-offset
+  settled 0x00238110 ?_debug_state@ZoneNode@@1IA ext 0x4 caller ?DebugTrigger@ZoneNode@@SAXXZ@0x000C1074 refs 4 same-offset
+  settled 0x00238114 ?_debug_enable_view_collision@ZoneNode@@1_NA ext 0x1 caller ?DebugTrigger@ZoneNode@@SAXXZ@0x000C1074 refs 1 same-offset
+  settled 0x002388E8 ?vaf@?1??GetVAF@SpookyVertex@@SAPBU_D3DVERTEXATTRIBUTEFORMAT@@XZ@4U3@A ext 0x100 caller ?GetVAF@SpookyVertex@@SAPBU_D3DVERTEXATTRIBUTEFORMAT@@XZ@0x000D63FF refs 11 same-offset
+  settled 0x002389E8 ?vaf@ShadowVertex@@2U_D3DVERTEXATTRIBUTEFORMAT@@A ext 0x100 caller ?GetVAF@ShadowVertex@@SAPBU_D3DVERTEXATTRIBUTEFORMAT@@XZ@0x000D6E2C refs 11 same-offset
+  settled 0x00238C00 ?_pool@BundleWrapper@@1PAVResourceCache@@A ext 0x4 caller ?GetMemoryPool@BundleWrapper@@SAAAVResourceCache@@XZ@0x000DA729 refs 2 same-offset
+  settled 0x00238C08 ?_currIndex@BSPResultManager@@0IA ext 0x4 caller ?GetNewResult@BSPResultManager@@SA?AV?$Ptr@VBSPQueryResultObject@@@@XZ@0x000DF12C refs 3 same-offset
+  settled 0x00238C3C ?_fontCached@UINode@@1_NA ext 0x1 caller ??0UINode@@QAE@XZ@0x000E1527 refs 2 same-offset
+  settled 0x00239B6C ?_activeInstance@Bead3@@1PAVClone@@A ext 0x4 caller ??0Bead3@@QAE@XZ@0x0012608B refs 1 same-offset
+  settled 0x00239B70 ?_activeInstance@Bead2@@1PAVClone@@A ext 0x4 caller ??0Bead2@@QAE@XZ@0x00126052 refs 1 same-offset
+  settled 0x00239C08 ?Reserved@@3P6AIXZA ext 0x4 caller ?WordWrap_SetCallback@@YAXP6AMG@ZP6AIXZ@Z@0x001376D9 refs 1 same-offset
+  settled 0x0023DA20 ?_vaf@WaterField@@1U_D3DVERTEXATTRIBUTEFORMAT@@A ext 0x100 caller ?InitShaders@WaterField@@KAXXZ@0x001509D7 refs 17 same-offset
+  settled 0x0023DB20 ?_vaf@FloatyBits@@1U_D3DVERTEXATTRIBUTEFORMAT@@A ext 0x100 caller ?InitShaders@FloatyBits@@KAXXZ@0x00150B78 refs 8 same-offset
+  pair-caller 0x000C1074 ?_debug_state@ZoneNode@@1IA ?_debug_enable_view_collision@ZoneNode@@1_NA
+== class S shown rows 0x00238110 ?_debug_state@ZoneNode@@1IA, 0x00238114 ?_debug_enable_view_collision@ZoneNode@@1_NA (HEAD proto-pdb-public+site-corr site-corr); block 0x000C1074 ?DebugTrigger@ZoneNode@@SAXXZ
+HEAD class S check ?_debug_state@ZoneNode@@1IA: settled {'ext': 4, 'proto_callers': 1, 'caller': ('?DebugTrigger@ZoneNode@@SAXXZ', 790644, 40, 4), 'how': 'same-offset'}
+HEAD pin_rows ?_debug_state@ZoneNode@@1IA: none
+HEAD class S check ?_debug_enable_view_collision@ZoneNode@@1_NA: settled {'ext': 1, 'proto_callers': 1, 'caller': ('?DebugTrigger@ZoneNode@@SAXXZ', 790644, 40, 1), 'how': 'same-offset'}
+HEAD pin_rows ?_debug_enable_view_collision@ZoneNode@@1_NA: none
+pin_rows retagged D113 site-bundle (corr-verified): ?_debug_state@ZoneNode@@1IA ['route-bundle:callers-below-2']; ?_debug_enable_view_collision@ZoneNode@@1_NA ['route-bundle:callers-below-2']
+pin_rows retagged class S (corr-verified): ?_debug_state@ZoneNode@@1IA ['unclassified']; ?_debug_enable_view_collision@ZoneNode@@1_NA ['unclassified']
+scratch pin_s_shown.txt: class S check: ?_debug_state@ZoneNode@@1IA settled; ?_debug_enable_view_collision@ZoneNode@@1_NA settled
+candidates reloc of 0x000C1074 at HEAD pins: ('out', {'pass': False, 'reason': 'provisional: 2 target(s) with status outside STATUSES'})
+candidates reloc of 0x000C1074 on pin_s_shown.txt: ('out', {'pass': True, 'reason': '5 site(s) resolved'})
+PLANT 0x00238110 ?_debug_enable_view_collision@ZoneNode@@1_NA: class S REFUSED ref-va-differs (counterpart 0x00238114)
+PLANT 0x00238114 ?_debug_state@ZoneNode@@1IA: class S REFUSED ref-va-differs (counterpart 0x00238110)
+plant pin_rows (HEAD, proto-pdb-public+site-corr site-corr): ?_debug_enable_view_collision@ZoneNode@@1_NA@0x00238110 ['site-conflict-only']; ?_debug_state@ZoneNode@@1IA@0x00238114 ['site-conflict-only']
+plant pin_rows (D113 site-bundle, proto-pdb-public+site-corr+site-bundle corr-verified): ?_debug_enable_view_collision@ZoneNode@@1_NA@0x00238110 ['site-conflict-only', 'route-bundle:site-conflict']; ?_debug_state@ZoneNode@@1IA@0x00238114 ['site-conflict-only', 'route-bundle:site-conflict']
+plant pin_rows (class S, proto-pdb-public+site-corr+single-caller corr-verified): ?_debug_enable_view_collision@ZoneNode@@1_NA@0x00238110 ['unclassified', 'site-conflict-only']; ?_debug_state@ZoneNode@@1IA@0x00238114 ['unclassified', 'site-conflict-only']
+combined V: settled VAs 535 freed 338 by lane {'ambiguous': 187, 'identical': 110, 'near': 41}; partial 95
+combined S: settled VAs 20 freed 7 by lane {'identical': 7}; partial 11
+combined V+S: settled VAs 555 freed 345 by lane {'ambiguous': 187, 'identical': 117, 'near': 41}; partial 104

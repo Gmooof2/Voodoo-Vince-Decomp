@@ -159,6 +159,7 @@ void VinceZapHat::AnimationFinished()
     AnimCam::Return(0.0f);
 }
 
+// 7.3 T19.c3: 100 + bytes; precheck relink still `our ranges overlap at 0x001322E6` (??_G fold)
 // FUNCTION: USA 0x0008C38C
 // PROTOTYPE: PREVIEW 0x00477EA0 identical
 // NAME: proto-pdb:default.pdb

@@ -1,0 +1,20 @@
+Read every attached file in full before answering. Show your work: tie every suggestion to function names, bucket names or line numbers in the files. If you cannot point at the files, leave the suggestion out, and never invent a function name.
+
+WHAT THIS IS
+A matching decompilation of the original Xbox game Voodoo Vince (2003): C++ source rewritten so that Microsoft's 2003 compiler (Visual C++ .NET 2003, cl 13.10.3077) produces machine code byte-identical to the shipped game. A prototype build's debug symbols (PDB) give most function names. About 3,784 of 7,888 game functions are matched (00_progress.md). Each file has a .txt suffix added only so it uploads.
+- 01_pool_buckets.md: every unmatched candidate function sorted into a "bucket" by what blocks it, each bucket with a verdict, what it needs, an example and size bins. "wall" buckets are ones we have judged stuck.
+- 02_family_census.md: the unmatched functions grouped by family, size, engine calls and template stems.
+You do not have the game's bytes or disassembly, and you cannot run our compiler; we check every suggestion ourselves.
+
+WHAT TO LOOK FOR
+1. BORROWED CODE. Functions that likely come from publicly available source: zlib, minizip, Microsoft's C runtime or its standard library (Dinkumware, as shipped with VC 7.1), Xbox SDK or DirectX sample and helper code, or other common middleware of that era. For each, name the library, its likely version, and the function or file it corresponds to. These are the cheapest matches we can make.
+2. ONE FIX, MANY FUNCTIONS. Buckets or families where a single shared cause blocks many functions, so one fix (a missing name, a header, a compiler-flag setting for a unit, a declaration) would free a group. Say what the fix would be and roughly how many functions it touches.
+3. DOUBTFUL WALLS. Verdicts in the "wall" buckets whose stated reason looks wrong or not final to you, given what VC 7.1 can and cannot be made to emit. Say what you would try instead.
+4. ANYTHING ELSE CHEAP. Patterns that suggest small, low-risk wins we are not seeing.
+
+FIXED CONSTRAINTS (suggestions may not break these)
+- The bytes must come out identical; inline assembly is refused for matching.
+- No invented structure: no field, type, callee, guard or constant that is not in the PDB, the retail disassembly or retail strings. Names come only from that evidence.
+
+FORMAT
+At most 15 suggestions, ordered by how many functions each could free for the least work. For each: number, which of the four kinds, the functions or bucket it covers (quoted from the files), why you think it is cheap, what we should try first, and your confidence (high, medium or low). End with the three you would do first.

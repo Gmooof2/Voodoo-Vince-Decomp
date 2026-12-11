@@ -506,12 +506,22 @@ void RegionTrigger::Show() const
     }
 }
 
+// 7.3 T19.c3: re-check of the draft below 56.95, bytes differ at +0x10; AABox codegen wall, no new lever
 // FUNCTION: USA 0x000C8F3A
 // PROTOTYPE: PREVIEW 0x004B419F identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 63.57, bytes mismatch (AABox::AABox/Clear not inlined at /O1; 4.4 T4.c9: the hand-inlined ctor body, no Clear call, still 63.57); vtable slots now named (SwampSceneNode UpdateAnimation/Update/Render protected, as the PDB)
-RegionTrigger::RegionTrigger() : SwampSceneNode(Region), _shape(REGION_OTHER), _enabled(true)
+// 7.1 T9 re-test: same 63.57; hand forms AABox() init-list low(FLT_MAX x3)/high(-FLT_MAX x3) and low.Set/high.Set: AABox() itself stays out of line at /O1 (call ??0AABox); /O2 control inlines but as int movs, retail is x87 fld/fst via lea eax,[esi+0xa8]; need: an /O1 inline lever D117 allows
+// 7.1 T11.c4: with AABox() deleted (no ??0AABox in retail) this gives 65.24: the six stores as fst [esi+0xa8..], retail
+// via lea eax,[esi+0xa8] (an inlined this); low/high.Set in the comma: one lea per half (60.86); Clear() a call (57.86)
+RegionTrigger::RegionTrigger()
+    // !FAKE: inliner; comma in _shape's initializer; hand form of AABox() of _bounds in member-init order (C0347)
+    // Stands in for: _shape(REGION_OTHER) and the implicit _bounds() (AABox() { Clear(); })
+    : SwampSceneNode(Region),
+      _shape((_bounds.low.z = _bounds.low.y = _bounds.low.x = 3.402823466e+38F,
+              _bounds.high.z = _bounds.high.y = _bounds.high.x = -3.402823466e+38F, REGION_OTHER)),
+      _enabled(true)
 {
 }
 #endif

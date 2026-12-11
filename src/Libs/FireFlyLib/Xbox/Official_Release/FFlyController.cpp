@@ -1,6 +1,9 @@
 #include "../../../../include/decomp.h"
 #pragma warning(disable: 4530)
 #include <vector>
+#include <math.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (FFlyLinearCurveCtrlV3::Evaluate)
+#pragma intrinsic(fmod)
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     float x; // 0x00
@@ -224,6 +227,184 @@ void FFlyMinMaxCtrlV3::Evaluate(double t, Vector3& result) const
     }
 }
 
+// 7.2 T7.c5: retail keeps mn in memory (int copy to [ebp+0xc]) and copies v on the x87 stack (fld st(1); fstp st(2))
+// after mx - mn; ours keeps mn on x87; as V3's end (0x0006E30A); tried: v0 reused, separate v, double v, mx local,
+// split product, mn at function scope
+// FUNCTION: USA 0x0006E12D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 91.99, bytes mismatch at +0xC5 (tail only)
+float FFlyLinearCurveCtrl::Evaluate(double t) const
+{
+    if (_loop && _keys.size() > 0) {
+        float length = _keys[_keys.size() - 1].time;
+        t = fmod(t, (double)length);
+        if (t < 0.0)
+            t += length;
+    }
+    // !FAKE: c2 x87 code; stand-in locals it, v0, tn, v (the PDB records only t0, vn, mn); retail keeps v0, tn on the x87 stack
+    float v0 = 0.0f;
+    float t0 = 0.0f;
+    float tn = 0.0f;
+    float vn;
+    std::vector<FFlyCtrlData::Key, std::allocator<FFlyCtrlData::Key> >::const_iterator it;
+    for (it = _keys.begin(); it != _keys.end(); ++it) {
+        if (it->time > t) {
+            vn = it->value;
+            tn = it->time;
+            break;
+        }
+        v0 = vn = it->value;
+        t0 = tn = it->time;
+    }
+    float v;
+    if (t0 != tn)
+        v = (t - t0) / (tn - t0) * (vn - v0) + v0;
+    else
+        v = v0;
+    float mn = *_min;
+    return (*_max - mn) * v + mn;
+}
+#endif
+
+// FUNCTION: USA 0x0006E212
+// NAME: proto-pdb:default.pdb
+float FFlyCubicCurveCtrl::Evaluate(double t) const
+{
+    if (_keys.size() == 0)
+        return *_min;
+    if (_loop) {
+        float length = _keys[_keys.size() - 1].time[1];
+        t = fmod(t, (double)length);
+        if (t < 0.0)
+            t += length;
+    } else if (t < _keys[0].time[0]) {
+        return _keys[0].coeff[3];
+    }
+    float mn = *_min;
+    float mx = *_max;
+    // !FAKE: c2 x87 code; stand-in locals it, v (no PDB locals); retail holds t in st0 across the key search
+    float v;
+    std::vector<FFlyCubicKey, std::allocator<FFlyCubicKey> >::const_iterator it;
+    for (it = _keys.begin(); it != _keys.end(); ++it) {
+        if (t <= it->time[1]) {
+            float u = (t - it->time[0]) / (it->time[1] - it->time[0]);
+            v = ((u * it->coeff[0] + it->coeff[1]) * u + it->coeff[2]) * u + it->coeff[3];
+            return (mx - mn) * v + mn;
+        }
+    }
+    const FFlyCubicKey& k = _keys[_keys.size() - 1];
+    v = k.coeff[3] + k.coeff[2] + k.coeff[1] + k.coeff[0];
+    return (mx - mn) * v + mn;
+}
+
+// FUNCTION: USA 0x0006E30A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 96.24, bytes mismatch at +0xE6; x channel byte-equal; y, z: retail keeps the fmod result on
+// the x87 stack (fcom 0; fst t2; fld t0; fadd st(1)), ours stores and pops it (fst t2; fcomp 0; fld t2; fadd t0); end:
+// ours coalesces z with v0 (faddp st(2)), retail fadd st(2); fstp st(2); forms tried: block or function scope,
+// t = implicit/cast, t0 + t2
+void FFlyLinearCurveCtrlV3::Evaluate(double t, Vector3& result) const
+{
+    float t0;
+    float t1;
+    float t2;
+    float t3;
+    float x;
+    float y;
+    float z;
+    float vn;
+    {
+        t1 = t;
+        if (_loop && _keys[0].size() > 0) {
+            t0 = _keys[0][_keys[0].size() - 1].time;
+            t1 = (float)fmod((double)t1, (double)t0);
+            if (t1 < 0.0f)
+                t1 += t0;
+        }
+        // !FAKE: c2 x87 code; stand-in locals it, v0, tn (the PDB records only t0, vn); retail keeps v0, tn on the x87 stack
+        float v0 = 0.0f;
+        t0 = 0.0f;
+        float tn = 0.0f;
+        std::vector<FFlyCtrlData::Key, std::allocator<FFlyCtrlData::Key> >::const_iterator it;
+        for (it = _keys[0].begin(); it != _keys[0].end(); ++it) {
+            if (it->time > t1) {
+                vn = it->value;
+                tn = it->time;
+                break;
+            }
+            v0 = vn = it->value;
+            t0 = tn = it->time;
+        }
+        if (t0 != tn)
+            x = (t1 - t0) / (tn - t0) * (vn - v0) + v0;
+        else
+            x = v0;
+    }
+    {
+        t2 = t;
+        if (_loop && _keys[1].size() > 0) {
+            t0 = _keys[1][_keys[1].size() - 1].time;
+            t2 = (float)fmod((double)t2, (double)t0);
+            if (t2 < 0.0f)
+                t2 += t0;
+        }
+        // !FAKE: c2 x87 code; stand-in locals it, v0, tn (the PDB records only t0, vn); retail keeps v0, tn on the x87 stack
+        float v0 = 0.0f;
+        t0 = 0.0f;
+        float tn = 0.0f;
+        std::vector<FFlyCtrlData::Key, std::allocator<FFlyCtrlData::Key> >::const_iterator it;
+        for (it = _keys[1].begin(); it != _keys[1].end(); ++it) {
+            if (it->time > t2) {
+                vn = it->value;
+                tn = it->time;
+                break;
+            }
+            v0 = vn = it->value;
+            t0 = tn = it->time;
+        }
+        if (t0 != tn)
+            y = (t2 - t0) / (tn - t0) * (vn - v0) + v0;
+        else
+            y = v0;
+    }
+    {
+        t3 = t;
+        if (_loop && _keys[2].size() > 0) {
+            t0 = _keys[2][_keys[2].size() - 1].time;
+            t3 = (float)fmod((double)t3, (double)t0);
+            if (t3 < 0.0f)
+                t3 += t0;
+        }
+        // !FAKE: c2 x87 code; stand-in locals it, v0, tn (the PDB records only t0, vn); retail keeps v0, tn on the x87 stack
+        float v0 = 0.0f;
+        t0 = 0.0f;
+        float tn = 0.0f;
+        std::vector<FFlyCtrlData::Key, std::allocator<FFlyCtrlData::Key> >::const_iterator it;
+        for (it = _keys[2].begin(); it != _keys[2].end(); ++it) {
+            if (it->time > t3) {
+                vn = it->value;
+                tn = it->time;
+                break;
+            }
+            v0 = vn = it->value;
+            t0 = tn = it->time;
+        }
+        if (t0 != tn)
+            z = (t3 - t0) / (tn - t0) * (vn - v0) + v0;
+        else
+            z = v0;
+    }
+    // !FAKE: c2 register allocation; stand-in reference locals mn, mx; no PDB locals, as FFlyCubicCurveCtrlV3::Evaluate
+    const Vector3& mn = *_min;
+    const Vector3& mx = *_max;
+    result.x = (mx.x - mn.x) * x + mn.x;
+    result.y = (mx.y - mn.y) * y + mn.y;
+    result.z = (mx.z - mn.z) * z + mn.z;
+}
+#endif
+
 // FUNCTION: USA 0x0006E59D
 // PROTOTYPE: PREVIEW 0x0045A84F identical
 // NAME: proto-pdb:default.pdb
@@ -329,6 +510,14 @@ template FFlyCtrlData::Key * std::_Uninitialized_copy<FFlyCtrlData::Key *,FFlyCt
 // NAME: proto-pdb:default.pdb
 template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Ufill(FFlyCubicKey *,unsigned int,const FFlyCubicKey &);
 
+// FUNCTION: USA 0x0006ED46
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one 100, bytes match (7.3 T19.c6) with decl-only size/capacity/insert<FFlyCubicKey> for the push_back
+// spec; wall: the size spec moves size out of line in matched Evaluate@FFlyCubicCurveCtrlV3 (relink size), C0061
+template void std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::push_back(FFlyCubicKey const &);
+#endif
+
 // FUNCTION: USA 0x0006EBCA
 // PROTOTYPE: PREVIEW 0x0045AE77 identical
 // NAME: proto-pdb:default.pdb
@@ -358,6 +547,9 @@ template std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::vect
 // NAME: proto-pdb:default.pdb
 template std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >& std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::operator=(const std::vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >&);
 
+// 7.1 T10.c3: still match_one 100/bytes match; precheck relink rc 2 (fflycontroller.obj .rdata: 0 VAs by name):
+// needs a ??_7FFlyController@@6B@ retail VA pin, absent from symbols_pin.txt after the 7.1 pin pass
+// 7.2 T7.c5: unchanged after T2's re-cut t72p: match_one 100/bytes match; precheck relink rc 2, same .rdata line; pin still absent
 // FUNCTION: USA 0x0006EE68
 // PROTOTYPE: PREVIEW 0x0045B115 identical
 // NAME: proto-pdb:default.pdb

@@ -233,7 +233,6 @@ public:
     iterator end() { return iterator(_Mylast); }
     const T& operator[](unsigned int _Pos) const { return *(_Myfirst + _Pos); }
     T& operator[](unsigned int _Pos) { return *(_Myfirst + _Pos); }
-#ifdef NON_MATCHING // push_back<ResourceHandle<TextureResource>> 0x000C8203: near-corr pin has no lane near row (C0011), see its row below
     void push_back(const T& _Val)
     {
         if (size() < capacity())
@@ -241,9 +240,6 @@ public:
         else
             insert(end(), _Val);
     }
-#else
-    void push_back(const T& _Val);
-#endif
     void clear() { _Tidy(); }
     void resize(unsigned int _Newsize) { resize(_Newsize, T()); }
     void resize(unsigned int _Newsize, T _Val)
@@ -958,13 +954,9 @@ template void std::vector<FFlyEffect::Entry,std::allocator<FFlyEffect::Entry> >:
 // NAME: proto-pdb:default.pdb
 template std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::erase(std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator,std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::iterator);
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0); wall: pin, the row's near-corr pin has no lane near row
-// at 0x000C8203 in candidates.jsonl (precheck ADD FAIL, C0011); body guarded in the vector shell above
 // FUNCTION: USA 0x000C8203
 // NAME: proto-pdb:default.pdb
 template void std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::push_back(ResourceHandle<TextureResource> const &);
-#endif
 
 // FUNCTION: USA 0x000C787B
 // NAME: proto-pdb:default.pdb

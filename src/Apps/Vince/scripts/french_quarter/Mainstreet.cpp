@@ -157,6 +157,10 @@ public:
 
     void RegisterTimerEvent(unsigned int, float, bool);
 
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
+
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -220,6 +224,7 @@ public:
         MESSAGE_FROGDIED = 0x14
     };
     GatesRegionMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void EnteringRegion(SwampSceneNode* node);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
@@ -396,6 +401,13 @@ public:
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_MONSTER_KILLED = 0x14
     };
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void InvalidateScript();                               // vtable+0x60
+    virtual void DeathFX();                                        // vtable+0x70
+    virtual Vector3 GetAttackVectorStraight();                     // vtable+0x74
+    virtual Vector3 GetAttackVectorRight();                        // vtable+0x78
+    virtual Vector3 GetAttackVectorLeft();                         // vtable+0x7C
+    virtual float GetAttackVectorTolerance();                      // vtable+0x80
 
     char field_BC[0x250 - 0xBC];       // 0xBC
 };
@@ -403,7 +415,15 @@ public:
 class PitFrogMain : public MonsterMain { // NAME: proto-pdb:default.pdb
 public:
     PitFrogMain(SwampSceneNode* node);
+    virtual ~PitFrogMain();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
+    virtual void AnimationFinished();                              // vtable+0x18
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
+    virtual void DeathFX();                                        // vtable+0x70
 protected:
     virtual void SetState(int);
 
@@ -432,6 +452,7 @@ public:
     SwampScript* GetScript() const;
     void SetOption(unsigned int option, bool on, bool recurse);
     const SwampString& GetName() const { return _Name; }
+    unsigned int GetZone() const;
 
     char field_4[0x8 - 0x4];           // 0x04
     SwampString _Name;                 // 0x08
@@ -460,8 +481,10 @@ class Vince; // NAME: proto-pdb:default.pdb
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
+    void Remove(const SwampString&);
     void RemoveMatching(const SwampString&);
     void SetSleepMatching(const SwampString&, bool, unsigned int);
+    void ActivateMatching(const SwampString&, unsigned int);
     Critter* Find(const SwampString&);
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
@@ -472,6 +495,19 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000707B9
+// PROTOTYPE: PREVIEW 0x0045C92D identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GGatesRegionMain pin, slot +14 (TimerEvent 0x00070807) unnamed
+GatesRegionMain::GatesRegionMain(SwampSceneNode* node)
+    : SwampScript(node), _frogCount(0)
+{
+    _solved = false;
+    pManager->Remove("GateFrogA");
+}
+#endif
 
 class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
@@ -501,6 +537,7 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
+    void DoCelebration();
 };
 
 class AnimCam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -527,6 +564,53 @@ GateTrapMain::GateTrapMain(SwampSceneNode* node) : CritterMain(node)
 {
     _open = g_swamp->GetAnimationManager().Load(GetCritter()->GetName() + SwampString("_open"));
     Message(this, MESSAGE_RESET, 0);
+}
+
+class CutsceneDriver { // NAME: proto-pdb:default.pdb
+public:
+    static void SetStream(const SwampString&, bool);
+};
+
+class WorldData { // NAME: proto-pdb:default.pdb
+public:
+    struct ClipDistances { // NAME: proto-pdb:default.pdb
+        float world;                   // 0x00
+        float worldMirrored;           // 0x04
+        float objects;                 // 0x08
+        float objectsMirrored;         // 0x0C
+    };
+    static void SetClipDistances(const ClipDistances& cd) { _clipDistances = cd; }
+
+protected:
+    static ClipDistances _clipDistances;
+};
+DECOMP_SIZE_ASSERT(WorldData::ClipDistances, 0x10);
+
+// FUNCTION: USA 0x000705E3
+// PROTOTYPE: PREVIEW 0x0045C757 identical
+// NAME: proto-pdb:default.pdb
+void MainstreetRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (!_inRegion) {
+        LevelScript::EnteringRegion(node);
+        // !FAKE: c2 register allocation; stand-in locals assigned in the call args; retail reads pManager (and _node for
+        // Primo) before GetZone and keeps them across it (match_one 96.0 -> 100.0)
+        // Stands in for: pManager->ActivateMatching("Rocket", _node->GetZone()); pManager->ActivateMatching("Reggie", _node->GetZone()); pManager->ActivateMatching("Primo", _node->GetZone());
+        CritterManager *v0, *v1, *v2; SwampSceneNode* v3;
+        (v0 = pManager)->ActivateMatching("Rocket", _node->GetZone());
+        (v1 = pManager)->ActivateMatching("Reggie", _node->GetZone());
+        (v2 = pManager)->ActivateMatching("Primo", (v3 = _node)->GetZone());
+        if (pManager->Find("reggie"))
+            CutsceneDriver::SetStream("reggiePrimoDieCutscene", false);
+        else
+            CutsceneDriver::SetStream("VinceSteamrollerCutscene", false);
+        WorldData::ClipDistances cd;
+        cd.world = 15.0f;
+        cd.worldMirrored = 10.0f;
+        cd.objects = 15.0f;
+        cd.objectsMirrored = 5.0f;
+        WorldData::SetClipDistances(cd);
+    }
 }
 
 // FUNCTION: USA 0x0007071D
@@ -634,18 +718,43 @@ void GatesRegionMain::EnteringRegion(SwampSceneNode* node)
     }
 }
 
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_VINCEDIED = 0x2
+};
+
+// FUNCTION: USA 0x00070870
+// NAME: proto-pdb:default.pdb
+void GatesRegionMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_VINCEDIED:
+        pManager->RemoveMatching("gatefrog");
+        _frogCount = 0;
+        pManager->Find("GateTrap01")->GetScript()->Message(this, GateTrapMain::MESSAGE_RESET, 0);
+        pManager->Find("GateTrap02")->GetScript()->Message(this, GateTrapMain::MESSAGE_RESET, 0);
+        break;
+    case MESSAGE_FROGDIED:
+        if (--_frogCount == 0) {
+            pManager->Find("GateTrap01")->GetScript()->Message(this, GateTrapMain::MESSAGE_OPEN, 0);
+            pManager->Find("GateTrap02")->GetScript()->Message(this, GateTrapMain::MESSAGE_OPEN, 0);
+            Critter* frog = pManager->Find("RewardGateFrog");
+            if (frog)
+                frog->GetScript()->Message(this, 0x17, 0);
+            _solved = true;
+            pManager->GetVince()->DoCelebration();
+        }
+        break;
+    }
+}
+
 // FUNCTION: USA 0x00071194
 // PROTOTYPE: PREVIEW 0x0045D316 near-identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = vptr store; needs pin ??_7GateFrogMain@@6B@ at
-// 0x001DB8E8); source is final; 5.4 T15.c3
 GateFrogMain::GateFrogMain(SwampSceneNode* node) : PitFrogMain(node)
 {
     ((Critter*)_node)->field_260 = false;
     SetState(3);
 }
-#endif
 
 // FUNCTION: USA 0x000711BF
 // PROTOTYPE: PREVIEW 0x0045D341 identical

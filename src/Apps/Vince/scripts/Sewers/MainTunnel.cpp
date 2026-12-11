@@ -101,8 +101,16 @@ public:
     SwampScript* GetScript() const;
     unsigned int GetZone() const;
     void SetOption(unsigned int, bool, bool);
+    bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    bool IsVisible() const { return !GetRenderingOption(DontDraw); }
 
-    char field_4[0xA4 - 0x4];          // 0x04
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
+
+    char field_4[0x88 - 0x4];          // 0x04
+    unsigned int _RenderingOptions;    // 0x88
+    char field_8C[0xA4 - 0x8C];        // 0x8C
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -299,14 +307,21 @@ public:
 DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
 class Critter; // NAME: proto-pdb:default.pdb
+class Vince;   // NAME: proto-pdb:default.pdb
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
     void InvalidateMatching(const char*, unsigned int);
     void NotifyMatchingCritters(const char*, SwampScript*, unsigned int, void*);
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 class DoorRockBlockMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -819,6 +834,54 @@ public:
     bool field_260;                    // 0x260
 };
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
+class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void Enable(bool enable) { _enabled = enable; }
+
+    char field_A4[0x120 - 0xA4];       // 0xA4 (not reached)
+    bool _enabled;                     // 0x120
+};
+
+// FUNCTION: USA 0x000A0470
+// PROTOTYPE: PREVIEW 0x0048B4F4 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 94.52, bytes mismatch +0x5 (frame 0x3c vs 0x40): retail spills gate to [ebp-8], 0 in ebx, this in edi
+void BoxGateHintRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (node == pManager->GetVince()) {
+        Critter* gate = pManager->Find("SwitchBoxGate");
+        // !FAKE: c2 register allocation; stand-in local (no PDB local); retail reads _node into esi before the calls
+        RegionTrigger* p = static_cast<RegionTrigger*>(_node);
+        int doorstate;
+        gate->GetScript()->Message(this, 0x18, &doorstate);
+        if (doorstate != 4 && doorstate != 2)
+            static_cast<Vince*>(node)->PlayHint("charmaine_r_mt_03", "");
+        p->Enable(false);
+    }
+}
+#endif
+
+// FUNCTION: USA 0x000A057E
+// PROTOTYPE: PREVIEW 0x0048B602 identical
+// NAME: proto-pdb:default.pdb
+void DoorRockBlockHintRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (node == pManager->GetVince()) {
+        Critter* p = pManager->Find(_target);
+        // !FAKE: c2 register allocation; stand-in local (no PDB local); retail reads _node into esi before the test
+        RegionTrigger* tmp = static_cast<RegionTrigger*>(_node);
+        if (p && p->IsVisible())
+            static_cast<Vince*>(node)->PlayHint("vince_r_mt_02", "");
+        tmp->Enable(false);
+    }
+}
+
 class Settings { // NAME: proto-pdb:default.pdb
 public:
     char field_0[0x34];                // 0x00
@@ -1080,12 +1143,12 @@ void ArmorDilloChuteMain::FrameTick()
     }
 }
 
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck `.rdata digest`; declaring the PDB overrides
+// gives `external ?Save@KillerDilloMain... does not resolve by name` (slots +58 0x00123C87, +60 0x001234D9 unpinned)
 // FUNCTION: USA 0x000A0D59
 // PROTOTYPE: PREVIEW 0x0048BDEC near-identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = vptr store; needs pin ??_7ChuteKillerDilloMain@@6B@ at
-// 0x001E81C8); source is final; 5.4 T15.c3
 ChuteKillerDilloMain::ChuteKillerDilloMain(SwampSceneNode* node) : KillerDilloMain(node)
 {
     _chute = 0;

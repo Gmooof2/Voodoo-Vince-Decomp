@@ -25,6 +25,7 @@ struct Quaternion;           // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 class AnimationControl;      // NAME: proto-pdb:default.pdb
+class Vince;                 // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -264,13 +265,21 @@ DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class CutsceneDriver : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CutsceneDriver(SwampSceneNode* node);
+    virtual ~CutsceneDriver();
     virtual void FrameTick();
     virtual void AnimationFinished(unsigned int id);               // vtable+0x64
+    virtual void AnimationTrigger(unsigned int, const SwampString&, float, float, unsigned int); // vtable+0x68
 protected:
+    virtual void Init();                                           // vtable+0x6C
+    virtual void Cleanup();                                        // vtable+0x70
+    virtual void SetState(int);                                    // vtable+0x74
     void StateTransition(unsigned int id, int lastState);
 public:
 
-    char field_4C[0x54 - 0x4C];        // 0x4C
+    char field_4C[0x51 - 0x4C];        // 0x4C
+    bool _autostop;                    // 0x51
+    char field_52[0x54 - 0x52];        // 0x52
     int _state;                        // 0x54
     char field_58[0x78 - 0x58];        // 0x58
 };
@@ -299,16 +308,25 @@ public:
         RegisterMe();
     };
     static RegisterMe registerMe;
+protected:
+    virtual void Init();
+    virtual void Cleanup();
 private:
+    virtual void SetState(int);
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_78[0x80 - 0x78];        // 0x78
+    Vince* _vince;                     // 0x78
+    Critter* _brain;                   // 0x7C
     Critter* _kosmobotHead;            // 0x80
-    char field_84[0x90 - 0x84];        // 0x84
+    GatorNode* _airplane;              // 0x84
+    GatorNode* _vAirplane;             // 0x88
+    GatorNode* _curio;                 // 0x8C
     GatorNode* _kosmo;                 // 0x90
     GatorNode* _jeb;                   // 0x94
     GatorNode* _fingers;               // 0x98
-    char field_9C[0xA8 - 0x9C];        // 0x9C
+    GatorNode* _curioBlows;            // 0x9C
+    GatorNode* _moteKosmo;             // 0xA0
+    GatorNode* _moteCurio;             // 0xA4
     GatorNode* _kosmoBalloon;          // 0xA8
     GatorNode* _fingersBalloon;        // 0xAC
     GatorNode* _jebBalloon;            // 0xB0
@@ -376,6 +394,33 @@ void KosmoJustDessertsCutscene::AnimationFinished(unsigned int id)
             break;
         }
     }
+}
+
+// FUNCTION: USA 0x00056BC5
+// PROTOTYPE: PREVIEW 0x004435AD identical
+// NAME: proto-pdb:default.pdb
+KosmoJustDessertsCutscene::KosmoJustDessertsCutscene(SwampSceneNode* node) : CutsceneDriver(node)
+{
+    _lightsSpeed = 1.0f;
+    _lightsDt = 0.0f;
+    _vince = 0;
+    _brain = 0;
+    _kosmobotHead = 0;
+    _airplane = 0;
+    _vAirplane = 0;
+    _curio = 0;
+    _kosmo = 0;
+    _jeb = 0;
+    _fingers = 0;
+    _curioBlows = 0;
+    _moteKosmo = 0;
+    _moteCurio = 0;
+    _kosmoBalloon = 0;
+    _fingersBalloon = 0;
+    _jebBalloon = 0;
+    _fadeui = 0;
+    Init();
+    _autostop = false;
 }
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb

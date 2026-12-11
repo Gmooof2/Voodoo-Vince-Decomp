@@ -520,6 +520,23 @@ DECOMP_SIZE_ASSERT(Swamp, 0x68);
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x0004C846
+// PROTOTYPE: PREVIEW 0x00439A69 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match, with ??_G 0x0004C9B8 100 + bytes (7.3 T20.c2); needs a pin for the PDB
+// override Message at vtable 0x001D29F8 +34 boundary_0004D5E1
+KosmoBotHeadMain::KosmoBotHeadMain(SwampSceneNode* node) : CritterMain(node), _mouthOpen(false), _didCutScene(false)
+{
+    GetCritter()->SetMovingPlatform(true);
+    _animIdle = g_swamp->GetAnimationManager().Load("kosmobothead_ambientheadidle001");
+    _animAttack = g_swamp->GetAnimationManager().Load("kosmobothead_headattack001");
+    _animDamage = g_swamp->GetAnimationManager().Load("kosmobothead_headdamage001");
+    _animDeath = g_swamp->GetAnimationManager().Load("kosmobothead_headdie001");
+    SetState(0);
+}
+#endif
+
 // FUNCTION: USA 0x0004A37F
 // NAME: proto-pdb:default.pdb
 void KosmoBotMidriffMain::Message(SwampScript* from, int message, void* data)

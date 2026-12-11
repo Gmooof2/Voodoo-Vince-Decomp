@@ -187,6 +187,8 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line);
 
 class AirplaneMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    AirplaneMain(SwampSceneNode* node);
 protected:
     virtual void DoDeath();                                        // vtable+0x70
 
@@ -202,6 +204,8 @@ public:
         MESSAGE_MENU_LEAVE = 0x17
     };
     ThrottleUpAirplaneMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int);
+    virtual void Message(SwampScript*, int, void*);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -210,7 +214,7 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
     virtual void DoDeath();
 
-    char field_F0[0xF4 - 0xF0];        // 0xF0
+    bool _firstRide;                   // 0xF0
     static bool _tryagainmenu;
 };
 DECOMP_SIZE_ASSERT(ThrottleUpAirplaneMain, 0xF4);
@@ -291,6 +295,17 @@ void IrisCityMain::Message(SwampScript* from, int message, void* data)
         GetCritter()->_animSoundRange = 100.0f;
     CritterMain::Message(from, message, data);
 }
+
+// FUNCTION: USA 0x000AA726
+// PROTOTYPE: PREVIEW 0x00495537 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; relink: ??_7 slots +0x14 TimerEvent 0x000AAB96 and +0x34 Message 0x000AADCA have no retail name (need pins)
+ThrottleUpAirplaneMain::ThrottleUpAirplaneMain(SwampSceneNode* node) : AirplaneMain(node), _firstRide(true)
+{
+    _tryagainmenu = false;
+}
+#endif
 
 // FUNCTION: USA 0x000AA78E
 // PROTOTYPE: PREVIEW 0x00495587 identical

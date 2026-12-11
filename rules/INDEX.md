@@ -263,15 +263,15 @@ D111 | reccmp-style address annotations: each matched function carries `// FUNCT
 
 D112 | Public route: re-cut timing, history form and pull-request route as ruled in docs/ops/public_route.md | release,public-export | superseded-by:D122 | 4.1 T13 review, developer 2026-11-01
 
-D113 | corr-verified: an accepted pin status for globals, EH throw info (+site-bundle: 2+ distinct agreeing caller rows, 0 conflicts, unique PDB public, inside the extent) and vtables (+slot-bytes: every slot byte-equal, same slot count, 1+ agreeing site); literals unchanged; site-corr alone stays refused (D102) | naming,pins,symbols,ratified,amended-by:M30 | active | 4.2 T4 review, developer 2026-11-02
+D113 | corr-verified: an accepted pin status for globals, EH throw info (+site-bundle: 2+ distinct agreeing caller rows, 0 conflicts, unique PDB public, inside the extent) and vtables (+slot-bytes: every slot byte-equal, same slot count, 1+ agreeing site); literals unchanged; site-corr alone stays refused (D102) | naming,pins,symbols,ratified,amended-by:M30+D153+D154 | active | 4.2 T4 review, developer 2026-11-02
 
 D114 | disasm-verified is written only when the retail target's own bytes were checked (M18's checks); globals and failed checks carry site-corr unless D113 writes corr-verified or D115 near-corr; candidates never accepts site-corr | naming,pins,symbols,ratified | active | 4.2 T4 review, developer 2026-11-02; amends M18
 
-D115 | near-corr needs both evidence pieces and is accepted for called functions only, never data or slot targets; the 18 site-corr funcs passing near_check take it; SoundStreamer::Play stays blocked | naming,near-lane,ratified | active | 4.2 T4 review, developer 2026-11-02; amends D104
+D115 | near-corr needs both evidence pieces and is accepted for called functions only, never data or slot targets; the 18 site-corr funcs passing near_check take it; SoundStreamer::Play stays blocked | naming,near-lane,ratified,amended-by:D155 | active | 4.2 T4 review, developer 2026-11-02; amends D104
 
 D116 | No codegen steering the original developers would not have written: no `noinline` or non-original attributes, no `#pragma` inside a function body, no `volatile` on globals, no global address or offset tricks, no volatile function pointers; refused with or without a `!FAKE` marker | matching,msvc,ai-conduct,ratified,amended-by:D138 | active | 4.2 T4 review, developer 2026-11-02; rewords D79
 
-D117 | Inlined calls: no `__forceinline`, no helper the prototype PDB does not record, D78 unchanged; allowed levers are a pointer local and hand forms (C0191), stand-in locals neutral under `!FAKE`; the first row no allowed form matches returns to the developer | matching,msvc,inline,d78,ratified | active | 4.2 T4 review, developer 2026-11-02
+D117 | Inlined calls: no `__forceinline`, no helper the prototype PDB does not record, D78 unchanged; allowed levers are a pointer local and hand forms (C0191), stand-in locals neutral under `!FAKE`; the first row no allowed form matches returns to the developer | matching,msvc,inline,d78,ratified,amended-by:D157 | active | 4.2 T4 review, developer 2026-11-02
 
 D118 | _pin_row lifts its sole-name refusal for a sized disasm-verified pin whose tag the pin-row check accepts; an unruled pin stays refused | naming,pins,matched-set,ratified | active | 4.2 T4 review, developer 2026-11-02
 
@@ -311,7 +311,7 @@ M32 | A re-cut passes D125's guard when an old object's only change is relocatio
 
 D128 | Unit-range bracket class, pilot of about 50 rows first: one hit between the module's matched neighbours inside the unit range, disasm-verified, tag unit-bracket+callee-bytes; a planted body outside the bracket is refused | pins,ambiguous,bracket,evidence-class,ratified | active | 5.3 T1 start review, developer 2026-11-07 (R214)
 
-D129 | Fold-alias is ruled for ambiguous rows: C0130 alias pins, one line per public at the folded body, disasm-verified only on the callee byte check | pins,ambiguous,fold,alias,evidence-class,ratified | active | 5.3 T1 start review, developer 2026-11-07 (R214)
+D129 | Fold-alias is ruled for ambiguous rows: C0130 alias pins, one line per public at the folded body, disasm-verified only on the callee byte check | pins,ambiguous,fold,alias,evidence-class,ratified,amended-by:D156 | active | 5.3 T1 start review, developer 2026-11-07 (R214)
 
 D130 | Fold-k1 is ruled as alias bookkeeping at the named body (low priority); it adds no matches | pins,ambiguous,fold,alias,ratified | active | 5.3 T1 start review, developer 2026-11-07 (R214)
 
@@ -377,6 +377,22 @@ D146 | Parameter names: the PDB's name or a neutral form wherever the prototype 
 
 D147 | The readability standard is the form of a source file, below every rule: readability_standard.md, held by its tools, rolled out in three stages | readability,ratified | active | 6.2 T3 sitting, all 13 points (developer 2026-11-12, R750); filed 6.2 T10.1
 
-D148 | Controls freeze to the end of Gen 6: no new or changed control without a recorded failure or a requiring rule; match checks never loosened | controls,freeze,ratified | active | developer picker 2026-11-14 after deep-thinker review; ratified at the 6.5 plan approval 2026-11-14
+D148 | Controls freeze to the end of Gen 6: no new or changed control without a recorded failure or a requiring rule; match checks never loosened | controls,freeze,ratified | sunset | developer picker 2026-11-14 after deep-thinker review; ratified at the 6.5 plan approval 2026-11-14
 
 D149 | The gate review runs only in a generation that changed the gate, scoped to the change: the deep-thinker plus another blind reader, one merged stop, locked fixes only for wrong-bytes, count, leak or unreviewed-lock findings, the rest an accepted-limits list | gate,review,validation,ratified | active | R901, developer 2026-11-14; ratified at the 6.6 approval (R951); filed 6.6 T3
+
+D150 | Stage-1 amendments to D147: `Stands in for:` on every `!FAKE` hand form; PDB enumerators for literals only from the governing enum | readability,ratified | active | R1097, developer 2026-12-08 (amends D147); filed 7.1 T1.1
+
+D151 | A review decision names what catches a wrong accept; an accept that does a check's job is a waiver, shown case-against first, with a blind second reading where a fact rests on it | review,stops,waiver,ratified | active | 7.2 plan approval; deep-thinker answer to I135 (VV-3); developer ratified 2026-12-08; kept at 7.3 approval 2026-12-10
+
+D152 | A census or residue figure is quoted as unplaced only after a join to the pins and matched_set (C0186) | census,figures | active | phase 7.3 plan
+
+D153 | Class V: a ??_7 pin is corr-verified from its storing ctor or dtor, with the sibling-storer condition; amends D113 | naming,pins,vtable,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (W1, item 1); amends D113; filed 7.3 T7
+
+D154 | Class S: a zero-fill static is corr-verified from one accepted caller with a whole-image scan; amends D113's site-bundle | naming,pins,static,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (item 2); amends D113; filed 7.3 T7
+
+D155 | Near-corr from any lane: one candidates row at the VA in the covering unit, the only name there; amends D115 | naming,near-lane,matched-set,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (item 5); amends D115; filed 7.3 T7
+
+D156 | Fold overlap ruled as pins only: the fold-alias route also names ??_G, ??_E or ??1 at a fold VA from its accepted ??_7; relink unchanged; amends D129 | pins,fold,alias,relink,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (item 3, I138); amends D129; filed 7.3 T7
+
+D157 | A unit-local free inline Vector3 operator under !FAKE: inliner is allowed only in a row at 100 with equal bytes; amends D117 | matching,msvc,inline,d78,provenance,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (items 8, 9; W5, W6); amends D117; filed 7.3 T7

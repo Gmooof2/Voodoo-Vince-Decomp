@@ -5,3 +5,4 @@
 0x001CBC3C	??_C@_0O@MKBOPAMC@pauseCounters?$AA@	retail holds two copies of this literal (also 0x001C80D4); sites reach both (4.2 T3)	r:0x001C80D4
 0x001CBCC4	__real@3f800000	retail holds two copies of this literal (also 0x001D0C34); sites reach both (4.2 T3)	r:0x001D0C34
 0x001EF300	__real@40c3880000000000	retail VA reached from a proto literal of another value, its function identical with the pointer masked (4.2 T3)	p:0x005D8100
+0x001CBB8C	__real@41700000	retail VA also reached from a second proto literal of another name (7.2 T1)	p:0x005B4398

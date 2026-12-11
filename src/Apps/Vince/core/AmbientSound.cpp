@@ -192,8 +192,12 @@ AmbientSound::AmbientSound(const ResourceHandle<SoundResource>& sh, unsigned int
 {
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes mismatch (masked 0; 3 bytes = the fmul operand address)
+// name: proto PDB S_LDATA32 RANGE_TEST_FACTOR (module symbols, not in the lint's name set: no NAME tag passes it);
+// pinned _RANGE_TEST_FACTOR 0x001F9EC0 (compiler_pin.md Hand pins (7.2 T1))
+static const float RANGE_TEST_FACTOR = 1.1f;
+
+// was guarded: match_one objdiff 100.0, bytes mismatch (masked 0; 3 bytes = the fmul operand address)
+// 7.2 T7.c2: the operand is the file-scope RANGE_TEST_FACTOR (proto S_LDATA32), pinned 0x001F9EC0 (7.2 T1)
 // FUNCTION: USA 0x00138088
 // PROTOTYPE: PREVIEW 0x005222DB near-identical
 // NAME: proto-pdb:default.pdb
@@ -201,16 +205,17 @@ bool AmbientSound::IsInRange() const
 {
     const Vector3& listener = g_swamp->_soundManager->_listenerPos;
     Vector3 diff(_Location.x - listener.x, _Location.y - listener.y, _Location.z - listener.z);
-    float range = _maxDist * 1.1f;
+    float range = _maxDist * RANGE_TEST_FACTOR;
     return diff.LengthSquared() <= range * range;
 }
-#endif
 
+// T10 (7.1): re-test after the pin pass: objdiff 98.48, bytes differ +0x31; __real@3f8ccccd is pinned only at
+// 0x001D7168, IsInRange's copy at 0x001F9EC0 still has no pin, so IsInRange stays guarded; need unchanged
+// was guarded: match_one objdiff 98.48 (100.0 bytes match with IsInRange compiled in the unit: cl drops the ecx reload after a callee it compiled); wall: IsInRange guarded (its 1.1f at 0x1F9EC0 has no pin)
+// 7.2 T7.c2: IsInRange unguarded (_RANGE_TEST_FACTOR pinned, 7.2 T1)
 // FUNCTION: USA 0x001380DE
 // PROTOTYPE: PREVIEW 0x00522331 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 98.48 (100.0 bytes match with IsInRange compiled in the unit: cl drops the ecx reload after a callee it compiled); wall: IsInRange guarded (its 1.1f at 0x1F9EC0 has no pin)
 void AmbientSound::Update()
 {
     if (!(_flags & LOOPED)) {
@@ -237,7 +242,6 @@ void AmbientSound::Update()
     }
     SoundNode::Update();
 }
-#endif
 
 // FUNCTION: USA 0x001381B8
 // PROTOTYPE: PREVIEW 0x0052240B identical

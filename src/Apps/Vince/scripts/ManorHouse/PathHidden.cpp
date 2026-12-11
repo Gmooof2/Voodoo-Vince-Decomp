@@ -144,10 +144,10 @@ public:
     void SetTextureStageState(unsigned long stage, _D3DTEXTURESTAGESTATETYPE type, unsigned long value);
 };
 
+// 7.1 T10.c3: still match_one objdiff 100, bytes provisional (masked 1): the 7.1 pin pass wrote no
+// _D3D__TextureState pin; 0x001672E0 is still D3D_g_DeferredTextureState (xbsymdb unverified) in symbols.txt
+// 7.2 T7.c5: T2 landed the _D3D__TextureState 0x001672E0 pin (corr-verified): match_one 100, bytes match (masked 0)
 // FUNCTION: USA 0x0008FD62
-#ifdef NON_MATCHING
-// best: probe byte-equal (va_dis obj rc 0) with one masked DIR32: D3D__TextureState has no retail name; needs a
-// pin _D3D__TextureState at 0x001672E0 (now D3D_g_DeferredTextureState, xbsymdb unverified)
 void SwampRenderer::SetTextureStageState(unsigned long stage, _D3DTEXTURESTAGESTATETYPE type, unsigned long value)
 {
     // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState body; retail expands it here
@@ -166,7 +166,6 @@ void SwampRenderer::SetTextureStageState(unsigned long stage, _D3DTEXTURESTAGEST
     else if (type <= D3DTSS_BUMPENVLOFFSET)
         D3DDevice_SetTextureState_BumpEnv(stage, type, value);
 }
-#endif
 
 // FUNCTION: USA 0x0008FEFB
 #ifdef NON_MATCHING

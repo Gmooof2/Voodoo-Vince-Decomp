@@ -40,8 +40,8 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
-class AABox;      // NAME: proto-pdb:default.pdb
-class Quaternion; // NAME: proto-pdb:default.pdb
+struct AABox;     // NAME: proto-pdb:default.pdb
+struct Quaternion; // NAME: proto-pdb:default.pdb
 struct Matrix;    // NAME: proto-pdb:default.pdb
 class ModelResource { // NAME: proto-pdb:default.pdb
 public:
@@ -149,12 +149,19 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+
     char field_AC[0x8];                // 0xAC
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
@@ -173,10 +180,14 @@ public:
     void SetVelocity(const Vector3& v) { _Velocity = v; }
     const Vector3& GetHomePosition() const { return _homePosition; }
 
+    virtual ~Critter();                                            // retail ??1Critter@@UAE@XZ 0x000F0B14
+    virtual void Update();                                         // vtable+0x1C
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
     virtual void Load(const BeepTDF&);                             // vtable+0x34
     virtual SwampString Save();                                    // vtable+0x38
     virtual void Stun(float);                                      // vtable+0x3C
     virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
     void MakeDead(bool);
     void PlaySound(const SwampString&, unsigned int, bool, float, float);
     virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
@@ -191,11 +202,12 @@ DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 // FUNCTION: USA 0x0007A1C3
 // NAME: proto-pdb:default.pdb
-// ??_GGingerDeadMan (alias ??_EGingerDeadMan) unmatched, no draft; wall: a virtual ??_G is emitted only with the class vtable, i.e. with its ctor
-// ??0GingerDeadMan 0x0007A185 (candidates fail: 2 provisional targets) (C0320); match_one: `not defined in GingerDM.obj` (5.3 T6)
 class GingerDeadMan : public Critter { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~GingerDeadMan();
     virtual bool DoesJorgeRepelMe(const SwampSceneNode* jorgeNode, bool bHorizontal) const;
+private:
+    static int _totalMen;
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -381,6 +393,14 @@ private:
     SoundNode* _loopSound;                        // 0x258
 };
 DECOMP_SIZE_ASSERT(GingerDeadManMain, 0x25C);
+
+// FUNCTION: USA 0x0007A139
+// PROTOTYPE: PREVIEW 0x00466140 identical
+// NAME: proto-pdb:default.pdb
+GingerDeadMan::~GingerDeadMan()
+{
+    --_totalMen;
+}
 
 // FUNCTION: USA 0x0007A14A
 // PROTOTYPE: PREVIEW 0x00466151 identical

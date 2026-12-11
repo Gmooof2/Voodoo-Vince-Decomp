@@ -58,6 +58,12 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+// !FAKE: inliner; free inline Vector3 operator*, unit-local (D157); DinoBossMain::TimerEvent 0x00088672 96.83 -> 100 (retail inlines the velocity scale; no PDB record)
+inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.y * f, v.z * f); }
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); DinoBossMain::TimerEvent 0x00088672 96.83 -> 100 (retail inlines the sums; no PDB record)
+inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+// !FAKE: inliner; free inline Vector3 operator-, unit-local (D157); DinoBossMain::TimerEvent 0x00088672 96.83 -> 100 (retail inlines the difference; no PDB record)
+inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
 
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion(const Vector3& v, float f) { Set(v, f); }
@@ -546,19 +552,16 @@ void DinoBossMain::AnimationFinished()
     }
 }
 
-#ifdef NON_MATCHING
 extern "C" double __cdecl atan2(double, double);
-inline float atan2(float _Y, float _X)
+// math.h atan2(float, float) overload (as fabs above); retail emits fpatan inline (/Oi)
+inline float atan2(float _Y, float _X) // NAME: retail
 {
     return (float)atan2((double)_Y, (double)_X);
 }
-#endif
 
 // FUNCTION: USA 0x00088672
 // PROTOTYPE: PREVIEW 0x0047437B identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 96.83, bytes mismatch first +0x188 (T12.c20: frame slot map now equals retail/PDB; only the velocity scale differs: x87 keeps x, retail stores x and keeps y; was 96.89 first +0x1D with slots off). Tried (no change): component/add order, ref/pointer stand-ins, float/double scale; ctor, inline operator*, by-value Apply forms change size. At stop (20, T12.c20); highest objdiff 98.67 = y-first add order, bytes off at +0x1D
 void DinoBossMain::TimerEvent(unsigned int timerid)
 {
     if (pManager->GetVince() == 0 || _state == STATE_DEATH)
@@ -569,21 +572,15 @@ void DinoBossMain::TimerEvent(unsigned int timerid)
     case TIMER_FINDVINCE:
         if (VinceOnMuseumFloor()) {
             {
-                // !FAKE: inliner; pointer local + per-component hand form of retail's inlined Vector3 scale, block-scoped temp; T12.c20: per-component stores give retail's code size (ctor form 117 lines off), no other before/after (C0191)
+                // !FAKE: inliner; pointer local to the call (D117); keeps retail's velocity base register, no before/after recorded
                 const Vector3* v0 = &pManager->GetVince()->GetVelocity();
-                Vector3 v1;
-                v1.x = v0->x * 2.0f;
-                v1.y = v0->y * 2.0f;
-                v1.z = v0->z * 2.0f;
-                vincepos += v1;
+                vincepos += *v0 * 2.0f;
             }
-            Vector3 diff;
-            diff.x = vincepos.x - mypos.x;
-            diff.y = vincepos.y - mypos.y;
-            diff.z = vincepos.z - mypos.z;
+            Vector3 diff = vincepos - mypos;
             diff.y = 0.0f;
             // !FAKE: c2 register allocation; neutral locals; the angles live on the x87 stack, no PDB local
             float v2 = gSettings._museumDinoTailAttackLead;
+            // !FAKE: c2 register allocation; neutral local; the angle lives on the x87 stack, no PDB local
             float v3 = atan2(diff.z, diff.x) - v2;
             if (v3 > 0.0f && v3 < 0.63f)
                 v2 -= 0.63f - v3;
@@ -595,12 +592,7 @@ void DinoBossMain::TimerEvent(unsigned int timerid)
                 loc = v5;
             }
             {
-                // !FAKE: inliner; hand form of retail's inlined Vector3 sum, block-scoped temp; retail inlines it, no before/after recorded (C0191)
-                Vector3 v4;
-                v4.x = loc.x + mypos.x;
-                v4.y = loc.y + mypos.y;
-                v4.z = loc.z + mypos.z;
-                _destVince = v4;
+                _destVince = loc + mypos;
             }
             if (_attackTimer <= 0.0f)
                 SetState(STATE_HOP, false);
@@ -633,8 +625,7 @@ void DinoBossMain::TimerEvent(unsigned int timerid)
                 offset = v3;
             }
             {
-                // !FAKE: inliner; hand form of retail's inlined Vector3 sum as a ctor temporary; T12.c20: a named sum local packed loc/v1 into retail-wrong slots, the temporary gives retail's frame map (C0191)
-                Particle::LandDust(Vector3(loc.x + offset.x, loc.y + offset.y, loc.z + offset.z));
+                Particle::LandDust(loc + offset);
             }
         }
         break;
@@ -644,7 +635,6 @@ void DinoBossMain::TimerEvent(unsigned int timerid)
         break;
     }
 }
-#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

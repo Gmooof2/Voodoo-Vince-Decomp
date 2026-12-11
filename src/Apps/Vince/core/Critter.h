@@ -17,8 +17,11 @@ public:
     virtual void ReturnToHome();                                   // vtable+0x44
     void MakeDead(bool killedbyvince);
     void SetDefaultIdleAnim(ResourceHandle<AnimationResource>);
+    void SetVelocity(const Vector3& v) { _Velocity = v; }
 
-    char field_200[0x2C8 - 0x200];     // 0x200 (not reached)
+    char field_200[0x20C - 0x200];     // 0x200 (not reached)
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x2C8 - 0x218];     // 0x218 (not reached)
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 

@@ -1,0 +1,69 @@
+diff --git a/tools/delink.py b/tools/delink.py
+index 53f18b761..5a71c5ccd 100644
+--- a/tools/delink.py
++++ b/tools/delink.py
+@@ -696,6 +696,53 @@ def _demote_labels(outdir, files):
+     return sum(len(v) for v in demoted.values()), len(demoted)
+ 
+ 
++OFFCUT_LABEL = re.compile(r"\+\d+$")
++
++
++def _drop_offcut_labels(outdir, files):
++    """7.3 T3: a Ghidra offcut label `<name>+N` (type != 0x20) inside a function's extent splits that function in
++    objdiff whatever its class (V7.3-S8 NeedleHat ...+4, class 3); LAB_/switchD_ names (GHIDRA_LABEL) do not. Move each
++    non-GHIDRA_LABEL one out of its section (section number -> IMAGE_SYM_DEBUG, -2) in place: no renumbering, so
++    relocation symbol indices stay valid. Refused when any relocation targets one (by index in its own object, by name
++    from another). -> (dropped, objects) or an error string."""
++    import coff_info
++    dropped, ext_refs, blobs = {}, {}, {}
++    for f in sorted(files):
++        data = bytearray((outdir / f).read_bytes())
++        try:
++            c = coff_info.parse(bytes(data))
++        except (coff_info.BadCoff, struct.error, ValueError, IndexError) as e:
++            return f"unparseable object {f}: {e}"
++        syms = c["symbols"]
++        own = {r["symbol"] for s in c["sections"] for r in s["relocs"]}
++        ext_refs[f] = {syms[r["symbol"]]["name"] for s in c["sections"] for r in s["relocs"]
++                       if syms[r["symbol"]]["section"] == 0}
++        symptr = struct.unpack_from("<I", data, 8)[0]
++        hits = []
++        for s in c["sections"]:
++            starts = sorted(y["value"] for y in syms.values() if y["section"] == s["number"] and y["type"] == 0x20)
++            for y in syms.values():
++                if y["section"] != s["number"] or y["type"] == 0x20 or not OFFCUT_LABEL.search(y["name"]) \
++                        or GHIDRA_LABEL.search(y["name"]) or y["value"] in starts \
++                        or not any(v < y["value"] for v in starts):
++                    continue
++                if y["index"] in own:
++                    return f"offcut label {y['name']} of {f} is referenced by a relocation in {f}"
++                hits.append(y)
++        for y in hits:
++            struct.pack_into("<h", data, symptr + 18 * y["index"] + 12, -2)
++        if hits:
++            dropped[f] = {y["name"] for y in hits}
++            blobs[f] = bytes(data)
++    for f, names in dropped.items():
++        for g, refs in ext_refs.items():
++            if g != f and names & refs:
++                return f"offcut label {sorted(names & refs)[0]} of {f} is referenced by a relocation in {g}"
++    for f, b in blobs.items():
++        (outdir / f).write_bytes(b)
++    return sum(len(v) for v in dropped.values()), len(dropped)
++
++
+ def _func_rows():
+     """symbols.txt and sized symbols_pin.txt func rows -> [(va, size, name)], one per VA (first seen, symbols.txt
+     first: fold-alias pins put several names on one VA); pin rows with size '-' or 0 are skipped."""
+@@ -890,6 +937,10 @@ def fresh(args, snapshot=True):
+     if isinstance(got, str):
+         return fail(f"labels: {got}")
+     print(f"labels: demoted {got[0]} in {got[1]} objects")
++    got = _drop_offcut_labels(outdir, files)
++    if isinstance(got, str):
++        return fail(f"offcut labels: {got}")
++    print(f"offcut labels: dropped {got[0]} in {got[1]} objects")
+     got = _add_rel32(outdir, units, xbe_bytes, xbe_info.parse_xbe(xbe_bytes))  # T5 (2.1): every delink unit
+     if isinstance(got, str):
+         return fail(f"rel32: {got}")

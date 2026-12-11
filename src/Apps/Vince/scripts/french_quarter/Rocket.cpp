@@ -22,6 +22,9 @@ template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     float x; // 0x00
     float y; // 0x04
     float z; // 0x08
@@ -63,12 +66,19 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
 
     const Vector3& GetLocation() const { return _Location; }
+    const Quaternion& GetRotation() const { return _Rotation; }
     const Quaternion& SetFacing(const Vector3&);
     const Vector3& SetLocation(const Vector3&);
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        UpdateOnlyOnRender = 0x400
+    };
+    void SetOption(unsigned int, bool, bool);
+    void AddChild(SwampSceneNode*);
 
     char field_4[0x30];                // 0x04
     Vector3 _Location;                 // 0x34
-    char field_40[0x64];               // 0x40
+    Quaternion _Rotation;              // 0x40
+    char field_50[0x54];               // 0x50
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -87,11 +97,37 @@ public:
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString&, bool) const;
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle() : _Resource(0) {}
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    T& operator()() { return *_Resource; }
+
+    T* _Resource;                      // 0x00
+};
+
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     Matrix GetBoneOrientation(int) const;
 
-    char field_B4[0x14C];              // 0xB4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0x148];              // 0xB8
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
@@ -113,6 +149,15 @@ DECOMP_SIZE_ASSERT(Vince, 0x598);
 
 class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString&, const SwampString&, bool);
+};
+
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+SwampSceneNode* CreateFlameHeatShimmer(); // NAME: proto-pdb:default.pdb
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
@@ -173,6 +218,8 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+    void RegisterFrameTick();
+
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -181,10 +228,17 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
@@ -208,7 +262,7 @@ public:
     virtual void FrameTick();
     virtual void Activate();
 
-    char field_BC[0xC0 - 0xBC];        // 0xBC
+    ResourceHandle<AnimationResource> _anim; // 0xBC
     FireFlyNode* _emitter;             // 0xC0
     int _flameJointId;                 // 0xC4
     bool _active;                      // 0xC8
@@ -265,6 +319,28 @@ void RocketMain::FrameTick()
     }
 }
 #endif
+
+// FUNCTION: USA 0x00081D79
+// NAME: proto-pdb:default.pdb
+RocketMain::RocketMain(SwampSceneNode* node) : CritterMain(node)
+{
+    RegisterFrameTick();
+    _flameJointId = GetCritter()->_model().GetBoneIndex("locator_flame", false);
+    _active = false;
+    _emitter = g_particleManager->Create("rocket", "rocket", true);
+    _node->AddChild(_emitter);
+    _emitter->SetOption(SwampSceneNode::UpdateOnlyOnRender, true, false);
+    SwampSceneNode* hs = CreateFlameHeatShimmer();
+    // !FAKE: inliner; hand form of the by-value Quaternion::Apply (out of line in our /O1 build), v1 declared first; match_one 86.74 -> 100.0
+    // Stands in for: hs->SetLocation(trans.Apply(Vector3(-0.8f, -0.35f, 0.3f)))
+    Vector3 v1;
+    Quaternion trans = GetCritter()->GetRotation();
+    trans.Apply(Vector3(-0.8f, -0.35f, 0.3f), v1);
+    // !FAKE: inliner; stand-in v2 for the by-value return copy of the same hand form; no before/after recorded
+    Vector3 v2 = v1;
+    hs->SetLocation(v2);
+    _node->AddChild(hs);
+}
 
 // FUNCTION: USA 0x00081EA4
 // PROTOTYPE: PREVIEW 0x0046DD63 identical

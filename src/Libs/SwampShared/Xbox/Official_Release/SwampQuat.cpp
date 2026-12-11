@@ -98,6 +98,35 @@ void Quaternion::Set(float xr, float yr, float zr)
     w = v2 * (v6 * v4) + v1 * (v5 * v3);
 }
 
+// FUNCTION: USA 0x000DCBB1
+Quaternion Slerp(const Quaternion& qstart, const Quaternion& qend, float alpha)
+{
+    Quaternion q;
+    float cosOmega = qstart.v.x * qend.v.x + qstart.v.z * qend.v.z + qstart.v.y * qend.v.y + qend.w * qstart.w;
+    if (cosOmega < 0.0f) {
+        cosOmega = -cosOmega;
+        q.v = Vector3(-qend.v.x, -qend.v.y, -qend.v.z);
+        q.w = -qend.w;
+    } else {
+        q = qend;
+    }
+    // !FAKE: c1xx front end; stand-in locals v1, v2, v3 (the PDB records only cosOmega, omega, q); v3 keeps sin(omega) on
+    // the x87 stack under cl's reciprocal (fld1; fdiv st(1)), as retail (match_one 97.33 -> 100.0)
+    float v1;
+    float v2;
+    if (1.0 - cosOmega > 1e-7f) {
+        float omega = acos(cosOmega);
+        float v3 = sin(omega);
+        v1 = sin((1.0f - alpha) * omega) / v3;
+        v2 = sin(omega * alpha) / v3;
+    } else {
+        v1 = 1.0f - alpha;
+        v2 = alpha;
+    }
+    return Quaternion(v1 * qstart.v.x + q.v.x * v2, v1 * qstart.v.y + q.v.y * v2, v1 * qstart.v.z + q.v.z * v2,
+                      q.w * v2 + v1 * qstart.w);
+}
+
 // FUNCTION: USA 0x000DCCD2
 // PROTOTYPE: PREVIEW 0x004C802F identical
 void Quaternion::Set(const Vector3& axis, float angle)

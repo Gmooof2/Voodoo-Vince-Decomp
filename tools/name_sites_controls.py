@@ -15,7 +15,7 @@ from collections import Counter, defaultdict
 import byte_compare
 import name_sites
 import proto_map
-from name_sites import (AMB_NEW_CTL, AMB_T11_CTL, CORR_ROUTES, FOLDS, FUNCS, SYMS, amb_pairs, amb_push_site,
+from name_sites import (AMB_NEW_CTL, AMB_T11_CTL, CORR_ROUTES, CORR_SRC, FOLDS, FUNCS, SYMS, amb_pairs, amb_push_site,
                         amb_replant, amb_state, amb_verdict, apply_promote, apply_write, check, corr_replant,
                         corr_state, corr_text, derive, disabled_pins, load_jsonl, load_table, near_check, near_ctx,
                         near_rows, need, pin_line, promote_inputs, promote_route, route_one, safe, target, unit_of_va)
@@ -143,9 +143,37 @@ def run_planted_corr(bss=False):
     texts = {c["line"]: corr_text(c) for c in cands}
     by = corr_replant(st, lines, texts, "planted-base")
     good = [c for c in cands if not by[c["line"]]["fails"]]
+    short = [r for r in CORR_ROUTES if sum(c["route"] == r for c in good) < 2]
+    reopen = []  # 6.6 T16.c2 (C0452): promotion consumed the free rows; re-open promoted pairs in the copy only
+    if short:
+        src = {CORR_SRC[r]: r for r in short}
+        for r in st.rows:
+            route = src.get(f"{r.get('tag')} {r.get('status')}")  # promoted: tag + status == CORR_SRC[route]
+            n, va = r["name"], r["va"]
+            if route is None or n.startswith(("??_C@", "__real@")):
+                continue
+            if (route in ("func", "near")) != (r["kind"] == "func"):
+                continue
+            kind = ("func" if r["kind"] == "func" else "bss" if st.img.rbytes(va, 1) is None
+                    else "vtable" if route == "slots" else "typeinfo" if n.startswith("__TI") else "global")
+            if kind == "bss" and not bss:
+                continue
+            f = lines[r["line"] - 1].split()
+            if len(f) < 4 or int(f[0], 16) != va or f[3] != n:
+                continue
+            reopen.append({"va": va, "name": n, "kind": kind, "route": route, "line": r["line"], "rk": r["kind"],
+                           "size": None if f[2] == "-" else int(f[2], 16)})
+        if reopen:
+            rb = corr_replant(st, lines, {c["line"]: corr_text(c) for c in reopen}, "planted-reopen")
+            by.update({c["line"]: rb[c["line"]] for c in reopen})
     plants = []
     for route in CORR_ROUTES:
         g = [c for c in good if c["route"] == route]
+        if len(g) < 2 and route in short:
+            g = [c for c in reopen if c["route"] == route and not by[c["line"]]["fails"]]
+            if len(g) >= 2:
+                print(f"  {route}: re-opened promoted pair 0x{g[0]['va']:08X} ({safe(g[0]['name'])}), "
+                      f"0x{g[1]['va']:08X} ({safe(g[1]['name'])})")
         if len(g) < 2:
             print(f"  {route}: {len(g)} passing row(s), no pair planted")
             continue

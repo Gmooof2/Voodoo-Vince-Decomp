@@ -2,6 +2,11 @@
 #include <stdlib.h>
 #include <string.h>
 #pragma intrinsic(memcpy) // src proto-pdb:default.pdb memcpy
+// !FAKE: c2 intrinsics; file-scope pragma; retail inlines fcos/fsin in SpotLightBeam::SpotLightBeam under /O1 /Oy
+// (C0089, C0213); the CRT functions declared first so the pragma reaches them
+extern "C" double __cdecl cos(double);
+extern "C" double __cdecl sin(double);
+#pragma intrinsic(cos, sin)
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -29,11 +34,25 @@ struct Quaternion;           // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     float x;                          // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+    void Set(const Vector3&, float);
+    void Apply(const Vector3&, Vector3&) const;
+    Vector3 Apply(const Vector3& v0) const { Vector3 r; Apply(v0, r); return r; }
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
@@ -174,8 +193,10 @@ extern "C" unsigned char* __stdcall D3DVertexBuffer_Lock2(D3DVertexBuffer* vb, u
 extern "C" long __stdcall D3DXGetErrorStringA(long hr, char* buffer, unsigned int size); // src proto-pdb:default.pdb D3DXGetErrorStringA
 
 struct SpotlightGlowVertex { // NAME: proto-pdb:default.pdb
-    char loc[0xC];                     // 0x00
-    char normal[0xC];                  // 0x0C
+    SpotlightGlowVertex() {}
+
+    Vector3 loc;                       // 0x00
+    Vector3 normal;                    // 0x0C
     float alpha;                       // 0x18
 };
 DECOMP_SIZE_ASSERT(SpotlightGlowVertex, 0x1C);
@@ -329,6 +350,90 @@ public:
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+void* operator new[](unsigned int size, const char* file, int line); // retail ??_U@YAPAXIPBDH@Z
+
+// FUNCTION: USA 0x0006AD77
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 82.50, bytes mismatch +0x2B (frame slot order: Set axis temp vs sliceLen/alphaPerSlice/radiusDelta; loop-2 ring pointer spill)
+SpotLightBeam::SpotLightBeam(float angle, float length, float intensity)
+{
+    SpotlightGlowVertex v[1984];
+    cosAngle = cos(angle * 0.5f);
+    const float endRadius = sin(angle * 0.5f) * length;
+    const float startRadius = endRadius * 0.02f;
+    projectedEndpoint = startRadius * length / (endRadius - startRadius);
+    const float sliceLen = length / 30.0f;
+    const float alphaPerSlice = intensity / 30.0f;
+    const float radiusDelta = (endRadius - startRadius) / 30.0f;
+    v[0].loc.x = startRadius;
+    v[0].loc.y = 0.0f;
+    v[0].loc.z = 0.0f;
+    v[0].normal.x = 1.0f;
+    v[0].normal.y = 0.0f;
+    v[0].normal.z = 0.0f;
+    v[0].alpha = intensity;
+    Quaternion faceter;
+    faceter.Set(Vector3(0.0f, 0.0f, 1.0f), -0.0981747704f);
+    for (int i = 1; i < 64; i++) {
+        v[i].loc = faceter.Apply(v[i - 1].loc);
+        v[i].normal = faceter.Apply(v[i - 1].normal);
+        v[i].alpha = v[i - 1].alpha;
+    }
+    float prevRadius = startRadius;
+    SpotlightGlowVertex* p0 = v;
+    for (int i = 0; i < 30; i++) {
+        const float radiusAdjust = (prevRadius + radiusDelta) / prevRadius;
+        prevRadius += radiusDelta;
+        SpotlightGlowVertex* p1 = p0 + 64;
+        for (int j = 0; j < 64; j++) {
+            p1[j].loc.x = radiusAdjust * p0[j].loc.x;
+            p1[j].loc.y = radiusAdjust * p0[j].loc.y;
+            p1[j].loc.z = sliceLen + p0[j].loc.z;
+            p1[j].normal = p0[j].normal;
+            p1[j].alpha = p0[j].alpha - alphaPerSlice;
+        }
+        p0 = p1;
+    }
+    verts = g_swamp->GetRenderer().CreateVertexBuffer(v, 1984);
+    indexCountBeam = 3958;
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    indicesBeam = new("Gwistlethorpe\\LightBeam.cpp", 0x76) unsigned short[indexCountBeam];
+    unsigned short* p = indicesBeam;
+    for (unsigned int s = 0; s < 1920; s += 64) {
+        if (s) {
+            *p++ = p[-1];
+            *p++ = p[-1];
+        }
+        for (unsigned int j = 0; j < 64; j++) {
+            *p++ = s + j;
+            *p++ = s + j + 64;
+        }
+        *p++ = s;
+        *p++ = s + 64;
+    }
+    indexCountCone = 130;
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    indicesCone = new("Gwistlethorpe\\LightBeam.cpp", 0x91) unsigned short[indexCountCone];
+    p = indicesCone;
+    for (unsigned int j = 0; j < 64; j++) {
+        *p++ = j;
+        *p++ = j + 1920;
+    }
+    p[0] = 0;
+    p[1] = 1920;
+    indexCountEndcap = 64;
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    indicesEndcaps[0] = new("Gwistlethorpe\\LightBeam.cpp", 0x9F) unsigned short[indexCountEndcap];
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    indicesEndcaps[1] = new("Gwistlethorpe\\LightBeam.cpp", 0xA0) unsigned short[indexCountEndcap];
+    for (unsigned int j = 0; j < 64; j++) {
+        indicesEndcaps[0][j] = j;
+        indicesEndcaps[1][j] = 1983 - j;
+    }
+}
+#endif
 
 enum _D3DPRIMITIVETYPE { D3DPT_TRIANGLESTRIP = 6, D3DPT_TRIANGLEFAN = 7 }; // NAME: proto-pdb:default.pdb
 extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_Simple

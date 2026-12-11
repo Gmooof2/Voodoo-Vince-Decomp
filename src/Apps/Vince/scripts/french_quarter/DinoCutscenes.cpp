@@ -8,8 +8,40 @@ struct Vector3;
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
-class AnimCam;     // NAME: proto-pdb:default.pdb
-class FireFlyNode; // NAME: proto-pdb:default.pdb
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
+};
+
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class GameCam { // NAME: proto-pdb:default.pdb
+};
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void CopyCamera(GameCam*);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString& s) const;
+    GameCam* GetCurCam() const { return Find(_curCamName); }
+
+    char field_0[0xC];                 // 0x00 (_cameras; not reached)
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class RegionManager { // NAME: proto-pdb:default.pdb
+public:
+    RegionTrigger* Find(const SwampString&);
+};
 
 class Locator { // NAME: proto-pdb:default.pdb
 public:
@@ -37,8 +69,13 @@ protected:
     virtual void Cleanup();                                        // vtable+0x70
     virtual void SetState(int);                                    // vtable+0x74
     AnimCam* NewCamera(const SwampString&);
+public:
+    static void SetStream(const SwampString&, bool);
+protected:
 
-    char field_4C[0x54 - 0x4C];        // 0x4C (not reached)
+    AnimCam* _cam;                     // 0x4C
+    bool _cancelled;                   // 0x50
+    bool _autostop;                    // 0x51
     int _state;                        // 0x54
     char field_58[0x78 - 0x58];        // 0x58 (not reached)
 };
@@ -120,10 +157,60 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+protected:
+    virtual void Cleanup();                                        // vtable+0x70
 
-    char field_78[0x9C - 0x78];        // 0x78 (not reached)
+    Vince* _vince;                     // 0x78
+    Critter* _dino;                    // 0x7C
+    Critter* _door;                    // 0x80
+    GatorNode* _kosmo;                 // 0x84
+    FireFlyNode* _lightning0;          // 0x88
+    FireFlyNode* _lightning1;          // 0x8C
+    FireFlyNode* _lightning2;          // 0x90
+    FireFlyNode* _lightning3;          // 0x94
+    bool _wasWhammyReady;              // 0x98
 };
 DECOMP_SIZE_ASSERT(VinceMeetsDinoCutscene, 0x9C);
+
+// 7.1 T11.c2: objdiff 11.40, bytes match: the delinked target ran on past 0x00088FE6 (only a LAB_ label, C0418);
+// 7.2 T7.c4 un-guarded: row-end pin boundary_00088FE6 landed (7.2 T1)
+// FUNCTION: USA 0x00088DB1
+void VinceMeetsDinoCutscene::Cleanup()
+{
+    CutsceneDriver::Cleanup();
+    if (!_cancelled) {
+        AnimCam::SwitchTo("camera_15", 0.0f, false, 0.0f);
+        // !FAKE: c2 register allocation; neutral stand-in local; retail keeps the found camera in edi across the string cleanup
+        VinceCam* v0 = (VinceCam*)g_CameraManager->Find("vincecam");
+        v0->CopyCamera(g_CameraManager->GetCurCam());
+        AnimCam::Return(1.0f);
+    } else {
+        AnimCam::Return(0.0f);
+    }
+    // !FAKE: c2 register allocation; neutral stand-in local; retail keeps the locator in edi across the string cleanup
+    Locator* v1 = g_locatorManager->Find("locator_vinceA");
+    _vince->PopScript();
+    _vince->SetOption(SwampSceneNode::DontDraw, false, false);
+    _vince->SetWorldPosition(v1->GetLocation());
+    _vince->SetFacing(v1->GetBasisVector(2));
+    _vince->SetVelocity(Vector3(0.0f, 0.0f, 0.0f));
+    _vince->SetWhammyReady(_wasWhammyReady);
+    _dino->PopScript();
+    _kosmo->Invalidate();
+    if (_lightning0)
+        _lightning0->Invalidate();
+    if (_lightning1)
+        _lightning1->Invalidate();
+    if (_lightning2)
+        _lightning2->Invalidate();
+    if (_lightning3)
+        _lightning3->Invalidate();
+    RegionTrigger* region = g_swamp->GetRegionManager().Find("museumstartbattle");
+    region->GetScript()->EnteringRegion(0);
+    SetStream("vinceBeatsDinoCutscene", false);
+    _vince->PlayHint("charmaine_q_bos_01", "");
+    InvalidateScript();
+}
 
 class VinceBeatsDinoCutscene : public CutsceneDriver {
 public:
@@ -160,10 +247,6 @@ DECOMP_SIZE_ASSERT(VinceBeatsDinoCutscene, 0x94);
 
 // FUNCTION: USA 0x00089EE2
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: bytes equal (va_dis obj: no difference, 74 relocs, 0 masked; gate bytes pass) but objdiff 63.19: the
-// delinked target has only a LAB_ label at the next function 0x0008A264 (TimerEvent by its body), so the target
-// extent runs to 0x0008A475 (C0418, C0085); needs a row-end func pin at 0x0008A264 and a re-cut
 void VinceBeatsDinoCutscene::SetState(int state)
 {
     switch (state) {
@@ -199,7 +282,6 @@ void VinceBeatsDinoCutscene::SetState(int state)
     }
     _state = state;
 }
-#endif
 
 class SwampScriptManager {
 public:

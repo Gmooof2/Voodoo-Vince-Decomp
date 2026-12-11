@@ -1,10 +1,12 @@
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fpatan/fcos/fsin/fsqrt in Critter::GetVelocityToTarget
-// under /O1 /Oy (C0181); the CRT functions declared first so the pragma precedes <math.h>'s float inlines
+// and calls __CIacos in Critter::GetAngleDiff under /O1 /Oy (C0181); the CRT functions declared first so the pragma
+// precedes <math.h>'s float inlines
+extern "C" double __cdecl acos(double);
 extern "C" double __cdecl atan(double);
 extern "C" double __cdecl cos(double);
 extern "C" double __cdecl sin(double);
 extern "C" double __cdecl sqrt(double);
-#pragma intrinsic(atan, cos, sin, sqrt)
+#pragma intrinsic(acos, atan, cos, sin, sqrt)
 #include <math.h>
 #include "../../../include/decomp.h"
 
@@ -758,6 +760,7 @@ public:
     virtual void Render(const Matrix&) const;                      // vtable+0x20
     const SwampString& GetName() const { return _Name; }
     Vector3 GetFacing() const;
+    Vector3 GetWorldFacing() const;
     const Quaternion& SetRotation(const Quaternion&);
     enum NodeOptions { // NAME: proto-pdb:default.pdb
         Invalid = 0x1,
@@ -843,6 +846,7 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const;
     float GetHeight() const { return _height; }
     float GetRadius() const { return _radius; }
 
@@ -858,6 +862,12 @@ class ModelResource;                   // NAME: proto-pdb:default.pdb
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void Update();
+    virtual Vector3 GetWorldPosition() const;
+    virtual void SetWorldPosition(const Vector3&);
+    virtual void Invalidate();
+    virtual void UpdateAnimation(unsigned int);
+    virtual void Render(const Matrix&) const;
+    virtual ~GatorNode();
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
@@ -922,6 +932,7 @@ enum CritterType { // NAME: proto-pdb:default.pdb
 // Retail layout (C0147): _deathTemporary 0x252 -> 0x260, _dead 0x253 -> 0x261, _CritterType 0x258 -> 0x268.
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~Critter();
     virtual bool CanJorgeCollideWithMe(const SwampSceneNode* jorgeNode, const Vector3&) const;
     virtual bool DoesJorgeRepelMe(const SwampSceneNode* jorgeNode, bool bHorizontal) const;
     virtual void Load(const BeepTDF&);                             // vtable+0x34
@@ -934,6 +945,7 @@ public:
     virtual void Update();
     void StopSounds();
     Vector3 GetVelocityToTarget(const Vector3& start, const Vector3& target, float gravity, float lobfactor);
+    float GetAngleDiff(const Vector3& dest);
     void MakeDead(bool);
     bool IsDead() const { return _dead; }
     void SetHomePosition(const Vector3& p) { _homePosition = p; }
@@ -944,7 +956,7 @@ public:
     float _CurSpeed;                   // 0x204
     float _stunTimer;                  // 0x208
     Vector3 _Velocity;                 // 0x20C
-    char field_218[0x234 - 0x218];     // 0x218
+    SwampString _species;              // 0x218
     Vector3 _homePosition;             // 0x234
     Quaternion _homeRotation;          // 0x240
     char field_250[0x260 - 0x250];     // 0x250
@@ -953,7 +965,11 @@ public:
     char field_262[0x264 - 0x262];     // 0x262
     float _wallThreshold;              // 0x264 proto 0x254
     CritterType _CritterType;          // 0x268 proto 0x258
-    char field_26C[0x2C5 - 0x26C];     // 0x26C
+    char field_26C[0x288 - 0x26C];     // 0x26C
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
+    SwampString _baseName;             // 0x28C proto 0x27C
+    SwampString _instanceName;         // 0x2A8 proto 0x298
+    char field_2C4[0x2C5 - 0x2C4];     // 0x2C4
     bool _pauseDuringWhammy;           // 0x2C5 proto 0x2B5
     bool _nonRandomIdle;               // 0x2C6 proto 0x2B6
 };
@@ -1031,6 +1047,33 @@ void Critter::Update()
             _stunTimer = 0.0f;
     }
 }
+
+// FUNCTION: USA 0x000ED200
+// PROTOTYPE: PREVIEW 0x004D84C1 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 96.36, bytes mismatch +0x54 (dot terms: retail z,x,y with fld diff.x; cl gives z,y,x for all 48 term/operand orders and groupings, T7.c1 probes) and tail (retail fild; fmul st(1); fstp st(1), ours fimul)
+float Critter::GetAngleDiff(const Vector3& dest)
+{
+    Vector3 mypos = GetWorldPosition();
+    Vector3 diff;
+    diff.x = dest.x - mypos.x;
+    diff.z = dest.z - mypos.z;
+    diff.y = 0.0f;
+    diff.Normalize();
+    Vector3 facing = GetWorldFacing();
+    facing.y = 0.0f;
+    facing.Normalize();
+    float dot = diff.x * facing.x + diff.y * facing.y + diff.z * facing.z;
+    if (dot < -1.0f)
+        dot = -1.0f;
+    else if (dot > 1.0f)
+        dot = 1.0f;
+    Vector3 cross(facing.y * diff.z - facing.z * diff.y, facing.z * diff.x - facing.x * diff.z, facing.x * diff.y - facing.y * diff.x);
+    dot = acos(dot);
+    return (cross.y > 0.0f ? -1 : 1) * dot;
+}
+#endif
 
 // FUNCTION: USA 0x000ED891
 // PROTOTYPE: PREVIEW 0x004D8B52 identical
@@ -1181,6 +1224,8 @@ CritterCollision CritterMain::MoveMe(float gravity)
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.69, bytes mismatch +0x145: the two home copies set lea edi (member) before lea esi (loc/rot); retail sets esi first (the moving-platform copy matches edi first)
 // T11.c7: 5 forms (SetHomePosition/SetHomeRotation PDB setters, direct assign, Vector3 temp) leave this order
+// T11.c1 (7.1): 10 free probes (braces, p != 0, assignment in the if, block-scoped record pointer, c_str local, const-ref and
+// pointer stand-ins, this->setter) leave edi first in both home copies
 void Critter::Load(const BeepTDF& tdf)
 {
     Vector3 loc(0.0f, 0.0f, 0.0f);
@@ -1480,6 +1525,8 @@ bool Critter::CanJorgeCollideWithMe(const SwampSceneNode* jorgeNode, const Vecto
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.97, bytes mismatch +0x129: reflected dir lands in vel's dead slot [ebp-0x18], retail reuses normal's [ebp-0xc] (stack packing)
 // T11.c7: 14 probe forms (dir/vel declaration forms, normal reused (+0x28 B), dot term/symbol mixes) leave this slot
+// T11.c1 (7.1): PDB locals vel -0x18, normal -0xc, dir -0xc (shares normal's slot); 27 free probes (vel/normal at outer scope, dir block/paren/
+// assign, pointer locals to normal/vel/dir, member-store and named-return operator bodies) leave dir in vel's slot or worsen
 void CritterMain::CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr)
 {
     if ((_wanderMode == WANDER_PATROL || _wanderMode == WANDER_CHASE) && pManager->_vinceCache != critterHit) {
@@ -1633,6 +1680,7 @@ void CritterManager::ActivateMatching(const SwampString& s, unsigned int zone)
 // best: probe differs only in frame slots: retail keeps next in the dead s slot [ebp+0xC] and pcritter at [ebp-4]
 // (PDB bprel 0xC / -0x4); every form tried swaps them (12 probes: declaration order and scope, while/for, pcritter
 // before ++next, a const-ref binding); C0345 free probes only, ledger 0
+// T11.c1 lever P2: match_one 100 with the VC 7.1 push_back/insert/_Insert_n/_Ufill bodies visible; wall: those COMDATs then emit (EH: relink refusal; no EH: .text digest fail)
 void CritterManager::FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone)
 {
     SwampString lookup = BeepLib::MakeLower(s);
@@ -1657,6 +1705,7 @@ void CritterManager::FindAllMatching(std::vector<Critter*>& v, const SwampString
 // ebx, returnlist in edi, this then pcritter in esi (this spilled to [ebp-8], pcritter homed in point's slot +8, PDB
 // bprel 0x8); ours keeps this in ebx and pcritter in memory only; 17 probes (declaration order and scope, if/continue
 // nesting, member vs getter, compare forms) leave it; same wall as FindAllMatching above
+// T11.c1 lever P2 (7.1): match_one 100.0, bytes match with the visible push_back chain; held by the chain-COMDAT wall noted above
 void CritterManager::FindNearestCritters(const Vector3& point, float radius, std::vector<Critter*>& returnlist)
 {
     returnlist.erase(returnlist.begin(), returnlist.end());
@@ -1797,6 +1846,13 @@ void CritterManager::RemoveMatching(const SwampString& s)
             v1->Invalidate();
         }
     }
+}
+
+// FUNCTION: USA 0x000F0B14
+// NAME: proto-pdb:default.pdb
+Critter::~Critter()
+{
+    pManager->Remove(GetName());
 }
 
 // FUNCTION: USA 0x000F0654
@@ -1987,6 +2043,10 @@ template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<
 // FUNCTION: USA 0x000F145F
 // NAME: proto-pdb:default.pdb
 template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node::_Node(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > const &,char);
+
+// FUNCTION: USA 0x000F05A9
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> >,0> >::_Node *);
 
 // FUNCTION: USA 0x000F1D6F
 // NAME: proto-pdb:default.pdb

@@ -211,10 +211,8 @@ public:
 };
 DECOMP_SIZE_ASSERT(JimmyEvilPlanCutscene, 0x90);
 
+// T10 (7.1): re-test after the 0x0001BFFF row-end pin
 // FUNCTION: USA 0x0001BF88
-#ifdef NON_MATCHING
-// best: match_one bytes match (masked 0), objdiff 8.0: the cut symbol spans the unsymboled next function 0x0001BFFF
-// (vtable slot +0x74 SetState, C0085); needs a pin at 0x0001BFFF
 void JimmyEvilPlanCutscene::AnimationFinished(unsigned int id)
 {
     StateTransition(id, STATE_LAST);
@@ -223,7 +221,6 @@ void JimmyEvilPlanCutscene::AnimationFinished(unsigned int id)
         _vince->StartAnimation(g_swamp->GetAnimationManager().Load("vince_FR_fart"), false, false);
     }
 }
-#endif
 
 // FUNCTION: USA 0x0001BAD9
 void JimmyChallengeCutscene::SetState(int state)

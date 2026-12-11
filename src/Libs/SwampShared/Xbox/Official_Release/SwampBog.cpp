@@ -1,10 +1,46 @@
 #include "../../../../include/decomp.h"
 #include <string.h>
+#include <malloc.h>
 // !FAKE: preprocessor; #pragma intrinsic(memset) compiler directive; retail has the inline stosd memset form
 #pragma intrinsic(memset)
 
-struct BogNode; // NAME: proto-pdb:default.pdb
 struct BogVertex; // NAME: proto-pdb:default.pdb
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct BogTriangle { // NAME: proto-pdb:default.pdb
+    unsigned short material;           // 0x00
+    unsigned short indices[3];         // 0x02
+};
+DECOMP_SIZE_ASSERT(BogTriangle, 0x8);
+
+struct BogNode { // NAME: proto-pdb:default.pdb
+    const BogNode* GetFrontChild() const { return offsetFrontChild ? (const BogNode*)((const char*)this + offsetFrontChild) : 0; }
+    const BogNode* GetBackChild() const { return offsetBackChild ? (const BogNode*)((const char*)this + offsetBackChild) : 0; }
+    const BogTriangle* GetTriangles() const { return (const BogTriangle*)(this + 1); }
+    const BogTriangle* GetFrontTriangles() const { return GetTriangles(); }
+    const BogTriangle* GetBackTriangles() const { return GetTriangles() + numTrisFront; }
+
+    unsigned int planeID;              // 0x00
+    unsigned short numTrisFront;       // 0x04
+    unsigned short numTrisBack;        // 0x06
+    int offsetFrontChild;              // 0x08
+    int offsetBackChild;               // 0x0C
+};
+DECOMP_SIZE_ASSERT(BogNode, 0x10);
 
 struct D3DResource { // NAME: proto-pdb:default.pdb
     unsigned long Common;              // 0x00
@@ -35,6 +71,7 @@ struct BOG_HEADER { // NAME: proto-pdb:default.pdb
 
     BogNode* GetRootNode() { return (BogNode*)((char*)this + offsetRootNode); }
     const BogVertex* GetVertices() const { return (const BogVertex*)((const char*)this + offsetVertices); }
+    const Vector4* GetPlanes() const { return (const Vector4*)((const char*)this + offsetPlanes); }
 };
 DECOMP_SIZE_ASSERT(BOG_HEADER, 0x30);
 
@@ -45,6 +82,7 @@ public:
     unsigned int GetMaxTriCount() const;
     unsigned int GetFlags() const;
     const BogVertex* GetVertices() const;
+    unsigned int SortGeometry(const Vector3& camPos, BogTriangle* dest) const;
 
 private:
     BOG_HEADER* _bog;                  // 0x00
@@ -101,3 +139,83 @@ Bog::Bog(void* fileImage)
         D3DResource_Register(&_vb, (void*)GetVertices());
     }
 }
+
+// FUNCTION: USA 0x000DF42A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.56, bytes mismatch: the 7 side-array byte accesses encode [ecx+ebx] (base = top), retail
+// [ebx+ecx] (base = the array; the prototype too); forms tried: char, v3[v2], top declared first, ++/-- in subscripts,
+// const pointers, sides declared first; 7.2 T11.c1: probe 0x00141C10 now pinned; do-while, (int) address both
+// orders, `register` sides all 99.56, SIB base/index ignores source form (C0195); need: unknown lever
+unsigned int Bog::SortGeometry(const Vector3& camPos, BogTriangle* dest) const
+{
+    if (!_bog)
+        return 0;
+    // !FAKE: c1xx front end; neutral stand-ins; the PDB records no local for the node stack, its sides or its top
+    unsigned int v0 = _bog->maxDepth * 2 + 1;
+    const BogNode** v1 = (const BogNode**)_alloca(v0 * sizeof(BogNode*));
+    unsigned char* v2 = (unsigned char*)_alloca(v0);
+    int v3 = 0;
+    v1[0] = _bog->GetRootNode();
+    v2[0] = 0;
+    unsigned int trisAdded = 0;
+    while (v3 >= 0) {
+        unsigned char v4 = v2[v3];
+        const BogNode* v5 = v1[v3];
+        v3--;
+        if (v4 == 0) {
+            const Vector4& v6 = _bog->GetPlanes()[v5->planeID];
+            if (v6.z * camPos.z + v6.y * camPos.y + v6.x * camPos.x + v6.w >= 0.0f) {
+                const BogNode* v7 = v5->GetFrontChild();
+                if (v7) {
+                    v3++;
+                    v1[v3] = v7;
+                    v2[v3] = 0;
+                }
+                if (v5->numTrisFront) {
+                    v3++;
+                    v1[v3] = v5;
+                    v2[v3] = 1;
+                }
+                v7 = v5->GetBackChild();
+                if (v7) {
+                    v3++;
+                    v1[v3] = v7;
+                    v2[v3] = 0;
+                }
+            } else {
+                const BogNode* v7 = v5->GetBackChild();
+                if (v7) {
+                    v3++;
+                    v1[v3] = v7;
+                    v2[v3] = 0;
+                }
+                if (v5->numTrisBack) {
+                    v3++;
+                    v1[v3] = v5;
+                    v2[v3] = 2;
+                }
+                v7 = v5->GetFrontChild();
+                if (v7) {
+                    v3++;
+                    v1[v3] = v7;
+                    v2[v3] = 0;
+                }
+            }
+        } else {
+            const BogTriangle* tris;
+            unsigned int numTris;
+            if (v4 == 1) {
+                tris = v5->GetFrontTriangles();
+                numTris = v5->numTrisFront;
+            } else {
+                tris = v5->GetBackTriangles();
+                numTris = v5->numTrisBack;
+            }
+            for (unsigned int i = 0; i < numTris; i++)
+                dest[trisAdded++] = tris[i];
+        }
+    }
+    return trisAdded;
+}
+#endif

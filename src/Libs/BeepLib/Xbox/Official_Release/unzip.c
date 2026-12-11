@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #pragma intrinsic(strlen) // retail inlines strlen in unzLocateFile under /O1 /Oy (C0181)
+#pragma intrinsic(strcmp) // retail inlines strcmp in unzStringFileNameCompare under /O1 /Oy
 
 typedef unsigned char  Byte;
 typedef unsigned int   uInt;
@@ -135,29 +136,281 @@ DECOMP_SIZE_ASSERT(unz_s, 0x80);
 #define UNZ_BUFSIZE     (16384)
 #define SIZECENTRALDIRITEM (0x2e)
 
-// retail 0x000388BB; not matched (its static callees are unnamed), so declared only
-int unzlocal_GetCurrentFileInfoInternal(unzFile file, unz_file_info *pfile_info, // NAME: proto-pdb:default.pdb
+#define UNZ_BADZIPFILE  (-103)
+
+// FUNCTION: USA 0x00038711
+// NAME: proto-pdb:default.pdb
+static int unzlocal_getByte(FILE *fin, int *pi)
+{
+    unsigned char c;
+    // !FAKE: provenance; neutral stand-in for minizip's err; the PDB records no local
+    int v0 = fread(&c, 1, 1, fin);
+    if (v0 == 1)
+    {
+        *pi = (int)c;
+        return UNZ_OK;
+    }
+    else
+    {
+        if (ferror(fin))
+            return UNZ_ERRNO;
+        else
+            return UNZ_EOF;
+    }
+}
+
+// FUNCTION: USA 0x00038743
+// NAME: proto-pdb:default.pdb
+static int unzlocal_getShort(FILE *fin, uLong *pX)
+{
+    // !FAKE: provenance; neutral stand-ins for minizip's x and err; the PDB records no local
+    uLong v0;
+    int i;
+    int v1;
+
+    v1 = unzlocal_getByte(fin, &i);
+    v0 = (uLong)i;
+
+    if (v1 == UNZ_OK)
+        v1 = unzlocal_getByte(fin, &i);
+    v0 += ((uLong)i) << 8;
+
+    if (v1 == UNZ_OK)
+        *pX = v0;
+    else
+        *pX = 0;
+    return v1;
+}
+
+// FUNCTION: USA 0x0003877D
+// NAME: proto-pdb:default.pdb
+static int unzlocal_getLong(FILE *fin, uLong *pX)
+{
+    // !FAKE: provenance; neutral stand-ins for minizip's x and err; the PDB records no local
+    uLong v0;
+    int i;
+    int v1;
+
+    v1 = unzlocal_getByte(fin, &i);
+    v0 = (uLong)i;
+
+    if (v1 == UNZ_OK)
+        v1 = unzlocal_getByte(fin, &i);
+    v0 += ((uLong)i) << 8;
+
+    if (v1 == UNZ_OK)
+        v1 = unzlocal_getByte(fin, &i);
+    v0 += ((uLong)i) << 16;
+
+    if (v1 == UNZ_OK)
+        v1 = unzlocal_getByte(fin, &i);
+    v0 += ((uLong)i) << 24;
+
+    if (v1 == UNZ_OK)
+        *pX = v0;
+    else
+        *pX = 0;
+    return v1;
+}
+
+// FUNCTION: USA 0x000387E3
+// NAME: proto-pdb:default.pdb
+static int strcmpcasenosensitive_internal(const char *fileName1, const char *fileName2)
+{
+    for (;;)
+    {
+        // !FAKE: provenance; neutral stand-ins for minizip's c1 and c2; the PDB records no local
+        char v0 = *(fileName1++);
+        char v1 = *(fileName2++);
+        if ((v0 >= 'a') && (v0 <= 'z'))
+            v0 -= 0x20;
+        if ((v1 >= 'a') && (v1 <= 'z'))
+            v1 -= 0x20;
+        if (v0 == '\0')
+            return ((v1 == '\0') ? 0 : -1);
+        if (v1 == '\0')
+            return 1;
+        if (v0 < v1)
+            return -1;
+        if (v0 > v1)
+            return 1;
+    }
+}
+
+// FUNCTION: USA 0x00038821
+// NAME: proto-pdb:default.pdb
+int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int iCaseSensitivity)
+{
+    if (iCaseSensitivity == 0)
+        iCaseSensitivity = 2;
+
+    if (iCaseSensitivity == 1)
+        return strcmp(fileName1, fileName2);
+
+    return strcmpcasenosensitive_internal(fileName1, fileName2);
+}
+
+// FUNCTION: USA 0x00038874
+// NAME: proto-pdb:default.pdb
+static void unzlocal_DosDateToTmuDate(uLong ulDosDate, tm_unz *ptm)
+{
+    // !FAKE: provenance; neutral stand-in for minizip's uDate; the PDB records no local
+    uLong v0;
+    v0 = (uLong)(ulDosDate >> 16);
+    ptm->tm_mday = (uInt)(v0 & 0x1f);
+    ptm->tm_mon = (uInt)((((v0) & 0x1E0) / 0x20) - 1);
+    ptm->tm_year = (uInt)(((v0 & 0x0FE00) / 0x0200) + 1980);
+
+    ptm->tm_hour = (uInt)((ulDosDate & 0xF800) / 0x800);
+    ptm->tm_min = (uInt)((ulDosDate & 0x7E0) / 0x20);
+    ptm->tm_sec = (uInt)(2 * (ulDosDate & 0x1f));
+}
+
+// FUNCTION: USA 0x000388BB
+// NAME: proto-pdb:default.pdb
+static int unzlocal_GetCurrentFileInfoInternal(unzFile file, unz_file_info *pfile_info,
     unz_file_info_internal *pfile_info_internal, char *szFileName, uLong fileNameBufferSize,
-    void *extraField, uLong extraFieldBufferSize, char *szComment, uLong commentBufferSize);
+    void *extraField, uLong extraFieldBufferSize, char *szComment, uLong commentBufferSize)
+{
+    // !FAKE: provenance; neutral stand-in for minizip's s; the PDB records no local
+    unz_s* v0;
+    unz_file_info file_info;
+    unz_file_info_internal file_info_internal;
+    int err = UNZ_OK;
+    uLong uMagic;
+    long lSeek = 0;
+
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    v0 = (unz_s*)file;
+    if (fseek(v0->file, v0->pos_in_central_dir + v0->byte_before_the_zipfile, SEEK_SET) != 0)
+        err = UNZ_ERRNO;
+
+    if (err == UNZ_OK)
+        if (unzlocal_getLong(v0->file, &uMagic) != UNZ_OK)
+            err = UNZ_ERRNO;
+        else if (uMagic != 0x02014b50)
+            err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getShort(v0->file, &file_info.version) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.version_needed) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.flag) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.compression_method) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getLong(v0->file, &file_info.dosDate) != UNZ_OK)
+        err = UNZ_ERRNO;
+
+    unzlocal_DosDateToTmuDate(file_info.dosDate, &file_info.tmu_date);
+
+    if (unzlocal_getLong(v0->file, &file_info.crc) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getLong(v0->file, &file_info.compressed_size) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getLong(v0->file, &file_info.uncompressed_size) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.size_filename) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.size_file_extra) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.size_file_comment) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.disk_num_start) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(v0->file, &file_info.internal_fa) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getLong(v0->file, &file_info.external_fa) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getLong(v0->file, &file_info_internal.offset_curfile) != UNZ_OK)
+        err = UNZ_ERRNO;
+
+    lSeek += file_info.size_filename;
+    if ((err == UNZ_OK) && (szFileName != NULL))
+    {
+        uLong uSizeRead;
+        if (file_info.size_filename < fileNameBufferSize)
+        {
+            *(szFileName + file_info.size_filename) = '\0';
+            uSizeRead = file_info.size_filename;
+        }
+        else
+            uSizeRead = fileNameBufferSize;
+
+        if ((file_info.size_filename > 0) && (fileNameBufferSize > 0))
+            if (fread(szFileName, (uInt)uSizeRead, 1, v0->file) != 1)
+                err = UNZ_ERRNO;
+        lSeek -= uSizeRead;
+    }
+
+    if ((err == UNZ_OK) && (extraField != NULL))
+    {
+        uLong uSizeRead;
+        if (file_info.size_file_extra < extraFieldBufferSize)
+            uSizeRead = file_info.size_file_extra;
+        else
+            uSizeRead = extraFieldBufferSize;
+
+        if (lSeek != 0)
+            if (fseek(v0->file, lSeek, SEEK_CUR) == 0)
+                lSeek = 0;
+            else
+                err = UNZ_ERRNO;
+        if ((file_info.size_file_extra > 0) && (extraFieldBufferSize > 0))
+            if (fread(extraField, (uInt)uSizeRead, 1, v0->file) != 1)
+                err = UNZ_ERRNO;
+        lSeek += file_info.size_file_extra - uSizeRead;
+    }
+    else
+        lSeek += file_info.size_file_extra;
+
+    if ((err == UNZ_OK) && (szComment != NULL))
+    {
+        uLong uSizeRead;
+        if (file_info.size_file_comment < commentBufferSize)
+        {
+            *(szComment + file_info.size_file_comment) = '\0';
+            uSizeRead = file_info.size_file_comment;
+        }
+        else
+            uSizeRead = commentBufferSize;
+
+        if (lSeek != 0)
+            if (fseek(v0->file, lSeek, SEEK_CUR) == 0)
+                lSeek = 0;
+            else
+                err = UNZ_ERRNO;
+        if ((file_info.size_file_comment > 0) && (commentBufferSize > 0))
+            if (fread(szComment, (uInt)uSizeRead, 1, v0->file) != 1)
+                err = UNZ_ERRNO;
+        lSeek += file_info.size_file_comment - uSizeRead;
+    }
+    else
+        lSeek += file_info.size_file_comment;
+
+    if ((err == UNZ_OK) && (pfile_info != NULL))
+        *pfile_info = file_info;
+
+    if ((err == UNZ_OK) && (pfile_info_internal != NULL))
+        *pfile_info_internal = file_info_internal;
+
+    return err;
+}
 
 // FUNCTION: USA 0x00038B65
 // PROTOTYPE: PREVIEW 0x0042725C identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 86.6, bytes mismatch (retail passes file in eax: callee's static register convention, PDB file r18)
 int unzGetCurrentFileInfo(unzFile file, unz_file_info *pfile_info, char *szFileName, uLong fileNameBufferSize,
     void *extraField, uLong extraFieldBufferSize, char *szComment, uLong commentBufferSize)
 {
     return unzlocal_GetCurrentFileInfoInternal(file, pfile_info, NULL, szFileName, fileNameBufferSize,
                                                extraField, extraFieldBufferSize, szComment, commentBufferSize);
 }
-#endif
 
 // FUNCTION: USA 0x00038B8C
 // PROTOTYPE: PREVIEW 0x00427283 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 87.125, bytes mismatch (push file vs retail mov eax,file: callee's static register convention)
 int unzGoToFirstFile(unzFile file)
 {
     // !FAKE: provenance; neutral stand-ins for minizip's err and s; the PDB records no local
@@ -173,13 +426,10 @@ int unzGoToFirstFile(unzFile file)
     v0->current_file_ok = (v1 == UNZ_OK);
     return v1;
 }
-#endif
 
 // FUNCTION: USA 0x00038BCB
 // PROTOTYPE: PREVIEW 0x004272C2 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 89.023254, bytes mismatch (push file vs retail mov eax,file: callee's static register convention)
 int unzGoToNextFile(unzFile file)
 {
     // !FAKE: provenance; neutral stand-ins for minizip's s and err; the PDB records no local
@@ -200,17 +450,10 @@ int unzGoToNextFile(unzFile file)
     v0->current_file_ok = (v1 == UNZ_OK);
     return v1;
 }
-#endif
 
 #define UNZ_MAXFILENAMEINZIP (256)
 
 int unzStringFileNameCompare(const char *fileName1, const char *fileName2, int iCaseSensitivity); // NAME: proto-pdb:default.pdb
-#ifndef NON_MATCHING
-int unzGetCurrentFileInfo(unzFile file, unz_file_info *pfile_info, char *szFileName, uLong fileNameBufferSize,
-    void *extraField, uLong extraFieldBufferSize, char *szComment, uLong commentBufferSize);
-int unzGoToFirstFile(unzFile file);
-int unzGoToNextFile(unzFile file);
-#endif
 
 // FUNCTION: USA 0x00038C26
 // NAME: proto-pdb:default.pdb

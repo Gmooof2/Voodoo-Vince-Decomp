@@ -301,7 +301,8 @@ Vector4 SwampCamera::GetFrontClipPlane() const
 // best: probe va_dis obj 123 B vs retail 133 B, first difference +0x38: retail builds _projection with ??_H (Vector4
 // ctor 0x0002DE9D) inline; with a Vector4 ctor (inline or out of line) and Matrix() {} or implicit, cl calls
 // ??0Matrix out of line (/O1 /Oy, /Ob1, /Ob2, /O2 tried); without a Vector4 ctor no ??_H; wall: inliner (cf. Frustum
-// 0x000C133F) (6.5 T18)
+// 0x000C133F) (6.5 T18); 7.2 T8.c1: with PDB Vector4() {} and Matrix() {} match_one 86.06 (call ??0Matrix at +0x38),
+// control /O1 /Oy /Ot 58.18 (vptr store moves to +0xA)
 SwampCamera::SwampCamera()
     : SwampSceneNode(4), _fov(1.3f), _nearPlane(0.01f), _farPlane(100.0f), _up(0.0f, 1.0f, 0.0f), _speed(1.0f),
       _projectionValid(false)

@@ -33,6 +33,8 @@ class SwampScript;           // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     T& operator()() { return *_Resource; }
@@ -67,6 +69,23 @@ public:
     char field_28[0x10];               // 0x28
     float _time;                       // 0x38
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x18];                // 0x00
+    AnimationManager* GetAnimationManager() { return _animationManager; }
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -150,11 +169,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
 
+public:
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
 };
@@ -184,8 +206,10 @@ public:
     };
 
     ScaleMain(SwampSceneNode* node);
+    virtual void Activate();
     virtual void TimerEvent(unsigned int timerID);
     virtual void AnimationFinished();
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void Load(const BeepTDF&);
     virtual SwampString Save();
     void RestartTimer();
@@ -234,6 +258,21 @@ void ScaleMain::TimerEvent(unsigned int timerID)
         SetState(GoingUp);
     }
 }
+
+// FUNCTION: USA 0x0007BB1B
+// PROTOTYPE: PREVIEW 0x00467B22 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_GScaleMain 0x0007BC6F too); relink: ??_7 slots +0x08 Activate 0x0007BCC4 and +0x50 HitBy 0x0007BDFF have no retail name (need pins)
+ScaleMain::ScaleMain(SwampSceneNode* node) : CritterMain(node), _bVince(false), _vinceLanded(false)
+{
+    _vinceOn = g_swamp->GetAnimationManager()->Load("scale_vinceOn");
+    _vinceOff = g_swamp->GetAnimationManager()->Load("scale_vinceOff");
+    _flourOn = g_swamp->GetAnimationManager()->Load("scale_sackOn");
+    _flourOff = g_swamp->GetAnimationManager()->Load("scale_sackOff");
+    _state = 0;
+}
+#endif
 
 // FUNCTION: USA 0x0007BF74
 // PROTOTYPE: PREVIEW 0x00467F4A identical

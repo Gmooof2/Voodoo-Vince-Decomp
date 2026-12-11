@@ -209,7 +209,6 @@ public:
     iterator end() { return iterator(_Mylast); }
     unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
     T& operator[](unsigned int _Pos) { return (*(_Myfirst + _Pos)); }
-#ifdef NON_MATCHING // push_back<Vertex> 0x000D4A8C: near-corr pin has no lane near row (needs a pin)
     void push_back(const T& _Val)
     {
         if (size() < capacity())
@@ -217,9 +216,6 @@ public:
         else
             insert(end(), _Val);
     }
-#else
-    void push_back(const T& _Val);
-#endif
     iterator insert(iterator _Where, const T& _Val)
     {
         unsigned int _Off = size() == 0 ? 0 : _Where - begin();
@@ -648,10 +644,7 @@ template std::vector<Vertex,std::allocator<Vertex> >::iterator std::vector<Verte
 
 // FUNCTION: USA 0x000D4A8C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS 100, bytes match; precheck: near-corr pin has no lane near row (pin for T16)
 template void std::vector<Vertex,std::allocator<Vertex> >::push_back(Vertex const &);
-#endif
 
 // FUNCTION: USA 0x000D3EAC
 // PROTOTYPE: PREVIEW 0x004BF1AC identical

@@ -237,8 +237,8 @@ void VinceDrinkjug::FrameTick()
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0), 5.5 T8.c6; wall: gate_check `our ranges overlap at 0x000E2D89`:
-// the emitted ??_GVinceDrinkjug (vtable 0x001F79D0 slot 0) lands on fold VA 0x000E2D89, which has no ??_G/??_EVinceDrinkjug fold-alias pin (C0250)
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
+// (emitted ??_GVinceDrinkjug lands on the shared ??_G fold; ??1 pin awaits the hand-pin sitting)
 // FUNCTION: USA 0x00129D49
 // PROTOTYPE: PREVIEW 0x005127BA near-identical
 // NAME: proto-pdb:default.pdb

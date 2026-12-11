@@ -392,7 +392,6 @@ template <> void _Uninitialized_fill_n<LightManager::CachedII*,unsigned int,Ligh
 template <> _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Nodeptr _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Buynode();
 template <> _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Nodeptr _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::_Buynode(_Nodeptr,_Nodeptr,_Nodeptr,const LightManager::LightLocation&,char); // 0x000CBE45, called by _Insert
 template <> void _Tree<_Tset_traits<LightManager::LightLocation,less<LightManager::LightLocation>,allocator<LightManager::LightLocation>,1> >::const_iterator::_Dec();
-template <> void vector<LightManager::CachedII,allocator<LightManager::CachedII> >::push_back(const LightManager::CachedII&);
 // insert<CachedII> (row below) calls size (fold 0x0012A4C0, another unit's) and _Insert_n (0x000CD3B0) out of line
 template <> vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size_type vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size() const;
 template <> void vector<LightManager::CachedII,allocator<LightManager::CachedII> >::_Insert_n(iterator,size_type,const LightManager::CachedII&);
@@ -947,10 +946,7 @@ template void std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::r
 
 // FUNCTION: USA 0x000CD819
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass)
 template void std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::push_back(LightManager::CachedII const &);
-#endif
 
 // FUNCTION: USA 0x000CD875
 // PROTOTYPE: PREVIEW 0x004BA473 identical

@@ -362,10 +362,24 @@ extern "C" void __stdcall XPhysicalProtect(void*, unsigned long, unsigned long);
 class HottieBundle; // NAME: proto-pdb:default.pdb
 class ResourceCache { // NAME: proto-pdb:default.pdb
 public:
+    ResourceCache(unsigned int, unsigned int, bool);
     bool AllocateHunk(unsigned int size, void** ptr, unsigned long protectFlags);
     void FreeHunk(void* ptr);
     unsigned int GetLargestAvailableSpace() const;
+
+    unsigned int _totalSize;           // 0x00
+    unsigned int _blockSize;           // 0x04
+    unsigned int _numBlocks;           // 0x08
+    unsigned int _inUseHead;           // 0x0C
+    unsigned int _inUseTail;           // 0x10
+    unsigned int _freeHead;            // 0x14
+    unsigned int _freeTail;            // 0x18
+    struct Block;
+    Block* _blocks;                    // 0x1C
+    void* _memory;                     // 0x20
+    bool _lockAllocations;             // 0x24
 };
+DECOMP_SIZE_ASSERT(ResourceCache, 0x28);
 struct HottieFile { // NAME: proto-pdb:default.pdb
     unsigned int locName;              // 0x00
     unsigned int sizeHeader;           // 0x04
@@ -416,6 +430,10 @@ public:
     HottieBundle* _bundle;             // 0x08
     unsigned int _size;                // 0x0C
     unsigned int _flags;               // 0x10
+
+protected:
+    static ResourceCache* _pool;
+    static unsigned int _poolSize;
 };
 DECOMP_SIZE_ASSERT(BundleWrapper, 0x14);
 
@@ -651,6 +669,15 @@ bool LoadScreen::LoadScreenFinished()
 void BundleWrapper::SetProtection(unsigned long flags)
 {
     XPhysicalProtect(_bundle, _size, flags);
+}
+
+// FUNCTION: USA 0x000DA729
+// NAME: proto-pdb:default.pdb
+ResourceCache& BundleWrapper::GetMemoryPool()
+{
+    if (!_pool)
+        _pool = new("SwampLoader.cpp", 94) ResourceCache(_poolSize, 0x8000, true);
+    return *_pool;
 }
 
 // FUNCTION: USA 0x000DA765

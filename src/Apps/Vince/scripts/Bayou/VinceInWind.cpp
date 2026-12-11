@@ -104,6 +104,7 @@ public:
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    void RegisterFrameTick();
     enum CollisionType { // NAME: proto-pdb:default.pdb
         HorizontalCollision = 0,
         VerticalCollision = 1
@@ -175,7 +176,11 @@ void pin_emit_VinceShared_dtor(VinceShared* p)
 
 class VinceMain : public VinceShared { // NAME: proto-pdb:default.pdb
 public:
+    VinceMain(SwampSceneNode* node, int dummy);
     virtual void Message(SwampScript*, int, void*);
+    virtual void SetState(int);
+protected:
+    void CacheAnims();
 private:
 
     int _idleCount;                    // 0xE4
@@ -243,6 +248,41 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
 };
+
+class GameCam { // NAME: proto-pdb:default.pdb
+};
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x11C];               // 0x00
+    float _speed;                      // 0x11C
+    char field_120[0x238 - 0x120];     // 0x120
+};
+DECOMP_SIZE_ASSERT(VinceCam, 0x238);
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000289E3
+// PROTOTYPE: PREVIEW 0x00417816 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at unnamed slots 0x001CC658
+// +10 FrameTick 0x00028A50; VinceMain +1C 0x000F5592, +24 0x000F55C0, +2C 0x000F5D76, +4C 0x000F78DD
+VinceInWind::VinceInWind(SwampSceneNode* node) : VinceMain(node, 0)
+{
+    CacheAnims();
+    RegisterFrameTick();
+    SetState(0);
+    // !FAKE: c1xx front end; pointer local; retail stores _speed after the name temporary's _Tidy (match_one 87.86 -> 100);
+    // the proto PDB lists no local here
+    VinceCam* p = (VinceCam*)g_CameraManager->Find("vincecam");
+    p->_speed = 10.0f;
+}
+#endif
 
 // FUNCTION: USA 0x00028C26
 // PROTOTYPE: PREVIEW 0x00417A59 identical

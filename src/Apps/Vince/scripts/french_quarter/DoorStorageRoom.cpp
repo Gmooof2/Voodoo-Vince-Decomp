@@ -167,6 +167,22 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void DoCelebration();
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
 class DoorStorageRoomMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum State { // NAME: proto-pdb:default.pdb
@@ -185,6 +201,7 @@ public:
     DoorStorageRoomMain(SwampSceneNode* node);
     virtual void Activate();
     virtual void TimerEvent(unsigned int);
+    virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
@@ -220,6 +237,19 @@ void DoorStorageRoomMain::Activate()
 void DoorStorageRoomMain::TimerEvent(unsigned int)
 {
     GetDoor()->SetAnimSpeed(0.0f);
+}
+
+// FUNCTION: USA 0x00079370
+// PROTOTYPE: PREVIEW 0x00465384 identical
+// NAME: proto-pdb:default.pdb
+void DoorStorageRoomMain::AnimationFinished()
+{
+    if (_state == Opening) {
+        SetState(Open);
+        pManager->GetVince()->DoCelebration();
+    } else {
+        SetState(Closed);
+    }
 }
 
 // FUNCTION: USA 0x00079390

@@ -80,6 +80,7 @@ public:
         return (*this);
     }
     unsigned int size() const { return _Mysize; }
+    const unsigned short* c_str() const { return _Myptr(); }
 
     enum { _BUF_SIZE = 16 / sizeof(unsigned short) < 1 ? 1 : 16 / sizeof(unsigned short) };
 protected:
@@ -219,6 +220,8 @@ class Globals { // NAME: proto-pdb:default.pdb
 public:
     char field_0[0x248];               // 0x00
     float _uiZoomonTime;               // 0x248
+    float _uiZoomoffTime;              // 0x24C
+    float _uiOnscreenTime;             // 0x250
 };
 
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
@@ -244,6 +247,14 @@ public:
     void SetScale(float f);
     // !FAKE: access; friend; the hand form of the inlined SetScale in UIClusterMain's ctor calls protected InvalidateCachedWorldPos
     friend class UIClusterMain;
+    // !FAKE: access; friend; the hand forms of the inlined SetScale in ClustersUI::Add and SkullUIMain::Message call
+    // protected InvalidateCachedWorldPos
+    friend class ClustersUI;
+    friend class SkullUIMain;
+    SwampSceneNode(int type);
+    void RemoveTreeFromScene();
+    void SetScript(SwampScript* script);
+    void AddChild(SwampSceneNode* node);
     void SetOption(unsigned int option, bool value, bool recursive);
     SwampScript* GetScript() const;
     virtual ~SwampSceneNode();                                     // vtable+0x00
@@ -256,7 +267,9 @@ protected:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
 public:
     virtual void Update();                                         // vtable+0x1C
+protected:
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
 
     void SetRenderingSetting(unsigned int setting, unsigned int value, bool recurse);
     unsigned int GetRenderingSetting(unsigned int setting) const { return _RenderingSetting[setting]; }
@@ -401,6 +414,9 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
+};
+
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     void SetCollidable(bool b) { _collidable = b; }
@@ -419,6 +435,7 @@ DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 };
 
@@ -430,6 +447,11 @@ public:
     long GetTextExtent(const SwampString&, float*, float*, int) const;
     void SetScaleFactors(float, float);
     long DrawText(float, float, unsigned long, const SwampString&, unsigned long, float);
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
+    float GetFontHeight() const { return m_fFontYAdvance; }
+
+    char field_0[0xC];                 // 0x00
+    float m_fFontYAdvance;             // 0x0C
 };
 
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
@@ -453,15 +475,20 @@ public:
     bool _useAlpha;                    // 0xD1
     bool _vanishOffScreen;             // 0xD2
 protected:
+    static bool _fontCached;
     static CXBFont* _font;
 };
 DECOMP_SIZE_ASSERT(UINode, 0xD4);
 
+// ??_GHealthUI: match_one 100 with HealthUI() un-guarded (7.3 T20.c4); waits on the ctor's slot pin
+// FUNCTION: USA 0x000E88C5
+// NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000E88E1
 // PROTOTYPE: PREVIEW 0x004D3B9F identical
 // NAME: proto-pdb:default.pdb
 class HealthUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
+    HealthUI();
     bool CounterIsCurrent();
     void RestartThrob();
 
@@ -478,7 +505,9 @@ public:
     ResourceHandle<TextureResource> _lilBagFullTex;    // 0x110
     float _fade;                       // 0x114
     float _throbSin;                   // 0x118
-    char field_11C[0x128 - 0x11C];     // 0x11C
+    bool _filling;                     // 0x11C
+    int _alarmDelay;                   // 0x120
+    float _alarmTimer;                 // 0x124
 };
 DECOMP_SIZE_ASSERT(HealthUI, 0x128);
 
@@ -502,6 +531,7 @@ DECOMP_SIZE_ASSERT(ClustersUI, 0xF4);
 class LivesUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
     void RestartThrob();
+    void Add();
     virtual void Update();
 
     virtual void Render(const Matrix& m) const;
@@ -535,7 +565,21 @@ public:
 };
 DECOMP_SIZE_ASSERT(SkullUI, 0xF4);
 
-class FireFlyNode; // NAME: proto-pdb:default.pdb
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetDeleteWhenDone(bool b) { _deleteWhenDone = b; }
+
+    char field_A4[0xCE - 0xA4];        // 0xA4 (not reached)
+    bool _deleteWhenDone;              // 0xCE
+    char field_CF[0xE8 - 0xCF];        // 0xCF (not reached)
+};
+DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
 
 class BeadsUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
@@ -553,6 +597,7 @@ DECOMP_SIZE_ASSERT(BeadsUI, 0xF0);
 
 class HealthUIMain : public UIMain { // NAME: proto-pdb:default.pdb
 public:
+    HealthUIMain(SwampSceneNode* node);
     virtual void FrameTick();
     HealthUI* GetUINode() { return (HealthUI*)_node; }
 
@@ -766,7 +811,10 @@ public:
     char field_C[0x18 - 0xC];          // 0x0C
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     AnimationManager* _animationManager; // 0x18
-    char field_1C[0x60 - 0x1C];        // 0x1C
+    char field_1C[0x38 - 0x1C];        // 0x1C
+    TextureManager& GetTextureManager() const { return *_textureManager; }
+    TextureManager* _textureManager;   // 0x38
+    char field_3C[0x60 - 0x3C];        // 0x3C
     unsigned int _frameID;             // 0x60
     char field_64[0x68 - 0x64];        // 0x64
 };
@@ -973,6 +1021,8 @@ public:
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
+    void NotifyMatchingCritters(const char* match, SwampScript* from, unsigned int message, void* data);
+
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
 };
@@ -1207,6 +1257,47 @@ void HUDUI::Float2Time(float ftime, int& h, int& m, int& s)
     s = tmp;
 }
 
+class SkullUIMain : public UIMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Message(SwampScript* source, int message, void* data);
+    SkullUI* GetUINode() { return (SkullUI*)_node; }
+
+    char field_4C[0x8C - 0x4C];        // 0x4C (_inverseView; not reached)
+    HUDUI* _hud;                       // 0x8C
+};
+DECOMP_SIZE_ASSERT(SkullUIMain, 0x90);
+
+// FUNCTION: USA 0x000E6A70
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 94.01, bytes +0x14 (7.2 T7.c2). Wall: retail calls SkullUI::RestartThrob 0x000E0E41 out of
+// line; our /O1 /Oy inlines it (placing this body before RestartThrob's definition does not stop it). --control
+// "/O1 /Oy /Ob1": 96.34, the call matches, left: SetDeleteWhenDone's byte store scheduled before the fmul (retail after)
+void SkullUIMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_BUMPCOUNTER: {
+        // !FAKE: c1xx evaluation order; stand-in local (no PDB local); retail reads _drawnSkulls before Create
+        int v0 = GetUINode()->_drawnSkulls;
+        FireFlyNode* p = g_particleManager->Create("", "interface_gethealth", true);
+        GetUINode()->AddChild(p);
+        p->SetDeleteWhenDone(true);
+        p->SetLocation(Vector3(1.7f - (v0 + 1) * 0.01f, 1.12f, -5.75f));
+        // !FAKE: inliner; hand form of the inlined SetScale; Onion.obj defines it out of line, an in-class body is LNK2005
+        // Stands in for: p->SetScale(2.0f);
+        p->_Scale.x = p->_Scale.y = p->_Scale.z = 2.0f;
+        p->InvalidateCachedWorldPos();
+        GetUINode()->RestartThrob();
+        break;
+    }
+    case MESSAGE_SETCOUNTER:
+        GetUINode()->_drawnSkulls = (int)data;
+        GetUINode()->ResetOnscreenTimer();
+        break;
+    }
+}
+#endif
+
 // FUNCTION: USA 0x000E0E41
 // PROTOTYPE: PREVIEW 0x004CC1BE identical
 // NAME: proto-pdb:default.pdb
@@ -1380,6 +1471,7 @@ void UIClusterMain::FrameTick()
 
 class PagesUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
+    void Add();
     void SetDigitsScale(float s) { _digitsScale = s; }
     void SetPagesScale(float s) { _pagesScale = s; }
     void RestartDefaultAnimations();
@@ -1487,6 +1579,55 @@ struct UIVertex { // NAME: proto-pdb:default.pdb
     Vector2 tex;                       // 0x14
 };
 DECOMP_SIZE_ASSERT(UIVertex, 0x1C);
+
+class Sprite { // NAME: proto-pdb:default.pdb
+public:
+    Vector2 _loc;                      // 0x00
+    int _w;                            // 0x08
+    int _h;                            // 0x0C
+    Vector2 _scale;                    // 0x10
+    ResourceHandle<TextureResource> _texture; // 0x18
+    bool _centered;                    // 0x1C
+    float _alpha;                      // 0x20
+    Vector2 _uv[4];                    // 0x24
+    unsigned int _color;               // 0x44
+    float _rotation;                   // 0x48
+};
+DECOMP_SIZE_ASSERT(Sprite, 0x4C);
+
+// ??_GOptionsMenuGuts: match_one 100 with ~OptionsMenuGuts un-guarded (7.3 T20.c4); waits on the dtor's slot pin
+// FUNCTION: USA 0x000E1E61
+// NAME: proto-pdb:default.pdb
+class OptionsMenuGuts : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~OptionsMenuGuts();
+    virtual void Update();
+    virtual void Render(const Matrix& m) const;
+
+    CXBFont* _font;                    // 0xA4
+    int _state;                        // 0xA8
+    float _barInc;                     // 0xAC
+    float _barWidth;                   // 0xB0
+    Sprite _pauseBG;                   // 0xB4
+    Sprite _soundBar;                  // 0x100
+    Sprite _musicBar;                  // 0x14C
+    Sprite _cinematicBar;              // 0x198
+    Sprite _soundMarker;               // 0x1E4
+    Sprite _musicMarker;               // 0x230
+    Sprite _cinematicMarker;           // 0x27C
+    Sprite _selectBar;                 // 0x2C8
+};
+DECOMP_SIZE_ASSERT(OptionsMenuGuts, 0x314);
+
+// FUNCTION: USA 0x000E13B7
+// PROTOTYPE: PREVIEW 0x004CC734 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 82.76, bytes match; relink: ?Update@OptionsMenuGuts (slot +1C, boundary_000E4A2E) needs a pin
+OptionsMenuGuts::~OptionsMenuGuts()
+{
+}
+#endif
 
 // FUNCTION: USA 0x000E15BA
 // PROTOTYPE: PREVIEW 0x004CC90B identical
@@ -1616,6 +1757,23 @@ public:
 };
 
 FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000E1527
+// PROTOTYPE: PREVIEW 0x004CC878 identical
+// NAME: proto-pdb:default.pdb
+UINode::UINode()
+    : SwampSceneNode(9), _speed(0.0f, 0.0f, 0.0f)
+{
+    _useAlpha = false;
+    _vanishOffScreen = false;
+    if (!_fontCached) {
+        _font = GetFontManager().Load("counters");
+        _fontCached = true;
+    }
+    _onScreenTime = gSettings._uiOnscreenTime;
+    _onScreenTimer = -1.0f;
+    SetOffscreenLoc(Vector3(0.0f, -100.0f, 0.0f));
+}
 
 class HelpUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
@@ -1848,6 +2006,8 @@ UIHealthMain::UIHealthMain(SwampSceneNode* node) : CritterMain(node)
     RegisterFrameTick();
 }
 
+// T10 (7.1): re-test after the pin pass: objdiff 98.5, bytes differ +0x5B (decl-only callee); .data 0x0021EE68 still unpinned, so GetBeadDest 0x000E1053 cannot match; need unchanged
+// 7.2 T7.c2: re-screened, 0x0021EE68 still has no symbols_pin.txt row (no re-test spent); need unchanged
 // FUNCTION: USA 0x000E27C0
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
@@ -2032,6 +2192,34 @@ void UINode::ResetOnscreenTimer()
         }
         _onScreenTimer = _onScreenTime;
     }
+}
+
+// FUNCTION: USA 0x000E3E8E
+// NAME: proto-pdb:default.pdb
+void ClustersUI::Add()
+{
+    FireFlyNode* p = g_particleManager->Create("", "interface_getBag", true);
+    _bag->AddChild(p);
+    p->SetDeleteWhenDone(true);
+    p->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
+    // !FAKE: inliner; hand form of the inlined SetScale; Onion.obj defines it out of line, an in-class body is LNK2005
+    // Stands in for: p->SetScale(2.0f);
+    p->_Scale.x = p->_Scale.y = p->_Scale.z = 2.0f;
+    p->InvalidateCachedWorldPos();
+    _bag->StartAnimation(g_swamp->GetAnimationManager().Load("dustbag_bump"), false, false);
+}
+
+// FUNCTION: USA 0x000E44CD
+// NAME: proto-pdb:default.pdb
+void LivesUI::Add()
+{
+    ResetOnscreenTimer();
+    FireFlyNode* p = g_particleManager->Create("", "interface_getextralife", true);
+    AddChild(p);
+    p->SetDeleteWhenDone(true);
+    p->SetLocation(_heart->GetLocation());
+    _drawnHearts++;
+    _heart->StartAnimation(g_swamp->GetAnimationManager().Load("extraLife_bump"), false, false);
 }
 
 // FUNCTION: USA 0x000E3C23
@@ -2263,6 +2451,8 @@ SwampScript* UIBagIconMain::creationFunc(SwampSceneNode* node)
 // ??_GBeadsUI 0x000E8A5E unmatched, no draft (5.3 T6.c16): companion wall: a virtual ??_G is emitted only with its
 // class vtable; the ctors are fail rows (OptionsMenuGuts 0x000E4764, HealthUI 0x000E86A5) or not rows (PauseUI,
 // SkullUI, BeadsUI), and each ??1 stores no vptr. Lift: match a ctor.
+// 7.3 T20.c4: ??_GOptionsMenuGuts, ??_GPauseUI, ??_GHealthUI pass match_one with the guarded ~OptionsMenuGuts,
+// ~PauseUI (both store the vptr) and HealthUI() drafts un-guarded; each waits on its class's vtable slot pin.
 // ??_GVoodooShopVinceMain 0x000E2D89 unmatched, no draft: fold-name wall: the folded ??_G (calls ??1CritterMain) is
 // named for a class whose vtable is in VoodooShopVince.obj (match_one: not defined in HUDUI.obj). Lift: rename the
 // row to a HUDUI CritterMain-derived class and match that class's ctor.
@@ -2358,6 +2548,37 @@ public:
     const unsigned short* GetGameString(const SwampString& str);
 };
 
+// FUNCTION: USA 0x000E6234
+// PROTOTYPE: PREVIEW 0x004D1586 identical
+// NAME: proto-pdb:default.pdb
+void HelpUI::Render(const Matrix& m) const
+{
+    const float HELP_Y = GetLocation().y + 365.0f;
+    // !FAKE: c2 float reassociation; operand order; cl folds 470 + 50 into one fadd otherwise (C0226)
+    // Stands in for: float x = GetLocation().x + 470.0f + 50.0f;
+    float x = 50.0f + (GetLocation().x + 470.0f);
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > str;
+    _font->SetScaleFactors(0.85f, 0.85f);
+    float x2 = x + 30.0f;
+    str = LocalizedStrings::Instance().GetGameString("helpexit");
+    _font->DrawText(x, HELP_Y, -1, str.c_str(), 1, 0.0f);
+    float y = HELP_Y + _font->GetFontHeight();
+    str = LocalizedStrings::Instance().GetGameString("helpoptions");
+    _font->DrawText(x, y, -1, str.c_str(), 1, 0.0f);
+    y += _font->GetFontHeight();
+    str = LocalizedStrings::Instance().GetGameString("helpresume");
+    _font->DrawText(x, y, -1, str.c_str(), 1, 0.0f);
+    _font->SetScaleFactors(1.0f, 1.0f);
+    str = LocalizedStrings::Instance().GetGameString("Y");
+    _font->DrawText(x2, HELP_Y, -1, str.c_str(), 2, 0.0f);
+    y = HELP_Y + _font->GetFontHeight();
+    str = LocalizedStrings::Instance().GetGameString("X");
+    _font->DrawText(x2, y, -1, str.c_str(), 2, 0.0f);
+    y += _font->GetFontHeight();
+    str = LocalizedStrings::Instance().GetGameString("START");
+    _font->DrawText(x2, y, -1, str.c_str(), 2, 0.0f);
+}
+
 // FUNCTION: USA 0x000E963E
 // NAME: proto-pdb:default.pdb
 void HUDUISoundTriggerCallback(const SwampString& soundName, float length)
@@ -2369,6 +2590,11 @@ void HUDUISoundTriggerCallback(const SwampString& soundName, float length)
 
 class Level { // NAME: proto-pdb:default.pdb
 public:
+    void PickUpPage()
+    {
+        _stats._pagesFound++;
+        _stats._pagesRemaining--;
+    }
     int GetPagesFound() const { return _stats._pagesFound; }
     int GetPagesRemaining() const { return _stats._pagesRemaining; }
     const AreaStats& GetAreaStats() const { return _stats; }
@@ -2446,12 +2672,27 @@ void PagesUI::Render(const Matrix& m) const
     (v0->GetPagesFound() && !v0->GetPagesRemaining() ? _box : _page)->Render(m2);
 }
 
+// ??_GPauseUI: match_one 100 with ~PauseUI un-guarded (7.3 T20.c4); waits on the dtor's slot pin
+// FUNCTION: USA 0x000E6178
+// NAME: proto-pdb:default.pdb
 class PauseUI : public UINode { // NAME: proto-pdb:default.pdb
 private:
     void UpdateCounts();
 
 public:
-    char field_D4[0x1D8 - 0xD4];       // 0xD4
+    virtual ~PauseUI();
+
+    OptionsMenuGuts* _optionsMenu;     // 0xD4
+    Sprite _pauseBG;                   // 0xD8
+    Sprite _arrowLeftTex;              // 0x124
+    Sprite _arrowRightTex;             // 0x170
+    CXBFont* _fontCounters;            // 0x1BC
+    CXBFont* _fontZone;                // 0x1C0
+    GatorNode* _page;                  // 0x1C4
+    GatorNode* _bag;                   // 0x1C8
+    GatorNode* _icon;                  // 0x1CC
+    GatorNode* _box;                   // 0x1D0
+    GatorNode* _bug;                   // 0x1D4
     int _curLevel;                     // 0x1D8
     int _curArea;                      // 0x1DC
     AreaStats _curStats;               // 0x1E0
@@ -2466,6 +2707,40 @@ public:
     char field_2AC[0x2BC - 0x2AC];     // 0x2AC
 };
 DECOMP_SIZE_ASSERT(PauseUI, 0x2BC);
+
+// FUNCTION: USA 0x000E6194
+// PROTOTYPE: PREVIEW 0x004D14E6 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +1C (Update, 0x000EB82B) is unnamed, needs a pin
+PauseUI::~PauseUI()
+{
+    if (_optionsMenu) {
+        _optionsMenu->RemoveTreeFromScene();
+        delete _optionsMenu;
+    }
+}
+#endif
+
+// FUNCTION: USA 0x000EA35A
+// NAME: proto-pdb:default.pdb
+void PagesUI::Add()
+{
+    ResetOnscreenTimer();
+    _drawnPages++;
+    // !FAKE: provenance; neutral name stand-in; the PDB records ff but no local for the level, which retail holds in esi
+    Level* v0 = LevelLoader::Instance().GetCurLevel();
+    v0->PickUpPage();
+    FireFlyNode* ff = g_particleManager->Create("", "interface_getpage", true);
+    AddChild(ff);
+    ff->SetDeleteWhenDone(true);
+    ff->SetLocation(Vector3(-1.33f, 0.02f, -5.75f));
+    if (v0->GetPagesRemaining() == 0) {
+        pManager->NotifyMatchingCritters("MysteryBox", GetScript(), 0x14, 0);
+        _box->StartAnimation(g_swamp->GetAnimationManager().Load("interfacemysterybox_appear"), false, false);
+    }
+    _page->StartAnimation(g_swamp->GetAnimationManager().Load("interfacecharmPage_bump"), false, false);
+}
 
 // FUNCTION: USA 0x000EA619
 // PROTOTYPE: PREVIEW 0x004D58C9 identical
@@ -2676,6 +2951,27 @@ template void std::list<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Inse
 // FUNCTION: USA 0x000E8555
 // NAME: proto-pdb:default.pdb
 template void std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Tidy();
+
+// FUNCTION: USA 0x000E86A5
+// PROTOTYPE: PREVIEW 0x004D3963 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +1C (Update, 0x000E34AC) is unnamed, needs a pin
+HealthUI::HealthUI()
+    : _drawnHealth(0.0f), _destHealth(0), _drawnMaxHealth(0), _newBagScale(1.0f), _newBagAlpha(0.0f), _fade(0.0f),
+      _throbSin(-1.0f), _filling(false), _alarmDelay(100), _alarmTimer(0.0f)
+{
+    int i;
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    SetScript(new("core\\HUDUI.cpp", 334) HealthUIMain(this));
+    for (i = 0; i < 5; i++)
+        _bigBagTex[i] = g_swamp->GetTextureManager().Load(format("healthbag%02d", i));
+    _lilBagEmptyTex = g_swamp->GetTextureManager().Load(format("healthBagSmall00"));
+    _lilBagFullTex = g_swamp->GetTextureManager().Load(format("healthBagSmall04"));
+    for (i = 0; i < 4; i++)
+        _cautionBagTex[i] = g_swamp->GetTextureManager().Load(format("healthBagCaution%02d", i + 1));
+}
+#endif
 
 // FUNCTION: USA 0x000E266C
 // NAME: proto-pdb:default.pdb

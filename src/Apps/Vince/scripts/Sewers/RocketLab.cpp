@@ -31,13 +31,18 @@ inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 }
 template <class T, class A = allocator<T> > class deque { // NAME: proto-pdb:default.pdb
 public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
     ~deque() { _Tidy(); }
 
 protected:
     void _Tidy();
 
 private:
-    char _pad00[0x14];
+    char _Almap;                       // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -61,6 +66,8 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
+
+class ModelResource; // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
@@ -127,6 +134,11 @@ public:
     void RegisterTimerEvent(unsigned int, float, bool);
     SwampSceneNode* GetNode() { return _node; }
 
+protected:
+    SwampScript(SwampSceneNode* node);
+    void RegisterSaveLoadVar(const SwampString& name, SwampString* addr, const char* defaultval);
+public:
+
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -135,6 +147,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
@@ -275,6 +288,9 @@ DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
 
 class SoundNode; // NAME: proto-pdb:default.pdb
 
+// ??_GFlamePipesMain: match_one 100 with FlamePipesMain(node) un-guarded (7.3 T20.c4); waits on the ctor's slot pin
+// FUNCTION: USA 0x0009DF88
+// NAME: proto-pdb:default.pdb
 class FlamePipesMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum FlameFlags { // NAME: proto-pdb:default.pdb
@@ -282,6 +298,7 @@ public:
         FLAME_B = 2,
         FLAME_C = 4
     };
+    FlamePipesMain(SwampSceneNode* node);
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     virtual void Load(const BeepTDF& tdf);
     virtual void Message(SwampScript* source, int message, void* data);
@@ -302,6 +319,22 @@ void FlamePipesMain::Load(const BeepTDF& tdf)
     CritterMain::Load(tdf);
     _multiAnim.Load(_animname, "%s%003i", 1);
 }
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+unsigned int Random();
+}
+
+// FUNCTION: USA 0x0009DEFE
+// PROTOTYPE: PREVIEW 0x00488FDA identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +10 (FrameTick) is boundary_0009DFC9, needs a pin under FlamePipesMain
+FlamePipesMain::FlamePipesMain(SwampSceneNode* node) : CritterMain(node), _flameFlags(0), _sound(0)
+{
+    _flamenum = BeepLib::Random() % 5;
+    RegisterSaveLoadVar("animname", &_animname, "");
+}
+#endif
 
 // FUNCTION: USA 0x0009DFA4
 // PROTOTYPE: PREVIEW 0x00489080 identical
@@ -327,11 +360,18 @@ DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 class HeavyObjectMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
     HeavyObjectMain(SwampSceneNode* node);
+    virtual void FrameTick();
 };
 DECOMP_SIZE_ASSERT(HeavyObjectMain, 0xF8);
 
 class GasCanisterMain : public HeavyObjectMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_GOBOOM = 0x0,
+        TIMER_REAPPEAR = 0x1,
+        TIMER_DROPQUIP = 0x2,
+        TIMER_FLAMEQUIP = 0x3
+    };
     GasCanisterMain(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void TimerEvent(unsigned int);
@@ -343,6 +383,7 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+    void GoBoom();
 public:
 
     bool _armed;                       // 0xF8
@@ -364,6 +405,7 @@ public:
         STATE_ON = 0,
         STATE_OFF = 1
     };
+    FlameWallMain(SwampSceneNode* node);
     void SetState(int state);
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
 
@@ -474,6 +516,9 @@ public:
     virtual Quaternion GetWorldRotation() const;       // vtable+0x0C
     virtual void SetWorldPosition(const Vector3& pos); // vtable+0x10
     virtual void Invalidate();                         // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);        // vtable+0x18
+    virtual void Update();                             // vtable+0x1C
+    virtual void Render(const Matrix&) const;          // vtable+0x20
 
     SwampScript* GetScript() const;
     void SetOption(unsigned int, bool, bool);
@@ -485,13 +530,24 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
-// src proto-pdb:default.pdb GatorNode base CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0; CollidableNode not modelled
-class CollidableCylinder : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// src proto-pdb:default.pdb GatorNode base CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+
+    char field_A4[0xA8 - 0xA4];        // 0xA4
+    bool _collidable;                  // 0xA8
+    char field_A9[0xAC - 0xA9];        // 0xA9
+};
+DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
+
+class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
     float GetHeight() const { return _height; }
     float GetRadius() const { return _radius; }
 
-    char field_A4[0xAC - 0xA4];        // 0xA4
     float _height;                     // 0xAC
     float _radius;                     // 0xB0
 };
@@ -499,14 +555,33 @@ DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     Matrix GetBoneOrientation(const SwampString&) const;
 };
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+
+    char field_B4[0x20C - 0xB4];       // 0xB4
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x250 - 0x218];     // 0x218
+    bool _OnFloor;                     // 0x250
+    char field_251[0x254 - 0x251];     // 0x251 (not reached)
 };
+class CarriedObject; // NAME: proto-pdb:default.pdb
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     bool IsOnFire() const;
+    void PlayHint(const SwampString&, const SwampString&);
+    void DropObjectNow(bool);
+
+    char field_254[0x300 - 0x254];     // 0x254
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
 };
 
 inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
@@ -514,12 +589,63 @@ inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
 };
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Settings { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x34];                // 0x00
+};
+DECOMP_SIZE_ASSERT(Settings, 0x34);
+
+class Globals : public Settings { // NAME: proto-pdb:default.pdb
+public:
+    char field_34[0x974 - 0x34];       // 0x34
+    float _rocketLabCanisterDropDelay; // 0x974
+    float _rocketLabCanisterFallThreshold; // 0x978
+};
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0009E6AC
+// PROTOTYPE: PREVIEW 0x00489787 near-identical
+// NAME: proto-pdb:default.pdb
+void GasCanisterMain::FrameTick()
+{
+    Vince* vince = pManager->GetVince();
+    if (_armed) {
+        if (_node != vince->_carriedObject && GetCritter()->_OnFloor) {
+            _armed = false;
+            if (field_F9)
+                GoBoom();
+            else
+                RegisterTimerEvent(TIMER_GOBOOM, gSettings._rocketLabCanisterDropDelay, false);
+        }
+        if (vince->_OnFloor && _node == vince->_carriedObject) {
+            GoBoom();
+            return;
+        }
+    }
+    if (_node == vince->_carriedObject) {
+        if (vince->IsOnFire()) {
+            vince->DropObjectNow(false);
+            Message(this, 0x19, 0);
+            return;
+        }
+        if (!vince->_OnFloor && vince->_Velocity.y < -gSettings._rocketLabCanisterFallThreshold)
+            _armed = true;
+    } else if (GetCritter()->_OnFloor) {
+        GetCritter()->_collidable = true;
+    }
+    HeavyObjectMain::FrameTick();
+}
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
     float x;                           // 0x00
@@ -596,6 +722,17 @@ void GasCanisterMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, co
     if (critterHitBy == pManager->_vinceCache && pManager->_vinceCache->IsOnFire())
         Message(this, 0x19, 0); // retail's message value; the prototype PDB's GasCanisterMain::MESSAGE_FIRE is 0x18
 }
+
+// FUNCTION: USA 0x0009D8D9
+// PROTOTYPE: PREVIEW 0x00488953 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GFlameWallMain pin, slot +10 (FrameTick 0x0009E321) unnamed
+FlameWallMain::FlameWallMain(SwampSceneNode* node) : SwampScript(node)
+{
+    SetState(STATE_OFF);
+}
+#endif
 
 // FUNCTION: USA 0x0009D8FA
 // PROTOTYPE: PREVIEW 0x00488974 identical
@@ -776,6 +913,43 @@ void LiftMain::FrameTick()
 {
     if (_state == STATE_CLOSING && IsVinceInTheWay())
         SetState(STATE_OPENING);
+}
+
+// FUNCTION: USA 0x0009E827
+// NAME: proto-pdb:default.pdb
+void GasCanisterMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_GOBOOM:
+        RegisterTimerEvent(TIMER_DROPQUIP, 1.0f, false);
+        GoBoom();
+        break;
+    case TIMER_REAPPEAR:
+        GetCritter()->ReturnToHome();
+        _node->SetOption(2, false, false);
+        SoundManager::PlaySound("rrl_candisp", 0x20, _node, true, 0.0f, 0.0f); // retail constant
+        break;
+    case TIMER_DROPQUIP:
+        switch (++_dropCount) {
+        case 1:
+            pManager->_vinceCache->PlayHint("vince_r_rl_02", "");
+            break;
+        case 2:
+            pManager->_vinceCache->PlayHint("vince_r_rl_03", "");
+            break;
+        }
+        break;
+    case TIMER_FLAMEQUIP:
+        switch (++_flameCount) {
+        case 1:
+            pManager->_vinceCache->PlayHint("vince_r_rl_04", "");
+            break;
+        case 2:
+            pManager->_vinceCache->PlayHint("vince_r_rl_05", "");
+            break;
+        }
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0009EA26

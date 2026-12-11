@@ -15,8 +15,11 @@ appends to the file text (header kept). Refuses an XBE whose sha1 differs from t
 3.4 T6.1: a name with no symbols.txt row falls back (add and check, _func_row) to config/retail/symbols_pin.txt:
 exactly one sized `func` pin line, status disasm-verified with another func name at its VA (a fold alias, C0130) or
 whose pin row passes tools/pin_rows.py (D118, 4.2 T5), or near-corr, or (D137, 5.5 T27) corr-verified tagged
-proto-pdb-public+registerme-twin whose pin row passes; else refused with the reason. add of a near-corr pin also needs a `"lane": "near"` row of the symbol at
-that VA in derived/candidates/candidates.jsonl (add-time only; check never reads it). One row per retail VA.
+proto-pdb-public+registerme-twin whose pin row passes; else refused with the reason. add of a near-corr pin also needs
+(D155, 7.3 T12, _near_row; was: a `"lane": "near"` row of the symbol at that VA) exactly one
+derived/candidates/candidates.jsonl row at that VA (any lane), the symbol's, its unit the one units.toml unit covering
+the VA, and no other func name at the VA in symbols.txt or symbols_pin.txt; each failed condition its own `<symbol>
+near-corr pin` reason (add-time only; check never reads it). One row per retail VA.
 check: per function `xbe_sha1`, `size`, `body_sha1`, `defined`, `asm`; global `"*objects*"` -> `extra` (rules
 eh-funclet, local-label, inline-copy; 5.1 T2 D124, 5.5 T12.c4 G6/I32: an `[[emitter]]` row passes only when its
 symbol is a code symbol of its unit's obj (else `is stale`) and exactly one definition of it (`{` before `;`, any brace
@@ -200,16 +203,28 @@ def _func_row(rows, symbol, pins=None, cfg=None):
     return fs[0]["va"], fs[0]["size"], "symbols.txt"
 
 
-def _near_lane(symbol, va):
-    """add-time only (never check/gate): True iff candidates.jsonl has a `"lane": "near"` row of symbol at va."""
-    if not CANDIDATES.is_file():
-        return False
-    for line in CANDIDATES.read_text(encoding="utf-8").splitlines():
-        if line.strip():
-            c = json.loads(line)
-            if c.get("symbol") == symbol and c.get("lane") == "near" and c.get("va") == va:
-                return True
-    return False
+def _near_row(symbol, va, rows, pins, units):
+    """D155 (7.3 T12), add-time only (never check/gate): None when the near-corr pin `symbol` at va may be added, else
+    the reason. Admits only when candidates.jsonl holds exactly one row at va (any lane; was: a `"lane": "near"` row of
+    symbol at va, _near_lane), that row is symbol's, its unit is the one units.toml unit whose text range covers va,
+    and no other func name sits at va in symbols.txt (rows) or symbols_pin.txt (pins). Checked in that order."""
+    cs = []
+    if CANDIDATES.is_file():
+        cs = [c for c in (json.loads(x) for x in CANDIDATES.read_text(encoding="utf-8").splitlines() if x.strip())
+              if c.get("va") == va]
+    mine = [c for c in cs if c.get("symbol") == symbol]
+    if len(mine) != len(cs):
+        return f"{symbol} near-corr pin: {CANDIDATES.name} has a row of another symbol at 0x{va:08X}"
+    if len(mine) != 1:
+        return f"{symbol} near-corr pin has {len(mine)} {CANDIDATES.name} rows of it at 0x{va:08X} (need 1)"
+    us = [u.get("name") for u in units if isinstance(u.get("text_start"), int) and isinstance(u.get("text_end"), int)
+          and u["text_start"] <= va < u["text_end"]]
+    if len(us) != 1 or any(c.get("unit") != us[0] for c in mine):
+        return f"{symbol} near-corr pin: {CANDIDATES.name} row unit is not the one units.toml unit covering 0x{va:08X}"
+    if any(n != symbol and any(x["kind"] == "func" and x["va"] == va for x in xs)
+           for tab in (rows, pins) for n, xs in tab.items()):
+        return f"{symbol} near-corr pin: another func name at 0x{va:08X} in symbols.txt or symbols_pin.txt"
+    return None
 
 
 def _units():
@@ -251,8 +266,9 @@ def add_function(list_path, symbol, config=None):
     if isinstance(r, str):
         raise Refuse(r)
     va, size, status = r
-    if status == "near-corr" and not _near_lane(symbol, va):
-        raise Refuse(f"{symbol} near-corr pin has no lane near row at 0x{va:08X} in {CANDIDATES.name}")
+    # was: if status == "near-corr" and not _near_lane(symbol, va): Refuse(... has no lane near row ...) (D155, 7.3 T12)
+    if status == "near-corr" and (why := _near_row(symbol, va, _symbols(), _pins(), _units())):
+        raise Refuse(why)
     if any(e.get("va") == va for e in entries):
         raise Refuse(f"va 0x{va:08X} already in {list_path}")
     us = [u for u in _units() if isinstance(u.get("text_start"), int) and isinstance(u.get("text_end"), int)

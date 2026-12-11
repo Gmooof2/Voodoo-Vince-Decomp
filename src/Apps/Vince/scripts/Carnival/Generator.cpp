@@ -41,14 +41,18 @@ public:
 };
 
 class SoundManager; // NAME: proto-pdb:default.pdb
+class AnimationManager; // NAME: proto-pdb:default.pdb
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    AnimationManager* GetAnimationManager() { return _animationManager; }
     SoundManager& GetSoundManager() const { return *_soundManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x34 - 0x8];          // 0x08
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x34 - 0x1C];        // 0x1C
     SoundManager* _soundManager;       // 0x34
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -82,6 +86,7 @@ DECOMP_SIZE_ASSERT(AnimationControl, 0x68);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     T& operator()() { return *_Resource; }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
@@ -100,6 +105,8 @@ public:
 };
 
 class SoundResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 class SoundNode { // NAME: proto-pdb:default.pdb
 public:
@@ -128,6 +135,9 @@ public:
                                   SwampSceneNode*, bool);
 };
 
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     SoundNode* CreateSound(ResourceHandle<SoundResource> sh, unsigned int flags, bool bAttach);
@@ -136,6 +146,10 @@ public:
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    enum CollisionType { // NAME: proto-pdb:default.pdb
+        HorizontalCollision = 0,
+        VerticalCollision = 1
+    };
     virtual ~SwampScript();                                        // vtable+0x00
     virtual bool TestActivate() const;                             // vtable+0x04
     virtual void Activate();                                       // vtable+0x08
@@ -155,8 +169,8 @@ public:
     virtual void SoundFinished(const SwampString&);                // vtable+0x40
     virtual void SoundStreamerFinished(const SwampString&);        // vtable+0x44
     virtual void MovieFinished(const SwampString&);                // vtable+0x48
-    virtual void CollidedWith(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
-    virtual void HitBy(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
     virtual void Load(const BeepTDF&);                             // vtable+0x54
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
@@ -172,9 +186,13 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
+
+    CritterMain(SwampSceneNode* node);
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -197,11 +215,14 @@ public:
         STATE_SLOWING_DOWN = 0x3
     };
     GeneratorMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
     virtual void Activate();
     virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+private:
     virtual void SetState(int);
+public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -209,7 +230,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
-    char field_BC[0x4];                // 0xBC
+    ResourceHandle<AnimationResource> _animActive; // 0xBC
     float _delay;                      // 0xC0
     SoundNode* _sound;                 // 0xC4
 };
@@ -312,6 +333,20 @@ void GeneratorMain::Message(SwampScript* source, int message, void* data)
         break;
     }
 }
+
+// FUNCTION: USA 0x0003B4BA
+// PROTOTYPE: PREVIEW 0x00429BB2 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink: ?TestActivate@GeneratorMain@@UBE_NXZ does not resolve by name (slot +04 at unnamed fold 0x00051F8C)
+GeneratorMain::GeneratorMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _sound = 0;
+    _delay = 5.0f;
+    _animActive = g_swamp->GetAnimationManager()->Load("generator_active");
+    SetState(STATE_IDLE);
+}
+#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

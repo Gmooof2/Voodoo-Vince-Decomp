@@ -123,7 +123,19 @@ public:
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void DoCelebration();
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
 };
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D);
+};
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+unsigned int Random(); // NAME: proto-pdb:default.pdb
+}
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -224,6 +236,20 @@ public:
     void Add(const SwampString& name, CreationFunc func);
 };
 
+// FUNCTION: USA 0x00121715
+// PROTOTYPE: PREVIEW 0x0050A3D8 identical
+// NAME: proto-pdb:default.pdb
+void VinceFlat::AnimationFinished()
+{
+    if (_state != STATE_FLAT) {
+        GetVince()->SetCollidable(true);
+        if (_playSuccess) {
+            GetVince()->DoCelebration();
+        }
+        InvalidateScript();
+    }
+}
+
 // FUNCTION: USA 0x00121740
 // NAME: proto-pdb:default.pdb
 void VinceFlat::Message(SwampScript* source, int message, void* data)
@@ -269,6 +295,20 @@ class VinceFlat;
 void pin_emit_VinceFlat_dtor(VinceFlat* p)
 {
     p->VinceFlat::~VinceFlat();
+}
+
+// FUNCTION: USA 0x00121892
+// PROTOTYPE: PREVIEW 0x0050A53C identical
+// NAME: proto-pdb:default.pdb
+void VinceFlat::TimerEvent(unsigned int timerId)
+{
+    GetVince()->StartAnimation(_popup, false, false);
+    SoundManager::PlaySound("vpopup", 0x20, _node, true, 0.0f, 0.0f);
+    if (_playQuip) {
+        const char* filenames[2] = { "vince_q_d_05", "vince_q_d_06" };
+        GetVince()->PlayHint(filenames[BeepLib::Random() % 2], "");
+    }
+    _state = STATE_POPUP;
 }
 
 // FUNCTION: USA 0x00121947

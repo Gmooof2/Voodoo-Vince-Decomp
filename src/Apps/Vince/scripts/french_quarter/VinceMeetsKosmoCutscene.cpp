@@ -159,6 +159,10 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
 
     void RegisterFrameTick();
+    void RegisterTimerEvent(unsigned int, float, bool);
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -198,6 +202,18 @@ public:
     static RegisterMe registerMe;
 };
 DECOMP_SIZE_ASSERT(KosmoEnter, 0x58);
+
+// T19.c1 (7.3): wall-vtable-relink; slot 0 fold 0x00025012 has no ??_GKosmoEnter pin
+// FUNCTION: USA 0x000773A4
+#ifdef NON_MATCHING
+// best: match_one PASS 100 + bytes (T19.c1); precheck relink: our ranges overlap at 0x00025012
+KosmoEnter::KosmoEnter(SwampSceneNode* node)
+    : SwampScript(node), _currAlpha(0.0f), _deltaAlpha(0.26666668f), _targetAlpha(0.8f)
+{
+    ((GatorNode*)node)->StartAnimation(g_swamp->GetAnimationManager().Load("kosmoHead_tremble"), false, false);
+    RegisterTimerEvent(0, 9.0f, false);
+}
+#endif
 
 // FUNCTION: USA 0x00077488
 SwampScript* KosmoEnter::creationFunc(SwampSceneNode* node)

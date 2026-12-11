@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
@@ -69,6 +70,9 @@ public:
 
     SwampSceneNode* GetNode() { return _node; }
     void RegisterFrameTick();
+protected:
+    void RegisterSaveLoadVar(const SwampString&, bool*, bool);
+public:
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -80,12 +84,18 @@ class Critter; // NAME: proto-pdb:default.pdb
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter();
     virtual ~CritterMain();
     virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -152,15 +162,64 @@ void pin_emit_WheelOfMysteryMain_dtor(WheelOfMysteryMain* p)
     p->WheelOfMysteryMain::~WheelOfMysteryMain();
 }
 
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x2C - 0x24];        // 0x24
+    float _length;                     // 0x2C
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    T& operator()() { return *_Resource; }
+    const T& operator()() const { return *_Resource; }
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+
+    T* _Resource;                      // 0x00
+};
+
 class SwitchMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void AnimationFinished();
+    virtual void TimerEvent(unsigned int);
+    void SetOnAnimName(const SwampString&);
 protected:
-    char field_BC[0x11C - 0xBC];       // 0xBC
+    SwampString _onAnimName;           // 0xBC
+    SwampString _offAnimName;          // 0xD8
+    ResourceHandle<AnimationResource> _onAnim; // 0xF4
+    ResourceHandle<AnimationResource> _offAnim; // 0xF8
+    float _delay;                      // 0xFC
+    SwampString _activatorName;        // 0x100
     SwampString _target;               // 0x11C
-    char field_138[0x13C - 0x138];     // 0x138
+    bool _popupOK;                     // 0x138
+    bool _oneWayThrow;                 // 0x139
+    bool _multiTarget;                 // 0x13A
 };
 DECOMP_SIZE_ASSERT(SwitchMain, 0x13C);
 
 class BasicWallSwitchMain : public SwitchMain { // NAME: proto-pdb:default.pdb
+public:
+    BasicWallSwitchMain(SwampSceneNode* node);
+    virtual void Activate();
+    virtual void AnimationFinished();
 };
 DECOMP_SIZE_ASSERT(BasicWallSwitchMain, 0x13C);
 
@@ -290,37 +349,6 @@ public:
     char field_BC[0x240 - 0xBC];       // 0xBC
 };
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
-
-class ResourceBase { // NAME: proto-pdb:default.pdb
-public:
-    void AddRef() { ++_RefCount; }
-    void SubRef() { _RefCount--; }
-
-    char field_0[0x1C];                // 0x00
-    unsigned int _RefCount;            // 0x1C
-    bool _valid;                       // 0x20
-};
-DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
-
-class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
-public:
-    char field_24[0x2C - 0x24];        // 0x24
-    float _length;                     // 0x2C
-};
-
-template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
-public:
-    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
-    T& operator()() { return *_Resource; }
-    const T& operator()() const { return *_Resource; }
-    ~ResourceHandle()
-    {
-        if (_Resource)
-            _Resource->SubRef();
-    }
-
-    T* _Resource;                      // 0x00
-};
 
 template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
@@ -456,6 +484,18 @@ namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
 }
 
+// FUNCTION: USA 0x0003B727
+// PROTOTYPE: PREVIEW 0x00429DE6 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match, with ??_G 0x0003B78F 100 + bytes (7.3 T20.c2); needs a pin for the
+// PDB override TestActivate at vtable 0x001CE960 +04 0x0003B7D4 (unnamed)
+WheelOfMysteryMain::WheelOfMysteryMain(SwampSceneNode* node) : CritterMain(node), _frogCount(0)
+{
+    RegisterSaveLoadVar("DidCoin", &_didCoin, false);
+}
+#endif
+
 // FUNCTION: USA 0x0003B82B
 // PROTOTYPE: PREVIEW 0x00429EEA identical
 // NAME: proto-pdb:default.pdb
@@ -523,12 +563,20 @@ void FrogOfMysteryMain::InvalidateScript()
     PitFrogMain::InvalidateScript();
 }
 
+// FUNCTION: USA 0x0003BF6D
+// PROTOTYPE: PREVIEW 0x0042A6B6 identical
+// NAME: proto-pdb:default.pdb
+switch_wheelOfMysteryMain::switch_wheelOfMysteryMain(SwampSceneNode* node) : BasicWallSwitchMain(node)
+{
+    SetOnAnimName("SwitchCarnival_down");
+}
+
+#ifdef NON_MATCHING
+// best: match_one 100.0 + bytes PASS (7.3 T19.c2); wall: relink `our ranges overlap at 0x0003DEB9` beside ??0GateFrogMain
+// (one ??_G per fold VA); alone: `external ?SetState@CritterMain@@UAEXH@Z does not resolve` (access MAE, C0189)
 // FUNCTION: USA 0x0003C202
 // PROTOTYPE: PREVIEW 0x0042A94B near-identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = vptr store; needs pin ??_7FrogOfMysteryMain@@6B@ at
-// 0x001CEC78); source is final; 5.4 T15.c3
 FrogOfMysteryMain::FrogOfMysteryMain(SwampSceneNode* node) : PitFrogMain(node)
 {
     Critter* wheel = pManager->Find("WheelOfMystery");

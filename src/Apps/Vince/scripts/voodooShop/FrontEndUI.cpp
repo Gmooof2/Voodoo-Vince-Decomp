@@ -1,7 +1,11 @@
 #include "../../../../include/decomp.h"
 
 struct AABox;                          // NAME: proto-pdb:default.pdb
-struct Vector3;                        // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
 struct Quaternion;                     // NAME: proto-pdb:default.pdb
 struct Matrix;                         // NAME: proto-pdb:default.pdb
 
@@ -61,13 +65,19 @@ public:
     basic_string& assign(const E* _Ptr);
     int compare(const basic_string& _Right) const;
     unsigned int size() const { return _Mysize; }
+    const E* c_str() const { return _Myptr(); }
 
 protected:
+    const E* _Myptr() const { return 16 / sizeof(E) <= _Myres ? _Bx._Ptr : _Bx._Buf; }
     void _Eos(unsigned int _Newsize);
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    unsigned int _pad00[5];            // 0x00
+    unsigned int _pad00;               // 0x00
+    union {
+        E _Buf[16 / sizeof(E)];
+        E* _Ptr;
+    } _Bx;                             // 0x04
     unsigned int _Mysize;              // 0x14
     unsigned int _Myres;               // 0x18
 };
@@ -185,10 +195,14 @@ private:
 // (retail calls them out of line: _Destroy_range 0x0001A5FD); keeps them unemitted now that the templates have bodies
 template <> void _Destroy_range<basic_string<char>, allocator<basic_string<char> > >(basic_string<char>* _First, basic_string<char>* _Last, allocator<basic_string<char> >& _Al);
 template <> void vector<basic_string<char>, allocator<basic_string<char> > >::_Tidy();
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0132); another unit owns the SwampWString default
+// ctor (retail ??0FrontEndMenu calls it out of line at 0x000234BC); keeps it unemitted here
+template <> basic_string<unsigned short>::basic_string();
 }
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    SwampSceneNode(int);
     virtual ~SwampSceneNode();                             // vtable+0x00
     virtual const AABox& GetBounds() const;                // vtable+0x04
     virtual Vector3 GetWorldPosition() const;              // vtable+0x08
@@ -201,25 +215,50 @@ protected:
     virtual void Render(const Matrix&) const;              // vtable+0x20
 public:
 
-    char field_4[0xA4 - 0x4];          // 0x04
+    const Vector3& GetLocation() const { return _Location; }
+
+    char field_4[0x34 - 0x4];          // 0x04
+    Vector3 _Location;                 // 0x34
+    char field_40[0xA4 - 0x40];        // 0x40
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
+};
+
+class FontManager { // NAME: proto-pdb:default.pdb
+public:
+    CXBFont* Load(const char*);
+};
+FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
+
 class FrontEndMenu : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    struct CaptionLine { // NAME: proto-pdb:default.pdb
+        std::basic_string<unsigned short> _wstr; // 0x00
+        unsigned int _flags;           // 0x1C
+    };
+
     FrontEndMenu();
     virtual ~FrontEndMenu();
     virtual void Update();
     virtual void Render(const Matrix&) const;
     virtual void Invalidate();
+    CXBFont& GetBigFont() const { return *_fontBig; }
+    CXBFont& GetSmallFont() const { return *_fontSmall; }
 
     bool _valid;                       // 0xA4
     bool _captionHidden;               // 0xA5
     bool _ctrlMissing;                 // 0xA6
-    char field_A7[0xB0 - 0xA7];        // 0xA7
+    char field_A7[0xA8 - 0xA7];        // 0xA7
+    CXBFont* _fontBig;                 // 0xA8
+    CXBFont* _fontSmall;               // 0xAC
     std::basic_string<unsigned short> _wLevelName; // 0xB0
     std::basic_string<unsigned short> _wAreaName; // 0xCC
-    char field_E8[0xFC - 0xE8];        // 0xE8
+    int _starty;                       // 0xE8
+    std::vector<CaptionLine> _captions; // 0xEC
 };
 DECOMP_SIZE_ASSERT(FrontEndMenu, 0xFC);
 
@@ -260,11 +299,22 @@ public:
     void SetCinematicVolume(float v);
 };
 
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenWidth() const { return _screenWidth; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    SwampRenderer& GetRenderer() const { return *_renderer; }
+
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x34 - 0x8];          // 0x08
+    SwampRenderer* _renderer;          // 0x08
+    char field_C[0x34 - 0xC];          // 0x0C
     SoundManager* _soundManager;       // 0x34
     char field_38[0x68 - 0x38];        // 0x38
 };
@@ -344,7 +394,12 @@ public:
     void SetAlpha(float alpha) { _alpha = alpha; }
     bool IsValid() const { return _texture.IsValid(); }
 
-    char field_0[0x10];                // 0x00
+    void Render() const;
+    void SetLocation(const Vector2& loc) { _loc = loc; }
+    void SetLocation(int x, int y) { _loc.u = (float)x; _loc.v = (float)y; }
+
+    Vector2 _loc;                      // 0x00
+    char field_8[0x10 - 0x8];          // 0x08
     Vector2 _scale;                    // 0x10
     ResourceHandle<TextureResource> _texture; // 0x18
     char field_1C[0x20 - 0x1C];        // 0x1C
@@ -384,6 +439,8 @@ public:
         std::vector<SwampString> _areas; // 0x1C
     };
 
+    virtual void Render(const Matrix&) const;
+
 private:
     void NextChapter();
     void PrevChapter();
@@ -393,7 +450,9 @@ private:
     int _slotNum;                      // 0xFC
     Sprite _oldPic;                    // 0x100
     Sprite _newPic;                    // 0x14C
-    char field_198[0x238 - 0x198];     // 0x198
+    Sprite _arrowLeftTex;              // 0x198
+    Sprite _arrowRightTex;             // 0x1E4
+    char field_230[0x238 - 0x230];     // 0x230
     int _curLevel;                     // 0x238
     int _curArea;                      // 0x23C
     std::vector<LevelEntry> _chapterList; // 0x240
@@ -512,6 +571,83 @@ void FrontEndUI::Render(const Matrix& m) const
         FrontEndMenu::Render(m);
 }
 
+class ExtrasMenu : public FrontEndMenu { // NAME: proto-pdb:default.pdb
+public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_CREDITS = 0x0,
+        STATE_DEMOS = 0x1,
+        STATE_MAX = 0x2
+    };
+    virtual ~ExtrasMenu();
+    virtual void Update();
+    virtual void Render(const Matrix&) const;
+
+    CXBFont* _font;                    // 0xFC
+    int _state;                        // 0x100
+    bool _playingCredits;              // 0x104
+    char field_105[0x108 - 0x105];     // 0x105
+    // !FAKE: c1xx front end; mutable; the PDB's const Render moves _pauseBG and _selectBar (CV records no mutable)
+    mutable Sprite _pauseBG;           // 0x108
+    mutable Sprite _selectBar;         // 0x154
+};
+DECOMP_SIZE_ASSERT(ExtrasMenu, 0x1A0);
+
+// FUNCTION: USA 0x0013D943
+// PROTOTYPE: PREVIEW 0x0052629B identical
+// NAME: proto-pdb:default.pdb
+void ExtrasMenu::Render(const Matrix& m) const
+{
+    if (_playingCredits)
+        return;
+    Vector3 loc = GetLocation();
+    _pauseBG.SetLocation(loc.x, loc.y);
+    float y = loc.y + 90.0f;
+    const int w = g_swamp->GetRenderer().GetScreenWidth() / 2;
+    Vector2 newloc(loc.x + 35.0f, _state * 40 + loc.y + 88.0f);
+    _selectBar.SetLocation(newloc);
+    _pauseBG.Render();
+    const unsigned short* str = LocalizedStrings::Instance().GetGameString("credits");
+    _font->DrawText(w, y, -1, str, 2, 0.0f);
+    str = LocalizedStrings::Instance().GetGameString("demos");
+    _font->DrawText(w, y + 40.0f, -1, str, 2, 0.0f);
+    str = LocalizedStrings::Instance().GetGameString("selectextras");
+    _font->DrawText(w, 400.0f, -1, str, 2, 0.0f);
+    _selectBar.Render();
+    FrontEndMenu::Render(m);
+}
+
+class VoodooShopLevelMain { // NAME: proto-pdb:default.pdb
+public:
+    static bool GetControlOff() { return _controlOff; }
+
+private:
+    static bool _controlOff;
+};
+
+// FUNCTION: USA 0x0013DB0B
+// PROTOTYPE: PREVIEW 0x00526463 identical
+// NAME: proto-pdb:default.pdb
+void ChaptersMenu::Render(const Matrix& m) const
+{
+    if (VoodooShopLevelMain::GetControlOff())
+        return;
+    if (_chapterList.size()) {
+        _oldPic.Render();
+        _newPic.Render();
+        if (_totalChapters > 1) {
+            _arrowLeftTex.Render();
+            _arrowRightTex.Render();
+        }
+        GetSmallFont().DrawText(g_swamp->GetRenderer().GetScreenWidth() / 2, 330.0f, -1, _wLevelName.c_str(), 2, 0.0f);
+        GetBigFont().DrawText(g_swamp->GetRenderer().GetScreenWidth() / 2, 360.0f, -1, _wAreaName.c_str(), 2, 0.0f);
+        GetSmallFont().DrawText(g_swamp->GetRenderer().GetScreenWidth() / 2, 400.0f, -1, LocalizedStrings::Instance().GetGameString("selectgame"), 2, 0.0f);
+    } else {
+        GetSmallFont().DrawText(g_swamp->GetRenderer().GetScreenWidth() / 2, 350.0f, -1, LocalizedStrings::Instance().GetGameString("nochapters"), 2, 0.0f);
+        GetSmallFont().DrawText(g_swamp->GetRenderer().GetScreenWidth() / 2, 400.0f, -1, LocalizedStrings::Instance().GetGameString("bgoback"), 2, 0.0f);
+    }
+    FrontEndMenu::Render(m);
+}
+
 // FUNCTION: USA 0x0013DD41
 // PROTOTYPE: PREVIEW 0x00526699 identical
 // NAME: proto-pdb:default.pdb
@@ -567,9 +703,30 @@ void FrontEndMenu::Invalidate()
     _valid = false;
 }
 
-// ??_GFrontEndMenu 0x0013E05D, ??_GExtrasMenu 0x0013E46E, ??_GChaptersMenu 0x0013EC13 unmatched, no draft (5.3 T6.c11):
-// companion wall: a virtual ??_G is emitted only with its class vtable; ??0/??1 of FrontEndMenu (0x0013E079/0x0013E01B),
+// FUNCTION: USA 0x0013E05D
+// NAME: proto-pdb:default.pdb
+// ??_GFrontEndMenu: compiler-generated with the vtable FrontEndMenu's ctor emits (C0024)
+// FUNCTION: USA 0x0013E079
+// NAME: proto-pdb:default.pdb
+FrontEndMenu::FrontEndMenu()
+    : SwampSceneNode(9), _valid(true), _captionHidden(true), _ctrlMissing(false), _fontBig(0), _fontSmall(0), _starty(360)
+{
+    _fontBig = GetFontManager().Load("menus");
+    _fontSmall = GetFontManager().Load("pauseCounters");
+}
+
+// FUNCTION: USA 0x0013E01B
+// PROTOTYPE: PREVIEW 0x00526973 identical
+// NAME: proto-pdb:default.pdb
+FrontEndMenu::~FrontEndMenu()
+{
+}
+
+// ??_GExtrasMenu 0x0013E46E, ??_GChaptersMenu 0x0013EC13 unmatched, no draft (5.3 T6.c11):
+// companion wall: a virtual ??_G is emitted only with its class vtable; ??0/??1 of
 // ExtrasMenu (0x0013E119/0x0013E1F9), ChaptersMenu (0x0013F0F1/0x0013EB82) are not passing rows. Lift: match a ctor or dtor.
+// 7.3 T20.c10 screen: ??_7ExtrasMenu +0x1C 0x0013E60B and ??_7ChaptersMenu +0x1C 0x0013ECF2 (Update) are unnamed; the
+// ctors and dtors (both store the vptr) wait on those slot pins (C0300).
 
 class MoviePlayer;                      // NAME: proto-pdb:default.pdb
 

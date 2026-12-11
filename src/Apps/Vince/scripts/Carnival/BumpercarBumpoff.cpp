@@ -97,8 +97,13 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
 
     int _state;                        // 0x4C
     char field_50[0xBC - 0x50];        // 0x50
@@ -107,6 +112,10 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 class AirplaneMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    AirplaneMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void FrameTick();
+    virtual void SoundFinished(const SwampString&);
     virtual void Message(SwampScript*, int, void*);
 protected:
     virtual void DoDeath();                                        // vtable+0x70
@@ -125,6 +134,7 @@ public:
     };
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Activate();
+    virtual void TimerEvent(unsigned int id);
 
     int _gunIndex;                     // 0xF0
     bool _firstRide;                   // 0xF4
@@ -367,6 +377,15 @@ AreaLoadRegionMain::AreaLoadRegionMain(SwampSceneNode* node)
 void pin_emit_AreaLoadRegionMain_dtor(AreaLoadRegionMain* p)
 {
     p->AreaLoadRegionMain::~AreaLoadRegionMain();
+}
+
+// FUNCTION: USA 0x0004DF51
+// NAME: proto-pdb:default.pdb
+TentPlaneMain::TentPlaneMain(SwampSceneNode* node)
+    : AirplaneMain(node)
+{
+    _gunIndex = 1;
+    _firstRide = true;
 }
 
 // FUNCTION: USA 0x0004DF92

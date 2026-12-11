@@ -95,7 +95,21 @@ public:
 class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
-struct _D3DVERTEXATTRIBUTEFORMAT; // NAME: proto-pdb:default.pdb
+struct _D3DVERTEXSHADERINPUT { // NAME: proto-pdb:default.pdb
+    unsigned long StreamIndex;         // 0x00
+    unsigned long Offset;              // 0x04
+    unsigned long Format;              // 0x08
+    unsigned char TessType;            // 0x0C
+    unsigned char TessSource;          // 0x0D
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXSHADERINPUT, 0x10);
+
+struct _D3DVERTEXATTRIBUTEFORMAT { // NAME: proto-pdb:default.pdb
+    _D3DVERTEXSHADERINPUT Input[16];   // 0x00
+};
+DECOMP_SIZE_ASSERT(_D3DVERTEXATTRIBUTEFORMAT, 0x100);
+
+void InitVAF(_D3DVERTEXATTRIBUTEFORMAT& vaf); // NAME: proto-pdb:default.pdb
 struct _D3DMATRIX;                // NAME: proto-pdb:default.pdb
 
 enum _D3DPRIMITIVETYPE { // NAME: proto-pdb:default.pdb
@@ -196,6 +210,7 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 struct ShadowVertex { // NAME: proto-pdb:default.pdb
     ShadowVertex() {}                  // retail ??_H ctor arg: fold 0x0002DE9D
     static const _D3DVERTEXATTRIBUTEFORMAT* GetVAF();
+    static _D3DVERTEXATTRIBUTEFORMAT vaf;
 
     Vector3 loc;                       // 0x00
     short u;                           // 0x0C
@@ -216,6 +231,25 @@ public:
     mutable ShadowVertex _verts[4];    // 0xB4
 };
 DECOMP_SIZE_ASSERT(SwampShadow, 0x134);
+
+// FUNCTION: USA 0x000D6E2C
+// NAME: proto-pdb:default.pdb
+const _D3DVERTEXATTRIBUTEFORMAT* ShadowVertex::GetVAF()
+{
+    if (vaf.Input[0].Format == 0) {
+        InitVAF(vaf);
+        vaf.Input[0].StreamIndex = 0;
+        vaf.Input[0].Offset = 0;
+        vaf.Input[0].Format = 0x32; // retail
+        vaf.Input[3].StreamIndex = 0;
+        vaf.Input[3].Offset = 0x10;
+        vaf.Input[3].Format = 0x42; // retail
+        vaf.Input[9].StreamIndex = 0;
+        vaf.Input[9].Offset = 0xC;
+        vaf.Input[9].Format = 0x25; // retail
+    }
+    return &vaf;
+}
 
 // FUNCTION: USA 0x000D6E93
 // PROTOTYPE: PREVIEW 0x004C2424 identical

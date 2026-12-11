@@ -24,7 +24,9 @@ Per row: grammar; status against tag (TAGS); the name a PDB public where the tag
   corr-verified `+slot-names` (5.3 T2.c4, M30): each slot's retail VA named, accepted, by a slot target public, slot
   counts equal, and (5.5 T4.c3, S2) 1+ agreeing site or a slot of its own class (slot_own) with no rival (5.5 T28.c5,
   G8: slot_rivals, another `??_7` public with the same proto slot list not placed at another VA by a site) else
-  `slot-not-independent` (`route-slotnames:*`); `+unit-bracket+callee-bytes` (5.3 T2.c4, T1 ruling): the callee route plus the
+  `slot-not-independent` (`route-slotnames:*`); corr-verified `+vptr-store` (7.3 T10, D153, class V: V7.2-C8's
+  conditions in order, then V7.3-B1's sibling-storer condition; `route-vptr:*`) and `+single-caller` (7.3 T10, D154,
+  class S: V7.2-C9's conditions in order, the whole-image scan among them; `route-single:*`); `+unit-bracket+callee-bytes` (5.3 T2.c4, T1 ruling): the callee route plus the
   module's matched-neighbour bracket, the unit's text range and no second masked-equal body in the bracket
   (`route-bracket:*`); `+literal+callee-bytes` (5.4 T23 (R418 rule a)): the callee route plus, for a
   `??0RegisterMe@X@@QAE@XZ` row, exactly one string literal in each body at the same offset, bytes equal, text == X
@@ -85,10 +87,11 @@ import struct
 import sys
 import time
 import tomllib
+from array import array  # 7.3 T10: class S's whole-image scan
 from collections import Counter, defaultdict
 from pathlib import Path
 
-from iced_x86 import Code, Decoder, OpKind
+from iced_x86 import Code, Decoder, Mnemonic, OpKind, Register  # 7.3 T10: + Mnemonic, Register
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -127,6 +130,8 @@ TAGS = {
     ("data", PP + "site-corr+site-bundle"): ("corr-verified", "bundle", True),  # D113: bss, __TI, initialized globals
     ("data", PP + "site-corr+slot-bytes"): ("corr-verified", "slots", True),  # D113: vtables
     ("data", PP + "site-corr+slot-names"): ("corr-verified", "slotnames", True),  # 5.3 T2.c4 (M30, R212): vtables
+    ("data", PP + "site-corr+vptr-store"): ("corr-verified", "vptr", True),  # 7.3 T10 (D153, class V): vtables
+    ("data", PP + "site-corr+single-caller"): ("corr-verified", "single", True),  # 7.3 T10 (D154, class S): bss
     ("func", PP + "fold-alias+callee-bytes"): ("disasm-verified", "fold", True),
     ("func", PP + "site-corr+callee-bytes"): ("disasm-verified", "func", True),
     ("func", PP + "unit-bracket+callee-bytes"): ("disasm-verified", "bracket", True),  # 5.3 T2.c4 (T1 ruling)
@@ -478,12 +483,16 @@ class State:
         self.load_tables()  # 5.5 T28.c4: utext, uproj, utext_file, hand, hand_tags; was: self.hand = self.load_hand()
         self.sy_name, self.sy_va = defaultdict(set), defaultdict(set)
         self.sy_func = []
+        self.sy_size = {}  # 7.3 T10: (VA, name) -> size of a sized symbols.txt func row (class V/S retail sizes)
+        self.cv = {}  # 7.3 T10: class V/S image-only indexes, built on first use, shared by replant copies
         for _i, _ln, f in table_lines(SYMS):
             n, v = " ".join(f[3:-2]), int(f[0], 16)
             self.sy_name[n].add(v)
             self.sy_va[v].add(n)
             if f[1] == "func":
                 self.sy_func.append((v, n))
+                if f[2] != "-":
+                    self.sy_size[(v, n)] = int(f[2], 16)
         self.site_index()
         self.rows, self.header = self.parse_rows()
         self.accepted = self.load_accepted()
@@ -991,6 +1000,10 @@ class State:
         for r in live:
             if r.get("cls") and r["cls"][1] == "twin":  # 5.5 T4: after every row's route
                 self.twin(r)
+        self.vcorr = {}  # 7.3 T10: per pin file, (proto proc, store offset) -> corresponding retail store
+        for r in live:
+            if r.get("cls") and r["cls"][1] in ("vptr", "single"):  # 7.3 T10 (D153, D154): after every func row's
+                self.corr_route(r)  # route, so a storer's or caller's accepted VA reads final fails
 
     def registerme_pushes(self, live):
         """5.5 T4: [(X, proto dest, retail dest)] of each `push imm32` abs mask (0x68 before it on both sides) in each
@@ -1172,6 +1185,11 @@ class State:
             if why:
                 r["fails"].append(f"route-slots:{why}")
             return
+        if r["cls"][1] in ("vptr", "single"):  # 7.3 T10: class V (D153, vptr_why), class S (D154, single_why)
+            why = self.vptr_why(n, p, va) if r["cls"][1] == "vptr" else self.single_why(n, p, va)
+            if why:
+                r["fails"].append(f"route-{r['cls'][1]}:{why}")
+            return
         i = bisect.bisect_right(self.pub_vas, p)
         ext = r["size"] or min((self.pub_vas[i] - p) if i < len(self.pub_vas) else EXT_CAP, EXT_CAP)
         callers, conf = set(), 0
@@ -1187,6 +1205,243 @@ class State:
         why = "site-conflict" if conf else "callers-below-2" if len(callers) < 2 else None
         if why:
             r["fails"].append(f"route-bundle:{why}")
+
+    # -- 7.3 T10: classes V (D153) and S (D154), from docs/evidence/gen7/class_proofs_7.2 check_v.py and check_s.py
+    def cached(self, key, build):
+        """self.cv[key], built once: image-only facts, shared by replant copies (copy.copy shares the dict)."""
+        if key not in self.cv:
+            self.cv[key] = build()
+        return self.cv[key]
+
+    @staticmethod
+    def vstores(buf, va):
+        """[(off, imm, base, disp)] of each `mov dword ptr [base+disp], imm32` (a base register, no index)."""
+        out = []
+        for ins in Decoder(32, buf, ip=va):
+            if (ins.mnemonic == Mnemonic.MOV and ins.op_count == 2 and ins.op0_kind == OpKind.MEMORY
+                    and ins.op1_kind == OpKind.IMMEDIATE32 and ins.memory_index == Register.NONE
+                    and ins.memory_base != Register.NONE):
+                out.append((ins.ip - va, ins.immediate32, ins.memory_base, ins.memory_displacement))
+        return out
+
+    def vindex(self):
+        """Image-only: (vtp {proto VA: its ??_7 public}, pst {proto proc: [vptr store whose imm is a ??_7 public]},
+        by_vt {proto table: [proc]}, own {proc: {class X@@ whose ??_7 it stores and whose ??0/??1/??_G/??_E it is}},
+        bylen {proc length: [proc in own]}, .rdata [(lo, hi)])."""
+        def build():
+            img = self.img
+            vtp = {v: n for v, ns in self.pubs.items() for n in sorted(ns) if n.startswith("??_7")}
+            pst, by_vt = {}, defaultdict(list)
+            for q, ln in self.procs.items():
+                b = img.pbytes(q, ln)
+                st = [x for x in self.vstores(b, q) if x[1] in vtp] if b else []
+                if st:
+                    pst[q] = st
+                    for x in st:
+                        if q not in by_vt[x[1]]:
+                            by_vt[x[1]].append(q)
+            own, bylen = {}, defaultdict(list)
+            for q, st in pst.items():
+                cs = {c for c in {vtp[x[1]][4:-3] for x in st}
+                      if any(m.startswith(("??0" + c, "??1" + c, "??_G" + c, "??_E" + c)) for m in self.pubs.get(q, ()))}
+                if cs:
+                    own[q] = cs
+                    bylen[self.procs[q]].append(q)
+            rd = [(x["virtualAddr"], x["virtualAddr"] + x["virtualSize"]) for x in img.x["sections"] if x["name"] == ".rdata"]
+            return vtp, pst, by_vt, own, bylen, rd
+        return self.cached("v", build)
+
+    def accepted_of(self, q):
+        """Proto proc q's accepted retail VA through its publics (symbols.txt, or a pin row of an ACCEPTED_STATUS with
+        no fail) -> (VA, name, None) | (None, None, 'unnamed' | 'ambiguous')."""
+        names = {}
+        for m in sorted(self.pubs.get(q, ())):
+            for v in self.sy_name.get(m, set()) | {r["va"] for r in self.by_row_name.get(m, ()) if r.get("va") is not None
+                                                   and r.get("status") in ACCEPTED_STATUS and not r["fails"]}:
+                names.setdefault(v, m)
+        if len(names) != 1:
+            return None, None, "ambiguous" if names else "unnamed"
+        (v, m), = names.items()
+        return v, m, None
+
+    def retail_size(self, name, va, proto_len):
+        """A retail function's size: its pin row's, else its symbols.txt row's, else the proto proc length."""
+        for r in self.by_row_name.get(name, ()):
+            if r.get("va") == va and r.get("size"):
+                return r["size"]
+        return self.sy_size.get((va, name)) or proto_len
+
+    def vptr_corr(self, q, x):
+        """Proto proc q's vptr store x -> its retail counterpart (imm, 'same-offset' | 'ordinal', retail fn VA), else
+        (None, storer-unnamed | storer-ambiguous | site-not-corresponding, retail fn VA or None). Per pin file."""
+        key = (q, x[0])
+        if key not in self.vcorr:
+            v, m, bad = self.accepted_of(q)
+            if bad:
+                got = (None, "storer-" + bad, None)
+            else:
+                ln = self.retail_size(m, v, self.procs[q])
+                rs = self.cached(("rs", v, ln), lambda: self.rstores(v, ln))
+                off, _imm, base, disp = x
+                got = next(((y[1], "same-offset", v) for y in rs if y[0] == off and y[2] == base and y[3] == disp), None)
+                ps = self.vindex()[1][q]
+                if got is None and len(ps) == len(rs):
+                    y = rs[ps.index(x)]
+                    got = (y[1], "ordinal", v) if y[2] == base and y[3] == disp else None
+                got = got or (None, "site-not-corresponding", v)
+            self.vcorr[key] = got
+        return self.vcorr[key]
+
+    def rstores(self, v, ln):
+        """Retail vptr stores of [v, v + ln): vstores whose imm lies in .rdata."""
+        b = self.img.rbytes(v, ln)
+        return [x for x in self.vstores(b, v) if any(a <= x[1] < e for a, e in self.vindex()[5])] if b else []
+
+    def vptr_evid(self):
+        """Per pin file: retail VA -> {(proto ??_7 public, proto proc, retail fn VA)} of each corresponding store."""
+        if "evid" not in self.vcorr:
+            vtp, pst = self.vindex()[:2]
+            ev = defaultdict(set)
+            for q, st in pst.items():
+                for x in st:
+                    g = self.vptr_corr(q, x)
+                    if g[0] is not None:
+                        ev[g[0]].add((vtp[x[1]], q, g[2]))
+            self.vcorr["evid"] = ev
+        return self.vcorr["evid"]
+
+    def vptr_sibling(self, q, cls):
+        """V7.3-B1: storer q's accepted retail image (its retail size) is masked-equal to the proc of another class's
+        storer of that length (a proc in vindex own, not one of cls's)."""
+        _vtp, _pst, _bv, own, bylen, _rd = self.vindex()
+        v, m, _bad = self.accepted_of(q)
+        ln = self.retail_size(m, v, self.procs[q])
+        return self.cached(("sib", v, ln, cls), lambda: any(
+            cls not in own[q2] and self.img.match(q2, v, ln) is not None for q2 in bylen.get(ln, ())))
+
+    def vptr_why(self, n, p, va):
+        """D153, class V (V7.2-C8's conditions in order; public-not-unique in corr_route), then V7.3-B1's sibling-storer
+        condition -> None or the first failing condition: va-two-names; name-two-vas; slot-count-differs (no proto slots
+        or the retail count differs); no-own-store (no ??0/??1/??_G/??_E of the class stores the table by
+        `mov [reg+d], imm32`); store-va-differs (a corresponding own store writes another VA); with no own store writing
+        VA: site-not-corresponding, storer-ambiguous, storer-unnamed; va-claimed-by-other (a corresponding store of
+        another ??_7 public writes VA); storer-sibling (every own storer writing VA has a retail image masked-equal to
+        another class's storer, and fewer than 2 retail storers write VA for this table)."""
+        _vtp, pst, by_vt, _own, _bl, _rd = self.vindex()
+        if (set(self.sy_va.get(va, ())) | {r["name"] for r in self.by_row_va.get(va, ())}) - {n}:
+            return "va-two-names"
+        if (set(self.sy_name.get(n, ())) | {r["va"] for r in self.by_row_name.get(n, ()) if r.get("va") is not None}) - {va}:
+            return "name-two-vas"
+        slots = self.vt_slots(p, va) if n.startswith("??_7") else []
+        if not slots or self.rt_slots(va) != len(slots):
+            return "slot-count-differs"
+        cls = n[4:-3]
+        mine = [q for q in by_vt.get(p, ()) if any(m.startswith(("??0" + cls, "??1" + cls, "??_G" + cls, "??_E" + cls))
+                                                    for m in self.pubs.get(q, ()))]
+        if not mine:
+            return "no-own-store"
+        got = [(q, self.vptr_corr(q, y)) for q in mine for y in pst[q] if y[1] == p]
+        if any(g[0] is not None and g[0] != va for _q, g in got):
+            return "store-va-differs"
+        ok = [q for q, g in got if g[0] == va]
+        if not ok:
+            for why in ("site-not-corresponding", "storer-ambiguous", "storer-unnamed"):
+                if any(g[1] == why for _q, g in got):
+                    return why
+        ev = self.vptr_evid().get(va, set())
+        if {e[0] for e in ev} - {n}:
+            return "va-claimed-by-other"
+        if all(self.vptr_sibling(q, cls) for q in ok) and len({e[2] for e in ev if e[0] == n}) < 2:
+            return "storer-sibling"
+        return None
+
+    def sindex(self):
+        """Image-only: (ptgt {proto .reloc dword: [location]}, zf [retail zero-fill (lo, hi)], rref {retail zero-fill
+        value: [location]} by a whole-image raw dword scan at every byte alignment, sorted proto procs)."""
+        def build():
+            img = self.img
+            ptgt = defaultdict(list)
+            for loc in img.prelocs:
+                b = img.pbytes(loc, 4)
+                if b:
+                    ptgt[struct.unpack("<I", b)[0]].append(loc)
+            zf = [(x["virtualAddr"] + x["rawSize"], x["virtualAddr"] + x["virtualSize"]) for x in img.x["sections"]
+                  if x["virtualSize"] > x["rawSize"]]
+            lo, hi = min((a for a, _e in zf), default=0), max((e for _a, e in zf), default=0)
+            rref = defaultdict(list)
+            for x in img.x["sections"]:
+                raw = img.rbytes(x["virtualAddr"], x["rawSize"])
+                for k in range(4 if raw else 0):
+                    a = array("I", raw[k:k + 4 * ((len(raw) - k) // 4)])
+                    for i, val in enumerate(a):
+                        if lo <= val < hi and any(z0 <= val < z1 for z0, z1 in zf):
+                            rref[val].append(x["virtualAddr"] + k + 4 * i)
+            return ptgt, zf, rref, sorted(self.procs)
+        return self.cached("s", build)
+
+    def single_why(self, n, p, va):
+        """D154, class S (V7.2-C9's conditions in order; public-not-unique in corr_route) -> None or the first failing:
+        va-two-names; name-two-vas; not-bss (VA outside a retail zero-fill tail); no-proto-ref (no proto .reloc dword
+        into [P, P+E), E: the next proto public, the next retail table name, the PDB data type size when one);
+        proto-ref-not-code; proto-callers-2 / -3 / -3+ (the references outside one proc); caller-unnamed /
+        caller-ambiguous (that proc's accepted retail VAs); site-not-corresponding (a reference with no retail
+        counterpart: the abs dword at the same offset, else the same ordinal at equal abs-mask counts); ref-va-differs
+        (a counterpart other than VA + the same offset); retail-other-ref (the whole-image scan finds a dword into
+        [VA, VA+E) outside the caller)."""
+        img = self.img
+        ptgt, zf, rref, psorted = self.sindex()
+        if (set(self.sy_va.get(va, ())) | {r["name"] for r in self.by_row_va.get(va, ())}) - {n}:
+            return "va-two-names"
+        if (set(self.sy_name.get(n, ())) | {r["va"] for r in self.by_row_name.get(n, ()) if r.get("va") is not None}) - {va}:
+            return "name-two-vas"
+        if not any(a <= va < e for a, e in zf):
+            return "not-bss"
+        i = bisect.bisect_right(self.pub_vas, p)
+        b = [min(self.pub_vas[i] - p, EXT_CAP) if i < len(self.pub_vas) else EXT_CAP]
+        j = bisect.bisect_right(self.tab_sorted, va)
+        if j < len(self.tab_sorted):
+            b.append(self.tab_sorted[j] - va)
+        sizes = set()
+        for ti in self.dtypes.get(p, ()):
+            try:
+                sizes |= pdb_types.tsize(ti)
+            except pdb_types.TypeSizeError:
+                pass
+        ext = max(1, min(b + list(sizes) if len(sizes) == 1 else b))
+        refs = sorted((loc, t) for t in range(p, p + ext) for loc in ptgt.get(t, ()))
+        if not refs:
+            return "no-proto-ref"
+        procs = set()
+        for loc, _t in refs:
+            k = bisect.bisect_right(psorted, loc) - 1
+            procs.add((psorted[k], self.procs[psorted[k]]) if k >= 0 and loc < psorted[k] + self.procs[psorted[k]]
+                      else None)
+        if None in procs:
+            return "proto-ref-not-code"
+        if len(procs) != 1:
+            return f"proto-callers-{min(len(procs), 3)}{'+' if len(procs) > 3 else ''}"
+        (fp, fl), = procs
+        fr, fname, bad = self.accepted_of(fp)
+        if bad:
+            return "caller-" + bad
+        rsize = self.retail_size(fname, fr, fl)
+        pb, rb = img.pbytes(fp, fl), img.rbytes(fr, rsize)
+        if not rb:
+            return "site-not-corresponding"
+        pm = [o for o, _w, k in mask_proc(pb, fp, img.plo, img.phi)[0] if k == "abs"]
+        rm = [o for o, _w, k in mask_proc(rb, fr, img.rlo, img.rhi)[0] if k == "abs"]
+        for loc, t in refs:
+            o = loc - fp
+            got = struct.unpack_from("<I", rb, o)[0] if o + 4 <= len(rb) else None
+            if not (got is not None and any(a <= got < e for a, e in zf) and o in rm):
+                if not (o in pm and len(pm) == len(rm)):
+                    return "site-not-corresponding"
+                got = struct.unpack_from("<I", rb, rm[pm.index(o)])[0]
+            if got != va + (t - p):
+                return "ref-va-differs"
+        if any(not fr <= loc < fr + rsize for v in range(va, va + ext) for loc in rref.get(v, ())):
+            return "retail-other-ref"
+        return None
 
     def row_fail_lines(self):
         out = []

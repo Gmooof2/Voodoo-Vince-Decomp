@@ -472,7 +472,4 @@ template std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampStr
 
 // FUNCTION: USA 0x000380F3
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS (objdiff 100, bytes); wall: near-corr pin has no lane near row (pin pass, C0011)
 template std::pair<std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::insert(std::pair<SwampString const ,SwampString > const &);
-#endif

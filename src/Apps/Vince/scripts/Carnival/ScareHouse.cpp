@@ -73,7 +73,16 @@ DECOMP_SIZE_ASSERT(Locator, 0x48);
 
 float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
-class CXBFont;               // NAME: proto-pdb:default.pdb
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
+};
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString& str);
+};
 
 class FontManager { // NAME: proto-pdb:default.pdb
 public:
@@ -121,15 +130,27 @@ public:
     bool _pauseGame;                   // 0x34
 };
 
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
+    SwampRenderer& GetRenderer() const { return *_renderer; }
     class AnimationManager& GetAnimationManager() const { return *_animationManager; }
     class ModelManager& GetModelManager() const { return *_modelManager; }
 
     void* _hwnd;                       // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x18 - 0x8];          // 0x08
+    SwampRenderer* _renderer;          // 0x08
+    char field_C[0x18 - 0xC];          // 0x0C
     class AnimationManager* _animationManager; // 0x18
     char field_1C[0x28 - 0x1C];        // 0x1C
     class ModelManager* _modelManager; // 0x28
@@ -239,11 +260,13 @@ public:
     static Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float, const class GatorNode*, unsigned int);
 };
 
-class FireFlyNode; // NAME: proto-pdb:default.pdb
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
 
 class SwampParticleManager { // NAME: proto-pdb:default.pdb
 public:
     FireFlyNode* AddOneShot(const SwampString&, const Vector3&);
+    FireFlyNode* Create(const SwampString&, const SwampString&, bool);
 };
 
 extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
@@ -258,11 +281,14 @@ public:
         if (_Resource)
             _Resource->SubRef();
     }
+    const T& operator()() const { return *_Resource; }
 
     T* _Resource;                      // 0x00
 };
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString& boneName, bool canFail) const;
 };
 
 template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
@@ -277,8 +303,14 @@ class AnimationManager : public ResourceManager<AnimationResource> { // NAME: pr
 };
 
 // src proto-pdb:default.pdb GatorNode base CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0; only
-// SwampSceneNode modelled
-class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// SwampSceneNode modelled, CollidableCylinder for its setters
+class CollidableCylinder : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetRadius(float);
+    void SetHeight(float);
+};
+
+class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     // src proto-pdb:default.pdb CollidableNode intro slots
     virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
@@ -289,11 +321,18 @@ public:
     void SetAnimSpeed(float speed);
     void GetBoneOrientation(int, Quaternion&, Vector3&) const;
 
+    const ResourceHandle<ModelResource>& GetModel() const { return _model; }
+
     char field_A4[0xB0 - 0xA4];        // 0xA4
     float _radius;                     // 0xB0 (src proto-pdb:default.pdb CollidableCylinder::_radius)
-    char field_B4[0x200 - 0xB4];       // 0xB4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0x200 - 0xB8];       // 0xB8
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
+
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_FRIEND = 0x20
+};
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
@@ -312,6 +351,8 @@ public:
     char field_218[0x234 - 0x218];     // 0x218
     Vector3 _homePosition;             // 0x234
     Quaternion _homeRotation;          // 0x240
+    char field_250[0x268 - 0x250];     // 0x250
+    CritterType _CritterType;          // 0x268
 };
 
 class NeedleHat : public Critter { // NAME: proto-pdb:default.pdb
@@ -411,6 +452,7 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
 
     void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
+    void RegisterFrameTick();
 
 protected:
     SwampScript(SwampSceneNode* node);
@@ -490,8 +532,11 @@ public:
         MESSAGE_HIT = 0x17,
         MESSAGE_DEAD = 0x18
     };
+    virtual void Activate();
     virtual void FrameTick();
     virtual void AnimationFinished();
+    virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void InvalidateScript();
 private:
     virtual void SetState(int state);
@@ -1024,17 +1069,47 @@ void ScareHouseTryAgainMenu::Update()
     }
 }
 
+// FUNCTION: USA 0x0004042F
+// NAME: proto-pdb:default.pdb
+void ScareHouseTryAgainMenu::Render(const Matrix& m) const
+{
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > str = LocalizedStrings::Instance().GetGameString("shtryagain");
+    _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, str.c_str(), 2, 0.0f);
+}
+
+// FUNCTION: USA 0x000404C0
+// PROTOTYPE: PREVIEW 0x0042E927 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_GCarRideMain 0x000406B0 too); relink: ??_7 slot +0x08 Activate 0x00041EDA has no retail name (needs a pin)
+CarRideMain::CarRideMain(SwampSceneNode* node)
+    : CritterMain(node), _rider(0), _bone(-1), _switch1(false), _switch2(false), _firstRide(true), _speed(0.0f),
+      _lastTime(0.0), _sound(0)
+{
+    AnimationManager& mgr = g_swamp->GetAnimationManager();
+    _animShortA = mgr.Load("carRide_path_short_A");
+    _animShortB = mgr.Load("carRide_path_short_B");
+    _animLongA = mgr.Load("carRide_path_longA");
+    _animLongBFail = mgr.Load("carRide_path_longB_failure");
+    _animLongBDone = mgr.Load("carRide_path_longB_success");
+    // !FAKE: c2 register allocation; stand-in local; retail loads _node into edi before the string temporary (match_one 98.0 -> 100.0)
+    Critter* p = GetCritter();
+    _bone = p->GetModel()().GetBoneIndex("locator_vince", false);
+    SetState(STATE_IDLE);
+}
+#endif
+
+// ??_GVinceCarRide 0x0004271B: no draft; companion wall (C0320): ctor 0x0004261B fails, 3 unresolved reloc targets
+// (7.2 T7.c4) un-guarded: boundary pin 0x00042749 landed (was objdiff 1.30, bytes match: cut ran to FUN_00042bfd)
+
+// FUNCTION: USA 0x00042737
+// NAME: proto-pdb:default.pdb
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1VinceCarRide@@UAE@XZ (0x00042737) in this
 // unit (no matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
-#ifdef NON_MATCHING
-// best: match_one ??1VinceCarRide objdiff 1.30, bytes match (masked 0); cut-extent wall: delink symbol runs to FUN_00042bfd
-// (5.4 T12.1.c4: unguarded once, 1.30 again; lift: a pin at the neighbour + re-cut, C0377).
-// ??_GVinceCarRide 0x0004271B: no draft; companion wall (C0320): ctor 0x0004261B fails, 3 unresolved reloc targets
 void pin_emit_VinceCarRide_dtor(VinceCarRide* p)
 {
     p->VinceCarRide::~VinceCarRide();
 }
-#endif
 
 // FUNCTION: USA 0x00040E9E
 // PROTOTYPE: PREVIEW 0x0042F305 identical
@@ -1053,6 +1128,24 @@ void VinceCarRide::TimerEvent(unsigned int timerId)
         break;
     }
 }
+
+// FUNCTION: USA 0x000412BC
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; relink `our ranges overlap at 0x000E2D89`: slot 0 is the shared ??_G fold, no ??_GSewingBulletMain alias pin there
+SewingBulletMain::SewingBulletMain(SwampSceneNode* node) : CritterMain(node), _speed(0.0f)
+{
+    // !FAKE: c2 register allocation; stand-in local; the PDB lists no such local, retail holds _node in edi throughout (match_one 79.63 -> 100.0)
+    Critter* tmp = GetCritter();
+    tmp->SetRadius(0.02f);
+    tmp->SetHeight(0.04f);
+    RegisterFrameTick();
+    tmp->_CritterType = CRITTER_TYPE_FRIEND;
+    tmp->SetOption(SwampSceneNode::DontDraw, true, false);
+    FireFlyNode* p = g_particleManager->Create("needlebullet", "needleHatBullet", true);
+    tmp->AddChild(p);
+}
+#endif
 
 // FUNCTION: USA 0x0004137B
 // PROTOTYPE: PREVIEW 0x0042F7E2 identical
@@ -1150,18 +1243,15 @@ SwampScript* CarRideMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 32) CarRideMain(node);
 }
 
+// 7.3 T19.c5: unguarded after the t73r re-cut dropped the `+4` local label (R1169)
 // FUNCTION: USA 0x0004194C
 // PROTOTYPE: PREVIEW 0x0042FD54 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 0.0, bytes match (delink wall: retail cut obj carries a local label
-// ?creationFunc@NeedleHatMain...+4 inside the push imm32, splitting the symbol; source is final; 1 draft)
 SwampScript* NeedleHatMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 169) NeedleHatMain(node);
 }
-#endif
 
 // FUNCTION: USA 0x00041976
 // PROTOTYPE: PREVIEW 0x0042FD7E identical

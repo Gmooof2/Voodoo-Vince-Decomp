@@ -24,10 +24,23 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 
 class SwampSceneNode; // NAME: proto-pdb:default.pdb
 
-class SoundResource; // NAME: proto-pdb:default.pdb
+// layout as Libs/SwampShared/SwampResource.h:9-17 (not includable here: its SwampString.h redefines std::basic_string)
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class SoundResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     bool IsValid() const { return _Resource != 0; }
 
     T* _Resource; // 0x00
@@ -198,8 +211,8 @@ template void std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHand
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.92, bytes match; wall (C0155): delink tags the 0x10000/0x50000 table tags as DIR32 relocs
-// (that best had ResourceHandle's PDB dtor inline, `if (_Resource) _Resource->SubRef();` = ResourceBase 0x1C `_RefCount--`,
-// and SoundResource : ResourceBase; left out unit-wide: it changes the emitted vector _Tidy at fold VA 0x000C7B97)
+// (ResourceHandle's PDB dtor, `if (_Resource) _Resource->SubRef();` = ResourceBase 0x1C `_RefCount--`, is declared above;
+// with it the _Destroy_range/vector _Tidy copies at 0x000C787B/0x000C78E3/0x000C7B97 are byte-equal, 7.2 T10.c1)
 WalkSounds::WalkSounds(const SwampString& characterName)
     : _currentSurface(0)
 {

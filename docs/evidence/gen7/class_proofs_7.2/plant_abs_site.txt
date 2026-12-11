@@ -1,0 +1,7 @@
+row 0x0040046C ?creationFunc@FrenchquarterLevelMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z settles at t 0x0001106C (len 36)
+sibling 0x004004FC ?creationFunc@CarnivalLevelMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z: own settled body 0x000110FC; t in its bodies: True
+bytes: img.match(sibling, t, 36) = masked-equal
+PLANT: ?creationFunc@CarnivalLevelMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z at 0x0001106C
+class check: sites of sibling [('0x000110FC', 'caller 0x00012049')]; sites at t carry [('0x0040046C', 'caller 0x00011F59')]
+A2 agree False; A3 disagreeing sites 1; A4 other proto dests at t 1; cls_abs_site False; push-start False
+REFUSED abs-site: no-agreeing-site site-disagrees other-proto-dest-at-t

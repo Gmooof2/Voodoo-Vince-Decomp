@@ -81,8 +81,14 @@ public:
         STATE_PATH2 = 2,
         STATE_PATH3 = 3
     };
+    TrainMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     Critter* GetTrain() { return (Critter*)_node; }
+protected:
+    virtual void SetState(int state);
+
+    static int _hiddenTrainCount;
+public:
 
     ResourceHandle<AnimationResource> _animPath1; // 0xBC
     ResourceHandle<AnimationResource> _animPath2; // 0xC0
@@ -324,6 +330,110 @@ void TrainMain::Message(SwampScript* source, int message, void* data)
     default:
         CritterMain::Message(source, message, data);
         break;
+    }
+}
+
+class Globals { // NAME: proto-pdb:default.pdb
+public:
+    float GetBoltroidTrainPath1Speed() const { return _boltroidTrainPath1Speed; }
+    float GetBoltroidTrainPath2Speed() const { return _boltroidTrainPath2Speed; }
+    float GetBoltroidTrainPath3Speed() const { return _boltroidTrainPath3Speed; }
+
+    char field_0[0x5C8];               // 0x00
+    float _boltroidTrainPath1Speed;    // 0x5C8
+    float _boltroidTrainPath2Speed;    // 0x5CC
+    float _boltroidTrainPath3Speed;    // 0x5D0
+};
+
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000948A6
+// PROTOTYPE: PREVIEW 0x0047FD56 identical
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at unnamed slots 0x001E4F98
+// +18 AnimationFinished 0x00094DD2, +28 AnimationTrigger 0x000949DE, +58 Save 0x00123C87, +54 Load at fold 0x000946F7; _hiddenTrainCount site-corr (I10)
+TrainMain::TrainMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _vinceInSweetSpot = false;
+    // !FAKE: inliner; hand form of GatorNode::SetMovingPlatform; _movingPlatform (0xC0) sits in SwampGatorNode.h's opaque field_B4 span; no before/after recorded
+    // Stands in for: GetTrain()->SetMovingPlatform(true);
+    GetTrain()->field_B4[0xC] = true;
+    _state = -1;
+    _hiddenTrainCount = 0;
+}
+#endif
+
+// FUNCTION: USA 0x00094E79
+void TrainMain::SetState(int state)
+{
+    if (_state == STATE_HIDDEN)
+        _hiddenTrainCount--;
+    _state = state;
+    switch (state) {
+    case STATE_HIDDEN:
+        GetTrain()->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+        GetTrain()->SetOption(SwampSceneNode::DontDraw, true, false);
+        _hiddenTrainCount++;
+        if (_hiddenTrainCount == 2) {
+            Critter* trainSwitch = pManager->Find("trainSwitchA");
+            trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_ENABLE, 0);
+            trainSwitch = pManager->Find("trainSwitchB");
+            trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_ENABLE, 0);
+            trainSwitch = pManager->Find("trainSwitchC");
+            trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_ENABLE, 0);
+        }
+        break;
+    case STATE_PATH1: {
+        GetTrain()->SetOption(SwampSceneNode::DontDraw, false, false);
+        GetTrain()->StartAnimation(_animPath1, false, false);
+        GetTrain()->SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+        // !FAKE: c2 stack packing; component temporary; the unnamed temporary takes its own slot per case, retail's one shared slot (frame 0x1a8 -> 0x188, probe qnamed)
+        // Stands in for: GetTrain()->SetRotation(Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+        Quaternion tmp(0.0f, 0.0f, 0.0f, 1.0f);
+        GetTrain()->SetRotation(tmp);
+        GetTrain()->SetAnimSpeed(gSettings.GetBoltroidTrainPath1Speed());
+        Critter* trainSwitch = pManager->Find("trainSwitchA");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchB");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchC");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        break;
+    }
+    case STATE_PATH2: {
+        GetTrain()->SetOption(SwampSceneNode::DontDraw, false, false);
+        GetTrain()->StartAnimation(_animPath2, false, false);
+        GetTrain()->SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+        // !FAKE: c2 stack packing; component temporary; the unnamed temporary takes its own slot per case, retail's one shared slot (frame 0x1a8 -> 0x188, probe qnamed)
+        // Stands in for: GetTrain()->SetRotation(Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+        Quaternion tmp(0.0f, 0.0f, 0.0f, 1.0f);
+        GetTrain()->SetRotation(tmp);
+        GetTrain()->SetAnimSpeed(gSettings.GetBoltroidTrainPath2Speed());
+        Critter* trainSwitch = pManager->Find("trainSwitchA");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchB");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchC");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        break;
+    }
+    case STATE_PATH3: {
+        GetTrain()->SetOption(SwampSceneNode::DontDraw, false, false);
+        GetTrain()->StartAnimation(_animPath3, false, false);
+        GetTrain()->SetWorldPosition(Vector3(0.0f, 0.0f, 0.0f));
+        // !FAKE: c2 stack packing; component temporary; the unnamed temporary takes its own slot per case, retail's one shared slot (frame 0x1a8 -> 0x188, probe qnamed)
+        // Stands in for: GetTrain()->SetRotation(Quaternion(0.0f, 0.0f, 0.0f, 1.0f));
+        Quaternion tmp(0.0f, 0.0f, 0.0f, 1.0f);
+        GetTrain()->SetRotation(tmp);
+        GetTrain()->SetAnimSpeed(gSettings.GetBoltroidTrainPath3Speed());
+        Critter* trainSwitch = pManager->Find("trainSwitchA");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchB");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        trainSwitch = pManager->Find("trainSwitchC");
+        trainSwitch->GetScript()->Message(this, TrainSwitchMain::MESSAGE_DISABLE, 0);
+        break;
+    }
     }
 }
 

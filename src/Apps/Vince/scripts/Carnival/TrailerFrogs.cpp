@@ -300,12 +300,12 @@ SwampScript* TrailerFrogMain::creationFunc(SwampSceneNode* node)
     return new("Midway\\TrailerFrogs.cpp", 21) TrailerFrogMain(node);
 }
 
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x0003DEB9`
+// (emitted ??_GTrailerFrogMain lands on the ??_GPitFrogMain fold, alone too)
 // FUNCTION: USA 0x0003DE5D
 // PROTOTYPE: PREVIEW 0x0042C324 near-identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = vptr store; needs pin ??_7TrailerFrogMain@@6B@ at
-// 0x001CF6C0); source is final; 5.4 T15.c3
 TrailerFrogMain::TrailerFrogMain(SwampSceneNode* node) : PitFrogMain(node)
 {
     _numFrogs = 0;

@@ -82,8 +82,10 @@ class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle& h);
     T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
@@ -126,6 +128,9 @@ public:
 class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
 };
 
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
 class SwampScript;
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -151,6 +156,9 @@ public:
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x260 - 0x24];       // 0x24 (not reached)
+    char field_260;                    // 0x260 (proto _maxHealth int; retail stores a byte)
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -186,15 +194,33 @@ public:
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
 
-    char field_0[0x28];                // 0x00
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
     char field_2C[0x4];                // 0x2C
     RegionManager* _regionManager;     // 0x30
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+    char field_C[0x48 - 0xC];          // 0x0C
+};
+DECOMP_SIZE_ASSERT(Locator, 0x48);
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString& s) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 unsigned int Random(); // NAME: proto-pdb:default.pdb
@@ -249,11 +275,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -293,6 +322,7 @@ class MoleHole { // NAME: proto-pdb:default.pdb
 public:
     MoleHole();
     void Occupy() { _occupied = true; }
+    void Leave() { _occupied = false; }
     bool IsOccupied() { return _occupied; }
     const Vector3& GetLocation() { return _loc; }
 
@@ -301,6 +331,10 @@ public:
 };
 DECOMP_SIZE_ASSERT(MoleHole, 0x10);
 
+// 7.3 T20.c5: ??_GMondoMolePuzzleRegionMain match_one 100, bytes match with the ctor 0x0005F06C; emitted only with it (guarded: slot
+// +0x14 ?TimerEvent@MondoMolePuzzleRegionMain sits at boundary_0005EE72, needs a pin under its name; relink .rdata digest)
+// FUNCTION: USA 0x0005F12D
+// NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x0005F149
 // PROTOTYPE: PREVIEW 0x0044B5B0 identical
 // NAME: proto-pdb:default.pdb
@@ -312,6 +346,7 @@ public:
     };
     static RegisterMe registerMe;
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int id);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void EnteringRegion(SwampSceneNode* node);
     int GetMoleCount() { return _moleCount; }
@@ -321,6 +356,7 @@ public:
     const Vector3& GetHoleLocation(int row, int col) { return _moleHole[row][col].GetLocation(); }
     void OccupyHole(int row, int col) { _moleHole[row][col].Occupy(); }
     void DecrementMoleCount() { --_moleCount; }
+    void IncrementMoleCount() { ++_moleCount; }
     static MondoMolePuzzleRegionMain* GetPuzzleScript();
 protected:
     MondoMolePuzzleRegionMain(SwampSceneNode* node);
@@ -345,6 +381,29 @@ private:
 };
 DECOMP_SIZE_ASSERT(MondoMolePuzzleRegionMain, 0x2EC);
 
+// FUNCTION: USA 0x0005F06C
+// PROTOTYPE: PREVIEW 0x0044B4D3 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: pin ?TimerEvent@MondoMolePuzzleRegionMain@@UAEXI@Z at boundary_0005EE72 (relink .rdata digest at vtable slot +0x14, 0x001D81AC)
+MondoMolePuzzleRegionMain::MondoMolePuzzleRegionMain(SwampSceneNode* node)
+    : SwampScript(node), _started(false), _solved(false)
+{
+    _moleCount = 0;
+    for (int row = 0; row < _locatorRows; ++row) {
+        for (int col = 0; col < _locatorCols; ++col) {
+            // !FAKE: c2 code order; stand-in local; the PDB records only row and col, retail frees the name before the copy (match_one 73.84 -> 91.81)
+            // !FAKE: c2 register allocation; stand-in local assigned in the call order retail loads it; without it g_locatorManager loads after format (match_one 91.81 -> 100.0)
+            LocatorManager* v1;
+            const Vector3& v0 = (v1 = g_locatorManager)->Find(format("locator_molePopupR%dC%d", row, col))->GetLocation();
+            _moleHole[row][col]._loc = v0;
+            _moleHole[row][col].Leave();
+        }
+    }
+}
+#endif
+
+// 7.3 T19.c3: ??_GMoleTombMain not emitted (match_one: not defined); needs ctor 0x0005F92A, undrafted
 // FUNCTION: USA 0x0005F9A5 FOLDED
 // PROTOTYPE: PREVIEW 0x004583BE identical
 // NAME: proto-pdb:default.pdb
@@ -364,6 +423,7 @@ public:
     };
     MoleTombMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
 private:
     void CreateMole();
@@ -373,6 +433,18 @@ private:
     Critter* _mole;                    // 0xC0
 };
 DECOMP_SIZE_ASSERT(MoleTombMain, 0xC4);
+
+// FUNCTION: USA 0x0005F92A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: pin ?Message@MoleTombMain 0x0005F547 (vtable +0x34 unnamed); ??_GMoleTombMain (0x0005F9A5 fold) inlining as MoleGateMain
+MoleTombMain::MoleTombMain(SwampSceneNode* node)
+    : CritterMain(node), _mole(0)
+{
+    SwampString animname = node->GetName() + "_rise";
+    _rise = g_swamp->GetAnimationManager().Load(animname);
+}
+#endif
 
 class MoleTomb_AMain : public MoleTombMain { // NAME: proto-pdb:default.pdb
 public:
@@ -419,7 +491,7 @@ public:
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
-    virtual ~MoleGateMain();
+    // retail ??_G (0x0005F9A5 fold) inlines ~MoleGateMain with no vptr store: the class declares no dtor (C0029)
 
     ResourceHandle<AnimationResource> _open; // 0xBC
     bool _solved;                      // 0xC0
@@ -427,6 +499,20 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(MoleGateMain, 0xC4);
+
+// FUNCTION: USA 0x0005FAB4
+// PROTOTYPE: PREVIEW 0x0044BF1E identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: ??_GMoleGateMain (0x0005F9A5 fold) must inline the implicit ~MoleGateMain: ours calls ??1 (relink: retail opcode 8b != ours e8 at 0x0005F9A9); needs a dtor user scaffold + [[emitter]] row as pin_emit_MoleTombMain_vtable
+MoleGateMain::MoleGateMain(SwampSceneNode* node)
+    : CritterMain(node), _solved(false)
+{
+    _open = g_swamp->GetAnimationManager().Load("molegate_open");
+    Message(this, MESSAGE_GATE_INSTANTOPEN, 0);
+    _state = STATE_OPEN;
+}
+#endif
 
 class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -441,6 +527,7 @@ DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 // retail ??1 has no vptr store: the class declares no dtor (C0029)
 class MondoMoleMain : public MonsterMain { // NAME: proto-pdb:default.pdb
 public:
+    MondoMoleMain(SwampSceneNode* node);
     enum States { // NAME: proto-pdb:default.pdb
         STATE_IDLE_REST = 0,
         STATE_IDLE_READY = 1,
@@ -482,6 +569,7 @@ public:
     static RegisterMe registerMe;
     GateMoleMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void SetState(int state);
     void SetTombScript(CritterMain* tomb) { _tomb = tomb; }
 private:
@@ -491,6 +579,18 @@ private:
     int _holeRow;                      // 0x344
     int _holeCol;                      // 0x348
 };
+
+// FUNCTION: USA 0x0005FEED
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: pins ??_GGateMoleMain 0x001212EE and ?Message@GateMoleMain 0x0005FD88 (vtable slots 0, +0x34 unnamed)
+GateMoleMain::GateMoleMain(SwampSceneNode* node)
+    : MondoMoleMain(node), _tomb(0), _holeRow(0), _holeCol(0)
+{
+    MondoMolePuzzleRegionMain::GetPuzzleScript()->IncrementMoleCount();
+    GetCritter()->field_260 = 0;
+}
+#endif
 DECOMP_SIZE_ASSERT(GateMoleMain, 0x34C);
 
 // FUNCTION: USA 0x0005EDC6

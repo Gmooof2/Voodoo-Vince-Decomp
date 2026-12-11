@@ -9,6 +9,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetWhammyReady(bool b);
     void ShowHairPins(bool show);
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
 };
 
 // src proto-pdb:default.pdb VinceMain base VinceShared, not modelled; only its Messages enum is reached

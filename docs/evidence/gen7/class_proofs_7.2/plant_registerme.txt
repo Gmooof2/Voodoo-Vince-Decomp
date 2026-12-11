@@ -1,0 +1,6 @@
+row 0x00401111 ??0RegisterMe@VoodooShopLevelMain@@QAE@XZ settles at t 0x00011F1D (len 60)
+sibling 0x0040114D ??0RegisterMe@FrenchquarterLevelMain@@QAE@XZ: own settled body 0x00011F59; t in its bodies: True
+bytes: img.match(sibling, t, 60) = masked-equal
+PLANT: ??0RegisterMe@FrenchquarterLevelMain@@QAE@XZ at 0x00011F1D
+class check: rm_scan code N (S settle; D literal bytes equal, text != X; M bytes refused; N no single equal literal pair); X = FrenchquarterLevelMain; t's literal reads VoodooShopLevelMain (R4 on the settled row)
+REFUSED registerme: R3 pushed literal bytes differ (proto ??_C@ of X vs retail literal at t)

@@ -1,6 +1,8 @@
 """Bucket the unmatched candidate pool by verdict and by what each bucket needs (D29; T14, phase 2.5).
 
 Usage: PY tools/pool_buckets.py [--out P]   (default docs/matching/pool_buckets.md)
+       PY tools/pool_buckets.py --offpool [--flag-census DIR] [--out P]   (7.2 T3: only offpool_census.md beside P,
+         tools/offpool_census.py; DIR: PY tools/flag_census.py --out DIR --flag /Ob1, the V7.1-O6 section)
 Inputs: derived/candidates/candidates.jsonl (PY tools/candidates.py --write), docs/matching/attempts.jsonl (ledger),
 config/matched_set.toml, config/retail/units.toml (opt), the delink cut derived/delink/retail-<pin8>/ (C0093 extent).
 Each unmatched pool row lands in the first bucket whose test it meets (BUCKETS order). Exit 0 written; 1 the bucket
@@ -663,7 +665,18 @@ def qa_bucket(ln):
 def main(argv):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=str(OUT))
+    ap.add_argument("--offpool", action="store_true", help="7.2 T3: write only offpool_census.md (beside --out): one "
+                    "verdict per off-pool row (tools/offpool_census.py); pool_buckets.md and ambiguous_residue.md "
+                    "are not written")
+    ap.add_argument("--flag-census", metavar="DIR", help="7.2 T3.c4, with --offpool: DIR/census.tsv (PY "
+                    "tools/flag_census.py --out DIR --flag /Ob1) adds the V7.1-O6 section (va_dis-equal drafted rows "
+                    "outside matched_set)")
     a = ap.parse_args(argv)
+    if a.flag_census is not None:
+        if not a.offpool:
+            refuse("--flag-census needs --offpool")
+        import offpool_census
+        o6_tsv = offpool_census.o6_census_tsv(a.flag_census)  # stops naming flag_census when missing
     for p in (CAND, LEDGER, MATCHED, UNITS):
         if not p.is_file():
             refuse(f"missing input {p.relative_to(REPO)}")
@@ -755,6 +768,19 @@ def main(argv):
                                      unmatched, residue, keep)
     nsz = pool_sizing.near_sizing(fx, why, sums, fail, keep, crows, unm_n, out_n, out, matched, led, objs, pin, used) \
         if sizing is not None else []  # 5.4 T7
+    if a.offpool:  # 7.2 T3: the census sums join the checked sums below
+        if sizing is None:
+            refuse("--offpool: lane sizing produced no state (no residue to classify)")
+        import offpool_census
+        o6res = None
+        if a.flag_census is not None:  # 7.2 T3.c4: lane buckets from this run's assign output
+            bk = {(ln, r["rank"]): k for ln, o in (("identical", out), ("near", out_n))
+                  for k, rs in o.items() for r in rs}
+            o6res = offpool_census.o6(o6_tsv, fx, crows, bk, residue, UNITS, MATCHED)
+        census = offpool_census.census(
+            fx, residue, why, ab, keep, (len(residue), len(why), ncls["absent"]), sums, fail,
+            ", ".join(f"`{p.relative_to(REPO).as_posix()}` {sha8(p)}" for p in (
+                candidates.FUNCS, UNITS, candidates.SYMS, candidates.SYMS_PIN, gfj, CAND, QA_ABSENT, MATCHED)), o6res)
 
     for key in sorted(set(NOTES) | set(NOTES_VA), key=str):  # 5.5 T6 (C4): fails; was a WARN line
         if key not in used:
@@ -766,6 +792,12 @@ def main(argv):
         for f in fail:
             print(f"pool_buckets: FAIL {f}")
         return 1
+    if a.offpool:  # 7.2 T3
+        cp = Path(a.out).resolve().parent / offpool_census.OUT_NAME
+        cp.write_text("\n".join(census).rstrip("\n") + "\n", encoding="utf-8", newline="\n")
+        print(f"pool_buckets: wrote {cp.relative_to(REPO).as_posix() if cp.is_relative_to(REPO) else cp}: "
+              f"{sum(1 for x in census if x.startswith('- 0x'))} rows")
+        return 0
 
     ins = [("derived/candidates/candidates.jsonl", CAND, f"{pool} identical + {len(nrows)} near rows, "
             "from `PY tools/candidates.py --write`"),

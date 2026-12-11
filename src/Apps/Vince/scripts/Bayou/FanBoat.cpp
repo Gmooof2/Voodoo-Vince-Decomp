@@ -174,6 +174,9 @@ class SoundResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
 class Decal { // NAME: proto-pdb:default.pdb
 private:
     struct DecalVertex { // NAME: proto-pdb:default.pdb
@@ -261,6 +264,9 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000307F3
 // PROTOTYPE: PREVIEW 0x0041EF3A identical
 // NAME: proto-pdb:default.pdb
+// FUNCTION: USA 0x000307D7
+// NAME: proto-pdb:default.pdb
+// ??_GFanBoatWake: compiler-generated with the vtable FanBoatWake's ctor emits (C0024)
 class FanBoatWake : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     struct WakeSegment { // NAME: proto-pdb:default.pdb
@@ -465,6 +471,7 @@ public:
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     float GetFOV() const { return _fov; }
+    void SetFOV(float);
 
     float _fov;                        // 0xA4
     char field_A8[0x10C - 0xA8];       // 0xA8 (not reached)
@@ -582,9 +589,19 @@ private:
 };
 DECOMP_SIZE_ASSERT(FanBoatExitArea, 0x88);
 
+class WalkSounds { // NAME: proto-pdb:default.pdb
+public:
+    typedef std::map<unsigned int, std::vector<ResourceHandle<SoundResource> > > TagToSoundsMap;
+
+    unsigned int _currentSurface;      // 0x00
+    TagToSoundsMap _sounds;            // 0x04
+};
+DECOMP_SIZE_ASSERT(WalkSounds, 0x10);
+
 class FanBoatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     FanBoatMain(SwampSceneNode* node);
+    virtual ~FanBoatMain();
     bool IsInWater();
     Vector3 GetParkingDest(const SwampString&);
     virtual bool TestActivate() const;
@@ -600,20 +617,32 @@ private:
     float _waterSurfaceY;              // 0xBC
     char field_C0[0xE8 - 0xC0];        // 0xC0 (_interp .. _destRot; not reached)
     Quaternion _noBankRot;             // 0xE8
-    char field_F8[0x148 - 0xF8];       // 0xF8 (_bank .. _baseRot; not reached)
+    char field_F8[0x108 - 0xF8];       // 0xF8 (_bank .. _ignition; not reached)
+    ResourceHandle<AnimationResource> _animRudder; // 0x108
+    ResourceHandle<AnimationResource> _animIdle; // 0x10C
+    ResourceHandle<AnimationResource> _animDriving; // 0x110
+    ResourceHandle<AnimationResource> _animImpact; // 0x114
+    char field_118[0x12C - 0x118];     // 0x118 (_rudderAnimLength .. _wallRecoverRate; not reached)
+    ResourceHandle<ModelResource> _oldModel; // 0x12C
+    char field_130[0x148 - 0x130];     // 0x130 (_idleSound .. _baseRot; not reached)
     float _curThrottle;                // 0x148
     float _oldCamSpeed;                // 0x14C
     float _oldFOV;                     // 0x150
-    char field_154[0x188 - 0x154];     // 0x154 (_FOVBlend .. _destLoc; not reached)
+    char field_154[0x15C - 0x154];     // 0x154 (_FOVBlend, _boostTimer; not reached)
+    std::vector<SwampString> _dockPads; // 0x15C
+    char field_16C[0x188 - 0x16C];     // 0x16C (_parkingDist .. _destLoc; not reached)
     SwampString _curPad;               // 0x188
-    char field_1A4[0x210 - 0x1A4];     // 0x1A4 (_curParkingPct .. _wake; not reached)
+    float _curParkingPct;              // 0x1A4
+    WalkSounds _bumpSounds;            // 0x1A8
+    char field_1B8[0x210 - 0x1B8];     // 0x1B8 (_grindSound .. _wake; not reached)
 };
 DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
 
 // FUNCTION: USA 0x0002DE9D
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D (fold of 12 ctor names, C0012 overlap class)
+// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D (fold of 12 ctor names, C0012 overlap class);
+// 7.3 T20.c7: match_one 100 again, precheck relink still `our ranges overlap at 0x0002DE9D`; need: fold-alias pin sitting
 Decal::DecalVertex::DecalVertex()
 {
 }
@@ -647,18 +676,12 @@ template ResourceHandle<AnimationResource>::ResourceHandle();
 // FUNCTION: USA 0x0002DF5B
 // PROTOTYPE: PREVIEW 0x0041C9CC identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; wall-fold-va-callers (C0273): init.obj also defines this alias at the fold VA (gate objects extra)
 template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::_Rrotate(std::_Tree_nod<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::_Node *);
-#endif
 
 // FUNCTION: USA 0x0002DF9F
 // PROTOTYPE: PREVIEW 0x004005BA identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; wall-fold-va-callers (C0273): init.obj and SwampScript.obj also define this alias at the fold VA (gate objects extra)
 template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,std::less<SwampScriptManager::ScriptTimerEvent>,std::allocator<SwampScriptManager::ScriptTimerEvent>,1> >::const_iterator::_Inc();
-#endif
 
 // FUNCTION: USA 0x0002E161
 // NAME: proto-pdb:default.pdb
@@ -756,10 +779,7 @@ template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSeg
 
 // FUNCTION: USA 0x0002E788
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; pin wall: near-corr pin has no lane near row at 0x0002E788 (precheck; T16)
 template std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::erase(std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator,std::deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::iterator);
-#endif
 
 // FUNCTION: USA 0x0002E598
 // PROTOTYPE: PREVIEW 0x0041CE28 identical
@@ -774,10 +794,7 @@ template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObjec
 // FUNCTION: USA 0x0002E6E8
 // PROTOTYPE: PREVIEW 0x00448ABB identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; wall-fold-va-callers (C0273): SwampGatorNode.obj defines the deque<unsigned int>::_Tidy alias at this fold VA (gate objects extra)
 template void std::deque<BSPQueryResultObject,std::allocator<BSPQueryResultObject> >::_Tidy();
-#endif
 
 // FUNCTION: USA 0x0002E831
 // PROTOTYPE: PREVIEW 0x0041CF99 identical
@@ -1227,6 +1244,24 @@ VinceExitBoat::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("VinceExitBoat", creationFunc);
 }
+
+// T19.c4: match_one 100 + bytes; precheck relink refuses: the vptr store emits ??_7FanBoatMain here, whose slots this
+// unit does not declare (CritterMain::SetState MAEXH, FanBoatMain FrameTick/Message/CollidedWith/SetState; class V, C0193)
+// FUNCTION: USA 0x00032E34
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T19.c4; with decl-only _Tree<map>::_Tidy and vector<SwampString>::_Tidy
+// specializations, else relink overlap 0x00011753 via the out_of_range throw)
+FanBoatMain::~FanBoatMain()
+{
+    VinceCam* cam = static_cast<VinceCam*>(g_CameraManager->Find("vincecam"));
+    if (cam) {
+        cam->_triggerEnabled = true;
+        cam->SetFOV(_oldFOV);
+        cam->_speed = _oldCamSpeed;
+    }
+}
+#endif
 
 // FUNCTION: USA 0x00032F07
 // PROTOTYPE: PREVIEW 0x0042168D identical

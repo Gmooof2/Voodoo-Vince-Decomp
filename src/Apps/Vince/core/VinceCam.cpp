@@ -2,6 +2,9 @@
 extern "C" double __cdecl fabs(double);
 // !FAKE: c1xx front end; file-scope #pragma intrinsic before the overload body; the unit has no /Oi, retail inlines fabs (match_one 87.38 -> 95.92)
 #pragma intrinsic(fabs)
+extern "C" double __cdecl acos(double);
+// !FAKE: c2 intrinsics; file-scope pragma; retail calls __CIacos in VinceCam::SetDirectionFixed under /O1 /Oy (C0181)
+#pragma intrinsic(acos)
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
@@ -133,6 +136,7 @@ DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
 
 class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
+    GameCam();
     virtual ~GameCam() {}
     virtual void Activate();                                       // vtable+0x30
     virtual void LosingControl();                                  // vtable+0x34
@@ -146,6 +150,7 @@ DECOMP_SIZE_ASSERT(GameCam, 0x11C);
 
 class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
+    VinceCam();
     ~VinceCam();
     void CopyCamera(GameCam* pcam);
     void SetDefaultVals();
@@ -170,26 +175,32 @@ public:
 
     float _speed;                      // 0x11C
     bool _controlEnabled;              // 0x120
-    char field_121[0x124 - 0x121];     // 0x121
+    bool _triggerEnabled;              // 0x121
+    bool _lockPosition;                // 0x122
+    bool _lockOrientation;             // 0x123
     bool _directionFixed;              // 0x124
     Vector3 _fixedDirection;           // 0x128
     bool _positionFixed;               // 0x134
     Vector3 _fixedPosition;            // 0x138
-    char field_144[0x14C - 0x144];     // 0x144
+    bool _ignoreVincePlatform;         // 0x144
+    float _angleStart;                 // 0x148
     float _fixedTimer;                 // 0x14C
-    char field_150[0x154 - 0x150];     // 0x150
+    float _fixedTime;                  // 0x150
     float _orbitRadius;                // 0x154
     float _minOrbit;                   // 0x158
-    char field_15C[0x160 - 0x15C];     // 0x15C
+    float _maxOrbit;                   // 0x15C
     float _elevation;                  // 0x160
-    char field_164[0x168 - 0x164];     // 0x164
+    float _arcControl;                 // 0x164
     float _adjustOrbitRadius;          // 0x168
     float _adjustElevation;            // 0x16C
     float _adjustLookAhead;            // 0x170
     float _adjustDelay;                // 0x174
     float _adjustTimer;                // 0x178
     float _bumpedAlpha;                // 0x17C
-    char field_180[0x1A0 - 0x180];     // 0x180
+    float _bumpedOrbitRadius;          // 0x180
+    float _bumpedElevation;            // 0x184
+    Vector3 _bumpedVector;             // 0x188
+    Vector3 _bumpedVincePos;           // 0x194
     float _hspeedFactor;               // 0x1A0
     float _vspeedFactor;               // 0x1A4
     float _turnspeedFactor;            // 0x1A8
@@ -197,7 +208,7 @@ public:
     float _vmoveMax;                   // 0x1B0
     float _turnMax;                    // 0x1B4
     float _collisionRadius;            // 0x1B8
-    char field_1BC[0x1C0 - 0x1BC];     // 0x1BC
+    float _moveBehindSpeed;            // 0x1BC
     float _moveBehindTimer;            // 0x1C0
     char field_1C4[0x1D0 - 0x1C4];     // 0x1C4
     float _lookAhead;                  // 0x1D0
@@ -206,18 +217,21 @@ public:
     float _fovDelay;                   // 0x1DC
     float _fovTime;                    // 0x1E0
     bool _peeking;                     // 0x1E4
-    char field_1E5[0x1F4 - 0x1E5];     // 0x1E5
+    float _peekAround;                 // 0x1E8
+    float _peekAroundMax;              // 0x1EC
+    float _fixCameraSpeed;             // 0x1F0
     bool _wasInTunnel;                 // 0x1F4
-    char field_1F5[0x204 - 0x1F5];     // 0x1F5
+    Vector3 _lastTunnelLoc;            // 0x1F8
     float _lostTimer;                  // 0x204
-    char field_208[0x20C - 0x208];     // 0x208
+    bool _vinceFloating;               // 0x208
     float _vinceFloatTimer;            // 0x20C
     bool _holdTarget;                  // 0x210
     char field_211[0x214 - 0x211];     // 0x211
     Vector3 _heldTargetPos;            // 0x214
     const SwampSceneNode* _helperRegion; // 0x220
     float _rampUp;                     // 0x224
-    char field_228[0x238 - 0x228];     // 0x228
+    float _doomedTimer;                // 0x228
+    Vector3 _doomedStart;              // 0x22C
 };
 DECOMP_SIZE_ASSERT(VinceCam, 0x238);
 
@@ -366,6 +380,51 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0010B5F8
+// PROTOTYPE: PREVIEW 0x004F5F0E identical
+// NAME: proto-pdb:default.pdb
+void VinceCam::SetDirectionFixed(const Vector3& direction, float speed)
+{
+    _fixedDirection = direction;
+    _fixedDirection.y = 0.0f;
+    _fixedDirection.Normalize();
+    if (!_directionFixed) {
+        // !FAKE: inliner; hand form of the inlined Vector3 operator- (no PDB record); stand-ins v0, v1 point at the call temporaries (C0191)
+        // Stands in for: Vector3 dir = GetWorldPosition() - pManager->GetVince()->GetWorldPosition(); no operator- in the PDB
+        Vector3 dir;
+        {
+            const Vector3* v0 = &pManager->GetVince()->GetWorldPosition();
+            const Vector3* v1 = &GetWorldPosition();
+            dir = Vector3(v1->x - v0->x, v1->y - v0->y, v1->z - v0->z);
+        }
+        // !FAKE: c2 stack packing; sibling block; retail packs the GetWorldPosition temporaries into hdir's slot, our cl shares slots only across sibling blocks (frame 0x30 -> 0x24, T7.c1 probe)
+        {
+            Vector3 hdir = dir;
+            hdir.y = 0.0f;
+            hdir.Normalize();
+            // !FAKE: inliner; reference stand-in v2 for the inlined dot product's argument; retail reads _fixedDirection through esi in all three products (no PDB record, T7.c1 match_one 90.78 -> 91.85)
+            // Stands in for: float dot = hdir * _fixedDirection; no operator* in the PDB
+            const Vector3& v2 = _fixedDirection;
+            float dot = hdir.x * v2.x + hdir.y * v2.y + hdir.z * v2.z;
+            // !FAKE: inliner; hand form of an inlined clamp (no PDB record); retail's fld st(0)/fld1 then fcomp -1 shape (T7.c1 probe A of 6)
+            // Stands in for: dot = max(-1.0f, min(dot, 1.0f)); no min/max in the PDB
+            dot = (dot < 1.0f ? dot : 1.0f) > -1.0f ? (dot < 1.0f ? dot : 1.0f) : -1.0f;
+            _angleStart = acos(dot);
+            _fixedTime = _angleStart / speed;
+            if (_fixedTime < 0.5f)
+                _fixedTime = 0.5f;
+            _fixedTimer = _fixedTime;
+            // !FAKE: inliner; stand-in v3 for the inlined dot product's temporary argument; retail holds the temporary's components on x87 (no PDB record, no before/after recorded)
+            // Stands in for: if (hdir * Vector3(_fixedDirection.z, 0.0f, -_fixedDirection.x) < 0.0f) no operator* in the PDB
+            Vector3 v3(_fixedDirection.z, 0.0f, -_fixedDirection.x);
+            if (hdir.x * v3.x + hdir.y * v3.y + hdir.z * v3.z < 0.0f)
+                _angleStart = -_angleStart;
+            _bumpedAlpha = 0.0f;
+            _directionFixed = true;
+        }
+    }
+}
 
 #ifdef NON_MATCHING
 // math.h fabs(float) overload for the ResetLocation draft below (inline fabs needs /Oi, C0221)
@@ -530,6 +589,29 @@ private:
     float _restoreSpeed;               // 0x98
 };
 DECOMP_SIZE_ASSERT(CameraHelperRegionMain, 0x9C);
+
+// FUNCTION: USA 0x0010B97E
+// PROTOTYPE: PREVIEW 0x004F6294 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; relink .rdata/.text digest: ??_7 slot +0x1C is VinceCam::Update at boundary_0010BBB8 (needs a pin under its name)
+VinceCam::VinceCam()
+    : _speed(1.0f), _controlEnabled(true), _triggerEnabled(true), _lockPosition(false), _lockOrientation(false),
+      _directionFixed(false), _fixedDirection(0.0f, 0.0f, 0.0f), _positionFixed(false),
+      _fixedPosition(0.0f, 0.0f, 0.0f), _ignoreVincePlatform(true), _angleStart(0.0f), _fixedTimer(0.0f),
+      _fixedTime(0.0f), _orbitRadius(2.0f), _minOrbit(0.2f), _elevation(0.2f), _arcControl(0.0f),
+      _adjustOrbitRadius(0.0f), _adjustElevation(0.0f), _adjustLookAhead(0.0f), _adjustDelay(0.0f),
+      _adjustTimer(0.0f), _bumpedAlpha(0.0f), _bumpedVincePos(0.0f, 0.0f, 0.0f), _hspeedFactor(32.0f),
+      _vspeedFactor(8.0f), _turnspeedFactor(128.0f), _hmoveMax(2.0f), _vmoveMax(4.0f), _turnMax(2.0f),
+      _collisionRadius(0.1f), _moveBehindSpeed(9.6f), _moveBehindTimer(0.0f), _fovDelay(0.0f), _fovTime(0.0f),
+      _peeking(false), _peekAround(0.0f), _peekAroundMax(2.0f), _fixCameraSpeed(0.8f), _wasInTunnel(false),
+      _lastTunnelLoc(0.0f, 0.0f, 0.0f), _lostTimer(0.0f), _vinceFloating(false), _vinceFloatTimer(0.0f),
+      _holdTarget(false), _heldTargetPos(0.0f, 0.0f, 0.0f), _helperRegion(0), _rampUp(0.0f), _doomedTimer(0.0f)
+{
+    SetDefaultVals();
+    ResetLocation(true);
+}
+#endif
 
 // FUNCTION: USA 0x0010BB5F
 // NAME: proto-pdb:default.pdb

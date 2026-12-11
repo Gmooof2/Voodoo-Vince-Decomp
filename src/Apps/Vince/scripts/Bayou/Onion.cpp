@@ -478,6 +478,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetTargetLocation(const SwampString& s, bool istrolley);
     void SetVehicleName(const SwampString& name);
+    void DoCelebration();
 
     char field_2C8[0x317 - 0x2C8];     // 0x2C8
     bool _ridingTrolley;               // 0x317
@@ -515,6 +516,7 @@ DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 // ??_G?$ResourceHandle<TextureResource>: compiler-generated, emitted by pin_emit_ResourceHandle_TextureResource_delete (5.3 T6.c12)
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ResourceHandle& operator=(const ResourceHandle& h);
     T& operator()() { return *_Resource; }
@@ -723,6 +725,7 @@ DECOMP_SIZE_ASSERT(CritterCollision, 0x8);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
 protected:
@@ -916,7 +919,10 @@ public:
         TIMER_DONE = 0
     };
     TrapOnionMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void TimerEvent(unsigned int timerId);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void AnimationFinished();
     virtual void SetState(int state);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -1063,8 +1069,6 @@ void CritterMain::SetState(int state)
 
 // FUNCTION: USA 0x0001819A
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match; gate relink REFUSED (our ranges overlap at 0x0001819A)
 template <class T> ResourceHandle<T>& ResourceHandle<T>::operator=(const ResourceHandle& h)
 {
     if (_Resource)
@@ -1077,7 +1081,6 @@ template <class T> ResourceHandle<T>& ResourceHandle<T>::operator=(const Resourc
 
 template ResourceHandle<VertexShaderResource>& ResourceHandle<VertexShaderResource>::operator=(
     const ResourceHandle<VertexShaderResource>& h);
-#endif
 
 // !FAKE: c1xx front end; scaffold delete; retail emits ??_G?$ResourceHandle@VTextureResource@@@@QAEPAXI@Z in this unit
 // (no matched function deletes a ResourceHandle); this delete-expression emits it instead (matched_set [[emitter]] row)
@@ -1116,6 +1119,7 @@ class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
     void FindAllMatching(std::vector<Critter*, std::allocator<Critter*> >& matches, const SwampString& name, unsigned int zone);
+    Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
@@ -1123,6 +1127,34 @@ public:
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float delay);
+};
+
+// FUNCTION: USA 0x000183B5
+// PROTOTYPE: PREVIEW 0x00407673 identical
+// NAME: proto-pdb:default.pdb
+void TrapOnionMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_LIFTING:
+        SetState(STATE_UP);
+        AnimCam::Return(0.0f);
+        if (_onionsRemaining == 0) {
+            if (_hud) {
+                _hud->Invalidate();
+                _hud = 0;
+            }
+            pManager->GetVince()->DoCelebration();
+        }
+        break;
+    case STATE_FALLING:
+        SetState(STATE_DOWN);
+        break;
+    }
+}
 
 class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -1381,6 +1413,39 @@ void TrapOnionMain::SetState(int state)
     }
 }
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0001930D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: pins ?FrameTick@TrapOnionMain 0x00018F31, ?Message@TrapOnionMain 0x00019BCD (relink: Message does not resolve by name)
+TrapOnionMain::TrapOnionMain(SwampSceneNode* node)
+    : CritterMain(node), _onionsRemaining(0), _hud(0)
+{
+    _animIdle = g_swamp->GetAnimationManager().Load("traponion_idle");
+    _animUp = g_swamp->GetAnimationManager().Load("traponion_up");
+    _animDown = g_swamp->GetAnimationManager().Load("traponion_down");
+    SetState(STATE_UP);
+    RegisterFrameTick();
+}
+#endif
+
 // FUNCTION: USA 0x00019513
 // PROTOTYPE: PREVIEW 0x00408784 identical
 // NAME: proto-pdb:default.pdb
@@ -1475,7 +1540,7 @@ DECOMP_SIZE_ASSERT(SwampNodeManager, 0x1C);
 // PROTOTYPE: PREVIEW 0x00408924 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match; gate relink REFUSED (unreferenced inline _Tidy@_Tree external, C0126)
+// best: match_one objdiff 100.0 + bytes match; gate relink REFUSED (unreferenced inline _Tidy@_Tree external, C0126); 7.1 T9 re-test: same, precheck relink: _Tidy@_Tree external 0 VAs in byname
 SwampNodeManager::SwampNodeManager()
 {
 }

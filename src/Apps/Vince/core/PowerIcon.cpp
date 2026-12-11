@@ -89,10 +89,14 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24 (_parent .. _saveLoadVars; not reached)
+
+protected:
+    SwampScript(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
@@ -208,6 +212,9 @@ public:
     static HUDUI& Instance() { return *_self; }
     void SetQuickMessage(const unsigned short* ptr, int fontsize);
 
+    char field_0[0xE7];                // 0x00 (vftable .. _holdMessages; not reached)
+    bool _dimmed;                      // 0xE7
+
 private:
     static HUDUI* _self;
 };
@@ -223,6 +230,7 @@ public:
 class HoldText : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     HoldText(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
 
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -281,6 +289,22 @@ SwampScript* HoldText::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("scripts\\common\\PowerIcon.cpp", 23) HoldText(node);
+}
+
+// FUNCTION: USA 0x00121A8B
+// NAME: proto-pdb:default.pdb
+HoldText::HoldText(SwampSceneNode* node) : SwampScript(node)
+{
+    HUDUI::Instance()._dimmed = true;
+    RegisterTimerEvent(0, 3.0f, false);
+}
+
+// FUNCTION: USA 0x00121AC4
+// NAME: proto-pdb:default.pdb
+void HoldText::TimerEvent(unsigned int timerId)
+{
+    HUDUI::Instance()._dimmed = false;
+    InvalidateScript();
 }
 
 // FUNCTION: USA 0x0012202C

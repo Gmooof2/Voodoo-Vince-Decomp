@@ -92,10 +92,56 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 void* operator new(unsigned int size, const char* file, int line);
 
+class Critter; // NAME: proto-pdb:default.pdb
+
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach,
+                          float minDist3D, float maxDist3D);
+};
+
+class Settings { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x34];                // 0x00
+};
+DECOMP_SIZE_ASSERT(Settings, 0x34);
+
+class Globals : public Settings { // NAME: proto-pdb:default.pdb
+public:
+    char field_34[0x39C - 0x34];       // 0x34
+    int _fireflyLanternFlies;          // 0x39C
+};
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
+
 class LanternMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_FIRSTLIGHT = 0,
+        STATE_IDLE = 1,
+        STATE_LIT = 2
+    };
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_LIGHTLEVEL = 0x14
+    };
     LanternMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void Message(SwampScript* source, int message, void* data);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -103,7 +149,11 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_BC[0xCC - 0xBC];        // 0xBC
+public:
+    int _flyCount;                     // 0xBC
+    char field_C0[0xC4 - 0xC0];        // 0xC0 (_flyAnim; not reached)
+    bool _fliesVanished;               // 0xC4
+    char field_C8[0xCC - 0xC8];        // 0xC8 (_curMirror; not reached)
 };
 DECOMP_SIZE_ASSERT(LanternMain, 0xCC);
 
@@ -112,6 +162,29 @@ DECOMP_SIZE_ASSERT(LanternMain, 0xCC);
 void LanternMain::FrameTick()
 {
     g_swamp->_input->GetPad(0);
+}
+
+// FUNCTION: USA 0x0006AB30
+// PROTOTYPE: PREVIEW 0x00456EEE identical
+// NAME: proto-pdb:default.pdb
+void LanternMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_LIGHTLEVEL:
+        *(int*)data = _flyCount >= gSettings._fireflyLanternFlies;
+        break;
+    case 0x78:
+        if (--_flyCount == 0) {
+            if (!_fliesVanished) {
+                if (pManager->Find("net"))
+                    pManager->GetVince()->PlayHint("charmaine_cc_dcc_04", "");
+                _fliesVanished = true;
+            }
+            SoundManager::PlaySound("ccdt_liteof", 0x20, _node, true, 0.0f, 0.0f);
+            SetState(STATE_IDLE);
+        }
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0006AC3D

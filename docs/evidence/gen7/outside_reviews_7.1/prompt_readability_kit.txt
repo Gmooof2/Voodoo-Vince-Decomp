@@ -1,0 +1,27 @@
+Read every attached file in full before answering. Show your work: for each finding, quote the exact line(s) you are judging, with file name and line number. If you cannot point at a line, leave the finding out. Do not guess about files you were not given; say "not in the kit" instead.
+
+WHAT THIS IS
+These files come from a matching decompilation of an Xbox game: C++ source rewritten so that the original 2003 Microsoft compiler (Visual C++ .NET 2003) produces machine code byte-identical to the shipped game. 00_readability_standard.md is our house standard for how the source should read. Files 01-09 are five units written to it (SearchlightBeam, Whammy, FanHurricane, SoundStreamer, SwampQuat). Each file has a .txt suffix added only so it uploads; the real names are without it.
+
+FIXED CONSTRAINTS (findings may not break these)
+- Every matched function must still compile to identical bytes. A finding that would change the code must say why the bytes could stay the same, or be labelled "needs a byte check".
+- No invented structure: no field, type, callee, guard or constant that is not in the prototype debug symbols (PDB), the retail disassembly or retail strings.
+- Names come only from evidence (the PDB or retail strings); no PDB name is renamed.
+- Lines marked !FAKE are deliberate stand-ins the compiler needs to reproduce the bytes; the label itself stays.
+
+ALREADY DECIDED (you may disagree, but label it "challenges a decision")
+- The standard's stage-1 rules apply to every new match from now on. The rewrite passes (removing scaffolds, merging shared headers, a registration macro, inferred names for register-only locals) wait until matching levels off.
+- Two amendments to the stage-1 rules are agreed but NOT yet written into the standard (sections 1.5 and 9 still have the old wording):
+  (a) Every hand-expanded form (for example Vector3 component temporaries, or a hand-inlined call) carries a comment line "// Stands in for: <plain form>", even where the PDB records no such operator. It is a comment only and invents no code. (Today 1.5 says the line is written only where the PDB records the operator, so Whammy's Vector3 hand forms have none.)
+  (b) A literal uses the PDB's enum constant wherever one exists for that value (bytes are identical).
+
+WHAT TO JUDGE
+1. The two amendments: are they right, are they worded tightly enough to apply without argument, and do they conflict with anything else in the standard? Propose exact replacement wording for 1.5 and section 9 if you would change it.
+2. Read the units with two sets of eyes, and keep them separate:
+   - EXPERIENCED C++ DEVELOPER: would they call this authentic, readable code? What reads as unnatural, misleading or decompiler-like?
+   - NOVICE C++ CODER, for example someone just starting to mod a game like Voodoo Vince: could they find their way around a unit, tell what a function does, and change gameplay safely? Where would they get lost or misled (the !FAKE lines, the annotation comments, scaffolds, names, missing explanations)? What would they need that is not there?
+   For each, say whether the standard causes the problem, allows it, or fails to prevent it.
+3. Anything in the standard that is ambiguous, self-contradictory, or out of date against the files (for example a claim in section 9 that the files no longer bear out).
+
+FORMAT
+At most 12 findings, most important first. For each: number, file:line with the quoted line, whose eyes (developer, novice or both), what is wrong, which of the three questions it answers, and a concrete fix (exact text where it is wording). End with a one-paragraph verdict on the two amendments (adopt as written, adopt with your wording, or drop), then two sentences each on how the units read to the developer and to the novice.

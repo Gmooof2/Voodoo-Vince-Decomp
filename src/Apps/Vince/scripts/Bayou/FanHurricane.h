@@ -12,9 +12,9 @@
 #include "Libs/Swamp/include/SoundNode.h"
 #include "Apps/Vince/core/CritterMain.h"
 
-// A CritterMain: FrameTick moves _runSpeed toward 1 in STATE_ON (on reaching it, MESSAGE_TURNOFF to "hannah") and toward 0
-// in STATE_OFF (on reaching it, stops the animation and drops _loopSound), as the node's anim speed and _loopSound's
-// pitch. Message: the sender's node name becomes _switchName; MESSAGE_QUERYON writes whether _state is STATE_ON.
+// A CritterMain: FrameTick moves _runSpeed (the anim speed) and _loopSound's pitch by elapsed time: in STATE_ON up to 1
+// and -1 (on _runSpeed reaching 1, message 0x14 to "hannah"); in STATE_OFF, while _runSpeed > 0, down to 0 and -2 (then
+// stops the animation and drops _loopSound). Message: MESSAGE_WHOSYOURDADDY sets _switchName to the sender's node name.
 // FUNCTION: USA 0x0002B4E8
 // FUNCTION: USA 0x0002B504
 // PROTOTYPE: PREVIEW 0x0041A028 identical

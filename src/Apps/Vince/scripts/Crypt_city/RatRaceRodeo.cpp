@@ -11,13 +11,22 @@ public:
     basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
     basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
     basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    const E* c_str() const { return _Myptr(); }
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
     static const unsigned int npos = (unsigned int)(-1);
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 template <class T, class A = allocator<T> > class vector {
 public:
@@ -122,6 +131,9 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -234,9 +246,23 @@ DECOMP_SIZE_ASSERT(FloorHoleMain, 0xC0);
 
 class RegionManager; // NAME: proto-pdb:default.pdb
 
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x18];                // 0x00
+    SwampRenderer& GetRenderer() const { return *_renderer; }
+
+    char field_0[0x8];                 // 0x00
+    SwampRenderer* _renderer;          // 0x08
+    char field_C[0x18 - 0xC];          // 0x0C
     AnimationManager* GetAnimationManager() { return _animationManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
@@ -312,7 +338,8 @@ public:
         STATE_DEATH = 7
     };
     enum Messages { // NAME: proto-pdb:default.pdb
-        MESSAGE_RESET_ATTACK_TIMER = 0x16
+        MESSAGE_RESET_ATTACK_TIMER = 0x16,
+        MESSAGE_LAST_ROCK = 0x17
     };
     virtual void TimerEvent(unsigned int timerId);
     virtual void Activate();
@@ -657,6 +684,36 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterCollision, 0x8);
 
+struct Matrix; // NAME: proto-pdb:default.pdb
+
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
+};
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString& str);
+};
+
+class RatRaceTryAgainMenu : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Render(const Matrix&) const;
+
+    CXBFont* _font;                    // 0xA4
+    SwampScript* _returnScript;        // 0xA8
+};
+DECOMP_SIZE_ASSERT(RatRaceTryAgainMenu, 0xAC);
+
+// FUNCTION: USA 0x00064484
+// NAME: proto-pdb:default.pdb
+void RatRaceTryAgainMenu::Render(const Matrix& m) const
+{
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > str = LocalizedStrings::Instance().GetGameString("rrtryagain");
+    _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, str.c_str(), 2, 0.0f);
+}
+
 class SoundNode; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x000649EC
@@ -752,6 +809,9 @@ public:
     CritterType _CritterType;          // 0x268
 };
 
+// FUNCTION: USA 0x00067BF9
+// NAME: proto-pdb:default.pdb
+// ??_GRockChunkMain: compiler-generated with the vtable RockChunkMain's ctor emits (C0024)
 class RockChunkMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     RockChunkMain(SwampSceneNode* node);
@@ -864,8 +924,8 @@ VinceOnRatMain::RegisterMe::RegisterMe()
     SwampScriptManager::Instance().Add("VinceOnRatMain", creationFunc);
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 90.86 at /O1 /Oy (SetState(0) inlined; retail calls 0x00063FFD); --control "/O1 /Oy /Ob1" PASS objdiff 100 + bytes (masked 0), T15.c4: needs unit opt /Ob1
+// 7.1 T8.c2: match_one 100 under /O1 /Oy /Ob1 but precheck gate_check failed the .rdata digest (??_7RockChunkMain and
+// ?_chunkCount pins site-corr); 7.2 T7.c4 un-guarded: ??_7RockChunkMain corr-verified, _chunkCount hand pin landed
 // FUNCTION: USA 0x000640D5
 // PROTOTYPE: PREVIEW 0x0045066C near-identical
 // NAME: proto-pdb:default.pdb
@@ -877,7 +937,6 @@ RockChunkMain::RockChunkMain(SwampSceneNode* node) : CritterMain(node)
     RegisterFrameTick();
     _chunkCount++;
 }
-#endif
 
 class BasicDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -937,6 +996,18 @@ DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x00066BA0
+// NAME: proto-pdb:default.pdb
+RockChunkMain::~RockChunkMain()
+{
+    if (--_chunkCount == 0) {
+        // !FAKE: c1xx front end; stand-in local; ends the string temporary before the test (not a PDB local)
+        Critter* tmp = pManager->Find("mrsg");
+        if (tmp)
+            tmp->GetScript()->Message(this, MrsGMain::MESSAGE_LAST_ROCK, 0);
+    }
+}
+
 // FUNCTION: USA 0x00065C30
 // PROTOTYPE: PREVIEW 0x004521BC identical
 // NAME: proto-pdb:default.pdb
@@ -976,7 +1047,8 @@ void MrsGCollapsedMain::Message(SwampScript* source, int message, void* data)
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 3), T15.c4: needs pins ??_7MrsGCollapsedMain@@6B@ 0x001D9F60, literals 0x001D9FD4 "mrsgcollapsed_collapse", 0x001D9F50 "mrsgDamage02"
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x0001A66B`
+// (??1BasicDoorMain, our extent 0x12 vs listed 0x4E)
 // FUNCTION: USA 0x00068019
 // PROTOTYPE: PREVIEW 0x004545D0 near-identical
 // NAME: proto-pdb:default.pdb
@@ -1005,11 +1077,10 @@ void pin_emit_VinceOnRatMain_dtor(VinceOnRatMain* p)
     p->VinceOnRatMain::~VinceOnRatMain();
 }
 
-// ??_GRodeoRatMain 0x000649D0, ??_GVinceOnRatMain 0x0006606F, ??_GWeaponMain 0x00066B4C, ??_GRockChunkMain 0x00067BF9,
+// ??_GRodeoRatMain 0x000649D0, ??_GVinceOnRatMain 0x0006606F, ??_GWeaponMain 0x00066B4C,
 // ??_GMrsGMain 0x00067E78 unmatched, no draft (5.3 T6.c13): companion wall: a virtual ??_G is emitted only with its
 // class vtable, i.e. the ctor; ??0 of RodeoRatMain (0x00064515), VinceOnRatMain (0x00065C84), WeaponMain (0x0012150E),
-// RockChunkMain (0x000640D5, guarded above: site-corr pins), MrsGMain (0x00067C3F) are not passing rows.
-// Lift: match the ctor (RockChunkMain: corr-verify its vtable and _chunkCount pins).
+// MrsGMain (0x00067C3F) are not passing rows. Lift: match the ctor. (??_GRockChunkMain claimed at its class, 7.2 T8.c2.)
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:

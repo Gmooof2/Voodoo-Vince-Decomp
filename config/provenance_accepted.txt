@@ -443,7 +443,6 @@ untagged	src/Apps/Vince/core/FontManager.cpp	template <class T> inline void swap
 untagged	src/Apps/Vince/core/FontManager.cpp	template <class T> inline void _Destroy(T* _Ptr) { (_Ptr)->~T(); }	5.5 T13 baseline (V5.5-C5)
 untagged	src/Apps/Vince/core/HUDUI.cpp	template <class _Ty> inline _Ty* _Allocate(unsigned int _Count, _Ty*)	5.5 T13 baseline (V5.5-C5)
 untagged	src/Apps/Vince/core/MondoMole.cpp	inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)	5.5 T13 baseline (V5.5-C5)
-untagged	src/Apps/Vince/core/Monster.cpp	inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }	5.5 T13 baseline (V5.5-C5)
 untagged	src/Apps/Vince/core/Music.cpp	template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right)	5.5 T13 baseline (V5.5-C5)
 untagged	src/Apps/Vince/core/PitFrog.cpp	inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)	5.5 T13 baseline (V5.5-C5)
 untagged	src/Apps/Vince/core/PitFrog.cpp	inline bool operator!=(const basic_string<E, T, A>& _Left, const E* _Right)	5.5 T13 baseline (V5.5-C5)

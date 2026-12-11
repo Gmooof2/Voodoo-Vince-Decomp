@@ -41,7 +41,17 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+    void Set(float xr, float yr, float zr);
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
 namespace BeepLib { // NAME: proto-pdb:default.pdb
+unsigned int Random();
 double RandomFloat(float, float);
 }
 
@@ -60,8 +70,30 @@ public:
     enum NodeRenderingSettings { Alpha = 0x0 }; // NAME: proto-pdb:default.pdb
     void SetOption(unsigned int option, bool on, bool recurse);
     void SetRenderingSetting(unsigned int setting, unsigned int value, bool recurse);
+    const Quaternion& SetRotation(const Quaternion& q);
 
     char field_4[0xA4 - 0x4];          // 0x04
+};
+
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetDeleteWhenDone(bool b) { _deleteWhenDone = b; }
+
+    char field_A4[0xCE - 0xA4];        // 0xA4 (not reached)
+    bool _deleteWhenDone;              // 0xCE
+    char field_CF[0xE8 - 0xCF];        // 0xCF (not reached)
+};
+DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    void AddNode(SwampSceneNode* node, unsigned int);
 };
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
@@ -104,8 +136,11 @@ class AnimationManager : public ResourceManager<AnimationResource> { // NAME: pr
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    SwampScene& GetScene() const { return *_scene; }
 
-    char field_0[0x18];                // 0x00
+    char field_0[0xC];                 // 0x00
+    SwampScene* _scene;                // 0x0C
+    char field_10[0x18 - 0x10];        // 0x10
     AnimationManager* _animationManager; // 0x18
 };
 
@@ -279,6 +314,7 @@ private:
 
 protected:
     void SetupVelocity();
+    void GoAway();
     void Blink();
 
 public:
@@ -373,6 +409,26 @@ BeadMain::BeadMain(SwampSceneNode* node)
     critter->StartAnimation(g_swamp->GetAnimationManager().Load("bead_idle"), true, false);
     critter->SetRenderingSetting(SwampSceneNode::Alpha, 0x3F, false);
     SetupVelocity();
+}
+
+// FUNCTION: USA 0x00126356
+// NAME: proto-pdb:default.pdb
+void BeadMain::GoAway()
+{
+    FireFlyNode* p = g_particleManager->Create("beadEnterExit", "beadEnterExit", true);
+    p->SetWorldPosition(_node->GetWorldPosition());
+    p->SetDeleteWhenDone(true);
+    {
+        // !FAKE: inliner; hand form of retail's inlined Quaternion(float, float, float); stand-ins tmp, v0 (no PDB
+        // locals); v0 runs Random before Set's pushes, as retail (C0164 call order; 93.05 -> 100.0)
+        // Stands in for: p->SetRotation(Quaternion(0.0f, BeepLib::Random() % 6, 0.0f));
+        Quaternion tmp;
+        float v0 = BeepLib::Random() % 6;
+        tmp.Set(0.0f, v0, 0.0f);
+        p->SetRotation(tmp);
+    }
+    g_swamp->GetScene().AddNode(p, 0);
+    InvalidateScript();
 }
 
 // FUNCTION: USA 0x0012641F
@@ -474,6 +530,16 @@ private:
 };
 DECOMP_SIZE_ASSERT(Bead2Main, 0xD0);
 
+// FUNCTION: USA 0x00126472
+// PROTOTYPE: PREVIEW 0x0050EF80 identical
+// NAME: proto-pdb:default.pdb
+Bead2Main::Bead2Main(SwampSceneNode* node) : BeadMain(node)
+{
+    _size = BEADSIZE_MEDIUM;
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("bead2_idle"), true, false);
+    SetupVelocity();
+}
+
 // FUNCTION: USA 0x001266BB
 // PROTOTYPE: PREVIEW 0x0050F070 identical
 // NAME: proto-pdb:default.pdb
@@ -502,6 +568,16 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(Bead3Main, 0xD0);
+
+// FUNCTION: USA 0x001264EA
+// PROTOTYPE: PREVIEW 0x0050EFF8 identical
+// NAME: proto-pdb:default.pdb
+Bead3Main::Bead3Main(SwampSceneNode* node) : BeadMain(node)
+{
+    _size = BEADSIZE_LARGE;
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("bead3_idle"), true, false);
+    SetupVelocity();
+}
 
 // FUNCTION: USA 0x001266E2
 // NAME: proto-pdb:default.pdb

@@ -72,7 +72,10 @@ Checks (each failure `FAIL <id> <file>:<line>: <why>`):
   untagged     (5.5 T13.c3, I52) in each scoped file and its quoted headers, a free-function definition that is not a
                FUNCTION line's own definition fails without a NAME tag (on its line or the `//` block above) and with
                no PDB proc, public or symbols.txt/symbols_pin name; a marked `pin_emit_` scaffold (matched_set's test:
-               depth 0, `!FAKE:` and `scaffold` in the `//` lines directly above) passes. was: no check
+               depth 0, `!FAKE:` and `scaffold` in the `//` lines directly above) passes. was: no check. 7.3 T14.c1
+               (D157): so does a free inline Vector3 `operator<op>` in a .cpp at depth 0 whose `//` block above holds
+               `!FAKE: inliner`, a `->` (not `no before/after recorded`) and a 0x<VA> of a live FUNCTION line of the
+               same file (not in a `#if 0` / NON_MATCHING arm); any other helper stays a FAIL
 NAME tags (proto-pdb, name-retail) and placeholder run on every file of DIR (4.5 T16.2 G18; was: scoped files only);
 src-pdb, src-retail, d66 bodies and locals on scoped files.
   locals      (T6.c2) each S_BPREL32/S_REGREL32/S_REGISTER local (params included) of a matched function's proc in
@@ -1325,6 +1328,24 @@ def marked_scaffold(ls, i, name, depth):  # matched_set's marked test: depth 0, 
     return depth == 0 and name.startswith(matched_set.SCAFFOLD_PREFIX) and "!FAKE:" in note and "scaffold" in note
 
 
+def d157_operator(f, ls, i, name, depth):  # 7.3 T14.c1 (D157): a free inline Vector3 operator in a .cpp at depth 0
+    # under a `!FAKE: inliner` block with a before/after (`->`) citing a live FUNCTION VA of the same file
+    if f.suffix != ".cpp" or depth != 0 or not re.fullmatch(r"operator\W+", name):
+        return False
+    if not (re.search(r"\binline\b", ls[i]) and "Vector3" in ls[i]):
+        return False
+    j, above = i - 1, []
+    while j >= 0 and ls[j].strip().startswith("//"):
+        above.append(ls[j])
+        j -= 1
+    note = " ".join(above)
+    if "!FAKE: inliner" not in note or "->" not in note or "no before/after recorded" in note:
+        return False
+    dead = arms(ls)[0]
+    live = {va for va, s, _e in bodies(ls) if not dead[s] and not dead[func_ident(ls, s)[1]]}
+    return any(int(v, 16) in live for v in re.findall(r"\b0x([0-9A-Fa-f]{8})\b", note))
+
+
 def check_untagged(src, scoped, pdb, fails, parses=None):
     """5.5 T13.c3 (I52): a free-function definition in a scoped file or its quoted headers, other than a FUNCTION
     line's own definition, has a NAME tag, a PDB proc/public name or a symbols name, or is a marked scaffold."""
@@ -1346,6 +1367,8 @@ def check_untagged(src, scoped, pdb, fails, parses=None):
                     continue
                 cd = cd or code_depths(ls)
                 if marked_scaffold(ls, li, q.split("::")[-1], cd[li][0]):
+                    continue
+                if "::" not in q and d157_operator(f, ls, li, q, cd[li][0]):  # 7.3 T14.c1 (D157)
                     continue
                 fails.append(f"FAIL untagged src/{f.relative_to(src).as_posix()}:{li + 1}: free function `{q}` has "
                              f"no NAME tag and no PDB or symbols name (I52)")

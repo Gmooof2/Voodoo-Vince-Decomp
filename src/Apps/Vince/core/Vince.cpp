@@ -44,6 +44,7 @@ class SoundManager {
 public:
     static void PlaySound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D);
     static SoundNode* CreateSound(const ResourceHandle<SoundResource>& sh, const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach);
+    static SoundNode* CreateSound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach);
 };
 
 enum {
@@ -54,7 +55,9 @@ enum {
 
 enum VinceAnimState {
     ANIM_STATE_THROW = 0x14,
-    STATE_PICKINGUP = 0x15
+    STATE_PICKINGUP = 0x15,
+    STATE_DROPPING = 0x16,
+    ANIM_STATE_NONE = 0x17
 };
 
 class FireFlyNode : public SwampSceneNode {
@@ -66,6 +69,12 @@ public:
     char field_CF[0xE8 - 0xCF];        // 0xCF (not reached)
 };
 DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
 
 inline void* operator new(unsigned int, void* _Where) { return _Where; }
 
@@ -442,6 +451,7 @@ public:
     bool IsUsingEyeCam() const;
     void SetWhammyReady(bool b);
     void PickUpObjectNow(CarriedObject* object);
+    void DropObjectNow(bool respawn);
     void SetTrulyDead(bool b, bool killScripts);
     void ShowHairPins(bool show);
     void SetupShadows();
@@ -488,9 +498,16 @@ public:
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    void Remove(const SwampString& s);
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
 class VinceShared : public CritterMain {
 public:
     Vince* GetVince() { return (Vince*)_node; }
+    void BeginDropObject(bool respawn);
     void BeginPickUpObject(CarriedObject* object);
     virtual void Message(SwampScript* from, int message, void* data);
 protected:
@@ -509,7 +526,9 @@ public:
     void ThrowBoomerang();
     void DoRaspberry();
     virtual void SoundFinished(const SwampString& name);
+    virtual void InvalidateScript();
 protected:
+    void CreateFloatSparks();
     void DestroyFloatSparks();
     bool RecentlyOnFloor();
     void CacheAnims();
@@ -931,6 +950,43 @@ void Vince::SetupShadows()
     ResourceHandle<ModelResource> shadowModel = g_swamp->GetModelManager().Load("Vince_shadow_base");
     SetProjectedShadow(shadowModel);
     _acceptsShadows = true;
+}
+
+// FUNCTION: USA 0x000F64E9
+// PROTOTYPE: PREVIEW 0x004E1B0E identical
+void VinceMain::CreateFloatSparks()
+{
+    DestroyFloatSparks();
+    // !FAKE: c2 register allocation; neutral local; retail loads _node into ebx before Create and reuses it (PDB records no local; match_one 91.67 -> 100.0)
+    Vince* p = GetVince();
+    _floatSparks = g_particleManager->Create("vinceFloat", "vinceFloat", true);
+    p->AddChild(_floatSparks);
+    _floatSound = SoundManager::CreateSound("vhover", 5, p, true);
+}
+
+// FUNCTION: USA 0x000F7782
+// PROTOTYPE: PREVIEW 0x004E2B13 identical
+void VinceMain::InvalidateScript()
+{
+    SetState(ANIM_STATE_NONE);
+    // !FAKE: inliner; hand form of IsValid() and GetName(); SwampScript::_valid (0x2C) and _name (0x04) sit in SwampScript.h's opaque field_28 and field_4 spans
+    // Stands in for: if (IsValid() && GetName() == "vincemain") {
+    if (*(bool*)&field_28[0x2C - 0x28] && *(SwampString*)field_4 == "vincemain") {
+        DestroyFloatSparks();
+        GetVince()->DropObjectNow(true);
+        g_CameraManager->Remove("EYECAM");
+    }
+    VinceShared::InvalidateScript();
+}
+
+// FUNCTION: USA 0x000F5D28
+// PROTOTYPE: PREVIEW 0x004E11E8 identical
+void VinceShared::BeginDropObject(bool respawn)
+{
+    if (_state != STATE_DROPPING) {
+        SetState(STATE_DROPPING);
+        GetVince()->DropObjectNow(respawn);
+    }
 }
 
 // FUNCTION: USA 0x000F5D48

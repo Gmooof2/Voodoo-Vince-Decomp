@@ -656,9 +656,6 @@ template <> void _Uninit_fill_n<std::pair<std::basic_string<char,std::char_trait
 template <> void vector<AreaStats,std::allocator<AreaStats> >::_Insert_n(std::vector<AreaStats,std::allocator<AreaStats> >::iterator,unsigned int,AreaStats const &);
 template <> void vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Insert_n(std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::iterator,unsigned int,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const &);
 template <> std::vector<AreaStats,std::allocator<AreaStats> > & vector<AreaStats,std::allocator<AreaStats> >::operator=(std::vector<AreaStats,std::allocator<AreaStats> > const &);
-// GetLevelStats calls push_back<LevelStats> out of line (0x00105BA2, pinned); its header body would emit
-// _Insert_n<LevelStats> with __ehhandler$ funclets (gate relink refusal) (5.2 T12.c1)
-template <> void vector<LevelStats,std::allocator<LevelStats> >::push_back(LevelStats const &);
 // insert<LevelStats> (row below) calls size (fold 0x000D39FF, another unit's) and _Insert_n (0x001058BD, EH
 // funclets) out of line as retail does; their header bodies would inline size and emit _Insert_n here
 template <> unsigned int vector<LevelStats,std::allocator<LevelStats> >::size() const;
@@ -690,9 +687,6 @@ void Level::AddCluster()
 // FUNCTION: USA 0x001004A6
 // PROTOTYPE: PREVIEW 0x004EB025 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): equal outside the mask; the stack probe callee at
-// 0x00141C10 is in no symbol file (reloc-code)
 bool LevelLoader::CalculateFileSignature(XCALCSIG_SIGNATURE* sig, BeepFile& file, bool roamable)
 {
     unsigned char data[16384];
@@ -711,7 +705,6 @@ bool LevelLoader::CalculateFileSignature(XCALCSIG_SIGNATURE* sig, BeepFile& file
     }
     return XCalculateSignatureEnd(hSig, sig) == 0 ? true : false;
 }
-#endif
 
 // FUNCTION: USA 0x00100545
 // PROTOTYPE: PREVIEW 0x004EB0C4 identical
@@ -1927,12 +1920,7 @@ template LevelStats * std::vector<LevelStats,std::allocator<LevelStats> >::_Ufil
 
 // FUNCTION: USA 0x00105BA2
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: probe byte-equal (va_dis obj rc 0, 0 masked) with the push_back decl-only specialization above swapped for
-// a decl-only _Insert_n<LevelStats>; its callee pin 0x001058BD (_Insert_n<LevelStats>) is site-corr only, unsized:
-// pin_rows I10 refuses it (pin pass, 6.5 T12.c1)
 template void std::vector<LevelStats,std::allocator<LevelStats> >::push_back(LevelStats const &);
-#endif
 
 // 6.5 T13.c3 tail rows
 // FUNCTION: USA 0x00103F75

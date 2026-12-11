@@ -79,6 +79,8 @@ public:
     typedef int difference_type;
     typedef _Ty* _Tptr;
     typedef _Tptr* _Mapptr;
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
+    ~deque() { _Tidy(); }
     class const_iterator {
     public:
         const_iterator(size_type _Off, const _Myt* _Pdeque)
@@ -298,19 +300,31 @@ public:
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     float GetElapsedTime() const { return _elapsed; }
+    float GetGameTime() const { return _gameTimePublic; }
 
     float _elapsed;                    // 0x00
+    float _actualElapsed;              // 0x04
+    float _gameTimePublic;             // 0x08
 };
+
+class AnimationManager; // NAME: proto-pdb:default.pdb
+class SoundManager;     // NAME: proto-pdb:default.pdb
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
+    SoundManager& GetSoundManager() const { return *_soundManager; }
 
     char field_0[4];                   // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x20];                // 0x08
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
+    char field_2C[0x34 - 0x2C];        // 0x2C
+    SoundManager* _soundManager;       // 0x34
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -329,15 +343,11 @@ public:
 };
 DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
 
-class SoundManager { // NAME: proto-pdb:default.pdb
-public:
-    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
-};
-
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(double);
+double RandomFloat(float, float);
 unsigned int Random();
 }
 
@@ -368,6 +378,8 @@ public:
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle&);
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
     {
         if (_Resource)
@@ -403,6 +415,7 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void PlaySound(const SwampString&, unsigned int, bool, float, float);
     ResourceHandle<AnimationResource> GetDefaultIdleAnim() const;
+    void SetDefaultIdleAnim(ResourceHandle<AnimationResource>);
     CritterCollision MoveMyFatAss(float, unsigned int);
     bool IsStunned() const;
     void SetVelocity(const Vector3& v) { _Velocity = v; }
@@ -411,18 +424,27 @@ public:
     virtual void Stun(float);                                      // vtable+0x3C
     virtual float GetGravity();                                    // vtable+0x40
 
-    char field_50[0x20C - 0x50];       // 0x50
+    char field_50[0x184 - 0x50];       // 0x50
+    float _animSoundRange;             // 0x184 (GatorNode)
+    char field_188[0x20C - 0x188];     // 0x188
     Vector3 _Velocity;                 // 0x20C
     SwampString _species;              // 0x218
+    char field_234[0x268 - 0x234];     // 0x234
+    int field_268;                     // 0x268
+    char field_26C[0x2C5 - 0x26C];     // 0x26C
+    bool field_2C5;                    // 0x2C5
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&, const Quaternion&, unsigned int);
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
@@ -434,6 +456,14 @@ public:
 };
 
 class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class SoundManager : public ResourceManager<SoundResource> { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -483,6 +513,7 @@ public:
 
     void RegisterTimerEvent(unsigned int, float, bool);
     void RemoveTimerEvents();
+    void RegisterFrameTick();
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -492,10 +523,16 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
     int GetState() const { return _state; }
@@ -550,6 +587,7 @@ public:
         TIMER_EVENT_DING = 2,
         TIMER_EVENT_RELOAD = 3
     };
+    GasPumpMain(SwampSceneNode* node);
     virtual void AnimationFinished();
     virtual void Message(SwampScript*, int, void*);
     virtual void TimerEvent(unsigned int);
@@ -557,11 +595,13 @@ public:
     virtual SwampString Save();
     virtual void SetState(int);
     virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual Critter* GetPartner() = 0;                             // vtable+0x70
 
 protected:
     void ResetDingTimer();
 
     static int _hintCount;
+    static float _hintTime;
 
 public:
     ResourceHandle<AnimationResource> _animThrow;  // 0xBC
@@ -609,6 +649,8 @@ private:
 };
 DECOMP_SIZE_ASSERT(ReggieMain, 0xE4);
 
+// FUNCTION: USA 0x000810A8
+// NAME: proto-pdb:default.pdb
 class ReggieWreckageMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum Timers { // NAME: proto-pdb:default.pdb
@@ -625,6 +667,7 @@ public:
         ResourceHandle<SoundResource> _sound;    // 0x04
     };
     ReggieWreckageMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int);
     virtual void AnimationFinished();
     virtual void GainingControl(SwampScript*);
 
@@ -649,6 +692,14 @@ void ReggieWreckageMain::GainingControl(SwampScript* oldscript)
 {
     RemoveTimerEvents();
     AnimationFinished();
+}
+
+// FUNCTION: USA 0x0007F204
+// PROTOTYPE: PREVIEW 0x0046B131 identical
+// NAME: proto-pdb:default.pdb
+void GasPumpMain::ResetDingTimer()
+{
+    RegisterTimerEvent(TIMER_EVENT_DING, (float)BeepLib::RandomFloat(8.0f, 15.0f), false);
 }
 
 // FUNCTION: USA 0x0007F238
@@ -768,6 +819,22 @@ template void std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWr
 // NAME: proto-pdb:default.pdb
 template void std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWreckageMain::ReggieTaunt> >::pop_back();
 
+// FUNCTION: USA 0x0007F83C
+// PROTOTYPE: PREVIEW 0x0046B785 near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs a pin for the PDB override FrameTick at vtable
+// 0x001DF728 +10 0x0007F27D (unnamed; also Primo/Reggie +10)
+GasPumpMain::GasPumpMain(SwampSceneNode* node)
+    : CritterMain(node), _vinceNear(false), _active(false), _wrenchHits(0), _tauntTimer(0.0f)
+{
+    RegisterFrameTick();
+    GetCritter()->field_268 = 2;
+    GetCritter()->field_2C5 = true;
+    SetState(STATE_IDLE);
+}
+#endif
+
 // !FAKE: c1xx front end; scaffold call; retail's ??1GasPumpMain@@UAE@XZ is implicit (an explicit body adds a vptr
 // store, 86.6); this qualified call odr-uses it (matched_set [[emitter]] row at the finish, C0266)
 void pin_emit_GasPumpMain_dtor(GasPumpMain* p)
@@ -788,6 +855,62 @@ SwampScript* WrenchMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\mainstreet\\GasPumps.h", 117) WrenchMain(node);
+}
+
+// FUNCTION: USA 0x0007FB02
+// NAME: proto-pdb:default.pdb
+void GasPumpMain::Message(SwampScript* from, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DAMAGE:
+        SetState(STATE_DAMAGE);
+        if (_hintCount < 2 && g_swamp->GetInput().GetGameTime() - _hintTime > 1.0f) {
+            // !FAKE: c2 register allocation; stand-in local; retail loads pManager->GetVince() into esi before the switch (the PDB records no local)
+            Vince* v1 = pManager->GetVince();
+            switch (_hintCount) {
+            case 0:
+                v1->PlayHint("vince_q_ms_04", "");
+                break;
+            case 1:
+                v1->PlayHint("vince_q_ms_05", "");
+                break;
+            }
+            _hintTime = g_swamp->GetInput().GetGameTime();
+            _hintCount++;
+        }
+        break;
+    case MESSAGE_VINCE_NEAR:
+        if (!_vinceNear) {
+            _vinceNear = true;
+            GetPartner()->GetScript()->Message(this, MESSAGE_VINCE_NEAR, 0);
+            if (_state == STATE_IDLE)
+                RegisterTimerEvent(TIMER_EVENT_BEGIN_ATTACK, BeepLib::RandomFloat(1.0), false);
+        }
+        break;
+    case MESSAGE_VINCE_FAR:
+        if (_vinceNear) {
+            _vinceNear = false;
+            GetPartner()->GetScript()->Message(this, MESSAGE_VINCE_FAR, 0);
+        }
+        break;
+    case MESSAGE_DEADWRENCH:
+        switch (_wrenchHits) {
+        case 0:
+            pManager->GetVince()->PlayHint("vince_q_ms_07", "");
+            break;
+        case 1:
+            pManager->GetVince()->PlayHint("vince_q_ms_08", "");
+            break;
+        case 2:
+            pManager->GetVince()->PlayHint("vince_q_ms_09", "");
+            break;
+        }
+        _wrenchHits++;
+        break;
+    default:
+        CritterMain::Message(from, message, data);
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0007FDA7
@@ -962,6 +1085,57 @@ template <class T> void SwampShuffleQueue<T>::PushBack(T rval)
     _queue.push_back(rval);
 }
 template void SwampShuffleQueue<ReggieWreckageMain::ReggieTaunt>::PushBack(ReggieWreckageMain::ReggieTaunt);
+
+// FUNCTION: USA 0x00080967
+// PROTOTYPE: PREVIEW 0x0046C956 identical
+// NAME: proto-pdb:default.pdb
+ReggieWreckageMain::ReggieWreckageMain(SwampSceneNode* node) : CritterMain(node)
+{
+    AnimationManager& mgr = g_swamp->GetAnimationManager();
+    // !FAKE: c2 register allocation; stand-in local (no PDB record); retail loads _node once into ebx for both uses
+    // (match_one 99.49 -> 100)
+    Critter* p = GetCritter();
+    p->_animSoundRange = 8.0f;
+    p->SetDefaultIdleAnim(mgr.Load("reggiewreckage_idle"));
+    ReggieTaunt taunt;
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking01");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_08");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking02");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_15");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking02");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_16");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking03");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_06");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking03");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_07");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking03");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_13");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking03");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_17");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking03");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_18");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking04");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_12");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking05");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_11");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking06");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_14");
+    _taunts.PushBack(taunt);
+    taunt._anim = mgr.Load("reggiewreckage_stilltalking07");
+    taunt._sound = g_swamp->GetSoundManager().Load("reggie_q_ms_05");
+    _taunts.PushBack(taunt);
+    AnimationFinished();
+}
 
 // row-end pin 5.4 T26.c1
 // FUNCTION: USA 0x00081304

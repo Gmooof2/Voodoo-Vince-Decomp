@@ -5,6 +5,7 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
     int compare(const E* _Ptr) const;
 
@@ -24,6 +25,8 @@ protected:
 private:
     char _pad00[0x14];
 };
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
 template <class E, class T, class A>
 inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 {
@@ -142,13 +145,16 @@ public:
     const Vector3& SetLocation(const Vector3&);
     void SetScript(const SwampString&);
     unsigned int GetZone() const;
+    const SwampString& GetName() const { return _Name; }
     virtual ~SwampSceneNode();                                   // vtable+0x00
     virtual const AABox& GetBounds() const;                      // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                    // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                 // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);               // vtable+0x10
 
-    char field_4[0x88 - 0x4];          // 0x04 (not reached)
+    char field_4[0x8 - 0x4];           // 0x04 (not reached)
+    SwampString _Name;                 // 0x08
+    char field_24[0x88 - 0x24];        // 0x24 (not reached)
     unsigned int _RenderingOptions;    // 0x88
     char field_8C[0xA4 - 0x8C];        // 0x8C (not reached)
 };
@@ -334,6 +340,9 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
     void RegisterTimerEvent(unsigned int, float, bool);
     void RemoveTimerEvents();
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -600,9 +609,9 @@ void pin_emit_SkeletonJazzGuyMain_dtor(SkeletonJazzGuyMain* p)
 // ??_GDialogueRegionMain 0x000716AB, ??_GVinceKickedOut 0x00073E24, ??_GSkeletonJazzGuyMain 0x00074389 unmatched,
 // no draft (5.3 T6.c13): companion wall: a virtual ??_G is emitted only with its class vtable, i.e. the ctor; ??0 of
 // DialogueRegionMain (0x001220E8), VinceKickedOut (0x00073D67), SkeletonJazzGuyMain (0x00074151) are not passing rows.
-// Lift: match the ctor. ??_GZombieCryptMain 0x00073BE0 unmatched, no draft; fold-name wall: it calls the ??1 fold
-// 0x0001E456, whose theSquare class is StoreDoorMain (ctor 0x00073AF7, not a passing row); match_one `not defined in
-// theSquare.obj`. Lift: rename the row to ??_GStoreDoorMain, then the companion ctor.
+// Lift: match the ctor. ??_GZombieCryptMain 0x00073BE0 unmatched; fold-name wall: this unit emits the fold as
+// ??_GStoreDoorMain (with the ctor 0x00073AF7, matched 7.3 T20.c11): match_one bytes match, objdiff None (row named
+// ZombieCryptMain); ??_GZombieCryptMain `not defined in theSquare.obj`. Lift: rename the row to ??_GStoreDoorMain.
 
 class StoreDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -613,6 +622,7 @@ public:
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_QUERY_OPEN = 0x14
     };
+    StoreDoorMain(SwampSceneNode* node);
     virtual void SetState(int state);
     virtual void Message(SwampScript* source, int message, void* data);
     Critter* GetDoor() { return (Critter*)_node; }
@@ -782,6 +792,27 @@ SwampScript* VincePlayHorn::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("theSquare\\theSquare.cpp", 408) VincePlayHorn(node);
+}
+
+// FUNCTION: USA 0x000720CF
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c11); relink `our ranges overlap at 0x00025012`: ??_GVincePlayHorn
+// at the Popup ??_G fold (slot 0), no own name there. Lift: ??_G fold-alias pin 0x00025012.
+VincePlayHorn::VincePlayHorn(SwampSceneNode* node) : SwampScript(node)
+{
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_playhorn"), true, false);
+}
+#endif
+
+// FUNCTION: USA 0x00073AF7
+// NAME: proto-pdb:default.pdb
+StoreDoorMain::StoreDoorMain(SwampSceneNode* node) : CritterMain(node)
+{
+    SwampString doorname = GetDoor()->GetName();
+    _animOpen = g_swamp->GetAnimationManager().Load(doorname + "_open");
+    _animClosed = g_swamp->GetAnimationManager().Load(doorname + "_close");
+    SetState(STATE_CLOSED);
 }
 
 // row-end pin 5.4 T26.c1

@@ -24,6 +24,7 @@ private:
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { _RefCount++; }
     void SubRef() { _RefCount--; }
 
     char field_0[0x1C];                // 0x00
@@ -35,8 +36,18 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
+class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef();
+};
+
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle(const ResourceHandle& other) : _Resource(other._Resource)
+    {
+        if (_Resource)
+            _Resource->AddRef();
+    }
     ~ResourceHandle()
     {
         if (_Resource)
@@ -48,6 +59,8 @@ public:
 
 template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
+    T Fetch();
+
     std::deque<T> _queue;              // 0x00
 };
 
@@ -117,14 +130,59 @@ public:
     virtual void Invalidate();
 };
 
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
+
+    char field_A4[0x200 - 0xA4];       // 0xA4 (CollidableNode .. GatorNode; not reached)
+};
+DECOMP_SIZE_ASSERT(GatorNode, 0x200);
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     const Vector3& GetVelocity() const { return _Velocity; }
     void SetVelocity(const Vector3& v) { _Velocity = v; }
+    void SetCurSpeed(float speed) { _CurSpeed = speed; }
     CritterCollision MoveMyFatAss(float, unsigned int);
 
-    char field_A4[0x20C - 0xA4];       // 0xA4
+    float _MaxSpeed;                   // 0x200
+    float _CurSpeed;                   // 0x204
+    float _stunTimer;                  // 0x208
     Vector3 _Velocity;                 // 0x20C
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void SetShakeFactor(float, float);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString& s) const;
+    GameCam* GetCurCam() const { return Find(_curCamName); }
+
+    char field_0[0xC];                 // 0x00
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
 };
 
 class SwampInput { // NAME: proto-pdb:default.pdb
@@ -191,6 +249,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -221,14 +280,19 @@ public:
         TIMER_SQUASH = 2
     };
     enum States {
+        STATE_SNOOZING = 0,
+        STATE_STIRRING = 1,
+        STATE_WAKING = 2,
         STATE_CHARGING = 3,
         STATE_STOPPING = 4,
         STATE_RETURNING = 5,
         STATE_PRESNOOZE = 6,
+        STATE_BOOMING = 7,
         STATE_FLATTEN = 8
     };
     virtual void FrameTick();
     virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     virtual void SoundFinished(const SwampString& name);
 
     ResourceHandle<AnimationResource> _snoozing; // 0xBC
@@ -325,6 +389,61 @@ void BigPigMain::TimerEvent(unsigned int timerId)
         break;
     case TIMER_SQUASH:
         SetState(STATE_FLATTEN);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0007D53E
+void BigPigMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_SNOOZING:
+        SetState(STATE_SNOOZING);
+        break;
+    case STATE_STIRRING: {
+        const char* filenames[3] = { "vince_q_d_02", "vince_q_d_03", "vince_q_d_04" };
+        pManager->GetVince()->PlayHint(filenames[_attackPigCue], "");
+        _attackPigCue++;
+        if (_attackPigCue >= 3)
+            _attackPigCue = 0;
+        SetState(STATE_SNOOZING);
+        break;
+    }
+    case STATE_WAKING: {
+        SetState(STATE_CHARGING);
+        // !FAKE: c1xx front end; comma expression with pointer local; Fetch's temp passed through eax before the float pushes (C0348)
+        // Stands in for: SoundManager::PlaySound(_stepSounds.Fetch(), 0x20, GetNode(), true, 0.0f, 0.0f);
+        // !FAKE: c2 block layout; dummy local; hoists the node load into edi before Fetch (C0348)
+        SwampSceneNode* node = GetNode();
+        const SwampString* p;
+        SoundManager::PlaySound((p = &_stepSounds.Fetch(), *p), 0x20, node, true, 0.0f, 0.0f);
+        g_CameraManager->GetCurCam()->SetShakeFactor(0.75f, -1.0f);
+        break;
+    }
+    case STATE_CHARGING:
+        if (_bStopping) {
+            SetState(STATE_STOPPING);
+            _bStopping = false;
+        } else {
+            GetCritter()->TransitionAnimation(_charging, 0.1f, false, false);
+            // !FAKE: c1xx front end; comma expression with pointer local; Fetch's temp passed through eax before the float pushes (C0348)
+            // Stands in for: SoundManager::PlaySound(_stepSounds.Fetch(), 0x20, GetNode(), true, 0.0f, 0.0f);
+            // !FAKE: c2 block layout; dummy local; hoists the node load into edi before Fetch (C0348)
+            SwampSceneNode* node = GetNode();
+            const SwampString* p;
+            SoundManager::PlaySound((p = &_stepSounds.Fetch(), *p), 0x20, node, true, 0.0f, 0.0f);
+            g_CameraManager->GetCurCam()->SetShakeFactor(0.75f, -1.0f);
+        }
+        break;
+    case STATE_STOPPING:
+        RegisterTimerEvent(TIMER_HALTED, 0.1f, false);
+        GetCritter()->SetCurSpeed(0.0f);
+        break;
+    case STATE_PRESNOOZE:
+        SetState(STATE_SNOOZING);
+        break;
+    case STATE_FLATTEN:
+        SetState(STATE_BOOMING);
         break;
     }
 }

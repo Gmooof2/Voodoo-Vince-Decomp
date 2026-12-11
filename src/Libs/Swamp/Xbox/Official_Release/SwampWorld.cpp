@@ -273,7 +273,14 @@ public:
 	const_iterator end() const { return const_iterator(_Mylast); }
 	unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
 	unsigned int size() const { return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst); }
-	void resize(unsigned int _Newsize, T _Val);
+	void resize(unsigned int _Newsize, T _Val)
+		{	// determine new length, padding with _Val elements as needed
+		if (size() < _Newsize)
+			_Insert_n(end(), _Newsize - size(), _Val);
+		else if (_Newsize < size())
+			erase(begin() + _Newsize, end());
+		}
+	iterator erase(iterator _First, iterator _Last);
 	void push_back(const T& _Val)
 		{	// insert element at end
 		if (size() < capacity())
@@ -976,6 +983,12 @@ extern "C" void __stdcall D3DDevice_DrawIndexedVerticesUP(_D3DPRIMITIVETYPE, uns
 extern "C" void __stdcall D3DDevice_BeginVisibilityTest(); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_SetRenderState_StencilEnable(unsigned long); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall Sleep(unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_SetPixelShaderProgram(const unsigned long*); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_SetRenderState_FogColor(unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_SetTextureState_BorderColor(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__RenderState[]; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][0x20]; // NAME: proto-pdb:default.pdb
 
 enum _D3DTRANSFORMSTATETYPE { // NAME: proto-pdb:default.pdb
     D3DTS_VIEW = 0
@@ -993,6 +1006,15 @@ class VertexShaderResource; // NAME: proto-pdb:default.pdb
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     long SetStreamSource(D3DVertexBuffer* vb, unsigned int stride);
+    long SetVertexShader(unsigned long handle);
+    long SetPixelShader(const unsigned long* p)
+    {
+        if (p != _CurrentPixelShader) {
+            _CurrentPixelShader = p;
+            D3DDevice_SetPixelShaderProgram(_CurrentPixelShader);
+        }
+        return 0;
+    }
     void SetCullMode(unsigned long value);
     unsigned int EndRasterTest() const;
     int GetRasterTestResults(unsigned int handle) const;
@@ -1001,6 +1023,9 @@ public:
     void SetBasicPixelShader();
     void SetEmptyTexture(unsigned long stage);
     void SetVertexShaderConstant(int regnum, const Vector4* data, int count) const;
+
+    char field_0[0x54];                       // 0x00
+    const unsigned long* _CurrentPixelShader; // 0x54
 };
 
 class MaterialManager; // NAME: proto-pdb:default.pdb
@@ -1423,6 +1448,11 @@ public:
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class RootNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    unsigned long GetFogColor() const { return _fogColor; }
+    void GetFogShaderParameters(float* densityMultiplier, float* distanceAdjustment) const;
+
+    unsigned long _fogColor;           // 0xA4
 };
 
 class FogZone : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -1474,6 +1504,7 @@ public:
     void DoDelayedRender(FloodChunk& chunk, const Vector3& camPos, bool disableZWrite) const;
     void RenderYourself(const Frustum& viewFrustum, const Vector3& camPos, bool noEffects) const;
     void ReallyDrawChunk(FloodChunk& chunk) const;
+    static void DebugTrigger();
 
     // !FAKE: provenance; friend declaration; the protected ctor is called by Swamp_LoadWorld (retail 0x000C54D0)
     friend BeepTDF* Swamp_LoadWorld(const std::string& name, Ptr<BundleWrapper> dataBundle, Ptr<BundleWrapper> vertexBundle);
@@ -1492,6 +1523,8 @@ protected:
     void RenderBog(FloodChunk& chunk, const Vector3& camPos) const;
     void RegisterChunkBuffers(FloodChunk& chunk, const FloodVertex* vertexBase, const FloodAuxVertex* auxBase, std::map<unsigned int, unsigned int>& materialMap, unsigned int depth);
     void RemapBogMaterial(BogNode* node, std::map<unsigned int, unsigned int>& materialMap);
+    static unsigned int _debug_state;  // retail 0x00238110
+    static bool _debug_enable_view_collision; // retail 0x00238114
 
 public:
     Ptr<WorldData> _world;             // 0xA4
@@ -1515,6 +1548,8 @@ template<> void vector<FloodChunk*>::push_back(FloodChunk* const&);
 template<> unsigned int vector<LightNode*>::size() const;
 template<> unsigned int vector<FloodChunk*>::size() const;
 template<> unsigned int vector<BogNode*>::size() const;
+// !FAKE: c1xx front end; declaration-only explicit specialization (C0331); retail resize<Bog*> 0x000C4400 calls size out of line (fold VA 0x000C10C4)
+template<> unsigned int vector<Bog*>::size() const;
 // !FAKE: c1xx front end; declaration-only explicit specialization (C0331); _Ufill 0x000BBC22 is SwampModelResource.obj's matched row, a body here would overlap it at relink (C0039)
 template<> ResourceHandle<MaterialResource>* vector<ResourceHandle<MaterialResource> >::_Ufill(ResourceHandle<MaterialResource>*, unsigned int, const ResourceHandle<MaterialResource>&);
 // !FAKE: c1xx front end; declaration-only explicit specialization (C0331); fold VAs 0x000C390A and 0x000C1398 take one
@@ -1657,6 +1692,18 @@ const AABox& ZoneNode::GetBounds() const
     return _zoneData->GetRootChunk().boundsChildren;
 }
 
+// FUNCTION: USA 0x000C1074
+// NAME: proto-pdb:default.pdb
+void ZoneNode::DebugTrigger()
+{
+    _debug_state++;
+    if (_debug_enable_view_collision) {
+        if (_debug_state > 8)
+            _debug_state = 0;
+    } else if (_debug_state > 7)
+        _debug_state = 0;
+}
+
 // FUNCTION: USA 0x000C109C
 // PROTOTYPE: PREVIEW 0x004AC02F identical
 // NAME: proto-pdb:default.pdb
@@ -1740,6 +1787,7 @@ void ZoneNode::ReallyDrawChunk(FloodChunk& chunk) const
 #ifdef NON_MATCHING
 // best: probe va_dis obj no difference, only with `Vector4() {}` in Vector4, which un-inlines Matrix() in 3 matched
 // rows (SetupForRasterCheck, BeginMirrorProcessing, RenderChunks; C0125); wall: Vector4 empty-ctor conflict
+// 7.1 T9 re-test as is: match_one 19.5, bytes mismatch +0x0 (ours 3 B; retail vector ctor iterator 5x0x10, ctor 0x0002DE9D)
 Frustum::Frustum()
 {
 }
@@ -1884,20 +1932,103 @@ DECOMP_SIZE_ASSERT(IlluminationInfo, 0x128);
 
 // FUNCTION: USA 0x000C177B
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D: its ??0LightInfo@IlluminationInfo COMDAT is a name of the ??0DecalVertex fold FanBoat.obj also defines (C0012 overlap class)
 IlluminationInfo::IlluminationInfo()
 {
 }
-#endif
+
+// FUNCTION: USA 0x000C1791
+// NAME: proto-pdb:default.pdb
+void ZoneNode::ZoneRenderSetup(const Vector3& camPos, bool alpha) const
+{
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    Matrix view;
+    D3DDevice_GetTransform(D3DTS_VIEW, (_D3DMATRIX*)&view);
+    Matrix proj;
+    renderer.GetProjectionTransform(proj);
+    // !FAKE: inliner; hand form of the retail-inlined Matrix product by value; stand-in v0 for its result temp
+    // Stands in for: _currWorldProj = view * proj (no operator* in the PDB)
+    Matrix v0;
+    view.Multiply(proj, v0);
+    const_cast<ZoneNode*>(this)->_currWorldProj = v0;
+    // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant; register + 96
+    // Stands in for: renderer.SetVertexShaderConstant(0, _currWorldProj.row, 4)
+    D3DDevice_SetVertexShaderConstant4(0 + 96, _currWorldProj.row);
+    Vector4 cp;
+    cp.x = camPos.x;
+    cp.y = camPos.y;
+    cp.z = camPos.z;
+    cp.w = 1.0f;
+    D3DDevice_SetVertexShaderConstant1(4 + 96, &cp);
+    RootNode* root = g_swamp->GetScene().GetRootNode();
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: renderer.SetRenderState(D3DRS_FOGENABLE, 1); renderer.SetRenderState(D3DRS_FOGCOLOR, root->GetFogColor())
+    D3D__DirtyFlags |= 0x2000;
+    D3D__RenderState[0x5C] = 1;
+    D3DDevice_SetRenderState_FogColor(root->GetFogColor());
+    Vector4 fogInfo;
+    fogInfo.x = 0.0f;
+    fogInfo.y = 0.0f;
+    fogInfo.z = 0.0f;
+    fogInfo.w = 1.0f;
+    root->GetFogShaderParameters(&fogInfo.x, &fogInfo.y);
+    D3DDevice_SetVertexShaderConstant1(5 + 96, &fogInfo);
+    Vector4 materialInfo;
+    materialInfo.x = 0.0f;
+    materialInfo.y = 0.0f;
+    materialInfo.z = 0.5f;
+    materialInfo.w = 1.0f;
+    D3DDevice_SetVertexShaderConstant1(8 + 96, &materialInfo);
+    Vector4 Scaling;
+    Scaling.x = 0.0f;
+    Scaling.y = 0.0f;
+    Scaling.z = 0.0f;
+    Scaling.w = 16.0f;
+    D3DDevice_SetVertexShaderConstant1(6 + 96, &Scaling);
+    D3DDevice_SetVertexShaderConstant1(7 + 96, &Scaling);
+    if (alpha) {
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+    } else {
+        D3DDevice_SetRenderState_Simple(0x40300, 1);
+        D3DDevice_SetRenderState_Simple(0x4033C, 0x204);
+        D3DDevice_SetRenderState_Simple(0x40340, 0x80);
+    }
+    // !FAKE: inliner; hand form of the inline SwampRenderer::SetTextureStageState bodies; retail constant-folds them
+    // Stands in for: renderer.SetTextureStageState(3, D3DTSS_ADDRESSU, D3DTADDRESS_BORDER); (3, D3DTSS_ADDRESSV, D3DTADDRESS_BORDER); (3, D3DTSS_BORDERCOLOR, 0)
+    D3D__DirtyFlags |= 1 << 3;
+    D3D__TextureState[3][0] = 4;
+    D3D__TextureState[3][1] = 4;
+    D3DDevice_SetTextureState_BorderColor(3, 0);
+}
+
+// FUNCTION: USA 0x000C192C
+// NAME: proto-pdb:default.pdb
+void ZoneNode::ZoneRenderCleanup() const
+{
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: renderer.SetRenderState(D3DRS_FOGENABLE, 0); (D3DRS_ALPHABLENDENABLE, 0); (D3DRS_ALPHATESTENABLE, 0)
+    D3D__DirtyFlags |= 0x2000;
+    D3D__RenderState[0x5C] = 0;
+    D3DDevice_SetRenderState_Simple(0x40304, 0);
+    D3DDevice_SetRenderState_Simple(0x40300, 0);
+    // !FAKE: inliner; hand form of the inline SwampRenderer::SetTextureStageState bodies; retail constant-folds them
+    // Stands in for: renderer.SetTextureStageState(3, D3DTSS_ADDRESSU, D3DTADDRESS_WRAP); (3, D3DTSS_ADDRESSV, D3DTADDRESS_WRAP)
+    D3D__DirtyFlags |= 1 << 3;
+    D3D__TextureState[3][0] = 1;
+    D3D__TextureState[3][1] = 1;
+    renderer.SetStreamSource(0, 0);
+    renderer.SetPixelShader(0);
+    renderer.SetVertexShader(0);
+    for (unsigned long i = 0; i < 4; i++)
+        renderer.SetEmptyTexture(i);
+}
 
 // FUNCTION: USA 0x000C1AA9
 // PROTOTYPE: PREVIEW 0x0040072B identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// 5.4 T19: pin_rows: 0x000113EB 0x00011473 route-bracket:outside-bracket when listed (proto 0x0040072B is a COMDAT in 5 PDB modules incl. Init.obj, so it anchors Init's bracket at retail 0x000C1AA9 outside Init's text)
 template void std::list<SwampScriptManager::ScriptTimerEvent>::clear();
-#endif
 
 // FUNCTION: USA 0x000C1D7E
 // PROTOTYPE: PREVIEW 0x004ACD7F identical
@@ -2720,10 +2851,7 @@ template std::vector<ResourceHandle<MaterialResource> >::iterator std::vector<Re
 
 // FUNCTION: USA 0x000C49D0
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass, T16)
 template void std::vector<ResourceHandle<MaterialResource> >::push_back(const ResourceHandle<MaterialResource>&);
-#endif
 
 // FUNCTION: USA 0x000C1B40
 // NAME: proto-pdb:default.pdb
@@ -2731,10 +2859,7 @@ template void std::list<SwampScriptManager::ScriptTimerEvent>::_Tidy();
 
 // FUNCTION: USA 0x000C1FC0
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one 100.0, bytes match; precheck: near-corr pin has no lane near row (pin pass, T16)
 template std::list<DrawLevel::MirrorInfo>::iterator std::list<DrawLevel::MirrorInfo>::erase(std::list<DrawLevel::MirrorInfo>::iterator, std::list<DrawLevel::MirrorInfo>::iterator);
-#endif
 
 // FUNCTION: USA 0x000C43C3
 // NAME: proto-pdb:default.pdb
@@ -2747,3 +2872,7 @@ template std::vector<FloodChunk*>::iterator std::vector<FloodChunk*>::insert(std
 // FUNCTION: USA 0x000C452A
 // NAME: proto-pdb:default.pdb
 template std::vector<BogNode*>::iterator std::vector<BogNode*>::insert(std::vector<BogNode*>::iterator, BogNode* const&);
+
+// FUNCTION: USA 0x000C4400
+// NAME: proto-pdb:default.pdb
+template void std::vector<Bog*>::resize(unsigned int, Bog*);

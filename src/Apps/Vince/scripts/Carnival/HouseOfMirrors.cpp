@@ -4,6 +4,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
 
@@ -56,6 +57,7 @@ public:
 
 protected:
     SwampScript(SwampSceneNode* node);
+    void RegisterSaveLoadVar(const SwampString& name, SwampString* addr, const char* defaultval);
 public:
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -194,6 +196,9 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 class EvilVinceBeginRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     EvilVinceBeginRegionMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void EnteringRegion(SwampSceneNode* node);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -201,9 +206,21 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_4C[0x54 - 0x4C];        // 0x4C (not reached)
+    bool _begun;                       // 0x4C
+    bool _first;                       // 0x4D
+    SwampSceneNode* _hud;              // 0x50
 };
 DECOMP_SIZE_ASSERT(EvilVinceBeginRegionMain, 0x54);
+
+// FUNCTION: USA 0x0004300B
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: ??_G at shared fold 0x00025012 (relink: our ranges overlap at 0x00025012); pins ?TimerEvent 0x00043689, ?EnteringRegion 0x000433ED
+EvilVinceBeginRegionMain::EvilVinceBeginRegionMain(SwampSceneNode* node)
+    : SwampScript(node), _begun(false), _first(true), _hud(0)
+{
+}
+#endif
 
 // FUNCTION: USA 0x000430D3
 // NAME: proto-pdb:default.pdb
@@ -317,6 +334,18 @@ void MirrorMonsterRegionMain::Message(SwampScript* source, int message, void* da
         break;
     }
 }
+
+// FUNCTION: USA 0x00043720
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: fold-alias pin ??_GMirrorMonsterRegionMain at 0x000223AC (relink: our ranges overlap at 0x000223AC)
+MirrorMonsterRegionMain::MirrorMonsterRegionMain(SwampSceneNode* node)
+    : SwampScript(node)
+{
+    _child = 0;
+    RegisterSaveLoadVar("monster", &_monster, "");
+}
+#endif
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:

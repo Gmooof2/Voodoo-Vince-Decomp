@@ -2,7 +2,7 @@
 
 CLI: byte_compare.py --obj <coff> --symbol <name> --va <hex> [--symbols T ...] [--xbe P] [--config P]
      byte_compare.py --self-check [--symbols T ...] [--xbe P] [--config P]
-  Extent: the symbol's value to the next defined function symbol (class 2, type 0x20) in its section, or section end.
+  Extent: the symbol's value to the next defined function symbol (class 2 or 3, type 0x20) in its section, or section end.
   Expected bytes are read from the retail XBE at compare time (sha1 == config/check.retail_xbe.sha), never cached.
   Per reloc in the extent: S = unique table VA by exact name; else, a name not FUN_-prefixed and absent from the
   tables uses its `_<8 hex>` suffix (Ghidra label); else the field is masked. A section symbol of the function's
@@ -48,15 +48,18 @@ def _phase_run_dir():
 
 
 SCRATCH = _phase_run_dir() / "byte_compare_selfcheck"  # was REPO / ".run" / "1.3" / ... (T13, 1.3)
-FUNC_CLASS, FUNC_TYPE = 2, 0x20
+FUNC_CLASS, FUNC_TYPE = 2, 0x20  # 7.1 T6.c2: also coff_info.SC_STATIC (a C static function) with FUNC_TYPE
 
 
 class Refuse(Exception):
     pass
 
 
-def is_func(y):
-    return y["class"] == FUNC_CLASS and y["type"] == FUNC_TYPE and y["section"] > 0
+def is_func(y):  # 7.1 T6.c2: class 2 or 3; static data (type != 0x20) and a compiler label `$L<n>` (class 3, type
+    # 0x20 too in MSVC 7.1: a catch block inside its function's section, EvilVince.obj `$L362`) are not functions
+    return y["type"] == FUNC_TYPE and y["section"] > 0 and (
+        y["class"] == FUNC_CLASS or y["class"] == coff_info.SC_STATIC and not y["name"].startswith("$"))
+    # was: y["class"] == FUNC_CLASS and y["type"] == FUNC_TYPE and y["section"] > 0
 
 
 def unique_va(byname, name):
@@ -111,6 +114,9 @@ def compare(obj, symbol, va, byname, xb, x, want_size=None):
     if not cands or cands[0]["section"] > len(c["sections"]):
         raise Refuse(f"symbol {symbol} not defined in {obj}")
     fsym = cands[0]
+    nf = sum(map(is_func, cands))  # 7.1 T6.c2: a static name need not be unique in its obj
+    if nf > 1:
+        raise Refuse(f"symbol {symbol} has {nf} function candidates in {obj}")
     if not is_func(fsym):
         raise Refuse(f"symbol {symbol} in {obj} is not a function (class {fsym['class']} type 0x{fsym['type']:X})")
     sec, lo, hi = extent(c, fsym)

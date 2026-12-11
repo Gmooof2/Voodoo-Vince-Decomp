@@ -121,6 +121,7 @@ public:
     const SwampString& GetName() const { return _Name; }
     Vector3 GetFacing() const;
     void InvalidateChildren();
+    SwampScript* GetScript() const;
 
     char field_4[0x8 - 0x4];           // 0x04
     SwampString _Name;                 // 0x08
@@ -333,11 +334,18 @@ void CrawdadTrapMain::Message(SwampScript* source, int message, void* data)
         _node->InvalidateChildren();
 }
 
+class Vince; // NAME: proto-pdb:default.pdb
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     void ActivateMatching(const SwampString& s, unsigned int zone);
     Critter* Find(const SwampString& name);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -346,6 +354,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     Critter* GetVehicle() const;
     bool CanBeAttacked() const;
+    void PlayHint(const SwampString&, const SwampString&);
 
     char field_270[0x2F5 - 0x270];     // 0x270
     bool _inputEnabled;                // 0x2F5 proto 0x2E5
@@ -356,6 +365,33 @@ public:
     char field_350[0x548 - 0x350];     // 0x350
     SwampString _vehicleName;          // 0x548 proto 0x518
 };
+
+// FUNCTION: USA 0x0002D1DC
+// PROTOTYPE: PREVIEW 0x0041BC05 identical
+// NAME: proto-pdb:default.pdb
+void CrawdaddyHintRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (node == pManager->GetVince()->GetVehicle()) {
+        if (!_trapUpHintDone) {
+            Critter* trap = pManager->Find("crawdadtrap");
+            int state;
+            trap->GetScript()->Message(this, 0x18, &state);
+            if (state == 0) {
+                pManager->GetVince()->PlayHint("charmaine_b_bw_04", "");
+                _trapUpHintDone = true;
+            }
+        }
+        if (!_trapDownHintDone) {
+            Critter* trap = pManager->Find("crawdadtrap");
+            int state;
+            trap->GetScript()->Message(this, 0x18, &state);
+            if (state == 1) {
+                pManager->GetVince()->PlayHint("charmaine_b_bw_03", "");
+                _trapDownHintDone = true;
+            }
+        }
+    }
+}
 
 // FUNCTION: USA 0x0002BFE3
 // PROTOTYPE: PREVIEW 0x0041AA81 near-identical
@@ -394,6 +430,33 @@ void CrawdadTrapMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, co
     // !FAKE: c1xx front end; cast; retail compares the tag's low byte (cmp byte ptr [eax+4],1), the PDB gives HitTag unsigned int (match_one 99.77 -> 100.0)
     if (critterHitBy && critterHitBy->GetName() == "shrimpsub" && _state == STATE_OPEN && (unsigned char)cr->HitTag() == 1)
         SetState(STATE_TRAP_OPENING);
+}
+
+class DockSubMain : public BasicDoorMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual void HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr);
+    virtual void TimerEvent(unsigned int);
+    virtual void AnimationFinished();
+
+    static bool _hintDone;
+
+    SwampString _cameraName;           // 0x110
+};
+DECOMP_SIZE_ASSERT(DockSubMain, 0x12C);
+
+// FUNCTION: USA 0x0002CB72
+// NAME: proto-pdb:default.pdb
+void DockSubMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr)
+{
+    // !FAKE: c1xx front end; cast; retail compares the tag's low byte (cmp byte ptr [eax+4],1), the PDB gives HitTag unsigned int (as CrawdadTrapMain::HitBy)
+    if (_state == STATE_CLOSED && (unsigned char)cr->HitTag() == 1 && critterHitBy && critterHitBy->GetName() == "shrimpsub") {
+        if (!_hintDone) {
+            pManager->GetVince()->PlayHint("charmaine_b_bw_02", "");
+            _hintDone = true;
+        }
+        RegisterTimerEvent(0, 1.0f, false);
+        Activate();
+    }
 }
 
 class CrawdaddyMain : public CritterMain { // NAME: proto-pdb:default.pdb

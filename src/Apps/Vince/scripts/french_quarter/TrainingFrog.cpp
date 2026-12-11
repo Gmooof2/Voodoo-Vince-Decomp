@@ -61,6 +61,8 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class BasicDoorMain : public CritterMain {
+public:
+    virtual void AnimationFinished();
 
     char field_BC[0x110 - 0xBC];       // 0xBC (not reached)
 };
@@ -69,6 +71,7 @@ DECOMP_SIZE_ASSERT(BasicDoorMain, 0x110);
 class DoorsCourtyardMain : public BasicDoorMain {
 public:
     DoorsCourtyardMain(SwampSceneNode* node);
+    virtual void AnimationFinished();
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
@@ -142,6 +145,30 @@ SwampString TrainingFrogMain::Save()
 {
     SwampString str("");
     return str + PitFrogMain::Save();
+}
+
+class Vince {
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
+class CritterManager {
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
+
+extern CritterManager* pManager;
+
+// FUNCTION: USA 0x00075C79
+// PROTOTYPE: PREVIEW 0x00461B02 identical
+void DoorsCourtyardMain::AnimationFinished()
+{
+    BasicDoorMain::AnimationFinished();
+    pManager->GetVince()->PlayHint("vquip_mdeath_07", "");
 }
 
 // FUNCTION: USA 0x00075D2F

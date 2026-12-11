@@ -269,6 +269,8 @@ struct Vector2 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
+// FUNCTION: USA 0x0012BC8C
+// NAME: proto-pdb:default.pdb
 class PuddleRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     struct Splasher;                   // NAME: proto-pdb:default.pdb
@@ -566,17 +568,18 @@ inline RegionTrigger* WaterRegionMain::GetRegion()
     return (RegionTrigger*)_node;
 }
 
+// was guarded: match_one objdiff 100.0, bytes match, and with it ??_GWaterRegionMain 100.0 bytes match (T9.c2); wall: relink
+// refuses: vtable slot +0x3C 0x0012AC83 (?LeavingRegion@WaterRegionMain, proto PDB) has no symbols/pin row:
+// `external ?LeavingRegion@WaterRegionMain@@UAEXPAVSwampSceneNode@@@Z does not resolve by name`
+// 7.1 T9: slot pin landed, relink clear, precheck rc 0; the gate's pin_rows refuses: i10 0x001F7C38
+// ??_7WaterRegionMain@@6B@ symbols_pin.txt:1108 status site-corr. Lift: ??_7WaterRegionMain to an accepted status
+// 7.2 T7.c2: ??_7WaterRegionMain now corr-verified (slot-names); unguarded
 // FUNCTION: USA 0x0012A563
 // PROTOTYPE: PREVIEW 0x00512FA8 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match, and with it ??_GWaterRegionMain 100.0 bytes match (T9.c2); wall: relink
-// refuses: vtable slot +0x3C 0x0012AC83 (?LeavingRegion@WaterRegionMain, proto PDB) has no symbols/pin row:
-// `external ?LeavingRegion@WaterRegionMain@@UAEXPAVSwampSceneNode@@@Z does not resolve by name`
 WaterRegionMain::WaterRegionMain(SwampSceneNode* node) : SwampScript(node), _water(0)
 {
 }
-#endif
 
 // FUNCTION: USA 0x0012A5F8
 // PROTOTYPE: PREVIEW 0x0051301D identical

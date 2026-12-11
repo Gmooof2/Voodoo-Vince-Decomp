@@ -32,6 +32,8 @@ public:
     bool _isZone;                      // 0x4C
     bool _inRegion;                    // 0x4D
     char field_4E[0x64 - 0x4E];        // 0x4E (_progressHintLevel, _progressHints; not reached)
+
+    LevelScript(SwampSceneNode* node, bool isZone);
 };
 DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
@@ -47,6 +49,23 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    void RemoveMatching(const SwampString& s);
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0007021B
+// PROTOTYPE: PREVIEW 0x0045C3F6 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink: our ranges overlap at 0x000244CE (??_G fold, no class-own pin; overrides at unnamed 0x0006FEC3, 0x0006FF78, 0x0007002F)
+BakeryRegionMain::BakeryRegionMain(SwampSceneNode* node) : LevelScript(node, true)
+{
+    pManager->RemoveMatching("Ginger");
+}
+#endif
 
 // FUNCTION: USA 0x00070263
 // NAME: proto-pdb:default.pdb

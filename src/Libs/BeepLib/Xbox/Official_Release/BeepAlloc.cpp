@@ -85,7 +85,7 @@ void AllocationRecord::Print()
 // PROTOTYPE: PREVIEW 0x004223AC identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 97.63, bytes match (masked 0); verdict cut-reloc: 9 DIR32 XBE_FILE_HEADER_00010000 relocs on the 0x1000x displacements in the cut
+// best: match_one objdiff 97.63, bytes match (masked 0); verdict cut-reloc: 9 DIR32 XBE_FILE_HEADER_00010000 relocs on the 0x1000x displacements in the cut; 7.1 T9 re-test: same 97.63, retail cut still DIR32 on [reg+0x1000x]
 AllocationTracker::AllocationTracker()
 {
     _createCount++;
@@ -159,7 +159,7 @@ bool AllocationTracker::DumpMemoryLeaks()
 #endif
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.84, bytes match (masked 0); verdict cut-reloc
+// best: match_one objdiff 99.84, bytes match (masked 0); verdict cut-reloc; 7.1 T9 re-test: same 99.84, retail cut still DIR32 on [reg+0x1000x]
 // FUNCTION: USA 0x00033D78
 // PROTOTYPE: PREVIEW 0x004224FE identical
 // NAME: proto-pdb:default.pdb
@@ -286,7 +286,7 @@ AllocationTracker::~AllocationTracker()
 // PROTOTYPE: PREVIEW 0x004226A8 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 97.5, bytes match: the cut body carries DIR32 relocs (XBE_FILE_HEADER_00010000) at the 0x10014/0x10018 displacements; no source emits them
+// best: match_one objdiff 97.5, bytes match: the cut body carries DIR32 relocs (XBE_FILE_HEADER_00010000) at the 0x10014/0x10018 displacements; no source emits them; 7.1 T9 re-test: same 97.5, retail cut 2026-12-08 still DIR32 at +0x33e/+0x344
 void BeepSetMemoryCheckpoint()
 {
     AllocationTracker::GetAllocationTracker().SetCheckpoint();

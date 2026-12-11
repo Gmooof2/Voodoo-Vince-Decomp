@@ -20,15 +20,10 @@ extern "C" void* __cdecl memset(void*, int, unsigned int);
 template void RELEASE<IDirectSoundStream>(IDirectSoundStream*&);
 
 // FUNCTION: USA 0x000D8BD2
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): callee _IDirectSoundStream_SetPosition@20 (proto-pdb public) has only the ghidra name IDirectSoundStream_SetPosition at 0x0017A28A in symbols.txt
-// 5.4 T12.1.c12 precheck: relink `external _IDirectSoundStream_SetPosition@20 does not resolve by name` and matched_set
-// add refuses `near-corr pin has no lane near row at 0x000D8BD2`; lift: pin 0x0017A28A (as _IDirectSoundStream_Pause@8)
 long __stdcall IDirectSoundStream::SetPosition(float x, float y, float z, unsigned long dwApply)
 {
     return IDirectSoundStream_SetPosition(this, x, y, z, dwApply);
 }
-#endif
 
 // FUNCTION: USA 0x000D8BFB
 // PROTOTYPE: PREVIEW 0x004C41F8 near-identical

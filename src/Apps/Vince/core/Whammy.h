@@ -12,6 +12,38 @@
 #include "Apps/Vince/core/Critter.h"
 #include "Apps/Vince/core/CritterMain.h"
 
+namespace std { // NAME: proto-pdb:default.pdb
+template <class T> struct less;
+template <class T1, class T2> struct pair {
+    pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
+    T1 first;                          // 0x00
+    T2 second;
+};
+template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
+public:
+    typedef pair<const K, T> value_type;
+};
+template <class Tr> class _Tree : public Tr {
+public:
+    typedef typename Tr::value_type value_type;
+    class iterator {
+    public:
+        void* _Ptr;                    // 0x00
+    };
+    // retail calls insert out of line (0x000380F3, named): declared only
+    pair<iterator, bool> insert(const value_type& _Val);
+    unsigned int size() const { return _Mysize; }
+
+private:
+    char _Alval;                       // 0x00
+    void* _Myhead;                     // 0x04
+    unsigned int _Mysize;              // 0x08
+};
+template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > > class map
+    : public _Tree<_Tmap_traits<K, T, Pr, A, false> > {
+};
+}
+
 // Base of the WhammyResult*Main scripts. KillMonsterNow puts _modelRestore back on the node when it is valid,
 // sends message 0x14 to _parent, clears the node's edge glow and kills the critter (MakeDead).
 class WhammyResultScript : public SwampScript {
@@ -23,10 +55,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(WhammyResultScript, 0x50);
 
-// No override of its own; beyond WhammyResultScript it holds _animFlatten.
+// Overrides TimerEvent and AnimationFinished (retail's shared bodies at 0x001338E4, 0x00133902); beyond
+// WhammyResultScript it holds _animFlatten.
 class WhammyResultFlattenMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x0
+    };
     WhammyResultFlattenMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -66,6 +104,9 @@ DECOMP_SIZE_ASSERT(WhammyResultFrozenMain, 0x5C);
 // WhammyResultScript it holds _animCutHorizontal and _modelCutHorizontal.
 class WhammyResultCutHorizontalMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x1
+    };
     WhammyResultCutHorizontalMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
@@ -85,6 +126,9 @@ DECOMP_SIZE_ASSERT(WhammyResultCutHorizontalMain, 0x58);
 // WhammyResultScript it holds _animCutVertical and _modelCutVertical.
 class WhammyResultCutVerticalMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x1
+    };
     WhammyResultCutVerticalMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
@@ -104,6 +148,9 @@ DECOMP_SIZE_ASSERT(WhammyResultCutVerticalMain, 0x58);
 // WhammyResultScript it holds _animCut and _modelCut.
 class WhammyResultCutMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x1
+    };
     WhammyResultCutMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
@@ -142,10 +189,15 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultDisintegrateMain, 0x58);
 
-// No override of its own; beyond WhammyResultScript it holds _animPoke.
+// Overrides TimerEvent (retail's shared body at 0x001338E4) and AnimationFinished; it holds _animPoke.
 class WhammyResultPokeMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x0
+    };
     WhammyResultPokeMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -157,10 +209,16 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultPokeMain, 0x54);
 
-// No override of its own; beyond WhammyResultScript it holds _animJackhammer.
+// Overrides TimerEvent and AnimationFinished (retail's shared bodies at 0x001338E4, 0x00133902); beyond
+// WhammyResultScript it holds _animJackhammer.
 class WhammyResultJackhammerMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x0
+    };
     WhammyResultJackhammerMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -172,10 +230,15 @@ private:
 };
 DECOMP_SIZE_ASSERT(WhammyResultJackhammerMain, 0x54);
 
-// No override of its own; beyond WhammyResultScript it holds _animToxic.
+// Overrides TimerEvent (retail's shared body at 0x001338E4) and AnimationFinished; it holds _animToxic.
 class WhammyResultToxicMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x0
+    };
     WhammyResultToxicMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
     };
@@ -206,7 +269,11 @@ DECOMP_SIZE_ASSERT(WhammyResultBurstMain, 0x58);
 // Holds _animTwister; AnimationFinished kills the critter (KillMonsterNow) and invalidates the script.
 class WhammyResultTwisterMain : public WhammyResultScript {
 public:
+    enum Timers {
+        TIMER_FINISH = 0x0
+    };
     WhammyResultTwisterMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
     struct RegisterMe {
         RegisterMe();
@@ -257,12 +324,18 @@ class WhammyPropMain : public SwampScript {
 public:
     WhammyPropMain(SwampSceneNode* node);
     virtual void AnimationFinished();
+    virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     struct RegisterMe {
         RegisterMe();
     };
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+
+protected:
+    static std::map<SwampString, SwampString> _resultMap;
+
+private:
 
     bool _restoreVinceModel;           // 0x4C
     ResourceHandle<ModelResource> _modelVince; // 0x50

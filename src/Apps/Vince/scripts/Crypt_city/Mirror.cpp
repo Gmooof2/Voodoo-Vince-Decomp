@@ -247,9 +247,8 @@ void MirrorUrnMain::TestForAim()
 }
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (masked 0) (5.5 T8.c2, ??_7MirrorUrnMain pinned); wall: precheck
-// relink `our ranges overlap at 0x000E2D89`: vtable slot 0 ??_GMirrorUrnMain is the shared fold-alias ??_E at
-// 0x000E2D89 (symbols_pin.txt:4458), our mirror.obj places its own ??_G there
+// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
+// (emitted ??_GMirrorUrnMain lands on the shared ??_G fold)
 // FUNCTION: USA 0x0006B9B0
 // PROTOTYPE: PREVIEW 0x00457D73 near-identical
 // NAME: proto-pdb:default.pdb

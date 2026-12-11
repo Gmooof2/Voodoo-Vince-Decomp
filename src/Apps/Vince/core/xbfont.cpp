@@ -23,6 +23,24 @@ extern "C" void __stdcall D3DDevice_GetCreationParameters(_D3DDEVICE_CREATION_PA
 void* operator new[](unsigned int size, const char* file, int line);
 
 struct XBRESOURCE;  // NAME: proto-pdb:default.pdb
+struct D3DBaseTexture; // NAME: proto-pdb:default.pdb
+
+enum _D3DTEXTURESTAGESTATETYPE { // NAME: proto-pdb:default.pdb
+    D3DTSS_MAGFILTER = 0x3,
+    D3DTSS_MINFILTER = 0x4,
+    D3DTSS_MAX = 0x20
+};
+extern "C" unsigned long D3D__DirtyFlags; // src proto-pdb:default.pdb D3D__DirtyFlags
+extern "C" unsigned long D3D__TextureState[4][D3DTSS_MAX]; // src proto-pdb:default.pdb D3D__TextureState
+extern "C" void __stdcall D3DDevice_End(); // src proto-pdb:default.pdb D3DDevice_End
+extern "C" void __stdcall D3DDevice_SetTexture(unsigned long, D3DBaseTexture*); // src proto-pdb:default.pdb D3DDevice_SetTexture
+extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_Simple
+extern "C" void __stdcall D3DDevice_SetRenderState_FillMode(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_FillMode
+extern "C" void __stdcall D3DDevice_SetRenderState_CullMode(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_CullMode
+extern "C" void __stdcall D3DDevice_SetRenderState_ZEnable(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_ZEnable
+extern "C" void __stdcall D3DDevice_SetRenderState_StencilEnable(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_StencilEnable
+extern "C" void __stdcall D3DDevice_SetRenderState_EdgeAntiAlias(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_EdgeAntiAlias
+extern "C" void __stdcall D3DDevice_SetPixelShader(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetPixelShader
 struct D3DTexture;  // NAME: proto-pdb:default.pdb
 struct D3DResource;
 
@@ -62,6 +80,7 @@ public:
     long Destroy();
     long Create(D3DTexture* pFontTexture, void* pFontData);
     long CreateShaders();
+    long End();
     void SetScaleFactors(float fXScaleFactor, float fYScaleFactor);
     void SetBaseScaleFactors(float fXScaleFactor, float fYScaleFactor);
     float GetScalingCode(const unsigned short* str) const;
@@ -235,6 +254,46 @@ void CXBFont::SetBaseScaleFactors(float fXScaleFactor, float fYScaleFactor)
 {
     m_fXBaseScaleFactor = fXScaleFactor;
     m_fYBaseScaleFactor = fYScaleFactor;
+}
+
+// FUNCTION: USA 0x000FFA6E
+// PROTOTYPE: PREVIEW 0x004EA61B identical
+// NAME: proto-pdb:default.pdb
+long CXBFont::End()
+{
+    if (m_dwNestedBeginCount == 0)
+        return 0x80004005;
+    if (--m_dwNestedBeginCount)
+        return 1;
+    D3DDevice_End();
+    if (m_bSaveState) {
+        D3DDevice_SetTexture(0, 0);
+        // !FAKE: inliner; hand forms of the XDK inline D3DDevice::SetRenderState bodies (encoded simple-state methods); retail expands them here, no before/after recorded
+        // Stands in for: D3DDevice::SetRenderState(D3DRS_ALPHABLENDENABLE, m_dwSavedState[0]); ... (D3DRS_SRCBLEND, DESTBLEND, ALPHATESTENABLE, ALPHAREF, ALPHAFUNC, FILLMODE, CULLMODE, ZENABLE, STENCILENABLE, EDGEANTIALIAS: [1]..[10])
+        D3DDevice_SetRenderState_Simple(0x40304, m_dwSavedState[0]);
+        D3DDevice_SetRenderState_Simple(0x40344, m_dwSavedState[1]);
+        D3DDevice_SetRenderState_Simple(0x40348, m_dwSavedState[2]);
+        D3DDevice_SetRenderState_Simple(0x40300, m_dwSavedState[3]);
+        D3DDevice_SetRenderState_Simple(0x40340, m_dwSavedState[4]);
+        D3DDevice_SetRenderState_Simple(0x4033C, m_dwSavedState[5]);
+        D3DDevice_SetRenderState_FillMode(m_dwSavedState[6]);
+        D3DDevice_SetRenderState_CullMode(m_dwSavedState[7]);
+        D3DDevice_SetRenderState_ZEnable(m_dwSavedState[8]);
+        D3DDevice_SetRenderState_StencilEnable(m_dwSavedState[9]);
+        D3DDevice_SetRenderState_EdgeAntiAlias(m_dwSavedState[10]);
+        // !FAKE: inliner; neutral argument locals; the inline's Value is loaded before its body (match_one 96.72 -> 100.0)
+        // Stands in for: D3DDevice::SetTextureStageState(0, D3DTSS_MINFILTER, m_dwSavedState[11]);
+        unsigned long v0 = m_dwSavedState[11];
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][D3DTSS_MINFILTER] = v0;
+        // !FAKE: inliner; neutral argument local; the inline's Value is loaded before its body (match_one 96.72 -> 100.0)
+        // Stands in for: D3DDevice::SetTextureStageState(0, D3DTSS_MAGFILTER, m_dwSavedState[12]);
+        unsigned long v1 = m_dwSavedState[12];
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][D3DTSS_MAGFILTER] = v1;
+        D3DDevice_SetPixelShader(m_dwSavedState[13]);
+    }
+    return 0;
 }
 
 // FUNCTION: USA 0x000FFB46

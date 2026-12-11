@@ -2,20 +2,41 @@
 #include "include/decomp.h"
 #include "Libs/SwampShared/SwampString.h"
 
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+struct AABox;
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+
 class SwampSceneNode {
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     enum NodeOptions {
         Unlit = 0x200
     };
     void SetOption(unsigned int option, bool value, bool recursive);
+    const Quaternion& SetFacing(const Vector3& facing);
 };
 
 class BeepTDF;
 class CollisionResultObject;
 template <class T> class Ptr;
-struct Vector3;
 
 class SwampScript {
+protected:
+    SwampScript(SwampSceneNode* node);
 public:
     enum CollisionType {
         HorizontalCollision = 0,
@@ -55,6 +76,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript {
 public:
+    CritterMain(SwampSceneNode* node);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -70,6 +92,7 @@ public:
         MESSAGE_PICKUP = 0x14,
         MESSAGE_DROP = 0x15
     };
+    CarriedObjectMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
@@ -91,6 +114,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(AppleMain, 0xF8);
 
+// FUNCTION: USA 0x00085F61
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: fold-alias pin ??_GAppleMain at 0x0003C6C8 (relink: our ranges overlap at 0x0003C6C8)
+AppleMain::AppleMain(SwampSceneNode* node)
+    : CarriedObjectMain(node)
+{
+    _node->SetOption(SwampSceneNode::Unlit, true, true);
+}
+#endif
+
 // FUNCTION: USA 0x00085F8A
 void AppleMain::Message(SwampScript* source, int message, void* data)
 {
@@ -106,6 +139,8 @@ void AppleMain::Message(SwampScript* source, int message, void* data)
 }
 
 class VinceCutScene : public CritterMain {
+public:
+    VinceCutScene(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(VinceCutScene, 0xBC);
 
@@ -129,13 +164,95 @@ public:
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString& boneName, bool canFail) const;
+};
+
+class AnimationControl;      // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    T& operator()() { return *_Resource; }
+
+    T* _Resource;                      // 0x00
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+
+    char field_4[0xB4 - 0x4];          // 0x04
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xD4 - 0xB8];        // 0xB8
+    int _posBone;                      // 0xD4
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+};
+
+class CarriedObject;         // NAME: proto-pdb:default.pdb
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_D8[0x300 - 0xD8];       // 0xD8
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
 };
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+#ifdef NON_MATCHING // D78: no PDB record for this operator; only the guarded VinceThrowApple draft uses it
+// !FAKE: inliner; hand form of the inlined Vector3 free operator; retail VinceThrowApple shows it (no PDB record), no before/after recorded
+inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
+#endif
+
+// FUNCTION: USA 0x00086091
+#ifdef NON_MATCHING
+// best: match_one objdiff 50.53, bytes mismatch (free operator- stays out of line; retail inlines it); need: Vector3 difference inlined (D157 form did not inline under /O1); ??_G at shared fold 0x000E2D89; pin for unnamed slot +0x60 0x000F55F5
+VinceThrowApple::VinceThrowApple(SwampSceneNode* node)
+    : VinceCutScene(node)
+{
+    Vector3 diff = pManager->Find("StatueHorse")->GetWorldPosition() - _node->GetWorldPosition();
+    diff.y = 0.0f;
+    _node->SetFacing(diff);
+}
+#endif
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
@@ -156,10 +273,35 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
     VinceKickedByHorse(SwampSceneNode* node);
+    virtual void AnimationFinished();
+    virtual bool LosingControl(const SwampString& newname);
+    Vince* GetVince() { return (Vince*)_node; }
 private:
-    char field_4C[0x5C - 0x4C];        // 0x4C (not reached)
+    int _oldBone;                      // 0x4C
+    Vector3 _newPos;                   // 0x50
 };
 DECOMP_SIZE_ASSERT(VinceKickedByHorse, 0x5C);
+
+// FUNCTION: USA 0x00086624
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; need: ??_G at shared fold 0x00025012; pin ?AnimationFinished@VinceKickedByHorse 0x00086739
+VinceKickedByHorse::VinceKickedByHorse(SwampSceneNode* node)
+    : SwampScript(node)
+{
+    // !FAKE: c2 code order; stand-in local; the PDB records no local, retail finds the pad before reading either position, no before/after recorded
+    Critter* p = pManager->Find("activator_horseKick");
+    Vector3 vincepos = _node->GetWorldPosition();
+    Vector3 padpos = p->GetWorldPosition();
+    vincepos.x = padpos.x;
+    vincepos.z = padpos.z;
+    _node->SetWorldPosition(vincepos);
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_KickedByHorseStatue"), false, false);
+    _oldBone = GetVince()->_posBone;
+    GetVince()->_posBone = GetVince()->_model().GetBoneIndex("move", false);
+    if (GetVince()->_carriedObject)
+        GetVince()->_carriedObject->SetOption(4, true, true);
+}
+#endif
 
 class StatueHorseMain : public CritterMain {
 public:

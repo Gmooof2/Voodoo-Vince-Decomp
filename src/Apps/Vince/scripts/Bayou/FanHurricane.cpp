@@ -85,7 +85,7 @@ void FanHurricaneMain::FrameTick()
             _runSpeed += elapsed;
             if (_runSpeed >= 1.0f) {
                 _runSpeed = 1.0f;
-                pManager->Find("hannah")->GetScript()->Message(this, MESSAGE_TURNOFF, 0);
+                pManager->Find("hannah")->GetScript()->Message(this, 0x14, 0);
             }
             GetCritter()->SetAnimSpeed(_runSpeed);
         }

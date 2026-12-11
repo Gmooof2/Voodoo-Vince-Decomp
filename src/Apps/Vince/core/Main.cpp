@@ -86,6 +86,7 @@ void WeAreScrewedByAReadError(const SwampString& filename)
 
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0 + bytes match for ??1VinceLoadScreen@@UAE@XZ; the gate fails _main (masked 1): pin $T318 becomes $T465 (4.3 T16.c6)
+// 7.1 T9 re-test: unguarded with the std block (SwampString typedef kept guarded): ??1 100 + bytes; _main objdiff 100, bytes provisional (masked 1, $T318 -> $T461) yet precheck matched_set passes _main and relink gate_check rc 0; precheck rc 1 only for the unlisted ?pin_emit_VinceLoadScreen_dtor (needs its [[emitter]] row)
 class CXBFont; // NAME: proto-pdb:default.pdb
 
 class CXBPackedResource { // NAME: proto-pdb:default.pdb

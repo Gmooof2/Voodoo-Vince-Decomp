@@ -11,6 +11,7 @@
 #include "Libs/Swamp/include/SwampScript.h"
 #include "Libs/Swamp/include/SwampScriptManager.h"
 #include "Libs/Swamp/include/SoundNode.h"
+#include "Libs/Swamp/include/SwampSoundResource.h"
 #include "Apps/Vince/core/Critter.h"
 #include "Apps/Vince/core/CritterMain.h"
 #include "Apps/Vince/core/CritterManager.h"
@@ -21,6 +22,11 @@
 #include "Apps/Vince/core/Whammy.h"
 
 extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
+
+enum {
+    MESSAGE_DAMAGE = 0x0,
+    MESSAGE_WHAMMY_FINISH = 0xA
+};
 
 #ifdef NON_MATCHING // D78, D117: default.pdb records no free Vector3 operator (5.2 T20)
 inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
@@ -35,7 +41,22 @@ double RandomFloat(float min, float max);
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
-class FireFlyNode; // NAME: proto-pdb:default.pdb
+class FireFlyNode : public SwampSceneNode {
+public:
+    char field_A4[0xE8 - 0xA4];        // 0xA4 (not reached)
+};
+DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager {
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager;
+
+class SwampScene {
+public:
+    void AddNode(SwampSceneNode* node, unsigned int);
+};
 
 // A SwampScript this unit only registers (RegisterMe adds creationFunc to SwampScriptManager); it holds _knockDir
 // and _age.
@@ -63,11 +84,12 @@ public:
         MESSAGE_SET_TARGET = 0x14,
         MESSAGE_SET_RESPONSE_SCRIPT = 0x15
     };
-    enum Timers { // NAME: proto-pdb:default.pdb
+    enum Timers {
         TIMER_DELAY = 0x0
     };
     WhammyProjectileMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int timerId);
     virtual void Message(SwampScript* source, int message, void* data);
     struct RegisterMe {
         RegisterMe();
@@ -100,13 +122,19 @@ class WhammyResultScript;
 
 // FUNCTION: USA 0x001349D9
 // PROTOTYPE: PREVIEW 0x0051E7EA identical
-// ??1WhammyResultFrozenMain: compiler-generated (implicit, no vptr store); emitted by pin_emit_WhammyResultFrozenMain_dtor
+// ??1WhammyResultFrozenMain: compiler-generated (implicit, no vptr store); emitted through the class vtable, which the
+// matched ctor 0x0013469C references (its ??_G slot calls ??1)
 class WhammyResultFrozenMain;
 
-// ??_GWhammyProjectileMain 0x00133F3D, ??_GWhammyResultFrozenMain 0x001349BD, ??_GVinceWhammyMain 0x00134E35,
-// ??_GWhammyPropMain 0x00135F1E unmatched, no draft (5.3 T6.c15): companion wall: a virtual ??_G is emitted only with
-// its class vtable; the retail ??1 of each is implicit (no vptr store) and the ctors (0x00133E96, 0x0013469C,
-// 0x00134D1B, 0x00135939) are not passing rows. Lift: match the class ctor.
+// FUNCTION: USA 0x001349BD
+// ??_GWhammyResultFrozenMain: compiler-generated with the vtable WhammyResultFrozenMain's ctor emits (C0024)
+class WhammyResultFrozenMain;
+
+// ??_GVinceWhammyMain 0x00134E35, ??_GWhammyPropMain 0x00135F1E unmatched, no
+// draft (5.3 T6.c15): companion wall: a virtual ??_G is emitted only with its class vtable; the retail ??1 of each is
+// implicit (no vptr store) and the ctors (0x00134D1B, 0x00135939) are not passing rows. Lift: match the
+// class ctor. ??_GWhammyResultFrozenMain 0x001349BD (7.1 T15.c1) and ??_GWhammyProjectileMain 0x00133F3D (7.2 T9.c1):
+// lifted this way, emitted with the vtable of the matched ctor (0x0013469C, 0x00133E96); the dtor scaffolds are gone.
 // ??_GVinceFlat 0x001348F8 unmatched, no draft: unsized pin (size `-`, precheck ADD refuses) and fold-name wall
 // (VinceFlat/BasketStopper* live in other units; the fold also holds this unit's WhammyResult{Flatten,Poke,Jackhammer,
 // Toxic,Twister}Main, whose ctors are not rows). Lift: size the pin, pin a this-unit name, match that class's ctor.
@@ -130,14 +158,6 @@ void WhammyResultTwisterMain::AnimationFinished()
 {
     KillMonsterNow();
     InvalidateScript();
-}
-
-// !FAKE: inliner; scaffold call; odr-uses the implicit ??1WhammyResultScript@@UAE@XZ before the ctor's vtable emits
-// ??_GWhammyResultScript, so ??_G inlines it as retail does (retail's derived dtors in this unit are unmatched;
-// without it ??_G calls ??1 out of line) (matched_set [[emitter]] row)
-void pin_emit_WhammyResultScript_dtor(WhammyResultScript* p)
-{
-    p->WhammyResultScript::~WhammyResultScript();
 }
 
 // FUNCTION: USA 0x00133912
@@ -237,7 +257,55 @@ void WhammyResultFrozenMain::AnimationFinished()
     // !FAKE: c1xx evaluation order; stand-in local (no PDB local); trial 5.2 T14: without it _parent loads after the InvalidateScript call and esi holds this instead of _parent
     SwampScript* parent = _parent;
     InvalidateScript();
-    parent->Message(0, 10, 0);
+    parent->Message(0, MESSAGE_WHAMMY_FINISH, 0);
+}
+
+// FUNCTION: USA 0x00134BA3
+void WhammyProjectileMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_DELAY:
+        RegisterFrameTick();
+        _node->SetOption(SwampSceneNode::DontDraw, false, false);
+        if (_soundCount < 3) {
+            _soundCount++;
+            _soundNode = SoundManager::CreateSound("powprojectile", 0, GetNode(), true);
+            _soundNode->Play();
+        }
+        _effect = g_particleManager->Create("powprojectile", "powprojectile", true);
+        _node->AddChild(_effect);
+        ((GatorNode*)GetNode())->StartAnimation(g_swamp->GetAnimationManager().Load("projectileSkull_cackle"), true, false);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00135295
+void WhammyResultFrozenMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DAMAGE: {
+        FireFlyNode* p = g_particleManager->Create("monsterburst", "monsterburst", true);
+        g_swamp->GetScene().AddNode(p, 0);
+        p->SetWorldPosition(_node->GetWorldPosition());
+        p->SetRotation(_node->GetWorldRotation());
+        KillMonsterNow();
+        InvalidateScript();
+        break;
+    }
+    }
+}
+
+// FUNCTION: USA 0x0013533B
+// WhammyResultPokeMain::AnimationFinished: retail's folded body, the same bytes as this one (fold-alias pin; the
+// delinked object names the fold ?AnimationFinished@WhammyResultToxicMain, match_one objdiff None for Poke's name)
+void WhammyResultToxicMain::AnimationFinished()
+{
+    FireFlyNode* p = g_particleManager->Create("monsterburst", "monsterburst", true);
+    g_swamp->GetScene().AddNode(p, 0);
+    p->SetWorldPosition(_node->GetWorldPosition());
+    p->SetRotation(_node->GetWorldRotation());
+    KillMonsterNow();
+    InvalidateScript();
 }
 
 // FUNCTION: USA 0x00133DC5
@@ -255,15 +323,12 @@ WaitForWhammyProjectileMain::RegisterMe::RegisterMe()
 }
 
 // FUNCTION: USA 0x00133E96
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyProjectileMain::WhammyProjectileMain(SwampSceneNode* node)
     : SwampScript(node), _effect(0), _age(0.0f), _ageMax(0.0f), _soundNode(0)
 {
     RegisterTimerEvent(TIMER_DELAY, gSettings._whammyProjectileDelay, false);
     _node->SetOption(SwampSceneNode::DontDraw, true, false);
 }
-#endif
 
 // FUNCTION: USA 0x00133F16
 // PROTOTYPE: PREVIEW 0x0051E139 identical
@@ -281,12 +346,13 @@ WhammyProjectileMain::RegisterMe::RegisterMe()
 
 // FUNCTION: USA 0x00133F59
 // PROTOTYPE: PREVIEW 0x0051E17C identical
-// !FAKE: c1xx front end; scaffold call; retail emits the implicit ~WhammyProjectileMain in this unit (no matched
-// function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
-void pin_emit_WhammyProjectileMain_dtor(WhammyProjectileMain* p)
-{
-    p->WhammyProjectileMain::~WhammyProjectileMain();
-}
+// ??1WhammyProjectileMain: compiler-generated (implicit, no vptr store); emitted through the class vtable, which the
+// matched ctor 0x00133E96 references (its ??_G slot calls ??1)
+class WhammyProjectileMain;
+
+// FUNCTION: USA 0x00133F3D
+// ??_GWhammyProjectileMain: compiler-generated with the vtable WhammyProjectileMain's ctor emits (C0024)
+class WhammyProjectileMain;
 
 // FUNCTION: USA 0x00133F82
 // PROTOTYPE: PREVIEW 0x0051E1A5 identical
@@ -322,6 +388,7 @@ void WhammyProjectileMain::FrameTick()
         Vector3 forward;
         {
             // !FAKE: inliner; hand form of retail's inlined free Vector3 operators; stand-ins v0-v2 (92.11 with, 66.4 without)
+            // Stands in for: forward = (dCoeff[1] + dCoeff[2] * pct) * pct + dCoeff[0];   no Vector3 operator+ or operator* in the PDB; v0-v2 are our names.
             Vector3 v0(dCoeff[2].x * pct, dCoeff[2].y * pct, dCoeff[2].z * pct);
             Vector3 v1(dCoeff[1].x + v0.x, dCoeff[1].y + v0.y, dCoeff[1].z + v0.z);
             Vector3 v2(v1.x * pct, v1.y * pct, v1.z * pct);
@@ -341,6 +408,7 @@ void WhammyProjectileMain::FrameTick()
         }
         {
             // !FAKE: inliner; hand form of retail's inlined free Vector3 operators; stand-ins v3-v9 (88.93 -> 92.11 with refs)
+            // Stands in for: pos = ((_coeff[3] * pct + _coeff[2]) * pct + _coeff[1]) * pct + _coeff[0];   no Vector3 operator+ or operator* in the PDB; v3-v9 are our names.
             Vector3 v3(_coeff[3].x * pct, _coeff[3].y * pct, _coeff[3].z * pct);
             Vector3 v4(v3.x + _coeff[2].x, v3.y + _coeff[2].y, v3.z + _coeff[2].z);
             Vector3 v5(v4.x * pct, v4.y * pct, v4.z * pct);
@@ -376,16 +444,9 @@ void WhammyPropMain::AnimationFinished()
     vince->GetScript()->Message(0, VinceMain::MESSAGE_WHAMMY_CLEANUP, 0);
 }
 
-// !FAKE: c1xx front end; scaffold call; retail emits the implicit ~WhammyResultFrozenMain in this unit (no matched
-// function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
-void pin_emit_WhammyResultFrozenMain_dtor(WhammyResultFrozenMain* p)
-{
-    p->WhammyResultFrozenMain::~WhammyResultFrozenMain();
-}
-
-class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
+class MonsterMain : public CritterMain {
 public:
-    enum StandardAnimTypes { // NAME: proto-pdb:default.pdb
+    enum StandardAnimTypes {
         STANDARD_ANIM_FLATTEN = 0x4,
         STANDARD_ANIM_FROZEN = 0x5,
         STANDARD_ANIM_FROZEN_RECOVER = 0x6,
@@ -397,7 +458,7 @@ public:
         STANDARD_ANIM_TOXIC = 0xC,
         STANDARD_ANIM_JACKHAMMER = 0xD
     };
-    enum StandardModelTypes { // NAME: proto-pdb:default.pdb
+    enum StandardModelTypes {
         STANDARD_MODEL_DISINTEGRATE = 0x0,
         STANDARD_MODEL_CUT_HORIZONTAL = 0x1,
         STANDARD_MODEL_CUT_VERTICAL = 0x2
@@ -407,8 +468,6 @@ public:
 };
 
 // FUNCTION: USA 0x00134299
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyResultFlattenMain::WhammyResultFlattenMain(SwampSceneNode* node) : WhammyResultScript(node)
 {
     // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
@@ -416,9 +475,8 @@ WhammyResultFlattenMain::WhammyResultFlattenMain(SwampSceneNode* node) : WhammyR
     _animFlatten = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_FLATTEN);
     ((GatorNode*)node)->StartAnimation(_animFlatten, false, false);
     if (!_animFlatten.IsValid())
-        RegisterTimerEvent(0, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
-#endif
 
 // FUNCTION: USA 0x00134309
 WhammyResultCutHorizontalMain::WhammyResultCutHorizontalMain(SwampSceneNode* node) : WhammyResultScript(node)
@@ -433,7 +491,7 @@ WhammyResultCutHorizontalMain::WhammyResultCutHorizontalMain(SwampSceneNode* nod
         ((GatorNode*)node)->StartAnimation(_animCutHorizontal, false, false);
     }
     if (!_animCutHorizontal.IsValid())
-        RegisterTimerEvent(1, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
 
 // FUNCTION: USA 0x001343E1
@@ -449,7 +507,7 @@ WhammyResultCutVerticalMain::WhammyResultCutVerticalMain(SwampSceneNode* node) :
         ((GatorNode*)node)->StartAnimation(_animCutVertical, false, false);
     }
     if (!_animCutVertical.IsValid())
-        RegisterTimerEvent(1, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
 
 // FUNCTION: USA 0x001344B6
@@ -479,7 +537,7 @@ WhammyResultCutMain::WhammyResultCutMain(SwampSceneNode* node) : WhammyResultScr
         v0 ^= 1;
     }
     if (!_animCut.IsValid())
-        RegisterTimerEvent(1, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
 
 // FUNCTION: USA 0x001345C7
@@ -509,8 +567,6 @@ WhammyResultFrozenMain::WhammyResultFrozenMain(SwampSceneNode* node) : WhammyRes
 }
 
 // FUNCTION: USA 0x00134738
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyResultTwisterMain::WhammyResultTwisterMain(SwampSceneNode* node) : WhammyResultScript(node)
 {
     // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
@@ -518,13 +574,10 @@ WhammyResultTwisterMain::WhammyResultTwisterMain(SwampSceneNode* node) : WhammyR
     _animTwister = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_TWISTER);
     ((GatorNode*)node)->StartAnimation(_animTwister, false, false);
     if (!_animTwister.IsValid())
-        RegisterTimerEvent(0, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
-#endif
 
 // FUNCTION: USA 0x001347A8
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyResultPokeMain::WhammyResultPokeMain(SwampSceneNode* node) : WhammyResultScript(node)
 {
     // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
@@ -532,13 +585,10 @@ WhammyResultPokeMain::WhammyResultPokeMain(SwampSceneNode* node) : WhammyResultS
     _animPoke = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_POKE);
     ((GatorNode*)node)->StartAnimation(_animPoke, false, false);
     if (!_animPoke.IsValid())
-        RegisterTimerEvent(0, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
-#endif
 
 // FUNCTION: USA 0x00134818
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyResultJackhammerMain::WhammyResultJackhammerMain(SwampSceneNode* node) : WhammyResultScript(node)
 {
     // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
@@ -546,13 +596,10 @@ WhammyResultJackhammerMain::WhammyResultJackhammerMain(SwampSceneNode* node) : W
     _animJackhammer = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_JACKHAMMER);
     ((GatorNode*)node)->StartAnimation(_animJackhammer, false, false);
     if (!_animJackhammer.IsValid())
-        RegisterTimerEvent(0, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
-#endif
 
 // FUNCTION: USA 0x00134888
-#ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x001348F8: the ctor emits ??_7/??_E/??_G, whose retail copies are the ??_GVinceFlat fold (C0012 overlap class)
 WhammyResultToxicMain::WhammyResultToxicMain(SwampSceneNode* node) : WhammyResultScript(node)
 {
     // !FAKE: c1xx front end; dummy local; GetScript is called before the GetStandardAnimation arguments are pushed only with it (probe va_dis obj: +0x14 differs without, no difference with)
@@ -560,9 +607,8 @@ WhammyResultToxicMain::WhammyResultToxicMain(SwampSceneNode* node) : WhammyResul
     _animToxic = p->GetStandardAnimation(MonsterMain::STANDARD_ANIM_TOXIC);
     ((GatorNode*)node)->StartAnimation(_animToxic, false, false);
     if (!_animToxic.IsValid())
-        RegisterTimerEvent(0, 1.98f, false);
+        RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
 }
-#endif
 
 // FUNCTION: USA 0x001349FC
 // PROTOTYPE: PREVIEW 0x0051EC00 identical
@@ -793,6 +839,35 @@ void VinceWhammyMain::CreateProp()
     }
     InvalidateScript();
 }
+
+// FUNCTION: USA 0x00135939
+// PROTOTYPE: PREVIEW 0x0051FB29 identical
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (??_GWhammyPropMain 0x00135F1E too); relink: ??_7 slot +0x10 FrameTick 0x00135708 is boundary_00135708, no retail name (need pin)
+WhammyPropMain::WhammyPropMain(SwampSceneNode* node)
+    : SwampScript(node), _restoreVinceModel(false), _cameraShake(0.0f), _finished(false)
+{
+    if (_resultMap.size() == 0) {
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("disen", "whammyresultdisintegratemain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("disintegrate", "whammyresultdisintegratemain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("flatten", "whammyresultflattenmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("poke", "whammyresultpokemain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("cuthorz", "whammyresultcuthorizontalmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("cutvert", "whammyresultcutverticalmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("frozen", "whammyresultfrozenmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("jackhammer", "whammyresultjackhammermain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("twister", "whammyresulttwistermain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("toxic", "whammyresulttoxicmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("blindness", "whammyresultblindnessmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("hypno", "whammyresulthypnomain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("burst", "whammyresultburstmain"));
+        _resultMap.insert(std::map<SwampString, SwampString>::value_type("cut", "whammyresultcutmain"));
+    }
+    ((GatorNode*)node)->SetEdgeGlowParams(ResourceHandle<ModelResource>(), Vector3(0.698f, 0.31f, 0.902f), 0.025f, 0.025f, 0.0f);
+    ((GatorNode*)node)->_edgeGlow = true;
+    _modelVince = pManager->GetVince()->GetModel();
+}
+#endif
 
 // FUNCTION: USA 0x00135F3A
 // PROTOTYPE: PREVIEW 0x0052012A identical

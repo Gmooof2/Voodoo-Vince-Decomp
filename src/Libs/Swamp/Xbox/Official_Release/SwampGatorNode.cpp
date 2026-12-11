@@ -9,6 +9,16 @@ template <> std::basic_string<char,std::char_traits<char>,std::allocator<char> >
 #endif
 #include <vector>
 #include <map>
+#include <string.h>
+// !FAKE: c2 intrinsic; file-scope pragma; retail inlines Matrix::Identity's memset as rep stosd in GatorNode::UpdateModel
+// (cf. Blender.cpp:5, C0153)
+#pragma intrinsic(memset)
+#ifdef NON_MATCHING
+// for the guarded GatorNode::Update draft (7.2 T7.c5)
+#include <math.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (GatorNode::Update)
+#pragma intrinsic(fmod)
+#endif
 #include <set>
 #include <stack>
 #include <xmmintrin.h>
@@ -22,6 +32,26 @@ template <> void std::basic_string<char, std::char_traits<char>, std::allocator<
 // (GatorNode::UpdateAnimLight); their header bodies would emit here with the memcpy/strlen externals
 template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const char*);
 template <> void std::basic_string<char, std::char_traits<char>, std::allocator<char> >::_Tidy(bool, unsigned int);
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0212); retail calls these out of line from
+// GatorNode::UpdateModel (rows of other units); their header bodies would emit copies here that relink refuses
+template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(
+    const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, unsigned int, unsigned int);
+template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >&
+std::basic_string<char, std::char_traits<char>, std::allocator<char> >::assign(
+    const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, unsigned int, unsigned int);
+template <> unsigned int std::basic_string<char, std::char_traits<char>, std::allocator<char> >::find(const char*, unsigned int,
+                                                                                                    unsigned int) const;
+#endif
+#include <string> // after the declaration-only specializations above (its operator+ bodies use them)
+#ifndef NON_MATCHING
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0212); retail calls both operator+ out of line from
+// GatorNode::UpdateModel (rows of other units); declared inside namespace std unqualified (C0212 ICE trap)
+namespace std {
+template <> basic_string<char, char_traits<char>, allocator<char> > operator+(
+    const basic_string<char, char_traits<char>, allocator<char> >&, const char*);
+template <> basic_string<char, char_traits<char>, allocator<char> > operator+(
+    const basic_string<char, char_traits<char>, allocator<char> >&, const basic_string<char, char_traits<char>, allocator<char> >&);
+}
 #endif
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
@@ -111,6 +141,7 @@ public:
     void SetAnimationSpeed(float speed);
     bool Update(SwampScript*, std::vector<SwampDeformation>&, unsigned int,
                 bool secondary);
+    void UpdateTriggers(SwampScript* script);
     float GetAnimationSpeed() const { return _speed; }
     float GetAnimationTime() const { return _time; }
     void SetAnimationTime(float t) { _time = t; }
@@ -159,8 +190,18 @@ public:
     void RemoveMatchingQueuedMessages(unsigned int msg);
 };
 
+class AnimatedTexture { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationResource> _anim; // 0x00
+};
+
 class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
-    char field_24[0x30 - 0x24];        // 0x24
+public:
+    ResourceHandle<AnimationResource> GetAnimation() const { return _animatedTexture->_anim; }
+
+    char field_24[0x28 - 0x24];        // 0x24
+    AnimatedTexture* _animatedTexture; // 0x28
+    char field_2C[0x30 - 0x2C];        // 0x2C
 };
 DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 
@@ -222,6 +263,8 @@ DECOMP_SIZE_ASSERT(Vector4, 0x10);
 
 struct Matrix { // NAME: proto-pdb:default.pdb
     const Vector4& operator[](int i) const { return row[i]; }
+    void Zero() { memset(this, 0, sizeof(Matrix)); }
+    void Identity() { Zero(); row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }
     void BatchApply(const Vector3* in, Vector3* out, int count) const;
 
     Vector4 row[4];                    // 0x00
@@ -240,11 +283,27 @@ public:
                                       const std::vector<SwampDeformation>&, float,
                                       unsigned int) const;
     unsigned int GetStripCount() const;
+    void GetStripUVRate1(unsigned int stripIndex, Vector2& uvRate) const;
+    void GetStripUVRate2(unsigned int stripIndex, Vector2& uvRate) const;
     unsigned int GetBoneCount() const;
     int GetBoneIndex(const std::string& name, bool) const;
     const AABox& GetBoneBounds(unsigned int bone) const;
+    bool UsesAlpha() const { return _usesAlpha; }
+    bool HasMirrors() const { return _hasMirrors; }
+    ResourceHandle<TextureResource> GetAnimatedTexture() const { return _animatedTexture; }
+    unsigned int GetParticleBoneCount() const;
+    const char* GetBoneName(unsigned int boneIndex) const;
+    unsigned int GetParticleBoneIndex(unsigned int i) const;
+    const AABox& GetBounds() const;
+    bool GetHasBSPs() const { return _hasBSPs; }
 
-    char field_24[0x60 - 0x24];        // 0x24
+    char field_24[0x28 - 0x24];        // 0x24
+    bool _hasBSPs;                     // 0x28
+    bool _usesAlpha;                   // 0x29
+    bool _hasMirrors;                  // 0x2A
+    char field_2B[0x3C - 0x2B];        // 0x2B
+    ResourceHandle<TextureResource> _animatedTexture; // 0x3C
+    char field_40[0x60 - 0x40];        // 0x40
 };
 DECOMP_SIZE_ASSERT(ModelResource, 0x60);
 struct Quaternion { // NAME: proto-pdb:default.pdb
@@ -298,7 +357,7 @@ class LightNode;       // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    enum NodeOptions { SortedRender = 0x10, DeferredButNotSorted = 0x20, LocationSorting = 0x2000 };
+    enum NodeOptions { SortedRender = 0x10, DeferredButNotSorted = 0x20, UpdateOnlyOnRender = 0x400, LocationSorting = 0x2000 };
     enum NodeRenderingSettings { Alpha = 0x0 }; // NAME: proto-pdb:default.pdb
     void SetOption(unsigned int option, bool on, bool recurse);
     void SetRenderingSetting(unsigned int setting, unsigned int value, bool recurse);
@@ -316,7 +375,11 @@ protected: // retail ??_7CollidableNode slots name ?Update@SwampSceneNode@@MAEXX
     virtual void Render(const Matrix& m) const;
 
 public:
-    char field_4[0x6C - 0x4];          // 0x04
+    const std::string& GetName() const { return _Name; }
+
+    char field_4[0x8 - 0x4];           // 0x04
+    std::string _Name;                 // 0x08
+    char field_24[0x6C - 0x24];        // 0x24
     AABox _BoundingBox;                // 0x6C
     unsigned int _lastRenderFrame;     // 0x84
     char field_88[0xA4 - 0x88];        // 0x88
@@ -498,6 +561,7 @@ std::string ReplaceExtension(const std::string& s, const std::string& ext);
 class SwampShadow : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     SwampShadow(GatorNode* parent, float radius);
+    void Recalculate(int attachBone);
 
     char field_A4[0x134 - 0xA4];       // 0xA4
 };
@@ -619,7 +683,9 @@ bool AABox::Empty() const
 
 // FUNCTION: USA 0x000AE356
 // NAME: proto-pdb:default.pdb
-void SwampDeformation::Identity()
+// !FAKE: c2 register summary; out-of-class inline; drops Identity's register summary so GatorNode::UpdateModel keeps
+// its loop pointer in esi across the call as retail does (C0222)
+inline void SwampDeformation::Identity()
 {
     scaling.x = 1.0f;
     scaling.y = 1.0f;
@@ -1034,6 +1100,57 @@ void GatorNode::OverrideTexture(const ResourceHandle<TextureResource>& original,
     }
 }
 
+// 7.2 T7.c5: retail schedules the v store after the loop's inc/cmp (inc edi; cmp; fstp [esi+4]; jb), ours stores first;
+// tried: v local spill (needed), u/v product orders (dt * (rate * speed) fixes the u order), (float) cast, ++i, fmod(v, 1.0f)
+// (out-of-line ?fmod@@YAMMM@Z, worse)
+// FUNCTION: USA 0x000AF59D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 96.72, bytes mismatch at +0x106 (store scheduling only)
+void GatorNode::Update()
+{
+    if (_shadow)
+        _shadow->Recalculate(_shadowBone);
+    _haveWorldPosLast = true;
+    _worldPosLast = GetWorldPosition();
+    // !FAKE: c1xx front end; neutral stand-in local; one GetScript call in retail, no PDB local
+    SwampScript* p = GetScript();
+    if (_currentAnim.IsValid())
+        _currentAnim().UpdateTriggers(p);
+    if (_secondaryAnim.IsValid())
+        _secondaryAnim().UpdateTriggers(p);
+    UpdateAnimLight();
+    UpdatePlatformPos();
+    if (_uvScrolling && _model.IsValid()) {
+        float dt = g_swamp->_input->GetElapsedTime();
+        unsigned int nstrips = _model().GetStripCount();
+        Vector2 uvRate;
+        if (_t0Offset.size()) {
+            for (unsigned int i = 0; i < nstrips; i++) {
+                _model().GetStripUVRate1(i, uvRate);
+                // !FAKE: c1xx front end; stand-in locals off, v (no PDB locals); retail holds the element in esi and spills
+                // the v sum before the u fmod
+                Vector2& off = _t0Offset[i];
+                float v = uvRate.v * _uvScrollingSpeed.v * dt + off.v;
+                off.u = fmod((double)(off.u + dt * (uvRate.u * _uvScrollingSpeed.u)), 1.0);
+                off.v = fmod((double)v, 1.0);
+            }
+        }
+        if (_t1Offset.size()) {
+            for (unsigned int i = 0; i < nstrips; i++) {
+                _model().GetStripUVRate2(i, uvRate);
+                // !FAKE: c1xx front end; stand-in locals off, v (no PDB locals); retail holds the element in esi and spills
+                // the v sum before the u fmod
+                Vector2& off = _t1Offset[i];
+                float v = uvRate.v * _uvScrollingSpeed.v * dt + off.v;
+                off.u = fmod((double)(off.u + dt * (uvRate.u * _uvScrollingSpeed.u)), 1.0);
+                off.v = fmod((double)v, 1.0);
+            }
+        }
+    }
+}
+#endif
+
 // FUNCTION: USA 0x000B0287
 // NAME: proto-pdb:default.pdb
 void GatorNode::StartUVScroll()
@@ -1200,6 +1317,114 @@ void GatorNode::OverrideTexture(const std::string& original, const std::string& 
     if (replacement.size() != 0)
         replTex = g_swamp->GetTextureManager().Load(replacement);
     OverrideTexture(origTex, replTex);
+}
+
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0xD4 - 0xA4];        // 0xA4
+    int _useParentBoneIndex;           // 0xD4
+};
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const std::string& s, const std::string& type, bool autostart);
+};
+
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000B06B2
+// PROTOTYPE: PREVIEW 0x0049B49D identical
+// NAME: proto-pdb:default.pdb
+void GatorNode::UpdateModel()
+{
+    bool resetDeformations = !_currentAnim.IsValid();
+    if (_newModel) {
+        _newModel = false;
+        _model = _nextModel;
+        if (!_model.IsValid()) {
+            _deformInfo.clear();
+            _deformInfo_2nd.clear();
+            _deformMatrices.clear();
+            _stripControl.clear();
+            _t0Offset.clear();
+            _t1Offset.clear();
+            _newParticles = false;
+            _BoundingBox.low = Vector3(0.0f, 0.0f, 0.0f);
+            _BoundingBox.high = Vector3(0.0f, 0.0f, 0.0f);
+            if (_light) {
+                _light->Invalidate();
+                _light = 0;
+            }
+            return;
+        }
+        resetDeformations = true;
+        _stripControl.resize(_model().GetStripCount());
+        for (std::vector<bool>::iterator sit = _stripControl.begin(); sit != _stripControl.end(); ++sit)
+            *sit = true;
+        if (_uvScrolling) {
+            _t0Offset.resize(_model().GetStripCount());
+            for (std::vector<Vector2>::iterator v0 = _t0Offset.begin(); v0 != _t0Offset.end(); ++v0)
+                v0->Zero();
+            _t1Offset.resize(_model().GetStripCount());
+            for (std::vector<Vector2>::iterator v1 = _t1Offset.begin(); v1 != _t1Offset.end(); ++v1)
+                v1->Zero();
+        } else {
+            _t0Offset.clear();
+            _t1Offset.clear();
+        }
+        ResourceHandle<TextureResource> animTex = _model().GetAnimatedTexture();
+        if (animTex.IsValid()) {
+            ResourceHandle<AnimationResource> anim = animTex().GetAnimation();
+            _textureAnim = ResourceHandle<AnimationControl>(new ("SwampGatorNode.cpp", 1229) AnimationControl(anim, this, true, false, false));
+        }
+        if (_model().UsesAlpha() && !_model().HasMirrors())
+            SetOption(SortedRender, true, false);
+        _BoundingBox = _model().GetBounds();
+        _hasCollisionBSP = _model().GetHasBSPs();
+        // !FAKE: c2 stack packing; unused stand-in local; retail gives the discarded result its own slot (no PDB local)
+        // Stands in for: GetWorldPosition();
+        Vector3 v6 = GetWorldPosition();
+        // !FAKE: c2 stack packing; unused stand-in local; retail gives the discarded result its own slot (no PDB local)
+        // Stands in for: GetWorldRotation();
+        Quaternion v7 = GetWorldRotation();
+        SwampParticleManager& mgr = *g_particleManager;
+        for (unsigned int i = 0; i < _model().GetParticleBoneCount(); i++) {
+            unsigned int index = _model().GetParticleBoneIndex(i);
+            std::string name = _model().GetBoneName(index);
+            unsigned int v2 = name.find('_');
+            if (v2 != std::string::npos)
+                name = name.substr(v2 + 1, name.size());
+            std::string instanceName(name);
+            int v3;
+            for (v3 = name.size() - 1; v3 >= 0; v3--) {
+                if (name[v3] < '0' || name[v3] > '9')
+                    break;
+            }
+            if (v3 < (int)name.size() - 1)
+                name = name.substr(0, v3 + 1);
+            instanceName = GetName() + "_" + instanceName;
+            FireFlyNode* node = mgr.Create(instanceName, name, true);
+            if (!node)
+                continue;
+            AddChild(node);
+            node->_useParentBoneIndex = index;
+            node->SetOption(UpdateOnlyOnRender, true, false);
+        }
+    }
+    if (resetDeformations && _model.IsValid()) {
+        _deformInfo.resize(_model().GetBoneCount());
+        for (std::vector<SwampDeformation>::iterator v4 = _deformInfo.begin(); v4 != _deformInfo.end(); ++v4)
+            v4->Identity();
+        _deformMatrices.resize(_model().GetBoneCount());
+        for (std::vector<Matrix>::iterator v5 = _deformMatrices.begin(); v5 != _deformMatrices.end(); ++v5) {
+            // !FAKE: inliner; hand form of Matrix::Identity; cl 13.10 /Os never inlines it (C0381)
+            // Stands in for: v5->Identity();
+            v5->Zero();
+            v5->row[0].x = v5->row[1].y = v5->row[2].z = v5->row[3].w = 1.0f;
+        }
+        if (_secondaryAnim.IsValid())
+            _deformInfo_2nd.resize(_model().GetBoneCount());
+    }
 }
 
 // FUNCTION: USA 0x000B04FE

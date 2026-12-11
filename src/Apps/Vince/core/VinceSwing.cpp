@@ -1,3 +1,7 @@
+// !FAKE: c2 intrinsics; file-scope pragma; retail calls __CIacos in VinceSwing::UpdateTheta under /O1 /Oy (C0181);
+// the CRT function declared first so the pragma names it
+extern "C" double __cdecl acos(double);
+#pragma intrinsic(acos)
 #include "../../../include/decomp.h"
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -6,12 +10,19 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
+    int compare(const E* _Ptr) const;
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
     char _pad00[0x1C];
 };
+}
+namespace std {
+template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return _Left.compare(_Right) == 0;
+}
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -23,23 +34,26 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     Vector3& operator+=(const Vector3& v) { x += v.x; y += v.y; z += v.z; return *this; }
     Vector3& operator*=(float f) { x *= f; y *= f; z *= f; return *this; }
+    float LengthSquared() const { return x * x + y * y + z * z; }
 
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
-#ifdef NON_MATCHING // D78: no PDB record for these operators; only the guarded FreeFall draft uses them
-// !FAKE: inliner; hand forms of the inlined Vector3 free operators; retail FreeFall shows them (no PDB record), no before/after recorded
+// !FAKE: inliner; free inline Vector3 operator*, unit-local (D157); VinceSwing::FreeFall 0x00129063 97.625 -> 100 (retail inlines it; no PDB record)
 inline Vector3 operator*(const Vector3& v, float f) { return Vector3(v.x * f, v.y * f, v.z * f); }
+// !FAKE: inliner; free inline Vector3 operator* (scalar first), unit-local (D157); VinceSwing::FreeFall 0x00129063 97.625 -> 100 (retail inlines it; no PDB record)
 inline Vector3 operator*(float f, const Vector3& v) { return Vector3(v.x * f, v.y * f, v.z * f); }
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); VinceSwing::FreeFall 0x00129063 97.625 -> 100 (retail inlines it; no PDB record)
 inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+// !FAKE: inliner; free inline Vector3 operator-, unit-local (D157); VinceSwing::FreeFall 0x00129063 97.625 -> 100 (retail inlines it; no PDB record)
 inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.x - b.x, a.y - b.y, a.z - b.z); }
-#endif
 struct AABox;                // NAME: proto-pdb:default.pdb
 struct Quaternion;           // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
+class SwampScript;           // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -52,6 +66,8 @@ public:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+
+    SwampScript* GetScript() const;
 };
 
 class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -185,7 +201,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
-    char field_4[0x1C];                // 0x04
+    SwampString _name;                 // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
 };
@@ -194,6 +210,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -232,6 +249,10 @@ public:
 class VinceSwing : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     static const int MAX_ROPE_NODES = 20;
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_SETSWINGCOUNT = 0x14
+    };
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void InvalidateScript();
 
     ResourceHandle<AnimationResource> _swing[2]; // 0xBC
@@ -239,10 +260,16 @@ public:
     char field_C8[0xD0 - 0xC8];        // 0xC8
     Vector3 _hookPos;                  // 0xD0
     FireFlyNode* _ropeNode[MAX_ROPE_NODES]; // 0xDC
-    char field_12C[0x5C];              // 0x12C
+    char field_12C[0x144 - 0x12C];     // 0x12C (_radiusVect, _lastVel; not reached)
+    float _radiusDist;                 // 0x144
+    char field_148[0x154 - 0x148];     // 0x148 (_destDist .. _frequency; not reached)
+    float _theta;                      // 0x154
+    char field_158[0x184 - 0x158];     // 0x158 (not reached)
+    int _swingCount;                   // 0x184
 
 private:
     void UpdateRope();
+    void UpdateTheta();
     void KillRope();
     void KillSwing();
     void FreeFall();
@@ -255,6 +282,12 @@ public:
     char field_0[0x545];               // 0x00
     bool _readyToDoubleJump;           // 0x545
     bool _readyToSpin;                 // 0x546
+
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
+};
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_DAMAGE = 0x0
 };
 
 class GameCam { // NAME: proto-pdb:default.pdb
@@ -271,6 +304,8 @@ public:
 };
 
 extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x00128C62
 // PROTOTYPE: PREVIEW 0x0051175A identical
@@ -302,6 +337,23 @@ void VinceSwing::UpdateRope()
     }
 }
 
+// FUNCTION: USA 0x00128D1D
+// PROTOTYPE: PREVIEW 0x00511815 identical
+// NAME: proto-pdb:default.pdb
+void VinceSwing::UpdateTheta()
+{
+    Vector3 mypos = _node->GetWorldPosition();
+    float adjlen = mypos.y - _hookPos.y;
+    // !FAKE: inliner; reference local and component temporary; hand form of _hookPos - mypos, the reference keeps retail's &_hookPos base register (match_one 91.96 -> 100.0)
+    // Stands in for: float hyplen = (_hookPos - mypos).LengthSquared(); no operator- in the PDB
+    const Vector3& v = _hookPos;
+    Vector3 tmp(v.x - mypos.x, v.y - mypos.y, v.z - mypos.z);
+    float hyplen = tmp.LengthSquared();
+    hyplen *= FastReciprocalSquareRoot(hyplen);
+    _radiusDist = hyplen;
+    _theta = acos(-(adjlen / hyplen));
+}
+
 // FUNCTION: USA 0x0012900F
 // PROTOTYPE: PREVIEW 0x00511A7B near-identical
 // NAME: proto-pdb:default.pdb
@@ -317,12 +369,6 @@ void VinceSwing::KillSwing()
 // FUNCTION: USA 0x00129063
 // PROTOTYPE: PREVIEW 0x00511ACF identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T12.c20) but D78-blocked: needs the unrecorded free Vector3 operator*/operator+/operator- above; best allowed hand form (C0191) va_dis 48 lines off (retail keeps vel*elapsed on the x87 stack). Was 95.59 (pops hoisted above the ~Ptr test)
-// T12.c28 lever E at-stop 20: best allowed 97.625 (+0x35): member-store products y,z,x + sums x,y,z, hit branch as
-// 3-arg ctor temps + `float f` (hit branch then byte-equal); retail's x87 shape (3 products held to statement end, elapsed
-// in memory) came only from inlined function calls in both expressions (diagnostic probes), never from a hand form
-// 6.5 T15 M17 trial: F6 allowed hand form + three double product locals, sums permuted, both: 4 probes, first diff +0x35 -> +0x33, 0 runs, best 97.625
 void VinceSwing::FreeFall()
 {
     Vector3 vel = GetCritter()->GetVelocity();
@@ -344,7 +390,6 @@ void VinceSwing::FreeFall()
         GetCritter()->SetVelocity(vel);
     }
 }
-#endif
 
 // FUNCTION: USA 0x00129BDA
 // NAME: proto-pdb:default.pdb
@@ -353,6 +398,27 @@ void VinceSwing::FreeFall()
 void pin_emit_VinceSwing_dtor(VinceSwing* p)
 {
     p->VinceSwing::~VinceSwing();
+}
+
+// FUNCTION: USA 0x00129C07
+// PROTOTYPE: PREVIEW 0x00512673 identical
+// NAME: proto-pdb:default.pdb
+void VinceSwing::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DAMAGE:
+        KillSwing();
+        InvalidateScript();
+        ((Vince*)_node)->PlayHint("vince_bm_gr_04", "");
+        if (_node->GetScript()->_name == "vincemain") {
+            _node->GetScript()->Message(source, MESSAGE_DAMAGE, data);
+        }
+        break;
+    case MESSAGE_SETSWINGCOUNT:
+        _swingCount = *(int*)data;
+        break;
+    }
+    CritterMain::Message(source, message, data);
 }
 
 // FUNCTION: USA 0x00129CC5

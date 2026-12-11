@@ -45,18 +45,74 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     unsigned int GetZone() const;
     SwampScript* GetScript() const;
+    const SwampString& GetName() const { return _Name; }
+    void SetName(const SwampString& name) { _Name = name; }
+
+    int _Type;                         // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24 (not reached)
 };
+DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     bool IsOnFloor() const { return _OnFloor; }
 
-    char field_4[0x250 - 0x4];         // 0x04 (not reached)
+    char field_A4[0x250 - 0xA4];       // 0xA4 (not reached)
     bool _OnFloor;                     // 0x250
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 };
+
+class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0x10C - 0xA4];       // 0xA4 (not reached)
+};
+DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
+
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
+public:
+    GameCam();
+    char field_10C[0x11C - 0x10C];     // 0x10C (not reached)
+};
+DECOMP_SIZE_ASSERT(GameCam, 0x11C);
+
+class MuseumUpperDeckCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    MuseumUpperDeckCam();
+
+    Vector3 _center;                   // 0x11C
+};
+DECOMP_SIZE_ASSERT(MuseumUpperDeckCam, 0x128);
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+};
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString&) const;
+};
+
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    void AddNode(SwampSceneNode* node, unsigned int);
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0xC];                 // 0x00
+    SwampScene* _scene;                // 0x0C
+    char field_10[0x68 - 0x10];        // 0x10
+};
+DECOMP_SIZE_ASSERT(Swamp, 0x68);
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class CutsceneDriver { // NAME: proto-pdb:default.pdb
 public:
@@ -84,6 +140,7 @@ public:
     GameCam* Find(const SwampString&) const;
     void SetCurCam(const SwampString&, float);
     void SetDefaultCam(const SwampString&);
+    void AddCamera(const SwampString& s, GameCam* p);
     const SwampString& GetCurCamName() const { return _curCamName; }
 
     char field_0[0xC];                 // 0x00
@@ -221,14 +278,10 @@ DECOMP_SIZE_ASSERT(MuseumUpperDeckRegionMain, 0x6C);
 
 // FUNCTION: USA 0x00075089
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: probe bytes equal (va_dis obj rc 0); precheck relink: our ranges overlap at 0x00025012 (the ??_G this ctor's
-// vtable emits; slot 0 is a shared fold with no ??_GMuseumStartBattleRegionMain pin, C0430) (6.5 T18)
 MuseumStartBattleRegionMain::MuseumStartBattleRegionMain(SwampSceneNode* node)
     : SwampScript(node), _started(false)
 {
 }
-#endif
 
 // FUNCTION: USA 0x000750A5
 // PROTOTYPE: PREVIEW 0x0046113C identical
@@ -321,6 +374,35 @@ void CameraManager::SetDefaultCam(const SwampString& s)
     _defaultCamName = BeepLib::MakeLower(s);
 }
 
+// FUNCTION: USA 0x000753BD
+// PROTOTYPE: PREVIEW 0x00461463 identical
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match; relink: our ranges overlap at 0x000576D3 (slot 0 GameCam ??_G fold, no ??_GMuseumUpperDeckCam pin; slot +1C 0x00075142 unnamed)
+MuseumUpperDeckCam::MuseumUpperDeckCam()
+{
+    // !FAKE: c2 block layout; pointer local; the name temporary is destroyed before the copy (match_one 74.19 -> 100)
+    Locator* p = g_locatorManager->Find("locator_center");
+    _center = p->GetLocation();
+}
+#endif
+
+// T19.c1 (7.3): wall-vtable-relink; slot 0 fold 0x000223AC has no ??_GMuseumUpperDeckRegionMain pin
+// FUNCTION: USA 0x0007548C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one PASS 100 + bytes (T19.c1); precheck relink: our ranges overlap at 0x000223AC
+MuseumUpperDeckRegionMain::MuseumUpperDeckRegionMain(SwampSceneNode* node) : SwampScript(node)
+{
+    // !FAKE: provenance; stand-in local; the PDB proc records no local for the new camera (no before/after recorded)
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    MuseumUpperDeckCam* p = new("museum\\Museum.cpp", 149) MuseumUpperDeckCam;
+    p->SetName("UPPERDECKCAM");
+    g_CameraManager->AddCamera(p->GetName(), p);
+    g_swamp->_scene->AddNode(p, 0);
+    _cameraOn = false;
+}
+#endif
+
 // FUNCTION: USA 0x0007552A
 // NAME: proto-pdb:default.pdb
 void MuseumUpperDeckRegionMain::LeavingRegion(SwampSceneNode* node)
@@ -384,6 +466,14 @@ SwampScript* MuseumUpperDeckRegionMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("museum\\Museum.cpp", 128) MuseumUpperDeckRegionMain(node);
+}
+
+// FUNCTION: USA 0x0007511E
+// PROTOTYPE: PREVIEW 0x004611B5 ambiguous
+SwampScript* MuseumStartBattleRegionMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("museum\\Museum.cpp", 22) MuseumStartBattleRegionMain(node);
 }
 
 // FUNCTION: USA 0x0007586A

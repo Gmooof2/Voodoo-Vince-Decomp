@@ -2,7 +2,14 @@
 // EyeCam: the PDB has two records; the first (size 0x13C, _ui 0x128) matches retail's offsets.
 
 struct Matrix; // NAME: proto-pdb:default.pdb
-struct Vector3; // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
 struct Quaternion; // NAME: proto-pdb:default.pdb
 struct AABox; // NAME: proto-pdb:default.pdb
 class SwampSceneNode; // NAME: proto-pdb:default.pdb
@@ -151,19 +158,29 @@ DECOMP_SIZE_ASSERT(GameCam, 0x11C);
 
 class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
+    AnimCam();
+    virtual ~AnimCam();
+
     char field_11C[0x128 - 0x11C];     // 0x11C
 };
 DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 
+// FUNCTION: USA 0x00136A64
+// NAME: proto-pdb:default.pdb
+// ??_GEyeCam: compiler-generated with the vtable EyeCam's ctor emits; not emitted while the ctor and dtor are guarded
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest (??_7EyeCam overrides at unnamed slots)
 class EyeCam : public AnimCam { // NAME: proto-pdb:default.pdb
 public:
+    EyeCam();
+    virtual ~EyeCam();
     virtual void Render(const Matrix& m) const;
 
 private:
     void ReleaseUI() const;
 
     mutable EyeUI* _ui;                // 0x128
-    char field_12C[0x13C - 0x12C];     // 0x12C
+    Vector3 _offset;                   // 0x12C
+    bool _oldVisible;                  // 0x138
 };
 DECOMP_SIZE_ASSERT(EyeCam, 0x13C);
 
@@ -178,6 +195,27 @@ void EyeCam::ReleaseUI() const
         _ui = 0;
     }
 }
+
+// FUNCTION: USA 0x001369D4
+// PROTOTYPE: PREVIEW 0x00520BBD identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest: Update, Activate, LosingControl at unnamed 0x0013742A, 0x00136DC1, 0x00136A17
+EyeCam::EyeCam() : _ui(0), _offset(0.0f, 0.0f, 0.0f)
+{
+}
+#endif
+
+// FUNCTION: USA 0x00136A01
+// PROTOTYPE: PREVIEW 0x00520BEA ambiguous
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 29.17, bytes match (T20.c6); vptr store emits ??_7EyeCam: needs its unnamed override slots
+EyeCam::~EyeCam()
+{
+    ReleaseUI();
+}
+#endif
 
 // FUNCTION: USA 0x00136A4A
 // PROTOTYPE: PREVIEW 0x00520C33 identical
@@ -208,6 +246,79 @@ public:
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~SwampScript();
+
+    char field_4[0x20 - 0x4];          // 0x04
+    SwampSceneNode* _node;             // 0x20
+    char field_24[0x4C - 0x24];        // 0x24
+};
+DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
+
+class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~CritterMain();
+
+    char field_4C[0xBC - 0x4C];        // 0x4C
+};
+DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
+
+class PotionOfKnowledgeMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    PotionOfKnowledgeMain(SwampSceneNode* node);
+    virtual ~PotionOfKnowledgeMain();
+
+    char field_BC[0xF4 - 0xBC];        // 0xBC
+    int _move;                         // 0xF4
+};
+DECOMP_SIZE_ASSERT(PotionOfKnowledgeMain, 0xF8);
+
+class AllSeeingEyeMain : public PotionOfKnowledgeMain { // NAME: proto-pdb:default.pdb
+public:
+    AllSeeingEyeMain(SwampSceneNode* node);
+};
+
+class ModelResource; // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle() : _Resource(0) {}
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+
+    T* _Resource;                      // 0x00
+};
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetEdgeGlowParams(const ResourceHandle<ModelResource>& mh, const Vector3& color, float sizeMin, float sizeMax, float pulseFactor);
+
+    char field_A4[0xC5 - 0xA4];        // 0xA4
+    bool _edgeGlow;                    // 0xC5
+};
+
+// FUNCTION: USA 0x00136C72
+// PROTOTYPE: PREVIEW 0x00520E82 identical
+// NAME: proto-pdb:default.pdb
+AllSeeingEyeMain::AllSeeingEyeMain(SwampSceneNode* node) : PotionOfKnowledgeMain(node)
+{
+    _move = 6;
+    GatorNode* p = (GatorNode*)_node;
+    p->SetEdgeGlowParams(ResourceHandle<ModelResource>(), Vector3(1.0f, 1.0f, 1.0f), 0.025f, 0.025f, 0.0f);
+    p->_edgeGlow = true;
+}
 
 // FUNCTION: USA 0x00136CEE
 // PROTOTYPE: PREVIEW 0x00520F1A identical

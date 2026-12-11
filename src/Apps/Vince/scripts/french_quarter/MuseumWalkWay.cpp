@@ -132,6 +132,10 @@ public:
 
 class SwampScript {
 public:
+    enum CollisionType { // NAME: proto-pdb:default.pdb
+        HorizontalCollision = 0,
+        VerticalCollision = 1
+    };
     virtual ~SwampScript();                                        // vtable+0x00
     virtual bool TestActivate() const;                             // vtable+0x04
     virtual void Activate();                                       // vtable+0x08
@@ -151,9 +155,15 @@ public:
     virtual void SoundFinished(const SwampString&);                // vtable+0x40
     virtual void SoundStreamerFinished(const SwampString&);        // vtable+0x44
     virtual void MovieFinished(const SwampString&);                // vtable+0x48
-    virtual void CollidedWith(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
-    virtual void HitBy(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
     virtual void Load(const BeepTDF&);                             // vtable+0x54
+
+protected:
+    SwampScript(SwampSceneNode* node);
+    void RegisterSaveLoadVar(const SwampString&, bool*, bool);
+    void RegisterSaveLoadVar(const SwampString&, SwampString*, const char*);
+public:
 
     char field_4[0x20 - 0x4];          // 0x04 (not reached)
     SwampSceneNode* _node;             // 0x20
@@ -169,6 +179,7 @@ class WalkWayIntactMain : public SwampScript {
 public:
     WalkWayIntactMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     Critter* GetWalkWay() { return (Critter*)_node; }
 
@@ -190,9 +201,11 @@ bool WalkWayIntactMain::TestActivate() const
     return !_eaten;
 }
 
+// 7.1 T10.c2: re-test after the pin pass unchanged (91.30, first diff +0x12: ours calls ??0basic_string, retail
+// inlines _Myres = 15; _Eos(0)); SwampString.h declares no _Eos, so no in-unit hand form exists: the header wall stands
 // FUNCTION: USA 0x0008AFFB
 #ifdef NON_MATCHING
-// best: match_one objdiff 91.30, bytes mismatch +0x12 (6.5 T11.c5); wall: shared header, SwampString.h declares basic_string() out of line, retail inlines it (_Myres = 15; _Eos(0)); with an inline ctor in the header the row is byte-equal (probe) and no other function of the 57 including units changes, but FanHurricane.obj and this unit then emit the ??0 COMDAT (retail 0x00017A85, delink residue): a header/relink decision, not this wave's
+// best: match_one objdiff 91.30, bytes mismatch +0x12 (6.5 T11.c5; 7.1 T10.c2 re-test same); wall: shared header, SwampString.h declares basic_string() out of line, retail inlines it (_Myres = 15; _Eos(0)); with an inline ctor in the header the row is byte-equal (probe) and no other function of the 57 including units changes, but FanHurricane.obj and this unit then emit the ??0 COMDAT (retail 0x00017A85, delink residue): a header/relink decision, not this wave's
 // NAME: proto-pdb:default.pdb
 void WalkWayIntactMain::Load(const BeepTDF& tdf)
 {
@@ -281,6 +294,23 @@ SwampScript* WalkwayDebrisMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("museum\\MuseumWalkWay.cpp", 15) WalkwayDebrisMain(node);
 }
+
+// 7.2 T7.c4: the ctor emits ??_7WalkWayIntactMain (0x001E1EA8): slot +0x00 ??_G at 0x00136462 has no pin, slot +0x34
+// is WalkWayIntactMain::Message (PDB proc) at 0x0008ABD2, pinned only as boundary_0008ABD2; relink also needs
+// SwampScript::CollidedWith/HitBy declared with SwampScript::CollisionType (unresolved ?HitBy@SwampScript@@UAEXH...).
+// Need: pins ?Message@WalkWayIntactMain@@UAEXPAVSwampScript@@HPAX@Z 0x0008ABD2, ??_GWalkWayIntactMain@@UAEPAXI@Z
+// 0x00136462, then declare Message and re-run precheck.
+// 7.3 T19.c3: 100 + bytes; HitBy/Message declared; relink: ?Message@WalkWayIntactMain not by name (0x0008ABD2 pin)
+// FUNCTION: USA 0x0008AB4C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (masked 0); wall: precheck gate_check rc 2 (vtable pins, see above)
+WalkWayIntactMain::WalkWayIntactMain(SwampSceneNode* node) : SwampScript(node), _eaten(false), _pieceName("")
+{
+    RegisterSaveLoadVar("eaten", &_eaten, false);
+    RegisterSaveLoadVar("pieceName", &_pieceName, "");
+}
+#endif
 
 // FUNCTION: USA 0x0008B0AE
 // PROTOTYPE: PREVIEW 0x00476B70 identical

@@ -4,6 +4,7 @@
 #ifndef SOUNDSTREAMER_H
 #define SOUNDSTREAMER_H
 
+#include "include/decomp.h"
 #include "Libs/SwampShared/SwampString.h"
 #include "Libs/BeepLib/include/BeepFile.h"
 #include "include/xdk/dsound.h"
@@ -64,5 +65,8 @@ public:
 private:
     void CancelRequests();
 };
+// Retail layout: the PDB record (0xC0) with its six packet fields 8 entries long (_file at 0xDC, read by Pause and
+// UpdatePosition); size 0x138.
+DECOMP_SIZE_ASSERT(SoundStreamer, 0x138);
 
 #endif
