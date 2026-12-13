@@ -219,7 +219,9 @@ void pin_emit_WallSwitchMain_dtor(WallSwitchMain* p)
 // PROTOTYPE: PREVIEW 0x00468166 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (??_GWallSwitchMain 0x0007C238 too); relink: ??_7 slots +0x04 TestActivate 0x0007C169 and +0x08 Activate 0x0007C27B have no retail name (need pins)
+// best: match_one objdiff 100.0, bytes match (??_GWallSwitchMain 0x0007C238 too)
+// need: pin for ??_7 slot +0x04 TestActivate 0x0007C169 (unnamed; K16 Hold 2026-12-12, D140 not widened); +0x08 Activate 0x0007C27B named since 7.4 T16 (7.4 T19.c4 screen)
+// row ??_ELighthouseMain 0x0007C238 (slot-0 fold with ??_GWallSwitchMain) is emitted only with this ctor's vtable: it waits on this guard
 WallSwitchMain::WallSwitchMain(SwampSceneNode* node) : CritterMain(node), _pulledOnce(0)
 {
     _turnOn = g_swamp->GetAnimationManager()->Load("wallSwitch_down");

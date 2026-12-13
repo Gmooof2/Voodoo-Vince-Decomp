@@ -16,6 +16,9 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); ??0BlenderMain 0x00078E5E 91.54 -> 100 (retail inlines the sum)
+inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
     Quaternion(float x_, float y_, float z_, float w_) : v(x_, y_, z_), w(w_) {}
@@ -48,8 +51,9 @@ struct Matrix { // NAME: proto-pdb:default.pdb
     void Zero() { memset(this, 0, sizeof(Matrix)); }
     void Identity() { Zero(); row[0].x = row[1].y = row[2].z = row[3].w = 1.0f; }
     void Rotation(const Quaternion&);
+    void Apply(const Vector3&, Vector3&) const;
 
-    Vector4 row[4];                    // 0x00
+    Vector4 row[4];                  // 0x00
 };
 DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
@@ -395,10 +399,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle(const ResourceHandle&);
     ~ResourceHandle() { if (_Resource) --_Resource->_RefCount; }
+    ResourceHandle& operator=(const ResourceHandle&);
     T& operator()() { return *_Resource; }
     const T& operator()() const { return *_Resource; }
     T* _Resource;                      // 0x00
@@ -409,11 +419,15 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return (assign(_Right)); }
+    basic_string& operator=(const E* _Ptr) { return (assign(_Ptr)); }
     basic_string& assign(const basic_string& _Right) { return (assign(_Right, 0, npos)); }
+    basic_string& assign(const E* _Ptr);
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    int compare(const E* _Ptr) const;
 
     static const unsigned int npos;
 
@@ -423,6 +437,14 @@ protected:
 private:
     char _pad00[0x1C];
 };
+template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return _Left.compare(_Right) == 0;
+}
+template <class E, class T, class A> inline bool operator!=(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return !(_Left == _Right);
+}
 }
 // VC 7.1 <xstring> out-of-class definition: npos folds to a constant push (C0322)
 template <class E, class T, class A> const unsigned int std::basic_string<E, T, A>::npos = (unsigned int)(-1);
@@ -439,12 +461,31 @@ public:
     float _elapsed;                    // 0x00
 };
 
+class ModelResource;         // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
 
     char field_0[4];                   // 0x00
     SwampInput* _input;                // 0x04
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -484,10 +525,15 @@ public:
     void InvalidateAllSubScripts();
     void SetScript(const SwampString&);
     void SetName(const SwampString& name) { _Name = name; }
+    const Quaternion& GetRotation() const { return _Rotation; }
+    const Quaternion& SetFacing(const Vector3&);
+    void AddChild(SwampSceneNode*);
 
     char field_4[0x8 - 0x4];           // 0x04
     SwampString _Name;                 // 0x08
-    char field_24[0x6C - 0x24];        // 0x24
+    char field_24[0x40 - 0x24];        // 0x24
+    Quaternion _Rotation;              // 0x40
+    char field_50[0x6C - 0x50];        // 0x50
     AABox _BoundingBox;                // 0x6C
     char field_84[0xA4 - 0x84];        // 0x84
 };
@@ -540,7 +586,10 @@ inline bool CollidableNode::DoesJorgeRepelMe(const SwampSceneNode* v0, bool v1) 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
     virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
-    char field_AC[0xB4 - 0xAC];        // 0xAC
+    float GetHeight() const { return _height; }
+
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
@@ -564,6 +613,7 @@ public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     void CalcBounds(unsigned int) const;
     Matrix GetBoneOrientation(int) const;
+    Matrix GetBoneOrientation(const SwampString&) const;
 
     ResourceHandle<ModelResource> _model; // 0xB4
     char field_B8[0x16C - 0xB8];       // 0xB8
@@ -581,12 +631,25 @@ public:
     virtual void ReturnToHome();                                   // vtable+0x44
 };
 
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Weapon : public CarriedObject { // NAME: proto-pdb:default.pdb
+};
+
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    void DropObjectNow(bool respawn);
+
+    char field_200[0x300 - 0x200];     // 0x200 (not reached)
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&, const Quaternion&, unsigned int);
     Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
@@ -618,7 +681,15 @@ public:
 class SwampCollide { // NAME: proto-pdb:default.pdb
 public:
     static Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float, const GatorNode*, unsigned int);
+    static Ptr<CollisionResultObject> CheckCylinderVertical(const Vector3&, float, float, float, const GatorNode*, unsigned int);
 };
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString&, const SwampString&, bool);
+};
+
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(double);
@@ -852,11 +923,18 @@ public:
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)GetNode(); }
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);                // vtable+0x34
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -866,14 +944,28 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line);
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual void AnimationFinished();                              // vtable+0x18
 
     char field_BC[0xF8 - 0xBC];        // 0xBC
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
 class WeaponMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
+public:
+    WeaponMain(SwampSceneNode* node);
+    virtual ~WeaponMain();
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void Message(SwampScript* source, int message, void* data); // vtable+0x34
 
-    char field_F8[0x180 - 0xF8];       // 0xF8
+    char field_F8[0x118 - 0xF8];       // 0xF8 (_animAttack, _CarriedObjectClass; not reached)
+    SwampString _effectName;           // 0x118
+    float _delayTime;                  // 0x134
+    float _maxRadius;                  // 0x138
+    float _expandRate;                 // 0x13C
+    char field_140[0x160 - 0x140];     // 0x140 (_consumable .. _effect; not reached)
+    SwampString _weaponClass;          // 0x160
+    char field_17C[0x180 - 0x17C];     // 0x17C (_damageMultiplier; not reached)
 };
 DECOMP_SIZE_ASSERT(WeaponMain, 0x180);
 
@@ -889,6 +981,18 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(BlenderWeaponMain, 0x180);
+
+// FUNCTION: USA 0x00077F7E
+// NAME: proto-pdb:default.pdb
+BlenderWeaponMain::BlenderWeaponMain(SwampSceneNode* node) : WeaponMain(node)
+{
+    _weaponClass = "blender";
+    _effectName = "areaeffect_blender";
+    _delayTime = 0.0f;
+    _expandRate = 20.0f;
+    _maxRadius = 10.0f;
+    UnRegisterFrameTick();
+}
 
 // FUNCTION: USA 0x0007914B
 // PROTOTYPE: PREVIEW 0x0046515F ambiguous
@@ -915,7 +1019,9 @@ public:
     };
 
     BlenderMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data); // vtable+0x34
     virtual void AnimationFinished();
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
     virtual void FrameTick();
     virtual void HitBy(CollisionType type, SwampSceneNode* hitter, const Ptr<CollisionResultObject>& cr);
 private:
@@ -928,19 +1034,34 @@ private:
     ResourceHandle<AnimationResource> _puree; // 0xC8
     SoundNode* _soundCycle;            // 0xCC
     SoundNode* _tickSound;             // 0xD0
-    char field_D4[0xD8 - 0xD4];        // 0xD4
+    Weapon* _weapon;                   // 0xD4
     VinceGiblets* _giblets;            // 0xD8
     FireFlyNode* _smokeEmitter;        // 0xDC
-    char field_E0[0xE4 - 0xE0];        // 0xE0
+    int _sackCount;                    // 0xE0
 };
 DECOMP_SIZE_ASSERT(BlenderMain, 0xE4);
 
 class VinceShared : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    VinceShared(SwampSceneNode* node);
     virtual ~VinceShared();
-    char field_BC[0x28];               // 0xBC
+    virtual void SetState(int);                                    // vtable+0x6C
+    virtual void Message(SwampScript* from, int message, void* data); // vtable+0x34
+    virtual void AnimationTrigger(const SwampString&, float, float, unsigned int); // vtable+0x28
+
+    bool _dropRespawn;                 // 0xBC
+    char field_BD[0xC0 - 0xBD];        // 0xBD
+    SwampString _objectToPickUp;       // 0xC0
+    ResourceHandle<TextureResource> _footprintMud; // 0xDC
+    ResourceHandle<TextureResource> _footprintGrass; // 0xE0
 };
 DECOMP_SIZE_ASSERT(VinceShared, 0xE4);
+
+// FUNCTION: USA 0x00077F2A
+// NAME: proto-pdb:default.pdb
+VinceShared::VinceShared(SwampSceneNode* node) : CritterMain(node), _dropRespawn(false)
+{
+}
 
 // FUNCTION: USA 0x00078259
 // PROTOTYPE: PREVIEW 0x0046429D identical
@@ -958,7 +1079,9 @@ public:
 
     VinceInBlender(SwampSceneNode* node);
     virtual void AnimationFinished();
+    virtual bool LosingControl(const SwampString&);                // vtable+0x2C
     virtual void Message(SwampScript* source, int message, void* data);
+    Vince* GetVince() { return (Vince*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -978,6 +1101,58 @@ DECOMP_SIZE_ASSERT(VinceInBlender, 0xF0);
 void pin_emit_VinceInBlender_dtor(VinceInBlender* p)
 {
     p->VinceInBlender::~VinceInBlender();
+}
+
+// FUNCTION: USA 0x00077FD9
+// NAME: proto-pdb:default.pdb
+VinceInBlender::VinceInBlender(SwampSceneNode* node) : VinceShared(node)
+{
+    _popOut = g_swamp->GetAnimationManager().Load("vince_blenderexit");
+    _shakeoff = g_swamp->GetAnimationManager().Load("vince_reaction_blender");
+    if (GetVince()->GetCarriedObject()) {
+        if (GetVince()->GetCarriedObject()->_Name == "floursack")
+            GetVince()->DropObjectNow(false);
+        else
+            GetVince()->DropObjectNow(true);
+    }
+    GetVince()->SetOption(SwampSceneNode::DontDraw, true, false);
+    Critter* blender = pManager->Find("blender");
+    Matrix rotmat = blender->GetBoneOrientation("locator_vinceblender");
+    // !FAKE: inliner; hand forms of the by-value Apply and operator+ (C0191); neutral stand-in locals
+    Vector3 v1;
+    {
+        // !FAKE: inliner; neutral stand-in local; the Vector3(0,0,0) argument temporary of the inlined Apply (block scope shares its slot)
+        Vector3 v0(0.0f, 0.0f, 0.0f);
+        rotmat.Apply(v0, v1);
+    }
+    Vector3 pos(v1);
+    // !FAKE: inliner; neutral stand-in local; pointer to the inlined GetRotation() result (C0191)
+    const Quaternion* p = &blender->GetRotation();
+    // !FAKE: inliner; neutral stand-in local; the by-value Apply's local result
+    Vector3 v2;
+    p->Apply(pos, v2);
+    {
+        // !FAKE: inliner; neutral stand-in local; operator+'s left argument temporary (block scope: 98.19 -> 100 schedule)
+        Vector3 v0(v2);
+        const Vector3* q = &blender->GetWorldPosition();
+        v1.x = v0.x + q->x;
+        v1.y = v0.y + q->y;
+        v1.z = v0.z + q->z;
+    }
+    pos = v1;
+    Ptr<CollisionResultObject> cr = SwampCollide::CheckCylinderVertical(pos, 0.0f, -1.0f, 0.01f, GetVince(), 0);
+    pos.y -= cr->_pct;
+    GetVince()->SetWorldPosition(pos);
+    v1.x = 0.0f;
+    v1.y = 0.0f;
+    v1.z = 1.0f;
+    rotmat.Apply(v1, v2);
+    Vector3 facing(v2);
+    p->Apply(facing, v2);
+    facing = v2;
+    facing.y = 0.0f;
+    GetVince()->SetFacing(facing);
+    _wasBlended = false;
 }
 
 // FUNCTION: USA 0x00078278
@@ -1288,6 +1463,31 @@ VinceGiblets::VinceGiblets(const ResourceHandle<ModelResource>& mh) : GatorNode(
     _BoundingBox = _model().GetBounds();
     _giblets.resize(_model().GetBoneCount());
     _emitting = false;
+}
+
+// FUNCTION: USA 0x00078E5E
+// NAME: proto-pdb:default.pdb
+BlenderMain::BlenderMain(SwampSceneNode* node) : CritterMain(node), _sackCount(0)
+{
+    _start = g_swamp->GetAnimationManager().Load("blender_spinStart");
+    _on = g_swamp->GetAnimationManager().Load("blender_spinCycle");
+    _puree = g_swamp->GetAnimationManager().Load("blender_spinVince");
+    _weapon = (Weapon*)pManager->Create("blenderweapon", "blenderweapon", "blenderweapon", ResourceHandle<ModelResource>(),
+                                        Vector3(0.0f, 0.0f, 0.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f), 0);
+    _weapon->SetWorldPosition(Vector3(0.0f, GetCritter()->GetHeight() * 0.5f, 0.0f) + GetNode()->GetWorldPosition());
+    _soundCycle = 0;
+    _tickSound = 0;
+    _vinceBlended = false;
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    _giblets = new("bakery\\Blender.cpp", 373) VinceGiblets(g_swamp->GetModelManager().Load("vince_giblets_base"));
+    _giblets->SetOption(SwampSceneNode::DontDraw, true, false);
+    GetNode()->AddChild(_giblets);
+    _smokeEmitter = g_particleManager->Create("BlenderSmoke", "BlenderSmoke", false);
+    if (_smokeEmitter) {
+        GetNode()->AddChild(_smokeEmitter);
+        _smokeEmitter->StopSpawning();
+    }
+    _state = STATE_OFF;
 }
 
 // FUNCTION: USA 0x00078898

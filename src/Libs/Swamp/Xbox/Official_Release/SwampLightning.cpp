@@ -180,6 +180,7 @@ SwampLightningFlash::SwampLightningFlash(unsigned int color, float fadeTimeUp, f
 #ifdef NON_MATCHING
 // best: match_one objdiff 96.91, bytes mismatch (g_swamp load kept in edx across the branch; retail reloads it into eax)
 // 5.2 T12.c21 (at 20): renderer ref/pointer locals, if/else layouts, double stand-ins, inverted compares: g_swamp CSE'd in all (C0345)
+// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
 void SwampLightningFlash::Update()
 {
     // !FAKE: c2 x87 scheduling; stand-in local; the time is read once (no PDB local)

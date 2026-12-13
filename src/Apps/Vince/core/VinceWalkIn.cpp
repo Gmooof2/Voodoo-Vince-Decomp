@@ -92,9 +92,57 @@ public:
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+};
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetAnimSpeed(float);
+
+    char field_4[0xF4 - 0x4];          // 0x04 (not reached)
+    int _shadowBone;                   // 0xF4
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_F8[0x2F5 - 0xF8];       // 0xF8 (not reached)
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    bool _canUseEyeCam;                // 0x2F6 (proto 0x2E6)
+    char field_2F7[0x316 - 0x2F7];     // 0x2F7 (not reached)
+    bool _pause;                       // 0x316 (proto 0x306)
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+    void EndLetterbox(float);
+
+    char field_0[0xE4];                // 0x00 (not reached)
+    bool _letterboxEnabled;            // 0xE4
+
+private:
+    static HUDUI* _self;
+};
+
 class VinceWalkIn : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceWalkIn(SwampSceneNode* node);
+    virtual void AnimationFinished();
     virtual void FrameTick();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -103,7 +151,8 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_4C[0x54 - 0x4C];        // 0x4C (_oldPosBone, _oldShadowBone; not reached)
+    char field_4C[0x50 - 0x4C];        // 0x4C (_oldPosBone; not reached)
+    int _oldShadowBone;                // 0x50
     bool _skipFrame;                   // 0x54
     char field_55[0x58 - 0x55];        // 0x55
 };
@@ -130,6 +179,23 @@ public:
 VinceWalkIn::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("VinceWalkIn", creationFunc);
+}
+
+// FUNCTION: USA 0x001365DB
+// PROTOTYPE: PREVIEW 0x005207A1 near-identical
+// NAME: proto-pdb:default.pdb
+void VinceWalkIn::AnimationFinished()
+{
+    InvalidateScript();
+    // !FAKE: c1xx front end; dummy local; the PDB records no local, without it pManager->_vinceCache reloads after each store (match_one 54.8 -> 100)
+    Vince* p = pManager->GetVince();
+    p->_canUseEyeCam = true;
+    p->_inputEnabled = true;
+    p->_pause = false;
+    p->SetAnimSpeed(1.0f);
+    ((GatorNode*)_node)->_shadowBone = _oldShadowBone;
+    if (HUDUI::Instance()._letterboxEnabled)
+        HUDUI::Instance().EndLetterbox(0.25f);
 }
 
 // FUNCTION: USA 0x00136637

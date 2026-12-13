@@ -200,6 +200,8 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
         return *this;
     }
 
+    float Length() const;
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -380,6 +382,7 @@ template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle() : _Resource(0) {}
     ResourceHandle& operator=(const ResourceHandle&);
+    bool IsValid() const { return _Resource != 0; }
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
     {
         if (_Resource)
@@ -429,9 +432,16 @@ public:
     char field_188[0x20C - 0x188];     // 0x188
     Vector3 _Velocity;                 // 0x20C
     SwampString _species;              // 0x218
-    char field_234[0x268 - 0x234];     // 0x234
+    bool IsDead() const { return _dead; }
+    int GetHealth() const { return _health; }
+
+    char field_234[0x260 - 0x234];     // 0x234
+    bool _deathTemporary;              // 0x260 (proto 0x252)
+    bool _dead;                        // 0x261 (proto 0x253)
+    char field_262[0x268 - 0x262];     // 0x262
     int field_268;                     // 0x268
-    char field_26C[0x2C5 - 0x26C];     // 0x26C
+    int _health;                       // 0x26C (proto 0x25C)
+    char field_270[0x2C5 - 0x270];     // 0x270
     bool field_2C5;                    // 0x2C5
 };
 
@@ -467,6 +477,16 @@ public:
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class Globals { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x264];               // 0x00
+    float _mainstreetReggiePrimoRange; // 0x264
+    float _mainstreetReggiePrimoTauntDistance; // 0x268
+    float _mainstreetReggiePrimoTauntMinDelay; // 0x26C
+    float _mainstreetReggiePrimoTauntMaxDelay; // 0x270
+};
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
 
 enum { // NAME: proto-pdb:default.pdb
     MESSAGE_DAMAGE = 0x0
@@ -588,6 +608,7 @@ public:
         TIMER_EVENT_RELOAD = 3
     };
     GasPumpMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void AnimationFinished();
     virtual void Message(SwampScript*, int, void*);
     virtual void TimerEvent(unsigned int);
@@ -633,6 +654,7 @@ DECOMP_SIZE_ASSERT(PrimoMain, 0xD0);
 class ReggieMain : public GasPumpMain { // NAME: proto-pdb:default.pdb
 public:
     ReggieMain(SwampSceneNode* node);
+    virtual void Message(SwampScript*, int, void*);
     virtual void TimerEvent(unsigned int);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
@@ -645,7 +667,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_D0[0xE4 - 0xD0];        // 0xD0 (not reached)
+    SwampShuffleQueue<ResourceHandle<SoundResource> > _taunts; // 0xD0
 };
 DECOMP_SIZE_ASSERT(ReggieMain, 0xE4);
 
@@ -718,6 +740,33 @@ void GasPumpMain::AnimationFinished()
         break;
     }
 }
+
+// FUNCTION: USA 0x0007F27D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 65.19, bytes mismatch (7.4 T19.c4, 1 att); Vector3::Length stays a call
+// need: retail's distance is inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame) at 0x0007F2F6: D116 wall (C0324, V7.3-F5/F6)
+void GasPumpMain::FrameTick()
+{
+    _tauntTimer -= g_swamp->GetInput().GetElapsedTime();
+    if (pManager->GetVince()) {
+        if (!pManager->GetVince()->IsDead() && pManager->GetVince()->GetHealth() > 0) {
+            Vector3 d(pManager->GetVince()->GetLocation().x - GetCritter()->GetLocation().x,
+                      pManager->GetVince()->GetLocation().y - GetCritter()->GetLocation().y,
+                      pManager->GetVince()->GetLocation().z - GetCritter()->GetLocation().z);
+            float dist = d.Length();
+            Message(this, dist <= gSettings._mainstreetReggiePrimoRange ? MESSAGE_VINCE_NEAR : MESSAGE_VINCE_FAR, 0);
+            if (dist <= gSettings._mainstreetReggiePrimoTauntDistance && _tauntTimer <= 0.0f) {
+                Message(this, MESSAGE_DO_TAUNT, 0);
+                _tauntTimer = (float)BeepLib::RandomFloat(gSettings._mainstreetReggiePrimoTauntMinDelay,
+                                                          gSettings._mainstreetReggiePrimoTauntMaxDelay);
+            }
+        } else {
+            Message(this, MESSAGE_VINCE_FAR, 0);
+        }
+    }
+}
+#endif
 
 // FUNCTION: USA 0x0007F392
 // PROTOTYPE: PREVIEW 0x0046B2BF identical
@@ -823,8 +872,8 @@ template void std::deque<ReggieWreckageMain::ReggieTaunt,std::allocator<ReggieWr
 // PROTOTYPE: PREVIEW 0x0046B785 near-identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs a pin for the PDB override FrameTick at vtable
-// 0x001DF728 +10 0x0007F27D (unnamed; also Primo/Reggie +10)
+// best: match_one objdiff 100.0 + bytes match (7.4 T19.c4; FrameTick declared, +10 pinned)
+// need: fold-alias pin ?Load@GasPumpMain@@UAEXABVBeepTDF@@@Z at slot +54 fold 0x000946F7 (PDB override, empty body; undeclared: precheck relink .rdata digest)
 GasPumpMain::GasPumpMain(SwampSceneNode* node)
     : CritterMain(node), _vinceNear(false), _active(false), _wrenchHits(0), _tauntTimer(0.0f)
 {
@@ -921,7 +970,7 @@ void GasPumpMain::Message(SwampScript* from, int message, void* data)
 // before Set; retail's call is ?Set@Quaternion 0xDC99B). Left: newloc += v3 folds y, z as fadd-memory where retail
 // does fld newloc.c; fadd st(1) (+= split/commuted/Set/ctor forms unchanged); string ctors schedule into that block.
 // Earlier: 88.36 (4.4 T13.c3), 90.58 with an inline Quaternion(x,y,z) call; T12.c17 at-stop 20 (logs T12.c17, T12.c29)
-// 6.5 T15 M17 trial: E3 y/z component aliases (both; also float copies, by-value v3, split sums): 7 probes, first diff +0x19 -> +0x19, 0 runs, best 93.74
+// 6.5 T15 M17 trial: E3 y/z component aliases (both; also float copies, by-value v3, split sums): 7 probes, first diff +0x19 -> +0x19, 0 runs, best 93.74; 7.4 T20 M17 opus: float y/z products with const float& aliases, x folded: probe first diff +0xE8 -> +0xDB (1.5f fmul [mem]), 0 runs, best 93.74; 7.4 T20 M17 fable: plain float y/z products, x folded: probe first diff +0xE8 -> +0xDB (as opus), 0 runs, best 93.74
 void GasPumpMain::TimerEvent(unsigned int timerId)
 {
     switch (timerId) {
@@ -1085,6 +1134,21 @@ template <class T> void SwampShuffleQueue<T>::PushBack(T rval)
     _queue.push_back(rval);
 }
 template void SwampShuffleQueue<ReggieWreckageMain::ReggieTaunt>::PushBack(ReggieWreckageMain::ReggieTaunt);
+
+// FUNCTION: USA 0x000806B5
+// NAME: proto-pdb:default.pdb
+ReggieMain::ReggieMain(SwampSceneNode* node) : GasPumpMain(node)
+{
+    _animDamage = g_swamp->GetAnimationManager().Load("reggie_damage");
+    _animThrow = g_swamp->GetAnimationManager().Load("reggie_throw");
+    const int tauntnums[6] = {1, 2, 3, 4, 9, 10};
+    for (unsigned int i = 0; i < 6; i++) {
+        SwampString soundName = format("reggie_q_ms_%02i", tauntnums[i]);
+        ResourceHandle<SoundResource> sh = g_swamp->GetSoundManager().Load(soundName);
+        if (sh.IsValid())
+            _taunts.PushBack(sh);
+    }
+}
 
 // FUNCTION: USA 0x00080967
 // PROTOTYPE: PREVIEW 0x0046C956 identical

@@ -117,6 +117,7 @@ public:
 
 class GatorNode : public CollidableCylinder {
 public:
+    void SetShadow(bool b, float radius);
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
 };
 
@@ -132,6 +133,8 @@ public:
 
     char field_B4[0x20C - 0xB4];       // 0xB4
     Vector3 _Velocity;                 // 0x20C
+    char field_218[0x264 - 0x218];     // 0x218
+    float _wallThreshold;              // 0x264 (proto 0x254)
 };
 
 class Vince : public Critter {
@@ -166,6 +169,15 @@ class CollisionResultObject;
 
 class SwampScript {
 public:
+    enum CollisionType { // NAME: proto-pdb:default.pdb
+        HorizontalCollision = 0,
+        VerticalCollision = 1
+    };
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
+    void RegisterFrameTick();
+    void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
     virtual ~SwampScript();                                        // vtable+0x00
     virtual bool TestActivate() const;                             // vtable+0x04
     virtual void Activate();                                       // vtable+0x08
@@ -185,8 +197,8 @@ public:
     virtual void SoundFinished(const SwampString&);                // vtable+0x40
     virtual void SoundStreamerFinished(const SwampString&);        // vtable+0x44
     virtual void MovieFinished(const SwampString&);                // vtable+0x48
-    virtual void CollidedWith(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
-    virtual void HitBy(int, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
     virtual void Load(const BeepTDF&);                             // vtable+0x54
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
@@ -202,6 +214,7 @@ class PterybombMain : public SwampScript {
 public:
     PterybombMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int id);
     Critter* GetBomb() { return (Critter*)_node; }
 private:
     void BOOM();
@@ -223,6 +236,18 @@ SwampScript* PterybombMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("museum\\Pterybomb.cpp", 14) PterybombMain(node);
+}
+
+// FUNCTION: USA 0x0008B14A
+// NAME: proto-pdb:default.pdb
+PterybombMain::PterybombMain(SwampSceneNode* node) : SwampScript(node)
+{
+    RegisterFrameTick();
+    RegisterTimerEvent(0, 5.0f, false);
+    GetBomb()->SetShadow(true, 0.0f);
+    GetBomb()->PlaySound("DactylBombDrop", 8, true, 0.0f, 0.0f);
+    GetBomb()->PlaySound("DactylBombRelease", 8, true, 0.0f, 0.0f);
+    GetBomb()->_wallThreshold = 0.174532935f;
 }
 
 // FUNCTION: USA 0x0008B3CC

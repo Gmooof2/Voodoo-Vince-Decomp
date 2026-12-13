@@ -254,6 +254,7 @@ DECOMP_SIZE_ASSERT(WhammyResultToxicMain, 0x54);
 class WhammyResultBurstMain : public WhammyResultScript {
 public:
     WhammyResultBurstMain(SwampSceneNode* node);
+    virtual void FrameTick();
     struct RegisterMe {
         RegisterMe();
     };
@@ -323,6 +324,7 @@ DECOMP_SIZE_ASSERT(VinceWhammyMain, 0xE0);
 class WhammyPropMain : public SwampScript {
 public:
     WhammyPropMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     struct RegisterMe {

@@ -16,6 +16,8 @@ private:
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -59,8 +61,11 @@ public:
     const Quaternion& SetFacing(const Vector3&);
     void SetScript(const SwampString&);
     class SwampScript* GetScript() const;
+    const SwampString& GetName() const { return _Name; }
 
-    char field_4[0xA4 - 0x4];          // 0x04
+    char field_4[0x8 - 0x4];           // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -126,14 +131,17 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void Load(const BeepTDF&);
-#ifdef NON_MATCHING // only the guarded Save draft overrides it here
     virtual SwampString Save();
-#endif
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -163,6 +171,8 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     T& operator()() { return *_Resource; }
@@ -183,6 +193,23 @@ public:
 };
 DECOMP_SIZE_ASSERT(AnimationControl, 0x68);
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x18];                // 0x00
+    AnimationManager* GetAnimationManager() { return _animationManager; }
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
 class Critter; // NAME: proto-pdb:default.pdb
 
 class SwitchCryptMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -196,7 +223,9 @@ public:
     virtual bool TestActivate() const;
     virtual void Activate();
     virtual void TimerEvent(unsigned int id);
+    virtual void AnimationFinished();
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -212,6 +241,7 @@ DECOMP_SIZE_ASSERT(SwitchCryptMain, 0xC4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    void SetAnimSpeed(float);
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 };
 
@@ -223,6 +253,9 @@ inline Critter* SwitchCryptMain::GetSwitch() { return (Critter*)_node; }
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
+
+    char field_B4[0x316 - 0xB4];       // 0xB4
+    bool _pause;                       // 0x316 proto 0x306
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -259,11 +292,16 @@ bool SwitchCryptMain::TestActivate() const
 
 class CryptBlockMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum State { // NAME: proto-pdb:default.pdb
+        Closed = 0x0,
+        Opening = 0x1,
+        Open = 0x2
+    };
     CryptBlockMain(SwampSceneNode* node);
     virtual void Activate();
-#ifdef NON_MATCHING // only the guarded Save draft overrides it here
+    virtual void AnimationFinished();
+    virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
-#endif
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -389,6 +427,19 @@ private:
 };
 DECOMP_SIZE_ASSERT(CryptBlock_DbMain, 0xC0);
 
+// FUNCTION: USA 0x0005E8BF
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes PASS (7.4 T19.c12)
+// need: precheck relink `retail opcode 8b != ours e8 before REL32 site 0x0005F9A9`: slot-0 ??_GCryptBlockMain pin 0x0005F9A5 (MoleGatePuzzle.obj fold) inlines ~CryptBlockMain; ours emits the call form (??_G -> ??1CryptBlockMain COMDAT, no retail VA; C0012 class)
+CryptBlockMain::CryptBlockMain(SwampSceneNode* node) : CritterMain(node)
+{
+    SwampString name = node->GetName() + "_open";
+    _open = g_swamp->GetAnimationManager()->Load(name);
+    _state = Closed;
+}
+#endif
+
 // FUNCTION: USA 0x0005E454
 // NAME: proto-pdb:default.pdb
 void CryptBlockMain::Activate()
@@ -396,6 +447,26 @@ void CryptBlockMain::Activate()
     pManager->_vinceCache->StayIdle(true);
     ((GatorNode*)_node)->StartAnimation(_open, false, false);
     SetState(1);
+}
+
+// FUNCTION: USA 0x0005E484
+// PROTOTYPE: PREVIEW 0x0044A8C3 near-identical
+// NAME: proto-pdb:default.pdb
+void CryptBlockMain::AnimationFinished()
+{
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); pManager reloaded without it (match_one 74.67 -> 100.0)
+    Vince* p = pManager->_vinceCache;
+    p->_pause = false;
+    p->SetAnimSpeed(1.0f);
+    SetState(Open);
+}
+
+// FUNCTION: USA 0x0005E4AC
+// NAME: proto-pdb:default.pdb
+SwitchCryptMain::SwitchCryptMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _turnOn = g_swamp->GetAnimationManager()->Load("switchCrypt_down");
+    _state = Off;
 }
 
 // FUNCTION: USA 0x0005E519

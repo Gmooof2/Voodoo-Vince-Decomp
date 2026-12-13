@@ -2,6 +2,9 @@
 
 struct AABox;                          // NAME: proto-pdb:default.pdb
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -83,6 +86,8 @@ private:
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right);
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 template <class E, class T, class A>
 inline bool operator!=(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right)
 {
@@ -202,6 +207,10 @@ template <> basic_string<unsigned short>::basic_string();
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
+
     SwampSceneNode(int);
     virtual ~SwampSceneNode();                             // vtable+0x00
     virtual const AABox& GetBounds() const;                // vtable+0x04
@@ -216,12 +225,23 @@ protected:
 public:
 
     const Vector3& GetLocation() const { return _Location; }
+    const Vector3& SetLocation(const Vector3& loc);
+    void SetOption(unsigned int option, bool value, bool recursive);
 
     char field_4[0x34 - 0x4];          // 0x04
     Vector3 _Location;                 // 0x34
     char field_40[0xA4 - 0x40];        // 0x40
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
+
+class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const std::basic_string<char>& s);
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 class CXBFont { // NAME: proto-pdb:default.pdb
 public:
@@ -275,10 +295,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(FrontEndUI, 0x100);
 
+class SwampGamePad { // NAME: proto-pdb:default.pdb
+public:
+    bool WasButtonPressed(int) const;
+};
+
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     void SetJpadPipedToDpad(bool v1) { _pipeJpadToDpad = v1; }
     bool IsPadPresent(int) const;
+    const SwampGamePad* GetPad(int) const;
     float GetElapsedTime() const { return _elapsed; }
 
     float _elapsed;                    // 0x00
@@ -292,6 +318,7 @@ DECOMP_SIZE_ASSERT(SwampInput, 0x120);
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
+    static void PlaySound(const std::basic_string<char>&, unsigned int, SwampSceneNode*, bool, float, float);
     void StopAllSounds();
     void StopAllStreams();
     void SetSoundVolume(float v);
@@ -302,9 +329,11 @@ public:
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
 
     char field_0[0x2C];                // 0x00
     int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
 };
 
 class Swamp { // NAME: proto-pdb:default.pdb
@@ -339,6 +368,9 @@ DECOMP_SIZE_ASSERT(LAUNCH_DATA, 0xC00);
 extern "C" unsigned long __stdcall XLaunchNewImageA(const char*, LAUNCH_DATA*); // NAME: proto-pdb:default.pdb
 extern "C" void* __cdecl memset(void*, int, unsigned int); // NAME: proto-pdb:default.pdb
 #pragma intrinsic(memset)
+// !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsin in ChaptersMenu::Update under /O1 /Oy (C0181)
+extern "C" double __cdecl sin(double);
+#pragma intrinsic(sin)
 
 // FUNCTION: USA 0x0013D44D
 // PROTOTYPE: PREVIEW 0x00525DBD identical
@@ -377,10 +409,26 @@ struct Vector2 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
-class TextureResource; // NAME: proto-pdb:default.pdb
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
+
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
     ResourceHandle& operator=(const ResourceHandle& h);
     bool IsValid() const { return _Resource != 0; }
 
@@ -389,9 +437,13 @@ public:
 
 class Sprite { // NAME: proto-pdb:default.pdb
 public:
+    Sprite();
     void SetTexture(const SwampString&);
     void SetScale(const Vector2& scale) { _scale = scale; }
+    void SetScale(float scale) { _scale.u = _scale.v = scale; }
     void SetAlpha(float alpha) { _alpha = alpha; }
+    void SetCentered(bool centered) { _centered = centered; }
+    void SetUV(float, float, float, float);
     bool IsValid() const { return _texture.IsValid(); }
 
     void Render() const;
@@ -402,7 +454,8 @@ public:
     char field_8[0x10 - 0x8];          // 0x08
     Vector2 _scale;                    // 0x10
     ResourceHandle<TextureResource> _texture; // 0x18
-    char field_1C[0x20 - 0x1C];        // 0x1C
+    bool _centered;                    // 0x1C
+    char field_1D[0x20 - 0x1D];        // 0x1D
     float _alpha;                      // 0x20
     char field_24[0x4C - 0x24];        // 0x24
 };
@@ -421,8 +474,11 @@ public:
 
     static LevelLoader& Instance();
     Slot& GetSlot(int slot) { return _slots[slot]; }
+    void RequestChapter(const SwampString&, const SwampString&);
+    void SetSavegameSlot(int slot) { _currentSavegameSlot = slot; }
 
-    char field_0[0x4C];                // 0x00
+    char field_0[0x48];                // 0x00
+    int _currentSavegameSlot;          // 0x48
     std::vector<Slot> _slots;          // 0x4C
 };
 
@@ -439,6 +495,9 @@ public:
         std::vector<SwampString> _areas; // 0x1C
     };
 
+    ChaptersMenu(int slot);
+    virtual ~ChaptersMenu();
+    virtual void Update();
     virtual void Render(const Matrix&) const;
 
 private:
@@ -452,7 +511,8 @@ private:
     Sprite _newPic;                    // 0x14C
     Sprite _arrowLeftTex;              // 0x198
     Sprite _arrowRightTex;             // 0x1E4
-    char field_230[0x238 - 0x230];     // 0x230
+    float _leftThrobSin;               // 0x230
+    float _rightThrobSin;              // 0x234
     int _curLevel;                     // 0x238
     int _curArea;                      // 0x23C
     std::vector<LevelEntry> _chapterList; // 0x240
@@ -464,6 +524,15 @@ DECOMP_SIZE_ASSERT(ChaptersMenu, 0x254);
 // 0x000D39FF and relink merges it into the SwampDebugGeometry vector<LevelStats>::size row
 namespace std {
 template <> inline unsigned int vector<ChaptersMenu::LevelEntry>::size() const
+{
+    return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
+}
+}
+
+// !FAKE: linker COMDAT folding; VC 7.1 vector::size body verbatim for this alias only (C0233 Fix 1); the COMDAT lands at the fold VA
+// 0x001114D9 and relink merges it into the Settings vector<Param>::size row
+namespace std {
+template <> inline unsigned int vector<SwampString>::size() const
 {
     return (_Myfirst == 0 ? 0 : _Mylast - _Myfirst);
 }
@@ -578,6 +647,7 @@ public:
         STATE_DEMOS = 0x1,
         STATE_MAX = 0x2
     };
+    ExtrasMenu();
     virtual ~ExtrasMenu();
     virtual void Update();
     virtual void Render(const Matrix&) const;
@@ -743,6 +813,29 @@ public:
 };
 DECOMP_SIZE_ASSERT(AttractMode, 0x104);
 
+// FUNCTION: USA 0x0013E119
+// NAME: proto-pdb:default.pdb
+ExtrasMenu::ExtrasMenu() : _state(STATE_CREDITS), _playingCredits(false)
+{
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local) for the renderer; with two GetRenderer() calls the
+    // screen height is read before x is computed (match_one 89.68 -> 100.0)
+    // Stands in for: SetLocation(Vector3(g_swamp->GetRenderer().GetScreenWidth() * 0.5f - 190.0f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f - 95.0f, 0.0f));
+    SwampRenderer& v0 = g_swamp->GetRenderer();
+    SetLocation(Vector3(v0.GetScreenWidth() * 0.5f - 190.0f, v0.GetScreenHeight() * 0.5f - 95.0f, 0.0f));
+    _font = GetFontManager().Load("pauseCounters");
+    _pauseBG.SetTexture("pauseScreenBackground");
+    _selectBar.SetTexture("optionsSelectedBar");
+}
+
+// FUNCTION: USA 0x0013E46E
+// NAME: proto-pdb:default.pdb
+// ??_GExtrasMenu: compiler-generated with the vtable ExtrasMenu's dtor emits (C0061)
+// FUNCTION: USA 0x0013E1F9
+// NAME: proto-pdb:default.pdb
+ExtrasMenu::~ExtrasMenu()
+{
+}
+
 // FUNCTION: USA 0x0013E10E
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
@@ -820,4 +913,119 @@ void ChaptersMenu::BuildChapterList()
         ++_totalChapters;
     }
     _chapterList.push_back(le);
+}
+
+// FUNCTION: USA 0x0013EC13
+// NAME: proto-pdb:default.pdb
+// ??_GChaptersMenu: compiler-generated with the vtable ChaptersMenu's dtor emits (C0061)
+// FUNCTION: USA 0x0013EB82
+// NAME: proto-pdb:default.pdb
+ChaptersMenu::~ChaptersMenu()
+{
+    // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail destroys the name temp before SetOption (match_one 83.81 -> 100.0)
+    // Stands in for: pManager->Find("chapterBook")->SetOption(SwampSceneNode::DontDraw, true, false);
+    Critter* v0 = pManager->Find("chapterBook");
+    v0->SetOption(SwampSceneNode::DontDraw, true, false);
+}
+
+// FUNCTION: USA 0x0013ECF2
+// PROTOTYPE: PREVIEW 0x00527610 near-identical
+// NAME: proto-pdb:default.pdb
+void ChaptersMenu::Update()
+{
+    const SwampGamePad* pad = g_swamp->_input->GetPad(0);
+    float elapsed = g_swamp->_input->GetElapsedTime();
+    if (VoodooShopLevelMain::GetControlOff())
+        return;
+    _newPic.SetAlpha(_newPic._alpha + elapsed * 3.0f > 1.0f ? 1.0f : _newPic._alpha + elapsed * 3.0f);
+    if (pad->WasButtonPressed(9) || pad->WasButtonPressed(5)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        SwampSceneNode::Invalidate();
+        return;
+    }
+    if (pad->WasButtonPressed(8) || pad->WasButtonPressed(4)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        if (_chapterList.size()) {
+            SwampString levelname = _chapterList[_curLevel]._name;
+            SwampString areaname;
+            if (_curArea < _chapterList[_curLevel]._areas.size())
+                areaname = _chapterList[_curLevel]._areas[_curArea];
+            LevelLoader::Instance().SetSavegameSlot(_slotNum);
+            LevelLoader::Instance().RequestChapter(SwampString("d:\\levels\\") + levelname, areaname);
+        } else {
+            Invalidate();
+        }
+    }
+    if (_chapterList.size()) {
+        if (pad->WasButtonPressed(3)) {
+            SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+            if (++_curArea >= (int)_chapterList[_curLevel]._areas.size())
+                NextChapter();
+            _rightThrobSin = 0.0f;
+            UpdatePic();
+        } else if (pad->WasButtonPressed(2)) {
+            SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+            if (_curArea == 0) {
+                PrevChapter();
+                _curArea = _chapterList[_curLevel]._areas.size() - 1;
+                if (_curArea < 0)
+                    _curArea = 0;
+            } else {
+                --_curArea;
+            }
+            _leftThrobSin = 0.0f;
+            UpdatePic();
+        }
+    }
+    float tmp = 1.0f;
+    if (_leftThrobSin >= 0.0f) {
+        _leftThrobSin += elapsed * 6.0f * 3.141592653589793;
+        if (_leftThrobSin > 3.1415927f)
+            _leftThrobSin = -1.0f;
+        else
+            tmp = 1.0f - (float)sin(_leftThrobSin) * 0.25f;
+    }
+    _arrowLeftTex.SetScale(tmp);
+    tmp = 1.0f;
+    if (_rightThrobSin >= 0.0f) {
+        _rightThrobSin += elapsed * 6.0f * 3.141592653589793;
+        if (_rightThrobSin > 3.1415927f)
+            _rightThrobSin = -1.0f;
+        else
+            tmp = 1.0f - (float)sin(_rightThrobSin) * 0.25f;
+    }
+    _arrowRightTex.SetScale(tmp);
+    FrontEndMenu::Update();
+}
+
+// FUNCTION: USA 0x0013F0F1
+// PROTOTYPE: PREVIEW 0x005279CD identical
+// NAME: proto-pdb:default.pdb
+ChaptersMenu::ChaptersMenu(int slot)
+    : _slotNum(slot), _leftThrobSin(-1.0f), _rightThrobSin(-1.0f), _totalChapters(0)
+{
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    _curLevel = _curArea = 0;
+    BuildChapterList();
+    _captionHidden = false;
+    float x = renderer.GetScreenWidth() * 0.5f;
+    float y = renderer.GetScreenHeight() * 0.5f;
+    _newPic.SetTexture("blank");
+    _newPic.SetLocation((int)x, (int)y);
+    _newPic.SetCentered(true);
+    _newPic.SetScale(Vector2(0.5f, 0.375f));
+    _newPic.SetUV(0.0f, 0.125f, 1.0f, 0.8671875f);
+    if (_chapterList.size()) {
+        UpdatePic();
+        _arrowLeftTex.SetTexture("arrowLeft");
+        _arrowLeftTex.SetLocation((int)(x - 200.0f), (int)y);
+        _arrowLeftTex.SetCentered(true);
+        _arrowRightTex.SetTexture("arrowRight");
+        _arrowRightTex.SetLocation((int)(x + 200.0f), (int)y);
+        _arrowRightTex.SetCentered(true);
+    }
+    // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail destroys the name temp before SetOption (as ~ChaptersMenu)
+    // Stands in for: pManager->Find("chapterBook")->SetOption(SwampSceneNode::DontDraw, false, false);
+    Critter* v0 = pManager->Find("chapterBook");
+    v0->SetOption(SwampSceneNode::DontDraw, false, false);
 }

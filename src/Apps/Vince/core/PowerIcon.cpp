@@ -128,11 +128,17 @@ class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    int GetHealth() const { return _health; }
+
+    char field_4[0x26C - 0x4];         // 0x04 (not reached)
+    int _health;                       // 0x26C proto 0x25C
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void AddWhammySkill(const SwampString&, bool);
+    Critter* GetVehicle() const;
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -251,6 +257,7 @@ public:
     };
     PowerIconMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
 
@@ -404,6 +411,15 @@ void PowerIconMain::Message(SwampScript* source, int message, void* data)
         CritterMain::Message(source, message, data);
         break;
     }
+}
+
+// FUNCTION: USA 0x00121AFC
+// NAME: proto-pdb:default.pdb
+void PowerIconMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr)
+{
+    Vince* vince = pManager->GetVince();
+    if ((critterHitBy == vince || critterHitBy == vince->GetVehicle()) && vince->GetHealth() > 0)
+        Message(this, MESSAGE_ABSORB, 0);
 }
 
 // FUNCTION: USA 0x00121B35

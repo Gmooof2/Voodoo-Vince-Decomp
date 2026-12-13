@@ -288,7 +288,6 @@ public:
         MESSAGE_SETWALKOUTANIM = 0x0
     };
     VinceWalkOut(SwampSceneNode* node);
-    virtual ~VinceWalkOut();
     virtual void FrameTick();
     virtual bool LosingControl(const SwampString&);
     virtual void Message(SwampScript*, int, void*);
@@ -322,12 +321,13 @@ void VinceWalkOut::FrameTick()
     }
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `external ??1VinceWalkOut@@UAE@XZ
-// does not resolve by name` (emitted ??_GVinceWalkOut at 0x00136462 calls it; no ??1 pin)
 // FUNCTION: USA 0x00136386
 // PROTOTYPE: PREVIEW 0x00520576 near-identical
 // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes, precheck rc 0 (7.4 T19.c12; undeclared dtor dropped, K21)
+// need: ?PutOutFire@Vince 0x000F69A7 is site-corr (symbols_pin.txt:282): the gate's pin_rows i10 refuses a
+// matched caller; a corr-verified pin for it
 VinceWalkOut::VinceWalkOut(SwampSceneNode* node) : SwampScript(node)
 {
     _onFloor = false;

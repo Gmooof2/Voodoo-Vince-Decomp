@@ -299,6 +299,7 @@ public:
         FLAME_C = 4
     };
     FlamePipesMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     virtual void Load(const BeepTDF& tdf);
     virtual void Message(SwampScript* source, int message, void* data);
@@ -327,14 +328,11 @@ unsigned int Random();
 // FUNCTION: USA 0x0009DEFE
 // PROTOTYPE: PREVIEW 0x00488FDA identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +10 (FrameTick) is boundary_0009DFC9, needs a pin under FlamePipesMain
 FlamePipesMain::FlamePipesMain(SwampSceneNode* node) : CritterMain(node), _flameFlags(0), _sound(0)
 {
     _flamenum = BeepLib::Random() % 5;
     RegisterSaveLoadVar("animname", &_animname, "");
 }
-#endif
 
 // FUNCTION: USA 0x0009DFA4
 // PROTOTYPE: PREVIEW 0x00489080 identical
@@ -407,6 +405,7 @@ public:
     };
     FlameWallMain(SwampSceneNode* node);
     void SetState(int state);
+    virtual void FrameTick();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
 
     int _state;                        // 0x4C
@@ -726,13 +725,10 @@ void GasCanisterMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, co
 // FUNCTION: USA 0x0009D8D9
 // PROTOTYPE: PREVIEW 0x00488953 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GFlameWallMain pin, slot +10 (FrameTick 0x0009E321) unnamed
 FlameWallMain::FlameWallMain(SwampSceneNode* node) : SwampScript(node)
 {
     SetState(STATE_OFF);
 }
-#endif
 
 // FUNCTION: USA 0x0009D8FA
 // PROTOTYPE: PREVIEW 0x00488974 identical

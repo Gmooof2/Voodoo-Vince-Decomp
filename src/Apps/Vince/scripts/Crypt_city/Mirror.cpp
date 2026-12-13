@@ -109,10 +109,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
+    virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -179,6 +183,8 @@ public:
     };
     MirrorUrnMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
@@ -246,9 +252,6 @@ void MirrorUrnMain::TestForAim()
     }
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
-// (emitted ??_GMirrorUrnMain lands on the shared ??_G fold)
 // FUNCTION: USA 0x0006B9B0
 // PROTOTYPE: PREVIEW 0x00457D73 near-identical
 // NAME: proto-pdb:default.pdb
@@ -267,7 +270,6 @@ MirrorUrnMain::MirrorUrnMain(SwampSceneNode* node)
     beam->SetRotation(_focusRot);
     critter->AddChild(beam);
 }
-#endif
 
 // FUNCTION: USA 0x0006BB69
 // PROTOTYPE: PREVIEW 0x00457F2C identical

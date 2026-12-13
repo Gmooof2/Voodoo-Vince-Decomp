@@ -234,6 +234,7 @@ public:
 };
 template <class T, class A = allocator<T> > class vector {
 public:
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     unsigned int size() const;
 
     A _Alval;                          // 0x00
@@ -506,6 +507,7 @@ extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
 class VinceShared : public CritterMain {
 public:
+    VinceShared(SwampSceneNode* node);
     Vince* GetVince() { return (Vince*)_node; }
     void BeginDropObject(bool respawn);
     void BeginPickUpObject(CarriedObject* object);
@@ -523,10 +525,21 @@ DECOMP_SIZE_ASSERT(VinceShared, 0xE4);
 
 class VinceMain : public VinceShared {
 public:
+    VinceMain(SwampSceneNode* node, int dummy);
+    virtual ~VinceMain();
     void ThrowBoomerang();
     void DoRaspberry();
+    virtual void SetState(int state);
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
+    virtual void FrameTick();
+    virtual void AnimationFinished();
     virtual void SoundFinished(const SwampString& name);
     virtual void InvalidateScript();
+    virtual void SecondaryAnimationFinished();
+    virtual void SecondaryAnimationInterrupted();
+    virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
+    virtual bool LosingControl(const SwampString& newname);
+    virtual void Message(SwampScript* from, int message, void* data);
 protected:
     void CreateFloatSparks();
     void DestroyFloatSparks();
@@ -553,14 +566,19 @@ public:
     ResourceHandle<AnimationResource> _animInjuredObjectIdle; // 0x12C
     ResourceHandle<AnimationResource> _animInjuredIdle;       // 0x130
     ResourceHandle<AnimationResource> _animNormalIdle;        // 0x134
-    char field_138[0x14C - 0x138];     // 0x138 (not reached)
+    Vector3 _headslamStart;            // 0x138
+    int _attackLevel;                  // 0x144
+    bool _comboWindowOpen;             // 0x148
+    bool _comboAttack;                 // 0x149
     FireFlyNode* _floatSparks;         // 0x14C
     SoundNode* _floatSound;            // 0x150
     float _timeInAir;                  // 0x154
     bool _readyToMove;                 // 0x158
     bool _inAttack;                    // 0x159
     bool _playingRaspberry;            // 0x15A
-    char field_15B[0x18C - 0x15B];     // 0x15B (not reached)
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > _carryCaption; // 0x15C
+    bool _wasInEyeCam;                 // 0x178
+    std::vector<Critter*> _affectedCritters; // 0x17C
 };
 DECOMP_SIZE_ASSERT(VinceMain, 0x18C);
 
@@ -700,6 +718,13 @@ void VinceMain::SoundFinished(const SwampString& name)
         _playingRaspberry = false;
 }
 
+// FUNCTION: USA 0x000F5592
+void VinceMain::SecondaryAnimationFinished()
+{
+    GetVince()->_readyToUseObject = true;
+    GetVince()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+}
+
 // FUNCTION: USA 0x000F52F1
 template const Vince::Hint& std::deque<Vince::Hint>::const_iterator::operator*() const;
 
@@ -709,6 +734,15 @@ template void std::deque<Vince::Hint>::_Growmap(unsigned int);
 
 // FUNCTION: USA 0x000F8861
 template void std::deque<Vince::Hint>::push_back(const Vince::Hint&);
+
+// FUNCTION: USA 0x000F88BB
+VinceMain::VinceMain(SwampSceneNode* node, int dummy)
+    : VinceShared(node), _attackLevel(0), _comboWindowOpen(false), _comboAttack(false), _floatSparks(0),
+      _floatSound(0), _timeInAir(0.0f), _readyToMove(true), _inAttack(false), _playingRaspberry(false),
+      _wasInEyeCam(false)
+{
+    LoadFootPrints();
+}
 
 // FUNCTION: USA 0x000F5381
 // PROTOTYPE: PREVIEW 0x004E069C identical
@@ -1059,9 +1093,6 @@ void VinceShared::Message(SwampScript* from, int message, void* data)
 }
 
 // FUNCTION: USA 0x000F8041
-#ifdef NON_MATCHING
-// best: match_one objdiff 98.63, bytes mismatch +0x163 (newloc -= delta * s: retail fld [delta.y]; fmul st(2), ours fld st(1); fmul [delta.y])
-// T14 probes: operand order/refs/scope no effect; multiplying by the Apply output (address-taken) fixes x87 but repacks the frame (wall x87)
 void VinceFallOfDoom::FrameTick()
 {
     Vince* pvince = GetVince();
@@ -1091,10 +1122,12 @@ void VinceFallOfDoom::FrameTick()
             // !FAKE: inliner; hand form of Quaternion(axis, angle).Apply(v); SwampVector.h has neither body and takes declarations only
             // Stands in for: delta = Quaternion(Vector3(0.0f, 1.0f, 0.0f), angle).Apply(Vector3(0.0f, 0.0f, _pushRadius));
             Vector3 v2(0.0f, 0.0f, _pushRadius);
-            Quaternion q;
-            q.Set(Vector3(0.0f, 1.0f, 0.0f), angle);
+            // !FAKE: provenance; neutral stand-in v6 for the hand form's Quaternion (no PDB local); no before/after recorded
+            Quaternion v6;
+            v6.Set(Vector3(0.0f, 1.0f, 0.0f), angle);
+            // !FAKE: provenance; neutral stand-in v3 for Apply's result (no PDB local); no before/after recorded
             Vector3 v3;
-            q.Apply(v2, v3);
+            v6.Apply(v2, v3);
             delta = v3;
         }
         // !FAKE: inliner; hand form of the free operator+; free inline operators have no PDB record (I52)
@@ -1103,7 +1136,9 @@ void VinceFallOfDoom::FrameTick()
         {
             // !FAKE: inliner; hand form of Vector3::operator-= and the free operator*; SwampVector.h has no body for either
             // Stands in for: newloc -= delta * (1.0f - result1->_pct);
-            float v4 = 1.0f - result1->_pct;
+            // !FAKE: c2 x87 operand order; double stand-in v4 for the operator*'s by-value scale (retail fld [delta.y]; fmul st(2)); match_one 98.63 -> 100
+            double v4 = 1.0f - result1->_pct;
+            // !FAKE: provenance; neutral stand-in v5 for the operator*'s product (no PDB local); no before/after recorded
             Vector3 v5(delta.x * v4, delta.y * v4, delta.z * v4);
             newloc.x -= v5.x;
             newloc.y -= v5.y;
@@ -1118,7 +1153,6 @@ void VinceFallOfDoom::FrameTick()
         pvince->SetTrulyDead(true, true);
     }
 }
-#endif
 
 class SwampScriptManager {
 public:

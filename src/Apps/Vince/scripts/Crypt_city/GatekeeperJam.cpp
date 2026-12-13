@@ -225,6 +225,9 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_144[0x2FB - 0x144];     // 0x144 (not reached)
+    bool _readyToUseObject;            // 0x2FB (proto 0x2EB)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -589,6 +592,7 @@ public:
         STATE_WAITNOTEHIT = 0x6
     };
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void InvalidateScript();
     Vince* GetVince() const { return (Vince*)_node; }
 private:
     Critter* GetCurrentBar() const;
@@ -725,6 +729,19 @@ Critter* VinceGatekeeperJam::GetCurrentBar() const
     // !FAKE: c2 register allocation; dummy local; pManager loaded into esi before the format call only with it (probe va_dis obj: +0xD differs without, no difference with)
     CritterManager* tmp = pManager;
     return tmp->Find(format("bar%i", _noteIndex));
+}
+
+// FUNCTION: USA 0x0006099D
+// PROTOTYPE: PREVIEW 0x0044CF86 near-identical
+// NAME: proto-pdb:default.pdb
+void VinceGatekeeperJam::InvalidateScript()
+{
+    // !FAKE: c1xx front end; dummy local; the PDB records no local, without it GetCurrentBar is called twice (match_one 85.28 -> 100)
+    Critter* p = GetCurrentBar();
+    if (p)
+        p->GetScript()->Message(this, BarMain::MESSAGE_HIGHLIGHT, (void*)0);
+    GetVince()->_readyToUseObject = true;
+    SwampScript::InvalidateScript();
 }
 
 // FUNCTION: USA 0x000609CE

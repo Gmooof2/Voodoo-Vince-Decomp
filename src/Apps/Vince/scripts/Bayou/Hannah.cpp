@@ -91,13 +91,18 @@ basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Ri
 }
 template <class T, class A = allocator<T> > class deque { // src proto-pdb:default.pdb deque
 public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
     ~deque() { _Tidy(); }
 
 protected:
     void _Tidy();
 
 private:
-    char _pad00[0x14];
+    char _Alval;                       // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 }
 
@@ -137,6 +142,8 @@ template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
     {
         if (_Resource)
@@ -154,11 +161,19 @@ public:
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+    void Set(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
     Vector3& operator+=(const Vector3& v)
     {
         x += v.x;
         y += v.y;
         z += v.z;
+        return *this;
+    }
+    Vector3& operator*=(float f)
+    {
+        x *= f;
+        y *= f;
+        z *= f;
         return *this;
     }
 
@@ -199,8 +214,14 @@ public:
 
     SwampScript* GetScript() const;
     unsigned int GetZone() const;
+    enum NodeRenderingSettings { // NAME: proto-pdb:default.pdb
+        Alpha = 0x0
+    };
     Vector3 GetFacing() const;
+    const Quaternion& SetFacing(const Vector3&);
     void SetOption(unsigned int, bool, bool);
+    void SetRenderingSetting(unsigned int, unsigned int, bool);
+    unsigned int GetRenderingSetting(unsigned int setting) const { return _RenderingSetting[setting]; }
     bool PopScript();
     void SetScript(const SwampString&);
     const Vector3& SetLocation(const Vector3&);
@@ -208,7 +229,9 @@ public:
 
     char field_4[0x34 - 0x4];          // 0x04
     Vector3 _Location;                 // 0x34
-    char field_40[0xA4 - 0x40];        // 0x40
+    char field_40[0x8C - 0x40];        // 0x40
+    unsigned int _RenderingSetting[1]; // 0x8C
+    char field_90[0xA4 - 0x90];        // 0x90
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -232,6 +255,7 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     void GetBoneOrientation(const SwampString&, Quaternion&, Vector3&) const;
+    ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
     char field_B4[0x140 - 0xB4];       // 0xB4
@@ -264,6 +288,9 @@ public:
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x564 - 0x2C8];     // 0x2C8
+    Vector3 _pushVel;                  // 0x564 (proto 0x534)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -342,6 +369,11 @@ public:
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual void Load(const BeepTDF&);
     virtual SwampString Save();
+    virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
+    virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+public:
     Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
@@ -466,6 +498,7 @@ public:
 
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    SwampInput& GetInput() const { return *_input; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
@@ -481,8 +514,11 @@ public:
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+class SoundNode; // NAME: proto-pdb:default.pdb
+
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
+    static SoundNode* CreateSound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach);
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
 };
 
@@ -495,6 +531,7 @@ public:
 
 class MultiAnimation { // NAME: proto-pdb:default.pdb
 public:
+    void Load(const SwampString& baseName, const char* formatString, int startindex);
     SwampShuffleQueue<ResourceHandle<AnimationResource> > _animQueue; // 0x00
 };
 DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
@@ -524,11 +561,15 @@ const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
     static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
 };
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
 }
+
+class WindyBits; // NAME: proto-pdb:default.pdb
+class FireFlyNode; // NAME: proto-pdb:default.pdb
 
 class HannahMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -538,8 +579,21 @@ public:
         TIMER_TIMESUP = 0x2,
         TIMER_IDLEUPDATE = 0x3
     };
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_IDLE = 0x0,
+        STATE_TAUNT = 0x1,
+        STATE_TIMER = 0x2,
+        STATE_DAMAGE = 0x3,
+        STATE_BLOW = 0x4,
+        STATE_DEATH = 0x5
+    };
     HannahMain(SwampSceneNode* node);
+    virtual void FrameTick();
+    virtual void TimerEvent(unsigned int id);
+    virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void SetState(int state);
     void SetAttackLevel(int level);
 private:
     void TossCrap();
@@ -552,13 +606,16 @@ public:
     ResourceHandle<AnimationResource> _animDamage;     // 0xE8
     ResourceHandle<AnimationResource> _animAttack[4];  // 0xEC
     int _attackLevel;                  // 0xFC
-    char field_100[0x108 - 0x100];     // 0x100
+    int _fanCount;                     // 0x100
+    FireFlyNode* _effect;              // 0x104
     SwampShuffleQueue<SwampString> _debrisNames; // 0x108
-    char field_11C[0x120 - 0x11C];     // 0x11C
+    SoundNode* _loopSound;             // 0x11C
     bool _battleOn;                    // 0x120
     float _minCrapTime;                // 0x124
     float _maxCrapTime;                // 0x128
-    char field_12C[0x138 - 0x12C];     // 0x12C
+    WindyBits* _gary;                  // 0x12C
+    float _distToScoot;                // 0x130
+    SoundNode* _tickSound;             // 0x134
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -576,6 +633,24 @@ float QuickRand::GetRandomFloat()
     unsigned int bits = (GetRandom() >> 9) | 0x3F800000;
     return *(float*)&bits - 1.0f;
 }
+
+// FUNCTION: USA 0x00029E9F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 96.96 under unit opt /O1 /Oy (SetAttackLevel inlined); control /O1 /Oy /Ob1: objdiff 100.0 + bytes PASS (7.4 T19.c12)
+// need: opt ruling: Hannah.obj /O1 /Oy -> /O1 /Oy /Ob1 (C0121); all 31 matched Hannah.obj rows pass the /Ob1 control (T19.c12 ledger); then precheck (slot names all present)
+HannahMain::HannahMain(SwampSceneNode* node)
+    : CritterMain(node), _fanCount(0), _effect(0), _battleOn(false), _gary(0), _tickSound(0)
+{
+    _animTaunt = g_swamp->GetAnimationManager().Load("hannah_ambienttaunt");
+    _animDamage = g_swamp->GetAnimationManager().Load("hannah_reaction001");
+    _multiAnimBlowBack.Load("hannah_ambientexpression", "%s%003i", 1);
+    for (int i = 0; i < 4; i++)
+        _animAttack[i] = g_swamp->GetAnimationManager().Load(format("hannah_attack%02d", i + 1));
+    _loopSound = SoundManager::CreateSound("hurrbigroar", 5, GetNode(), true);
+    SetAttackLevel(1);
+}
+#endif
 
 // FUNCTION: USA 0x00028CBE
 // PROTOTYPE: PREVIEW 0x00417AF6 identical
@@ -1184,6 +1259,84 @@ void HannahMain::TossCrap()
     crap->SetVelocity(Vector3(vel.x * crapspeed, vel.y * crapspeed, vel.z * crapspeed));
     SoundManager::PlaySound("hurrspit", 0x20, GetNode(), true, 0.0f, 0.0f);
 }
+
+// FUNCTION: USA 0x0002A7C6
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 88.58, bytes mismatch +0x14 (7.4 T20.c3): this in esi as retail, but a zero register ebx (retail none)
+// was 72.14 (7.4 T19.c4, 10 att): stack 0x68 and TIMER/BLOW blocks as retail; this in ebx; with a zero register edi (retail esi, no zero register); STATE_IDLE operator- stays out of line (retail inlines both uses)
+// need: a form that inlines the IDLE vince-minus-node subtraction (z-first into diff) and frees edi; stop pack .run/7.4/t19/c4/hannah_sbs.txt
+// 7.4 T20 M17 opus: IDLE pointer locals + diff = Vector3(..): probe first diff +0x12 -> +0x3 (frame 0x5C), 0 runs, best 72.14; 7.4 T20 M17 opus: same + TIMER/BLOW const Vector3* p (TIMER p->x * elapsed): probe first diff +0x12 -> +0x3 (frame 0x74), 0 runs, best 72.14; 7.4 T20 M17 fable: IDLE pointer locals + diff.Set(..): probe first diff +0x12 -> +0x3 (frame 0x5C), 0 runs, best 72.14; 7.4 T20 M17 fable: same + TIMER critter local v3/pointer p, BLOW pointer p: probe first diff +0x12 -> +0x14, 1 runs, best 88.58 (kept; D157 operator- still used by TIMER); 7.4 T20 M17 both: fable IDLE + opus TIMER/BLOW: probe first diff +0x12 -> +0x14, 1 runs, best 86.43
+// !FAKE: inliner; unit-local free inline Vector3 operator (D157); ?FrameTick@HannahMain 0x0002A7C6 guarded, no row at 100
+inline Vector3 operator-(const Vector3& a, const Vector3& b)
+{
+    return Vector3(a.x - b.x, a.y - b.y, a.z - b.z);
+}
+
+void HannahMain::FrameTick()
+{
+    float elapsed = g_swamp->GetInput().GetElapsedTime();
+    unsigned int alpha;
+    if (_fanCount == 3) {
+        int a = (int)((int)_gary->GetRenderingSetting(SwampSceneNode::Alpha) - elapsed * 255.0f);
+        alpha = a < 0 ? 0 : a;
+    } else {
+        alpha = (unsigned int)(_gary->GetRenderingSetting(SwampSceneNode::Alpha) + elapsed * 255.0f);
+        if (alpha > 255)
+            alpha = 255;
+    }
+    _gary->SetRenderingSetting(SwampSceneNode::Alpha, alpha, true);
+
+    Vector3 diff;
+    switch (_state) {
+    case STATE_IDLE: {
+        // !FAKE: inliner; neutral stand-in and pointer locals, hand form of retail's inlined Vector3 difference; match_one 72.14 -> 88.58 (with the TIMER/BLOW pointer forms)
+        // Stands in for: diff = pManager->GetVince()->GetWorldPosition() - GetCritter()->GetWorldPosition();
+        Vince* v0 = pManager->GetVince();
+        const Vector3* v1 = &GetCritter()->GetWorldPosition();
+        const Vector3* v2 = &v0->GetWorldPosition();
+        diff.Set(v2->x - v1->x, v2->y - v1->y, v2->z - v1->z);
+        diff.y = GetCritter()->GetFacing().y;
+        GetCritter()->SetFacing(diff);
+        break;
+    }
+    case STATE_TIMER:
+        if (_distToScoot > 0.0f) {
+            _distToScoot -= elapsed;
+            if (_distToScoot <= 0.0f) {
+                _distToScoot = 0.0f;
+                AnimCam::Return(0.0f);
+                pManager->GetVince()->PopScript();
+                GetCritter()->TransitionAnimation(_multiAnimIdle._animQueue.Fetch(), 0.2f, true, false);
+            } else {
+                // !FAKE: inliner; hand form of the Vector3 scaling (neutral critter local, pointer to the GetFacing result); match_one 66.81 -> 72.14 (ref form), 72.14 -> 88.58 (this form)
+                // Stands in for: diff = GetCritter()->GetFacing() * elapsed; (no operator* in the PDB)
+                Critter* v3 = GetCritter();
+                const Vector3* p = &v3->GetFacing();
+                diff.x = elapsed * p->x;
+                diff.y = elapsed * p->y;
+                diff.z = elapsed * p->z;
+                v3->SetWorldPosition(v3->GetWorldPosition() - diff);
+            }
+        }
+        break;
+    case STATE_BLOW:
+    {
+        // !FAKE: inliner; hand form of the Vector3 scaling (pointer to the GetFacing result); match_one 66.81 -> 72.14 (ref form), 72.14 -> 88.58 (this form)
+        // Stands in for: diff = GetCritter()->GetFacing() * 3.0f; (no operator* in the PDB)
+        const Vector3* p = &GetCritter()->GetFacing();
+        diff.x = p->x * 3.0f;
+        diff.y = p->y * 3.0f;
+        diff.z = p->z * 3.0f;
+    }
+        pManager->GetVince()->_pushVel = diff;
+        break;
+    default:
+        UnRegisterFrameTick();
+        break;
+    }
+}
+#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

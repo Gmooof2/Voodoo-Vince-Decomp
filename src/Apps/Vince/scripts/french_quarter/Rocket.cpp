@@ -272,10 +272,6 @@ DECOMP_SIZE_ASSERT(RocketMain, 0xCC);
 // FUNCTION: USA 0x00081BCB
 // PROTOTYPE: PREVIEW 0x0046DA8A identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 96.19, radius copied by mov (retail fld/fst feeding radius + diameter); rocket/radius slot -4 vs -0x10
-// 6.5 T15 M17 trial: E2 embedded radius assignment (fable; plus second GetRadius read): 8 probes, first diff +0x20 -> +0x60, 1 runs, best 96.39
-// 5.2 T12.c19 at-stop 20: radius int-copy vs retail fld/fst survives every decl/stand-in/chain form (cl copy-propagates them)
 void RocketMain::FrameTick()
 {
     Critter* rocket = GetCritter();
@@ -293,6 +289,7 @@ void RocketMain::FrameTick()
         // !FAKE: inliner; hand form of the by-value Quaternion::Apply and the Vector3 operators; no before/after recorded; the operators: sum, difference, scale and
         // LengthSquared (out of line in our /O1 build; no free operator in the PDB): stand-ins v1..v6
         {
+            // !FAKE: provenance; neutral stand-in v1 for Apply's result (no PDB local); no before/after recorded
             Vector3 v1;
             q.Apply(flamedir, v1);
             flamedir = v1;
@@ -300,25 +297,28 @@ void RocketMain::FrameTick()
         {
             Vector3 v1;
             q.Apply(flamepos, v1);
+            // !FAKE: provenance; neutral stand-in v2 for the rotated position copy (no PDB local); no before/after recorded
             Vector3 v2 = v1;
-            Vector3 v3 = {v2.x + v.x, v2.y + v.y, v2.z + v.z};
+            // !FAKE: provenance; neutral stand-in v3 for the operator+'s sum (no PDB local); no before/after recorded
+            Vector3 v3(v2.x + v.x, v2.y + v.y, v2.z + v.z);
             flamepos = v3;
         }
         float radius = v0->GetRadius();
         float v4 = gSettings.GetMainstreetFlameDiameter() + radius;
         Vector3 vincecenter = v0->GetLocation();
         vincecenter.y += radius;
-        Vector3 tovince = {vincecenter.x - flamepos.x, vincecenter.y - flamepos.y, vincecenter.z - flamepos.z};
-        float v5 = tovince.z * flamedir.z + tovince.y * flamedir.y + tovince.x * flamedir.x;
+        Vector3 tovince(vincecenter.x - flamepos.x, vincecenter.y - flamepos.y, vincecenter.z - flamepos.z);
+        // !FAKE: c2 x87 operand order; terms in x,y,z order, swapped operands in the x term; match_one 96.19 -> 100
+        float v5 = flamedir.x * tovince.x + tovince.y * flamedir.y + tovince.z * flamedir.z;
         if (v5 > 0.0f && v5 < radius + RocketRange) {
-            Vector3 v6 = {flamedir.x * v5, flamedir.y * v5, flamedir.z * v5};
-            Vector3 v7 = {tovince.x - v6.x, tovince.y - v6.y, tovince.z - v6.z};
+            // !FAKE: provenance; neutral stand-in v6 for the operator*'s product (no PDB local); no before/after recorded
+            Vector3 v6(flamedir.x * v5, flamedir.y * v5, flamedir.z * v5);
+            Vector3 v7(tovince.x - v6.x, tovince.y - v6.y, tovince.z - v6.z);
             if (v7.x * v7.x + v7.y * v7.y + v7.z * v7.z < v4 * v4)
                 v0->SetOnFire(gSettings.GetMainstreetFlameTime(), true);
         }
     }
 }
-#endif
 
 // FUNCTION: USA 0x00081D79
 // NAME: proto-pdb:default.pdb

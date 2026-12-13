@@ -222,6 +222,8 @@ class CutsceneAnimationScript : public SwampScript { // NAME: proto-pdb:default.
 class CutsceneDriver : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CutsceneDriver(SwampSceneNode* node);
+    virtual ~CutsceneDriver();                                     // vtable+0x00
+    virtual void FrameTick();                                      // vtable+0x10
     virtual void AnimationFinished(unsigned int id);               // vtable+0x64
     virtual void AnimationTrigger(unsigned int id, const std::basic_string<char>& name, float value, float prev, unsigned int bone); // vtable+0x68
     static void BeginPlayback();
@@ -353,8 +355,6 @@ void KosmobotPreludeCutscene::Init()
 
 // FUNCTION: USA 0x0004FA56
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pins ?SetState@KosmobotPreludeCutscene 0x0004F1D1 and ?Cleanup@KosmobotPreludeCutscene 0x0004EF87 (relink: SetState does not resolve by name)
 KosmobotPreludeCutscene::KosmobotPreludeCutscene(SwampSceneNode* node)
     : CutsceneDriver(node)
 {
@@ -371,7 +371,6 @@ KosmobotPreludeCutscene::KosmobotPreludeCutscene(SwampSceneNode* node)
     _light2 = 0;
     Init();
 }
-#endif
 
 // FUNCTION: USA 0x0004FAB3
 // PROTOTYPE: PREVIEW 0x0043C9EC identical

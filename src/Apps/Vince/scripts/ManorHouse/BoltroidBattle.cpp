@@ -83,6 +83,7 @@ public:
     };
     TrainMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF& tdf);
     Critter* GetTrain() { return (Critter*)_node; }
 protected:
     virtual void SetState(int state);
@@ -223,6 +224,15 @@ public:
 };
 DECOMP_SIZE_ASSERT(EntryHatchMain, 0x110);
 
+// FUNCTION: USA 0x000946F7
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (7.4 T19.c11)
+// need: fold 0x000946F7 is already emitted by matched fflycontroller.obj (?Set@FFlyControllerV3 slot); precheck relink `our ranges overlap at 0x000946F7` (C0390 caveat)
+void TrainMain::Load(const BeepTDF& tdf)
+{
+}
+#endif
+
 // FUNCTION: USA 0x000946FA
 SwampScript* TrainCollideRegionMain::creationFunc(SwampSceneNode* node)
 {
@@ -350,8 +360,8 @@ extern Globals gSettings; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000948A6
 // PROTOTYPE: PREVIEW 0x0047FD56 identical
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at unnamed slots 0x001E4F98
-// +18 AnimationFinished 0x00094DD2, +28 AnimationTrigger 0x000949DE, +58 Save 0x00123C87, +54 Load at fold 0x000946F7; _hiddenTrainCount site-corr (I10)
+// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2)
+// need: pin ?AnimationFinished@TrainMain at unnamed slot +18 0x00094DD2 (??_7 0x001E4F98); fold-alias pin ??_GTrainMain at slot-0 fold 0x00090CA4; _hiddenTrainCount site-corr (I10) (7.4 T19.c4 screen; +28/+54/+58 named now)
 TrainMain::TrainMain(SwampSceneNode* node) : CritterMain(node)
 {
     _vinceInSweetSpot = false;

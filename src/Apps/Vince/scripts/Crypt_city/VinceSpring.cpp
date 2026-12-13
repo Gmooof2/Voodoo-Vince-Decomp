@@ -9,16 +9,23 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
+    basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     int compare(const E* _Ptr) const;
+    static const unsigned int npos;
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    char field_0[0x14];                // 0x00
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
+template <class E, class T, class A> const unsigned int basic_string<E, T, A>::npos = (unsigned int)(-1);
 template <class E, class T, class A>
 inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 {
@@ -123,6 +130,14 @@ public:
         iterator(size_type _Off, const _Myt* _Pdeque) : const_iterator(_Off, _Pdeque) {}
         _Ty& operator*() const { return ((_Ty&)**(const_iterator*)this); }
     };
+    deque()
+    {
+        _Map = 0;
+        _Mapsize = 0;
+        _Myoff = 0;
+        _Mysize = 0;
+    }
+    ~deque() { _Tidy(); }
     iterator begin() { return (iterator(_Myoff, this)); }
     _Ty& front() { return (*begin()); }
     size_type max_size() const { return (this->_Alval.max_size()); }
@@ -157,6 +172,8 @@ protected:
     // retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload eax after it; the VC 7.1
     // body (throw length_error) gives that but emits unnamed throw-info data (C0236)
     __declspec(noreturn) void _Xlen() const;
+    // declared only; retail ~VinceSpring calls the named fold VA 0x0002E6E8 out of line
+    void _Tidy();
     void _Growmap(size_type _Count)
     {
         if (max_size() / _DEQUESIZ - _Mapsize < _Count)
@@ -204,7 +221,6 @@ template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 class AABox;                 // NAME: proto-pdb:default.pdb
 class Matrix;                // NAME: proto-pdb:default.pdb
 class Quaternion;            // NAME: proto-pdb:default.pdb
-class ModelResource;         // NAME: proto-pdb:default.pdb
 class AnimationControl;      // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
 
@@ -228,12 +244,14 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle()
     {
         if (_Resource)
             _Resource->SubRef();
     }
     ResourceHandle& operator=(const ResourceHandle&);
+    T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
 };
@@ -246,11 +264,19 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class ModelResource;  // NAME: proto-pdb:default.pdb
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     char field_0[0x18];                // 0x00
     AnimationManager* GetAnimationManager() { return _animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
     AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -264,8 +290,22 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float z;                           // 0x08
 };
 
+struct AACylinder { // NAME: proto-pdb:default.pdb
+    Vector3 center;                    // 0x00
+    float radius;                      // 0x0C
+    float half_height;                 // 0x10
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    const AACylinder& GetCylinder() const;
+};
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -277,6 +317,7 @@ public:
     virtual void Render(const Matrix&) const;                      // vtable+0x20
     Vector3 GetFacing() const;
     SwampScript* GetScript() const;
+    void SetOption(unsigned int option, bool value, bool recursive);
 
     char field_4[0xA4 - 0x4];          // 0x04
 };
@@ -294,7 +335,11 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_AC[0xB4 - 0xAC];        // 0xAC
+    void SetHeight(float h);
+    float GetHeight() const { return _height; }
+
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
@@ -302,8 +347,12 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool, bool);
+    ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    void SetProjectedShadow(const ResourceHandle<ModelResource>& mh);
+    const ResourceHandle<ModelResource>& GetModel() const { return _model; }
 
-    char field_B4[0x200 - 0xB4];       // 0xB4 (not reached)
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0x200 - 0xB8];       // 0xB8 (not reached)
 };
 
 class SoundManager { // NAME: proto-pdb:default.pdb
@@ -324,21 +373,44 @@ public:
     float _MaxSpeed;                   // 0x200
     char field_204[0x20C - 0x204];     // 0x204
     Vector3 _Velocity;                 // 0x20C
-    char field_218[0x2C8 - 0x218];     // 0x218 (not reached)
+    char field_218[0x26C - 0x218];     // 0x218 (not reached)
+    int _health;                       // 0x26C (proto 0x25C)
+    char field_270[0x2C8 - 0x270];     // 0x270 (not reached)
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+// Retail layout: _carriedObject proto 0x2F0 + 0x10; _fadeInAnim proto 0x374 + 0x14 (Onion.cpp: _targetLocation 0x3A4)
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    const SwampString& GetFadeInAnim() const { return _fadeInAnim; }
+    void SetFadeInAnim(const SwampString& s) { _fadeInAnim = s; }
+
+    char field_2C8[0x300 - 0x2C8];     // 0x2C8 (not reached)
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+    char field_304[0x388 - 0x304];     // 0x304 (not reached)
+    SwampString _fadeInAnim;           // 0x388 (proto 0x374)
 };
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
     float GetVinceSpringJumpDist() const { return _vinceSpringJumpDist; }
     float GetVinceSpringJumpHeight() const { return _vinceSpringJumpHeight; }
+    float GetVinceSpringSampleDuration() const { return _vinceSpringSampleDuration; }
+    float GetVinceSpringCameraOrbitRadius() const { return _vinceSpringCameraOrbitRadius; }
+    float GetVinceSpringCameraElevation() const { return _vinceSpringCameraElevation; }
+    float GetVinceSpringCameraLookAhead() const { return _vinceSpringCameraLookAhead; }
 
     char field_0[0xB4];                // 0x00
     float _vinceSpringJumpDist;        // 0xB4
     float _vinceSpringJumpHeight;      // 0xB8
+    float _vinceSpringSampleDuration;  // 0xBC
+    float _vinceSpringCameraOrbitRadius; // 0xC0
+    float _vinceSpringCameraElevation; // 0xC4
+    float _vinceSpringCameraLookAhead; // 0xC8
 };
 
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
@@ -349,6 +421,32 @@ public:
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class GameCam { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x11C];               // 0x00
+};
+DECOMP_SIZE_ASSERT(GameCam, 0x11C);
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void TransitionTo(float radius, float elevation, float lookAhead, float delay);
+    void SetVSpeedFactor(float f) { _vspeedFactor = f; }
+    void SetTurnSpeedFactor(float f) { _turnspeedFactor = f; }
+
+    char field_11C[0x1A4 - 0x11C];     // 0x11C (not reached)
+    float _vspeedFactor;               // 0x1A4
+    float _turnspeedFactor;            // 0x1A8
+    char field_1AC[0x238 - 0x1AC];     // 0x1AC (not reached)
+};
+DECOMP_SIZE_ASSERT(VinceCam, 0x238);
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString& s) const;
+};
+
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -381,19 +479,29 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
-    char field_24[0x28];               // 0x24 (_parent .. _saveLoadVars; not reached)
+    SwampScript* _parent;              // 0x24
+    char field_28[0x24];               // 0x28 (_frameTicks .. _saveLoadVars; not reached)
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr); // vtable+0x4C
+    virtual void Load(const BeepTDF& tdf);                         // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -403,6 +511,10 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class SoundResource; // NAME: proto-pdb:default.pdb
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_DAMAGE = 0x0
+};
 
 // only the Message enum is needed here
 class SpringMain { // NAME: proto-pdb:default.pdb
@@ -438,10 +550,16 @@ public:
         STATE_NONE = 7
     };
     VinceSpring(SwampSceneNode* node);
+    virtual ~VinceSpring();
+    virtual void InvalidateScript();
+    virtual void FrameTick();
+    virtual void AnimationFinished();
+    virtual bool LosingControl(const SwampString& newname);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void SoundFinished(const SwampString& name);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
@@ -462,15 +580,18 @@ private:
     ResourceHandle<AnimationResource> _landstart;  // 0xDC
     ResourceHandle<AnimationResource> _landend;    // 0xE0
     ResourceHandle<AnimationResource> _tumble;     // 0xE4
-    char field_E8[0xF0 - 0xE8];        // 0xE8 (_oldModel, _oldHeight; not reached)
+    ResourceHandle<ModelResource> _oldModel;       // 0xE8
+    float _oldHeight;                  // 0xEC
     int _state;                        // 0xF0
     float _jumpHeight;                 // 0xF4
     bool _rejump;                      // 0xF8
     float _jumpDiff;                   // 0xFC
     Vector3 _jumpFacing;               // 0x100
-    char field_10C[0x128 - 0x10C];     // 0x10C (not reached)
+    float _doomTimer;                  // 0x10C
+    float _sampleDuration;             // 0x110
+    std::deque<HeightSample> _ySamples; // 0x114
     bool _playingRaspberry;            // 0x128
-    char field_129[0x148 - 0x129];     // 0x129 (not reached)
+    SwampString _restoreFadeInAnim;    // 0x12C
 };
 DECOMP_SIZE_ASSERT(VinceSpring, 0x148);
 
@@ -492,6 +613,73 @@ void VinceSpring::IncreaseJumpHeight()
 {
     _jumpHeight = (gSettings.GetVinceSpringJumpHeight() < _jumpHeight + _jumpDiff) ? gSettings.GetVinceSpringJumpHeight() : _jumpHeight + _jumpDiff;
 }
+
+// FUNCTION: USA 0x0005C4EF
+// PROTOTYPE: PREVIEW 0x00448A0D near-identical
+// NAME: proto-pdb:default.pdb
+void VinceSpring::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DAMAGE:
+        _parent->Message(source, message, data);
+        if (GetVince()->_health > 0) {
+            GetVince()->StartAnimation(_damage, false, false);
+        } else {
+            GetVince()->SetModel(_oldModel);
+            GetVince()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        }
+        break;
+    default:
+        _parent->Message(source, message, data);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0005C616
+// NAME: proto-pdb:default.pdb
+VinceSpring::~VinceSpring()
+{
+}
+
+// FUNCTION: USA 0x0005CB52
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 93.60 at unit opt /O1 /Oy (SetState auto-inlined); 100.0 + bytes under control /O1 /Oy /Ob1 (T19.c13)
+// need: units.toml VinceSpring.obj opt "/O1 /Oy /Ob1" (C0121; all 14 unit rows pass match_one under that control)
+VinceSpring::VinceSpring(SwampSceneNode* node) : CritterMain(node), _state(STATE_NONE), _playingRaspberry(false)
+{
+    _jumpFacing = GetVince()->GetFacing();
+    CacheAnims();
+    RegisterFrameTick();
+    GetVince()->SetMaxSpeed(0.0f);
+    _oldModel = GetVince()->GetModel();
+    _oldHeight = GetVince()->GetHeight();
+    ResourceHandle<ModelResource> mh = g_swamp->GetModelManager().Load("vince_spring_base.gator");
+    GetVince()->SetModel(mh);
+    GetVince()->SetProjectedShadow(ResourceHandle<ModelResource>());
+    GetVince()->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+    GetVince()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+    GetVince()->SetHeight(mh().GetCylinder().half_height * 2.0f);
+    _restoreFadeInAnim = GetVince()->GetFadeInAnim();
+    GetVince()->SetFadeInAnim("vince_spring_idle01");
+    if (GetVince()->GetCarriedObject())
+        GetVince()->GetCarriedObject()->SetOption(SwampSceneNode::DontDraw, true, false);
+    _rejump = false;
+    _jumpHeight = 0.0f;
+    _jumpDiff = gSettings.GetVinceSpringJumpHeight() * 0.2f;
+    SetState(STATE_GRAB, false);
+    _doomTimer = 0.0f;
+    _sampleDuration = gSettings.GetVinceSpringSampleDuration();
+    float orbitRadius = gSettings.GetVinceSpringCameraOrbitRadius();
+    float elevation = gSettings.GetVinceSpringCameraElevation();
+    float lookAhead = gSettings.GetVinceSpringCameraLookAhead();
+    // !FAKE: c1xx front end; neutral stand-in local v0; retail holds the Find result in edi across three uses (no PDB record)
+    VinceCam* v0 = (VinceCam*)g_CameraManager->Find("vincecam");
+    v0->TransitionTo(orbitRadius, elevation, lookAhead, 0.5f);
+    v0->SetVSpeedFactor(2.0f);
+    v0->SetTurnSpeedFactor(8.0f);
+}
+#endif
 
 // FUNCTION: USA 0x0005C6F9
 // PROTOTYPE: PREVIEW 0x00448C66 near-identical

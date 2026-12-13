@@ -260,6 +260,7 @@ DialogueRegionMain::RegisterMe::RegisterMe()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match; relink .rdata digest: ??_7 slot +0x60 is VinceCutScene::InvalidateScript 0x000F55F5, unnamed fold (needs a pin)
+// need (7.4 T19.c5 screen): pin ?InvalidateScript@VinceCutScene@@UAEXXZ at 0x000F55F5 (slot +0x60 still unnamed)
 VinceThinkAloud::VinceThinkAloud(SwampSceneNode* node) : VinceCutScene(node), _sound(0)
 {
 }

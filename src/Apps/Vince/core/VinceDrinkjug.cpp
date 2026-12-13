@@ -209,6 +209,15 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
+    virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
+    virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+public:
     Critter* GetCritter() { return (Critter*)_node; }
 
     char field_4C[0xBC - 0x4C];        // 0x4C
@@ -221,7 +230,6 @@ public:
     virtual void AnimationFinished();
     virtual void FrameTick();
     virtual bool LosingControl(const SwampString&);
-    virtual ~VinceDrinkjug();
 };
 DECOMP_SIZE_ASSERT(VinceDrinkjug, 0xBC);
 
@@ -236,12 +244,13 @@ void VinceDrinkjug::FrameTick()
     GetCritter()->MoveMyFatAss(GetCritter()->GetGravity(), 0);
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
-// (emitted ??_GVinceDrinkjug lands on the shared ??_G fold; ??1 pin awaits the hand-pin sitting)
 // FUNCTION: USA 0x00129D49
 // PROTOTYPE: PREVIEW 0x005127BA near-identical
 // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (T19.c9, undeclared ~VinceDrinkjug dropped, K21); precheck relink: external
+// ?LosingControl@VinceDrinkjug does not resolve by name (vtable +0x2C = 0x00085F5C, pinned only as ?LosingControl@VinceWalkOut)
+// need: fold-alias pin ?LosingControl@VinceDrinkjug@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z at 0x00085F5C
 VinceDrinkjug::VinceDrinkjug(SwampSceneNode* node) : CritterMain(node)
 {
     Vince* vince = (Vince*)_node;

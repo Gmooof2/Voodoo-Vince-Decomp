@@ -733,6 +733,8 @@ protected:
 public:
     virtual void Load(const BeepTDF&);
     virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual SwampString Save();
     Critter* GetCritter() { return (Critter*)_node; }
     CritterCollision MoveMe(float);
     void UpdateWander();
@@ -1433,8 +1435,6 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x0001930D
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pins ?FrameTick@TrapOnionMain 0x00018F31, ?Message@TrapOnionMain 0x00019BCD (relink: Message does not resolve by name)
 TrapOnionMain::TrapOnionMain(SwampSceneNode* node)
     : CritterMain(node), _onionsRemaining(0), _hud(0)
 {
@@ -1444,7 +1444,6 @@ TrapOnionMain::TrapOnionMain(SwampSceneNode* node)
     SetState(STATE_UP);
     RegisterFrameTick();
 }
-#endif
 
 // FUNCTION: USA 0x00019513
 // PROTOTYPE: PREVIEW 0x00408784 identical

@@ -532,6 +532,7 @@ void SwampSpookyRenderer::FinishRender(const Vector3& objPos, float alpha)
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.08602, bytes mismatch +0x1B (if/else SetUp gives retail's biased frame, lea ebp,[esp-0x6c]; g_swamp stays in eax for CreateCubemap where retail reloads it: lea eax,[ebp+0x68] vs lea ecx; a volatile read of g_swamp for v1 matches, 100 + bytes, but D116 forbids it, T12.c18b)
+// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
 ResourceHandle<TextureResource> SwampTextureEffects::GenerateEnvironmentMap(const Vector3& loc, unsigned int size)
 {
     // !FAKE: c2 register allocation; dummy local; renderer loaded into ebx before the first call

@@ -175,6 +175,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
     SwampSceneNode* GetNode() { return _node; }
+    void RegisterFrameTick();
 
 protected:
     SwampScript(SwampSceneNode* node);
@@ -199,7 +200,9 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0xBC - 0x50];        // 0x50
@@ -290,6 +293,8 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString&, bool) const;
 };
 
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
@@ -320,9 +325,23 @@ public:
     T* _Resource;                      // 0x00
 };
 
-// src proto-pdb:default.pdb GatorNode base CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0; only
-// SwampSceneNode modelled
-class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0xAC - 0xA4];        // 0xA4 (not reached)
+};
+DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
+
+class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetHeight(float);
+    void SetRadius(float);
+
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
+};
+DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
+
+class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
@@ -330,7 +349,8 @@ public:
     void GetBoneOrientation(int, Quaternion&, Vector3&) const;
     void SetMovingPlatform(bool b) { _movingPlatform = b; }
 
-    char field_A4[0xC0 - 0xA4];        // 0xA4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xC0 - 0xB8];        // 0xB8
     bool _movingPlatform;              // 0xC0
     char field_C1[0x140 - 0xC1];       // 0xC1
     ResourceHandle<AnimationControl> _currentAnim; // 0x140
@@ -364,8 +384,7 @@ extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x0004C9B8
 // NAME: proto-pdb:default.pdb
-// ??_GKosmoBotHeadMain (alias ??_EKosmoBotHeadMain) unmatched, no draft; wall: a virtual ??_G is emitted only with the class vtable, i.e. with its ctor
-// ??0KosmoBotHeadMain 0x0004C846 (candidates fail: 1 provisional target) (C0320); match_one: `not defined in Kosmo.obj` (5.3 T6)
+// ??_GKosmoBotHeadMain (alias ??_EKosmoBotHeadMain): compiler-generated with the vtable KosmoBotHeadMain's ctor emits
 // FUNCTION: USA 0x0004C9D4
 // NAME: proto-pdb:default.pdb
 class KosmoBotHeadMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -379,7 +398,9 @@ public:
         STATE_ATTACK = 4
     };
     virtual void FrameTick();
+    virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
+    virtual void Message(SwampScript* from, int message, void* data);
     virtual void SetState(int);
 
     std::vector<int> _cannonJoint;     // 0xBC
@@ -523,9 +544,6 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x0004C846
 // PROTOTYPE: PREVIEW 0x00439A69 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match, with ??_G 0x0004C9B8 100 + bytes (7.3 T20.c2); needs a pin for the PDB
-// override Message at vtable 0x001D29F8 +34 boundary_0004D5E1
 KosmoBotHeadMain::KosmoBotHeadMain(SwampSceneNode* node) : CritterMain(node), _mouthOpen(false), _didCutScene(false)
 {
     GetCritter()->SetMovingPlatform(true);
@@ -535,7 +553,6 @@ KosmoBotHeadMain::KosmoBotHeadMain(SwampSceneNode* node) : CritterMain(node), _m
     _animDeath = g_swamp->GetAnimationManager().Load("kosmobothead_headdie001");
     SetState(0);
 }
-#endif
 
 // FUNCTION: USA 0x0004A37F
 // NAME: proto-pdb:default.pdb
@@ -698,9 +715,16 @@ void OnBotRegionMain::LeavingRegion(SwampSceneNode* node)
     }
 }
 
+class SoundNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetMinDistance(float);
+    void SetMaxDistance(float);
+};
+
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
 };
 
 class AnimCam { // NAME: proto-pdb:default.pdb
@@ -867,6 +891,10 @@ private:
 class ClownMissileMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     ClownMissileMain(SwampSceneNode* node);
+    virtual void FrameTick();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Message(SwampScript*, int, void*);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -874,9 +902,32 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_BC[0xD8 - 0xBC];        // 0xBC (not reached)
+    float _age;                        // 0xBC
+    float _lockLost;                   // 0xC0
+    float _origRadius;                 // 0xC4
+    float _origHeight;                 // 0xC8
+    int _noseJoint;                    // 0xCC
+    int _tailJoint;                    // 0xD0
+    SoundNode* _sound;                 // 0xD4
 };
 DECOMP_SIZE_ASSERT(ClownMissileMain, 0xD8);
+
+// FUNCTION: USA 0x0004A6A3
+// NAME: proto-pdb:default.pdb
+ClownMissileMain::ClownMissileMain(SwampSceneNode* node) : CritterMain(node), _age(0.0f), _lockLost(0.0f)
+{
+    RegisterFrameTick();
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("clownmissile_flying"), true, false);
+    _origRadius = GetCritter()->_radius * 3.0f;
+    _origHeight = GetCritter()->_height * 3.0f;
+    GetCritter()->SetRadius(0.001f);
+    GetCritter()->SetHeight(0.003f);
+    _tailJoint = GetCritter()->_model().GetBoneIndex("tail", false);
+    _noseJoint = GetCritter()->_model().GetBoneIndex("nose", false);
+    _sound = SoundManager::CreateSound("kbm_fly", 0xD, GetNode(), true);
+    _sound->SetMinDistance(5.0f);
+    _sound->SetMaxDistance(20.0f);
+}
 
 // FUNCTION: USA 0x0004BA6A
 // NAME: proto-pdb:default.pdb

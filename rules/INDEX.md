@@ -357,7 +357,7 @@ D138 | D116 forms: #pragma intrinsic is allowed only at a file's head (mid-file 
 
 D139 | Every new or changed heavy step (gate, build, delink or relink cut, re-cut, batch finish, long test suite, walk, bench) holds the shared gate marker of docs/ops/gate_marker.md, through timing.step, for its whole standalone run, added in the same change that adds the step and never retrofitted. A step under a marked parent writes none (item 9). A plan task that adds such a step names its marker in its done-when. Markers still never make our own heavy work wait, only timing measurements (R404) | markers,peers,tools,ratified | active | ProjectCombine rule P12 shared as a FACT, part 1 adopted, developer 2026-11-10
 
-D140 | A vtable slot whose body differs from the prototype may be hand-pinned by slot position when the vtable is the one its constructor installs (ctor vptr store), the prototype's and retail's slot counts are equal, and the slot's prototype public is unique | - | active | phase 6.1 plan
+D140 | A vtable slot whose body differs from the prototype may be hand-pinned by slot position when the vtable is the one its constructor installs (ctor vptr store), the prototype's and retail's slot counts are equal, and the slot's prototype public is unique | amended-by:D158 | active | phase 6.1 plan
 
 D141 | A D126 gate review plans one locked fix task per locked tool its brief names, pin_rows included, before the reviewers are spawned | - | active | phase 6.1 plan
 
@@ -396,3 +396,5 @@ D155 | Near-corr from any lane: one candidates row at the VA in the covering uni
 D156 | Fold overlap ruled as pins only: the fold-alias route also names ??_G, ??_E or ??1 at a fold VA from its accepted ??_7; relink unchanged; amends D129 | pins,fold,alias,relink,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (item 3, I138); amends D129; filed 7.3 T7
 
 D157 | A unit-local free inline Vector3 operator under !FAKE: inliner is allowed only in a row at 100 with equal bytes; amends D117 | matching,msvc,inline,d78,provenance,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (items 8, 9; W5, W6); amends D117; filed 7.3 T7
+
+D158 | A slot-position hand pin also needs (iv): an inherited prototype public's base table holds the same VA; amends D140 | pins,vtable,slot,hand-pin,ratified | active | 7.4 T12 sitting, developer 2026-12-12 (K13, W1); amends D140; filed 7.4 T13

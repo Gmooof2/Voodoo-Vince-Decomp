@@ -25,6 +25,7 @@ extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
 
 enum {
     MESSAGE_DAMAGE = 0x0,
+    MESSAGE_WHAMMY_START = 0x9,
     MESSAGE_WHAMMY_FINISH = 0xA
 };
 
@@ -56,6 +57,20 @@ extern SwampParticleManager* g_particleManager;
 class SwampScene {
 public:
     void AddNode(SwampSceneNode* node, unsigned int);
+};
+
+class MonsterGiblets : public GatorNode {
+public:
+    MonsterGiblets(const ResourceHandle<ModelResource>& mh);
+    void Explode();
+
+    char field_200[0x218 - 0x200];     // 0x200 (_giblets, _alive, _age; not reached)
+};
+DECOMP_SIZE_ASSERT(MonsterGiblets, 0x218);
+
+class VinceCam : public GameCam {
+public:
+    void SetBaseFOV(float fov, float delay);
 };
 
 // A SwampScript this unit only registers (RegisterMe adds creationFunc to SwampScriptManager); it holds _knockDir
@@ -129,6 +144,10 @@ class WhammyResultFrozenMain;
 // FUNCTION: USA 0x001349BD
 // ??_GWhammyResultFrozenMain: compiler-generated with the vtable WhammyResultFrozenMain's ctor emits (C0024)
 class WhammyResultFrozenMain;
+
+// FUNCTION: USA 0x00135F1E
+// ??_GWhammyPropMain: compiler-generated with the vtable WhammyPropMain's ctor emits (C0024; 7.4 T19.c1)
+class WhammyPropMain;
 
 // ??_GVinceWhammyMain 0x00134E35, ??_GWhammyPropMain 0x00135F1E unmatched, no
 // draft (5.3 T6.c15): companion wall: a virtual ??_G is emitted only with its class vtable; the retail ??1 of each is
@@ -308,6 +327,29 @@ void WhammyResultToxicMain::AnimationFinished()
     InvalidateScript();
 }
 
+// FUNCTION: USA 0x001353D6
+// PROTOTYPE: PREVIEW 0x0051F5C6 near-identical
+void WhammyResultBurstMain::FrameTick()
+{
+    // !FAKE: c2 register allocation; stand-in local (the PDB lists none); retail loads _node once into esi before the strings
+    SwampSceneNode* p = _node;
+    FireFlyNode* ffnode = g_particleManager->Create("monsterburst", "monsterburst", true);
+    g_swamp->GetScene().AddNode(ffnode, 0);
+    ffnode->SetWorldPosition(p->GetWorldPosition());
+    ffnode->SetRotation(p->GetWorldRotation());
+    ResourceHandle<ModelResource> mh = _modelGiblets;
+    if (mh.IsValid()) {
+        // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+        MonsterGiblets* g = new("core\\Whammy.cpp", 1236) MonsterGiblets(mh);
+        g->SetWorldPosition(p->GetWorldPosition());
+        g->SetScale(p->GetScale());
+        g->Explode();
+        g_swamp->GetScene().AddNode(g, 0);
+    }
+    KillMonsterNow();
+    InvalidateScript();
+}
+
 // FUNCTION: USA 0x00133DC5
 // PROTOTYPE: PREVIEW 0x0051DFE8 identical
 SwampScript* WaitForWhammyProjectileMain::creationFunc(SwampSceneNode* node)
@@ -461,7 +503,8 @@ public:
     enum StandardModelTypes {
         STANDARD_MODEL_DISINTEGRATE = 0x0,
         STANDARD_MODEL_CUT_HORIZONTAL = 0x1,
-        STANDARD_MODEL_CUT_VERTICAL = 0x2
+        STANDARD_MODEL_CUT_VERTICAL = 0x2,
+        STANDARD_MODEL_GIBLETS = 0x3
     };
     ResourceHandle<AnimationResource> GetStandardAnimation(int);
     ResourceHandle<ModelResource> GetStandardModel(int);
@@ -608,6 +651,20 @@ WhammyResultToxicMain::WhammyResultToxicMain(SwampSceneNode* node) : WhammyResul
     ((GatorNode*)node)->StartAnimation(_animToxic, false, false);
     if (!_animToxic.IsValid())
         RegisterTimerEvent(TIMER_FINISH, 1.98f, false);
+}
+
+// FUNCTION: USA 0x00134914
+WhammyResultBurstMain::WhammyResultBurstMain(SwampSceneNode* node) : WhammyResultScript(node)
+{
+    MonsterMain* monsterScript = (MonsterMain*)node->GetScript();
+    _modelGiblets = monsterScript->GetStandardModel(MonsterMain::STANDARD_MODEL_GIBLETS);
+    if (_modelGiblets.IsValid()) {
+        _modelRestore = ((GatorNode*)node)->GetModel();
+        ((GatorNode*)node)->SetModel(_modelGiblets);
+        ((GatorNode*)node)->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+        ((GatorNode*)node)->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+    }
+    RegisterFrameTick();
 }
 
 // FUNCTION: USA 0x001349FC
@@ -778,6 +835,22 @@ void WhammyProjectileMain::Message(SwampScript* source, int message, void* data)
     }
 }
 
+// FUNCTION: USA 0x00134D1B
+VinceWhammyMain::VinceWhammyMain(SwampSceneNode* node) : CritterMain(node), _prop(0)
+{
+    Vince* vince = (Vince*)node;
+    if (vince->_invincibleTimer != 0.0f) {
+        vince->_invincibleTimer = 0.0f;
+        vince->SetOption(8, false, true);
+    }
+    _animPowerUp = g_swamp->GetAnimationManager().Load("vince_powerUpIdle");
+    SetState(STATE_WHAMMY_ANIM);
+    pManager->NotifyAllCritters(0, MESSAGE_WHAMMY_START, 0);
+    vince->_inputEnabled = false;
+    VinceCam* cam = (VinceCam*)g_CameraManager->Find("vincecam");
+    cam->SetBaseFOV((gSettings._whammyPctIncreaseFOV * 0.01f + 1.0f) * gSettings.FOV, gSettings._whammyFOVChangeTime);
+}
+
 // FUNCTION: USA 0x00134E51
 // PROTOTYPE: PREVIEW 0x0051F055 identical
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ~VinceWhammyMain in this unit (no matched
@@ -785,6 +858,20 @@ void WhammyProjectileMain::Message(SwampScript* source, int message, void* data)
 void pin_emit_VinceWhammyMain_dtor(VinceWhammyMain* p)
 {
     p->VinceWhammyMain::~VinceWhammyMain();
+}
+
+// FUNCTION: USA 0x00134E78
+// PROTOTYPE: PREVIEW 0x0051F07C near-identical
+void VinceWhammyMain::InvalidateScript()
+{
+    if (_prop)
+        _prop->Invalidate();
+    VinceCam* cam = (VinceCam*)g_CameraManager->Find("vincecam");
+    if (cam)
+        cam->SetBaseFOV(gSettings.FOV, gSettings._whammyFOVChangeTime);
+    pManager->NotifyAllCritters(this, MESSAGE_WHAMMY_FINISH, 0);
+    pManager->GetVince()->_inputEnabled = true;
+    CritterMain::InvalidateScript();
 }
 
 // FUNCTION: USA 0x00134F0A
@@ -842,8 +929,6 @@ void VinceWhammyMain::CreateProp()
 
 // FUNCTION: USA 0x00135939
 // PROTOTYPE: PREVIEW 0x0051FB29 identical
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (??_GWhammyPropMain 0x00135F1E too); relink: ??_7 slot +0x10 FrameTick 0x00135708 is boundary_00135708, no retail name (need pin)
 WhammyPropMain::WhammyPropMain(SwampSceneNode* node)
     : SwampScript(node), _restoreVinceModel(false), _cameraShake(0.0f), _finished(false)
 {
@@ -867,7 +952,6 @@ WhammyPropMain::WhammyPropMain(SwampSceneNode* node)
     ((GatorNode*)node)->_edgeGlow = true;
     _modelVince = pManager->GetVince()->GetModel();
 }
-#endif
 
 // FUNCTION: USA 0x00135F3A
 // PROTOTYPE: PREVIEW 0x0052012A identical

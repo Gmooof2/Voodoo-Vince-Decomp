@@ -14,6 +14,30 @@ protected:
 private:
     char _pad00[0x1C];
 };
+template <class T, class A = allocator<T> > class vector { // NAME: proto-pdb:default.pdb
+public:
+    class iterator { // NAME: proto-pdb:default.pdb
+    public:
+        iterator(T* _Ptr) : _Myptr(_Ptr) {}
+        T& operator*() const { return *_Myptr; }
+        iterator& operator++() { ++_Myptr; return *this; }
+        bool operator!=(const iterator& _Right) const { return _Myptr != _Right._Myptr; }
+        T* _Myptr;
+    };
+    vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
+    iterator begin() { return iterator(_Myfirst); }
+    iterator end() { return iterator(_Mylast); }
+    ~vector() { _Tidy(); }
+
+protected:
+    void _Tidy();
+
+private:
+    char _Alval;                       // 0x00
+    T* _Myfirst;                       // 0x04
+    T* _Mylast;                        // 0x08
+    T* _Myend;                         // 0x0C
+};
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -127,6 +151,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_NONE = 0x0,
+    CRITTER_TYPE_ITEM = 0x1,
+    CRITTER_TYPE_ENEMY = 0x2,
+    CRITTER_TYPE_STATIC = 0x4,
+    CRITTER_TYPE_CARRIEDOBJECT = 0x8,
+    CRITTER_TYPE_DUST = 0x10,
+    CRITTER_TYPE_FRIEND = 0x20,
+    CRITTER_TYPE_HEAVY_OBJECT = 0x40
+};
+
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     virtual void Load(const BeepTDF&);                             // vtable+0x34
@@ -138,7 +173,9 @@ public:
 
     char field_200[0x240 - 0x200];     // 0x200
     Quaternion _homeRotation;          // 0x240
-    char field_250[0x2C8 - 0x250];     // 0x250
+    char field_250[0x268 - 0x250];     // 0x250
+    CritterType _CritterType;          // 0x268 (proto 0x258)
+    char field_26C[0x2C8 - 0x26C];     // 0x26C
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -186,6 +223,39 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    ~Ptr()
+    {
+        if (_Object)
+            _Object->SubRef();
+    }
+
+    T* _Object;                        // 0x00
+};
+
+class DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    int _RefCount;                     // 0x00
+};
+
+class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_4[0x40 - 0x4];          // 0x04
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
+
+class CritterCollision { // NAME: proto-pdb:default.pdb
+public:
+    Ptr<CollisionResultObject> _wall;  // 0x00
+    Ptr<CollisionResultObject> _floor; // 0x04
+};
+DECOMP_SIZE_ASSERT(CritterCollision, 0x8);
+
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     enum WanderModes { // NAME: proto-pdb:default.pdb
@@ -195,6 +265,8 @@ public:
         WANDER_GOTO = 3
     };
     Critter* GetCritter() { return (Critter*)_node; }
+    void UpdateWander();
+    CritterCollision MoveMe(float);
     virtual ~CritterMain();
     virtual void Message(SwampScript*, int, void*);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
@@ -228,6 +300,7 @@ public:
     };
 
     AmbientBirdMain(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void Message(SwampScript*, int, void*);
     virtual void TimerEvent(unsigned int);
     virtual void AnimationFinished();
@@ -245,7 +318,8 @@ public:
     MultiAnimation _multiAnimFlyOut;   // 0xD0
     MultiAnimation _multiAnimPatrol;   // 0xE4
     MultiAnimation _multiAnimIdle;     // 0xF8
-    char field_10C[0x114 - 0x10C];     // 0x10C
+    float _alertRange;                 // 0x10C
+    float _safeDist;                   // 0x110
 };
 DECOMP_SIZE_ASSERT(AmbientBirdMain, 0x114);
 
@@ -288,6 +362,102 @@ void AmbientBirdMain::AnimationFinished()
         break;
     case STATE_FLY_OUT:
         SetState(STATE_GONE);
+        break;
+    }
+}
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    Critter* GetVehicle() const;
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+    void FindNearestCritters(const Vector3& point, float radius, std::vector<Critter*>& returnlist);
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+    GameCam* GetCurCam() const { return Find(_curCamName); }
+
+    char field_0[0xC];                 // 0x00 (_cameras; not reached)
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00112101
+// NAME: proto-pdb:default.pdb
+void AmbientBirdMain::FrameTick()
+{
+    switch (_state) {
+    case STATE_IDLE:
+    case STATE_PATROL: {
+        std::vector<Critter*> critters;
+        // !FAKE: c2 register allocation; stand-in local assigned in the call; retail loads pManager before the vector ctor (match_one 96.91 -> 99.35)
+        // Stands in for: pManager->FindNearestCritters(_node->GetWorldPosition(), _alertRange, critters);
+        CritterManager* v0;
+        (v0 = pManager)->FindNearestCritters(_node->GetWorldPosition(), _alertRange, critters);
+        for (std::vector<Critter*>::iterator it = critters.begin(); it != critters.end(); ++it) {
+            // !FAKE: c2 register allocation; neutral stand-in locals (no PDB local); retail loads the Vince pointer before the element (match_one 99.35 -> 100.0)
+            // Stands in for: if (*it == pManager->GetVince() || *it == pManager->GetVince()->GetVehicle() || (*it)->_CritterType == CRITTER_TYPE_ENEMY)
+            Vince* v1 = pManager->GetVince();
+            Critter* c = *it;
+            if (c == v1 || c == v1->GetVehicle() || c->_CritterType == CRITTER_TYPE_ENEMY) {
+                SetState(STATE_FLY_OUT);
+                return;
+            }
+        }
+        break;
+    }
+    case STATE_GONE: {
+        GameCam* camera = g_CameraManager->GetCurCam();
+        // !FAKE: inliner; pointer locals, hand form of the inlined Vector3 difference; retail calls _node's GetWorldPosition first (no before/after recorded)
+        // Stands in for: Vector3 tocam = camera->GetWorldPosition() - _node->GetWorldPosition(); (no free operator- in the PDB)
+        const Vector3* p1 = &_node->GetWorldPosition();
+        const Vector3* p2 = &camera->GetWorldPosition();
+        Vector3 tocam(p2->x - p1->x, p2->y - p1->y, p2->z - p1->z);
+        Vince* vince = pManager->GetVince();
+        // !FAKE: inliner; pointer locals, hand form of the inlined Vector3 difference, y zeroed; retail never stores tovince.y (no before/after recorded)
+        // Stands in for: Vector3 tovince = vince->GetWorldPosition() - _node->GetWorldPosition(); tovince.y = 0.0f; (no free operator- in the PDB)
+        const Vector3* p3 = &_node->GetWorldPosition();
+        const Vector3* p4 = &vince->GetWorldPosition();
+        Vector3 tovince(p4->x - p3->x, 0.0f, p4->z - p3->z);
+        // !FAKE: inliner; stand-in x87 local; hand form of the inlined Vector3::Length (no before/after recorded)
+        // Stands in for: if (tocam.Length() > _safeDist)
+        float v2 = tocam.LengthSquared();
+        if (v2 * FastReciprocalSquareRoot(v2) > _safeDist) {
+            // !FAKE: inliner; stand-in x87 local; hand form of the inlined Vector3::Length (no before/after recorded)
+            // Stands in for: if (tovince.Length() > _safeDist)
+            float v3 = tovince.LengthSquared();
+            if (v3 * FastReciprocalSquareRoot(v3) > _safeDist) {
+                // !FAKE: c2 register allocation; pointer local to the returned facing; retail reads it in place (with the final switch: match_one 95.57 -> 96.91)
+                // Stands in for: Vector3 f = camera->GetFacing();
+                const Vector3* f = &camera->GetFacing();
+                if (tocam.x * f->x + tocam.y * f->y + tocam.z * f->z > 0.0f)
+                    SetState(STATE_FLY_IN);
+            }
+        }
+        break;
+    }
+    }
+    switch (_state) {
+    case STATE_PATROL:
+        UpdateWander();
+        MoveMe(GetCritter()->GetGravity());
         break;
     }
 }

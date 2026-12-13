@@ -174,7 +174,7 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 // T12.c23 at-stop 20: retail = failure-first if/else with 0 CSE'd in edi; C0244 redundant-test if/else gives the layout
 // but no edi (81.06: 5 zero uses stay `and [m],0`); else-if chains repeating `_bin = 0` get edi by tail merge but the
 // merged block keeps the first instance's place (m2/n1 95.96, n5 91.49); repeating the dataSize test (94.47) CSEs 0x14C
-// 6.5 T15 M17 trial: C4 nested pass test (&& and fully nested), both: 7 probes, first diff +0x6F -> +0x6A, 1 runs, best 95.96
+// 6.5 T15 M17 trial: C4 nested pass test (&& and fully nested), both: 7 probes, first diff +0x6F -> +0x6A, 1 runs, best 95.96; 7.4 T20 M17 opus: || failure block, inner id/version re-test, two _bin = 0 stores: probe first diff +0x6F -> +0x55, 0 runs, best 96.49; 7.4 T20 M17 fable: goto form (and do/while(0), 3 arm variants, all byte-equal): probe first diff +0x6F -> +0x6A, 1 runs, best 95.96
 FireFlyResource::FireFlyResource(const SwampString& name) : ResourceBase(name), _bin(0), _tdf(0)
 {
     // !FAKE: c1xx front end; block scope; retail destroys shortname before the header check (match_one 61.8 -> 78.3)

@@ -6,8 +6,28 @@ class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
     double GetFloatRecord(const SwampString& id, double def) const;
 };
-class CollisionResultObject;
-template <class T> class Ptr;
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+
+// BSPQueryResultObject base (DumbBase) folded into an opaque span
+class CollisionResultObject { // NAME: proto-pdb:default.pdb
+public:
+    const Vector4& ImpactPlane() const { return _plane; }
+
+    char field_0[0x10];                // 0x00
+    Vector4 _plane;                    // 0x10
+};
+
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
 class SwampSceneNode;
 struct Matrix;
 class ModelResource;
@@ -84,9 +104,14 @@ class CritterMain : public SwampScript {
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
+    // !FAKE: c1xx front end; friend declaration (access); ClockPlatformMain::UpdateStoreDoor calls SetState through a CritterMain* (retail slot name is protected MAEXH)
+    friend class ClockPlatformMain;
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -197,9 +222,11 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
+protected:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     SwampScript* GetScript() const;
     void SetOption(unsigned int option, bool value, bool recursive);
     const Vector3& SetLocation(const Vector3&);
@@ -237,6 +264,8 @@ public:
     DigitalClockHud();
     void FadeIn();
     void FadeOut();
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
 
     CXBFont* _font;                    // 0xA4
     bool _on;                          // 0xA8
@@ -329,13 +358,19 @@ public:
 
     char field_200[0x20C - 0x200];     // 0x200 (not reached)
     Vector3 _Velocity;                 // 0x20C
-    char field_218[0x2C8 - 0x218];     // 0x218 (not reached)
+    char field_218[0x26C - 0x218];     // 0x218 (not reached)
+    int _health;                       // 0x26C proto 0x25C
+    char field_270[0x2C8 - 0x270];     // 0x270 (not reached)
+
+    int GetHealth() const { return _health; }
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
-    char field_2C8[0x320 - 0x2C8];     // 0x2C8
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 proto 0x2E5
+    char field_2F6[0x320 - 0x2F6];     // 0x2F6
     float field_320;                   // 0x320
 };
 
@@ -428,6 +463,17 @@ double RandomFloat(float, float);
 }
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+
+    char field_0[0xE4];                // 0x00
+    bool _letterboxEnabled;            // 0xE4
+
+private:
+    static HUDUI* _self;
+};
+
 class GameCam;
 
 class VinceCam {
@@ -510,6 +556,7 @@ public:
     };
     ClockPlatformMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void HitBy(CollisionType type, SwampSceneNode* hitBy, const Ptr<CollisionResultObject>& cr);
     void SetActive(bool);
     void KnockVinceOff();
     void RestoreVinceCamera();
@@ -643,6 +690,7 @@ FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x00083F7A
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (T20.c6); relink: ?Render@SwampSceneNode does not resolve (slots: ??_G 0x000841A6, ??1 0x00083FB4, Update 0x000841C2, Render 0x00084DF8 unnamed)
+// need (7.4 T19.c5 screen; SwampSceneNode slots +18..+20 now protected, Update drafted, ??_G/Render pinned): pin ??1DigitalClockHud@@UAE@XZ at 0x00083FB4 (the ??_G body calls it)
 DigitalClockHud::DigitalClockHud() : SwampSceneNode(UI)
 {
     _fade = 0.0f;
@@ -739,6 +787,28 @@ void ClockFigureMain::AnimationFinished()
     ((GatorNode*)_node)->StartAnimation(_animIdle, false, false);
 }
 
+// FUNCTION: USA 0x000841C2
+// PROTOTYPE: PREVIEW 0x00470051 near-identical
+void DigitalClockHud::Update()
+{
+    float elapsed = g_swamp->GetInput().GetElapsedTime();
+    if (!pManager->GetVince()->_inputEnabled || HUDUI::Instance()._letterboxEnabled) {
+        _fade = 0.0f;
+    } else if (_on) {
+        if (_fade < 1.0f) {
+            _fade += elapsed;
+            if (_fade > 1.0f)
+                _fade = 1.0f;
+        }
+    } else {
+        if (_fade > 0.0f) {
+            _fade -= elapsed;
+            if (_fade <= 0.0f)
+                _fade = 0.0f;
+        }
+    }
+}
+
 // FUNCTION: USA 0x00084291
 int SwampSceneNode::iterator::operator!=(const iterator& r)
 {
@@ -805,6 +875,7 @@ void ClockDoorMain::SetState(int state)
 // FUNCTION: USA 0x0008459D
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (T20.c6); relink: .text vsize 0x145014 != 0x14515C (??_G at VinceMain fold 0x000F89C0, no class-own pin)
+// need (7.4 T19.c5 screen, ??_G pin landed): names for slots +0x10 0x000855B2 (FrameTick) and +0x60 0x000840B6 (InvalidateScript)
 VinceClockPlatform::VinceClockPlatform(SwampSceneNode* node) : VinceMain(node, 0)
 {
     RegisterFrameTick();
@@ -825,8 +896,6 @@ SwampScript* VinceClockPlatform::creationFunc(SwampSceneNode* node)
 }
 
 // FUNCTION: USA 0x00084624
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink: our ranges overlap at 0x000E2D89 (??_G fold, no class-own pin; HitBy override unnamed)
 ClockPlatformMain::ClockPlatformMain(SwampSceneNode* node) : CritterMain(node)
 {
     _angle = 0.0f;
@@ -842,7 +911,6 @@ ClockPlatformMain::ClockPlatformMain(SwampSceneNode* node) : CritterMain(node)
     g_swamp->_scene->AddNode(_hud, 0);
     RegisterSaveLoadVar("touchedonce", &_touchedOnce, 0);
 }
-#endif
 
 // FUNCTION: USA 0x000846E1
 void ClockPlatformMain::OpenClockDoors()
@@ -1055,6 +1123,18 @@ SwampScript* ClockPlatformMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\thesquare\\ClockPlatform.h", 54) ClockPlatformMain(node);
+}
+
+// FUNCTION: USA 0x000854AB
+// PROTOTYPE: PREVIEW 0x0047130F near-identical
+void ClockPlatformMain::HitBy(CollisionType type, SwampSceneNode* hitBy, const Ptr<CollisionResultObject>& cr)
+{
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail loads the Vince cache before the _active test (match_one 90.17 -> 100.0)
+    Vince* p = pManager->GetVince();
+    if (!_active && p == hitBy && p->GetHealth() > 0 && type == VerticalCollision && cr->ImpactPlane().y > 0.0f) {
+        _touchedOnce = 1;
+        SetActive(true);
+    }
 }
 
 // FUNCTION: USA 0x000854F9

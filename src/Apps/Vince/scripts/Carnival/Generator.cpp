@@ -220,6 +220,7 @@ public:
     virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
 private:
     virtual void SetState(int);
 public:
@@ -337,8 +338,6 @@ void GeneratorMain::Message(SwampScript* source, int message, void* data)
 // FUNCTION: USA 0x0003B4BA
 // PROTOTYPE: PREVIEW 0x00429BB2 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink: ?TestActivate@GeneratorMain@@UBE_NXZ does not resolve by name (slot +04 at unnamed fold 0x00051F8C)
 GeneratorMain::GeneratorMain(SwampSceneNode* node) : CritterMain(node)
 {
     _sound = 0;
@@ -346,7 +345,6 @@ GeneratorMain::GeneratorMain(SwampSceneNode* node) : CritterMain(node)
     _animActive = g_swamp->GetAnimationManager()->Load("generator_active");
     SetState(STATE_IDLE);
 }
-#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

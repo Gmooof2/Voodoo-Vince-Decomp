@@ -197,6 +197,7 @@ DetailVtx::DetailVtx()
 // best: match_one objdiff 96.19, bytes mismatch (retail reloads g_swamp after the GetCamera test; ours reuses eax;
 // T10.c1 also tried early returns, == 0, camera local, const Swamp* local, named Matrix, no v0 (76.5): <= 96.19)
 // T12.c17: goto, do/while(0), while-break, empty then, member read, bool local, scene ref: all CSE g_swamp (96.19); at-stop 20
+// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
 void VinceLoadScreen::RenderGameScene()
 {
     if (HasPersistedImage()) {

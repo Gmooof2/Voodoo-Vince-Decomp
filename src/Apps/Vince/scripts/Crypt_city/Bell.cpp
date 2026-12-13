@@ -47,6 +47,7 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     T& operator()() { return *_Resource; }
@@ -96,9 +97,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_STATIC = 0x4
+};
+
+// Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_200[0x2C8 - 0x200];     // 0x200
+    char field_200[0x268 - 0x200];     // 0x200
+    CritterType _CritterType;          // 0x268
+    char field_26C[0x2C8 - 0x26C];     // 0x26C
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -163,11 +171,17 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -271,6 +285,29 @@ SwampString BellMain::Save()
 {
     return format("\tstate = %d;\n\tdone = %d;\n", _state, _puzzleDone);
 }
+
+#ifdef NON_MATCHING
+// helper for ??0BellRingerMain below: unguard both together once its [[emitter]] row exists
+// !FAKE: c1xx front end; scaffold call; retail's ??_GBellRingerMain inlines the implicit ??1BellRingerMain, which cl /O1 does only once
+// ??1 is generated earlier in the unit (retail's user, ??0BellRingerLeftMain, is unmatched); ??_G call ??1 -> inlined, bytes equal (T19.c9)
+void pin_emit_BellRingerMain_dtor(BellRingerMain* p)
+{
+    p->BellRingerMain::~BellRingerMain();
+}
+#endif
+
+// FUNCTION: USA 0x0006C088
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; precheck with the emitter above: relink rc 0, fails only `unlisted code symbol` (T19.c9)
+// need: [[emitter]] row ?pin_emit_BellRingerMain_dtor@@YAXPAVBellRingerMain@@@Z unit Xbox\OfficialRelease\Bell.obj (matched_set.py add --emitter)
+BellRingerMain::BellRingerMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _bell = 0;
+    _state = 0;
+    GetCritter()->_CritterType = CRITTER_TYPE_STATIC;
+}
+#endif
 
 // FUNCTION: USA 0x0006C0BE
 // PROTOTYPE: PREVIEW 0x00458397 identical

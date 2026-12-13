@@ -245,7 +245,12 @@ public:
     Critter* GetCritter() { return (Critter*)_node; }
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -257,6 +262,8 @@ void* operator new(unsigned int size, const char* file, int line);
 class RidesCannonMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     RidesCannonMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;                             // vtable+0x04
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
 public:
     enum States { // NAME: proto-pdb:default.pdb
         STATE_IDLE = 0,
@@ -581,14 +588,10 @@ SwampScript* ChopperMain::creationFunc(SwampSceneNode* node)
 // FUNCTION: USA 0x0004FE45
 // PROTOTYPE: PREVIEW 0x0043CD2C identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins: vtable 0x001D3B50 slot +04 0x00051F8C
-// unnamed (TestActivate), +14 boundary_00050261 (TimerEvent); slot 0 shared ??_G fold 0x000E2D89 (overlap, C0297)
 RidesCannonMain::RidesCannonMain(SwampSceneNode* node) : CritterMain(node), _moveScale(0.0f)
 {
     _state = STATE_IDLE;
 }
-#endif
 
 // FUNCTION: USA 0x000501E3
 // NAME: proto-pdb:default.pdb

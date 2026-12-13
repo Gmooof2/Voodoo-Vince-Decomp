@@ -273,6 +273,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+    void UnRegisterFrameTick();
 protected:
     void RegisterSaveLoadVar(const SwampString& name, bool* addr, bool defaultval);
     void RegisterSaveLoadVar(const SwampString& name, SwampString* addr, const char* defaultval);
@@ -302,9 +303,21 @@ enum { // NAME: proto-pdb:default.pdb
     MESSAGE_LEVELINTRO_FINISHED = 0xF
 };
 
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void SetWalkInAnimName(const SwampString& name); // matched in FanBoat.cpp (C0394)
+
+    char field_0[0x2D8];               // 0x00 (not reached)
+    SwampString _walkInName;           // 0x2D8 (proto 0x2C8)
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     void NotifyAllCritters(SwampScript* from, unsigned int message, void* data);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -357,6 +370,7 @@ public:
     };
     AreaLoadLocatorMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     static void FinishedLevelIntro(SwampScript* source);
@@ -385,6 +399,7 @@ public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     SwampScript* Create(const SwampString&, SwampSceneNode*) const;
+    bool CanCreate(const SwampString&) const;
     void Add(const SwampString& name, CreationFunc func);
 };
 
@@ -519,8 +534,6 @@ void LocatorMain::Message(SwampScript* source, int message, void* data)
 // FUNCTION: USA 0x0010A871
 // PROTOTYPE: PREVIEW 0x004F5187 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest: FrameTick override at unnamed 0x0010B0A3 (slot +10)
 AreaLoadLocatorMain::AreaLoadLocatorMain(SwampSceneNode* node)
     : LocatorMain(node), _didFlyThrough(false), _chapterStart(false), _delayMusic(false)
 {
@@ -532,7 +545,6 @@ AreaLoadLocatorMain::AreaLoadLocatorMain(SwampSceneNode* node)
     RegisterSaveLoadVar("hint", &_hintName, "");
     RegisterSaveLoadVar("vincewalkin", &_vinceWalkInName, "vince_walkstop");
 }
-#endif
 
 // FUNCTION: USA 0x0010AA05
 // PROTOTYPE: PREVIEW 0x004F531B identical
@@ -663,6 +675,25 @@ LocatorManager::LocatorManager()
 AreaLoadLocatorMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("AreaLoadLocatorMain", creationFunc);
+}
+
+// FUNCTION: USA 0x0010B0A3
+// PROTOTYPE: PREVIEW 0x004F59B9 near-identical
+// NAME: proto-pdb:default.pdb
+void AreaLoadLocatorMain::FrameTick()
+{
+    UnRegisterFrameTick();
+    if (!_cutsceneName.empty() && SwampScriptManager::Instance().CanCreate(_cutsceneName)) {
+        {
+            // !FAKE: inliner; hand-inlined call; retail inlines Vince::SetWalkInAnimName, matched out of line in FanBoat.cpp (LNK2005 if defined here)
+            // Stands in for: pManager->GetVince()->SetWalkInAnimName("")
+            SwampString tmp("");
+            pManager->GetVince()->_walkInName = tmp;
+        }
+        SwampScriptManager::Instance().Create(_cutsceneName, 0);
+    } else {
+        FinishedLevelIntro(this);
+    }
 }
 
 // FUNCTION: USA 0x0010B07B

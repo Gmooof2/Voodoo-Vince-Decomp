@@ -819,6 +819,7 @@ void SoundManager::BufferMgr::Release(IDirectSoundBuffer* buffer)
 #ifdef NON_MATCHING
 // best: match_one objdiff 94.88, bytes mismatch (retail false paths jump past the handle dtor test to leave; ours join it)
 // 6.5 T15 M17 trial: visible handle callees, both: skipped (0xBA3DB already live; Load body only in SwampResourceManager.cpp, GetScript out of unit: new structure, D78), 0 runs, best 94.88
+// 7.4 T20 M17: WALL compiler (both models), see validation.md "7.4 Thinker round"
 void SoundManager::PlaySound(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, unsigned int flags, SwampSceneNode* parent, bool bAttach, float minDist3D, float maxDist3D)
 {
     ResourceHandle<SoundResource> sh = g_swamp->_soundManager->Load(name);

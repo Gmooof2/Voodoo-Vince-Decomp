@@ -17,24 +17,98 @@ private:
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
-class SwampSceneNode;        // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(float x, float y, float z, float _w) : v(x, y, z), w(_w) {}
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+class SwampScript;           // NAME: proto-pdb:default.pdb
 class SwampGamePad;          // NAME: proto-pdb:default.pdb
+
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    SwampScript* GetScript() const;
+    unsigned int GetZone() const;
+
+    char field_4[0xA4 - 0x4];          // 0x04
+};
+DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+class AnimationControl; // NAME: proto-pdb:default.pdb
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle&);
+
+    T* _Resource;                      // 0x00
+};
+
+// GatorNode base CollidableCylinder : SwampSceneNode, not modelled
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0x288 - 0xA4];       // 0xA4
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
+};
 
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     const SwampGamePad* GetPad(int player) const;
 };
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
     void* _hwnd;                       // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x60];                // 0x08
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x68 - 0x1C];        // 0x1C
 };
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 
@@ -80,10 +154,15 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
+    Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -94,6 +173,19 @@ void* operator new(unsigned int size, const char* file, int line);
 
 class Critter; // NAME: proto-pdb:default.pdb
 
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+};
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString&) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
 class Vince { // NAME: proto-pdb:default.pdb
 public:
     void PlayHint(const SwampString&, const SwampString&);
@@ -102,6 +194,8 @@ public:
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
+                    const Quaternion&, unsigned int);
     Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
@@ -140,8 +234,15 @@ public:
         MESSAGE_LIGHTLEVEL = 0x14
     };
     LanternMain(SwampSceneNode* node);
+    virtual ~LanternMain();
+    virtual bool TestActivate() const;
+    virtual void Activate();
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int);
+    virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -151,9 +252,9 @@ private:
 
 public:
     int _flyCount;                     // 0xBC
-    char field_C0[0xC4 - 0xC0];        // 0xC0 (_flyAnim; not reached)
+    ResourceHandle<AnimationResource> _flyAnim; // 0xC0
     bool _fliesVanished;               // 0xC4
-    char field_C8[0xCC - 0xC8];        // 0xC8 (_curMirror; not reached)
+    int _curMirror;                    // 0xC8
 };
 DECOMP_SIZE_ASSERT(LanternMain, 0xCC);
 
@@ -162,6 +263,50 @@ DECOMP_SIZE_ASSERT(LanternMain, 0xCC);
 void LanternMain::FrameTick()
 {
     g_swamp->_input->GetPad(0);
+}
+
+// FUNCTION: USA 0x0006A5E2
+// PROTOTYPE: PREVIEW 0x004569E0 near-identical
+// NAME: proto-pdb:default.pdb
+void LanternMain::AnimationFinished()
+{
+    // !FAKE: inliner; hand-inlined copy of _defaultIdleAnim; retail inlines GetDefaultIdleAnim, which CrawdadJimmys.cpp defines out of line (0x19E39), no before/after recorded
+    // Stands in for: GetCritter()->GetDefaultIdleAnim()
+    GetCritter()->StartAnimation(ResourceHandle<AnimationResource>(GetCritter()->_defaultIdleAnim), true, false);
+}
+
+// FUNCTION: USA 0x0006A615
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 95.45 (7.4 T19.c10), bytes mismatch: retail loads pManager into [ebp+8] after the handle arg, ours into [ebp-4] before the args (frame 0x68 vs 0x64); without v1, i leaves ebx (90.16)
+// need: slot-0 ??_G fold 0x0006A74F now emitted by matched ??0CrawdadJimmyMain (CrawdadJimmys.obj, T19.c9 8010b1364): C0390 caveat predicts `our ranges overlap at 0x0006A74F` even at 100
+LanternMain::LanternMain(SwampSceneNode* node) : CritterMain(node), _flyCount(0), _fliesVanished(false), _curMirror(0)
+{
+    _state = STATE_FIRSTLIGHT;
+    for (int i = 0; i < 2; i++) {
+        // !FAKE: c2 register allocation; stand-in locals assigned in the call order retail loads them; no before/after recorded (C0221)
+        LocatorManager* v0;
+        CritterManager* v1;
+        Locator* locator = (v0 = g_locatorManager)->Find(format("locator_fireFlies%c", 'A' + i));
+        (v1 = pManager)->Create(format("flies%d", i), "Fireflies", "Fireflies", ResourceHandle<ModelResource>(), locator->GetLocation(),
+                         Quaternion(0.0f, 0.0f, 0.0f, 1.0f), _node->GetZone());
+    }
+    _flyAnim = g_swamp->GetAnimationManager().Load("lantern_hitByNet");
+}
+#endif
+
+// FUNCTION: USA 0x0006A8FD
+// PROTOTYPE: PREVIEW 0x00456CDF near-identical
+// NAME: proto-pdb:default.pdb
+bool LanternMain::TestActivate() const
+{
+    Critter* net = pManager->Find("net");
+    if (net) {
+        bool result;
+        net->GetScript()->Message(0, 0x19, &result);
+        return result;
+    }
+    return false;
 }
 
 // FUNCTION: USA 0x0006AB30

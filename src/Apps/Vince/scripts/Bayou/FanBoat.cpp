@@ -422,7 +422,10 @@ public:
 
     char field_200[0x20C - 0x200];     // 0x200 (not reached)
     Vector3 _Velocity;                 // 0x20C
-    char field_218[0x2C8 - 0x218];     // 0x218 (_species .. ; not reached)
+    char field_218[0x234 - 0x218];     // 0x218 (_species; not reached)
+    Vector3 _homePosition;             // 0x234
+    Quaternion _homeRotation;          // 0x240
+    char field_250[0x2C8 - 0x250];     // 0x250 (not reached)
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -437,6 +440,11 @@ public:
     SwampString _walkInName;           // 0x2D8 (proto 0x2C8)
 };
 
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void StopSpawning();
+};
+
 class FanBoat : public Critter { // NAME: proto-pdb:default.pdb
 public:
     FanBoat();
@@ -447,7 +455,10 @@ public:
 private:
     static SwampSceneNode* creationFunc();
 
-    char field_2C8[0x2E8 - 0x2C8];     // 0x2C8 (not reached; size from the retail push 0x2E8)
+public:
+    char field_2C8[0x2E0 - 0x2C8];     // 0x2C8 (_blades, _bladeBone; not reached; size from the retail push 0x2E8)
+    FireFlyNode* _spray;               // 0x2E0 (proto 0x2D0)
+    FireFlyNode* _drips;               // 0x2E4 (proto 0x2D4)
 };
 DECOMP_SIZE_ASSERT(FanBoat, 0x2E8);
 
@@ -600,6 +611,14 @@ DECOMP_SIZE_ASSERT(WalkSounds, 0x10);
 
 class FanBoatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_DRIVEIN = 0,
+        STATE_DOCKED = 1,
+        STATE_BOARDING = 2,
+        STATE_IDLE = 3,
+        STATE_DRIVING = 4,
+        STATE_DOCKING = 5
+    };
     FanBoatMain(SwampSceneNode* node);
     virtual ~FanBoatMain();
     bool IsInWater();
@@ -613,6 +632,7 @@ public:
     static RegisterMe registerMe;
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
+    virtual void SetState(int state);
 
     float _waterSurfaceY;              // 0xBC
     char field_C0[0xE8 - 0xC0];        // 0xC0 (_interp .. _destRot; not reached)
@@ -696,6 +716,20 @@ bool FanBoatMain::TestActivate() const
 bool FanBoatMain::IsInWater()
 {
     return _node->GetWorldPosition().y - _waterSurfaceY < 0.005f;
+}
+
+// FUNCTION: USA 0x0002E3C5
+// NAME: proto-pdb:default.pdb
+void FanBoatMain::SetState(int state)
+{
+    switch (state) {
+    case STATE_DOCKED:
+        GetBoat()->_homePosition = GetBoat()->GetWorldPosition();
+        GetBoat()->_homeRotation = GetBoat()->GetRotation();
+        GetBoat()->_spray->StopSpawning();
+        break;
+    }
+    _state = state;
 }
 
 // FUNCTION: USA 0x0002E31B

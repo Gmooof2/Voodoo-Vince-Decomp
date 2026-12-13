@@ -85,7 +85,7 @@ Units 53. Total `unit not delink` rows: 473.
   - searched: not searched
   - fails: edges not fixed
 - rows 51:
-  - 0x00023083 BubbaTrapRegionMain::LeavingRegion
+  - 0x00023083 ?LeavingRegion@BubbaTrapRegionMain@@UAEXPAVSwampSceneNode@@@Z
   - 0x000230D0 ?Activate@RaceEndRegionMain@@UAEXXZ
   - 0x000230D5 ?Init@RaceStandings@@SAXXZ
   - 0x0002312D ?IsRaceOver@RaceStandings@@SA_NXZ

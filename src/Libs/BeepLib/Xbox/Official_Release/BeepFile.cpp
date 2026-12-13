@@ -422,6 +422,34 @@ void AsyncFileHandler::Close()
     _pos = 0;
 }
 
+// FUNCTION: USA 0x000371D5
+// PROTOTYPE: PREVIEW 0x004258D9 near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 88.21, bytes mismatch +0x6 (proto form pushes the 4th ReadAsync arg 0)
+// need: retail ReadAsync is 3-arg (0x00037213 ret 0xc; C0387 held its pin): with a 3-arg FileHandler::ReadAsync decl 100+bytes (T19.c1)
+bool AsyncFileHandler::Read(void* data, unsigned int bytes)
+{
+    ReadAsync(_pos, data, bytes, 0);
+    _pos += bytes;
+    return true;
+}
+#endif
+
+// FUNCTION: USA 0x000371F4
+// PROTOTYPE: PREVIEW 0x004258FA near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: proto form pushes the 4th WriteAsync arg 0 (as Read: 88.21, +0x6)
+// need: retail WriteAsync is 3-arg (0x00037237 ret 0xc; C0387): with a 3-arg decl bytes equal, objdiff 38.89 (T19.c1)
+bool AsyncFileHandler::Write(const void* data, unsigned int bytes)
+{
+    WriteAsync(_pos, data, bytes, 0);
+    _pos += bytes;
+    return true;
+}
+#endif
+
 // FUNCTION: USA 0x00037291
 // PROTOTYPE: PREVIEW 0x00425976 identical
 // NAME: proto-pdb:default.pdb

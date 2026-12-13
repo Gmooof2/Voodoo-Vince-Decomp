@@ -75,6 +75,14 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float y;                           // 0x04
     float z;                           // 0x08
 };
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    float u;                           // 0x00
+    float v;                           // 0x04
+    Vector2() {}
+    Vector2(float u_, float v_) { u = u_; v = v_; }
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
     void Set(float, float, float);
@@ -182,6 +190,7 @@ DECOMP_SIZE_ASSERT(EntranceRampMain, 0xBC);
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { _RefCount++; }
     void SubRef() { _RefCount--; }
 
     char field_0[0x1C];                // 0x00
@@ -195,12 +204,17 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle()
     {
         if (_Resource)
             _Resource->SubRef();
     }
-    ResourceHandle(const ResourceHandle& other);
+    ResourceHandle(const ResourceHandle& other) : _Resource(other._Resource)
+    {
+        if (_Resource)
+            _Resource->AddRef();
+    }
     ResourceHandle& operator=(const ResourceHandle& other);
 
     T* _Resource;                      // 0x00
@@ -215,6 +229,8 @@ class AnimationManager : public ResourceManager<AnimationResource> { // NAME: pr
 };
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString& boneName, bool canFail) const;
 };
 
 class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
@@ -224,13 +240,15 @@ class FloorHoleMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     FloorHoleMain(SwampSceneNode* node);
     enum Messages { // NAME: proto-pdb:default.pdb
-        MESSAGE_FALL = 0x14
+        MESSAGE_FALL = 0x14,
+        MESSAGE_RESURRECT = 0x15
     };
     enum States { // NAME: proto-pdb:default.pdb
         STATE_IDLE = 0,
         STATE_FALL = 1
     };
     virtual void AnimationFinished();
+    virtual void Message(SwampScript* source, int message, void* data);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
     virtual void SetState(int state);
@@ -277,6 +295,8 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class AABox; // NAME: proto-pdb:default.pdb
 
+struct Matrix; // NAME: proto-pdb:default.pdb
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     enum NodeOptions { DontDraw = 0x2, NoCull = 0x4 };
@@ -286,14 +306,24 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
+protected:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     void SetOption(unsigned int option, bool on, bool recurse);
     Vector3 GetFacing() const;
     const Quaternion& GetRotation() const { return _Rotation; }
     const Quaternion& SetRotation(const Quaternion& q);
     SwampScript* GetScript() const;
     unsigned int GetZone() const;
+    const SwampString& GetName() const { return _Name; }
+    void AddChild(SwampSceneNode* node);
+    const Vector3& SetLocation(const Vector3& loc);
 
-    char field_4[0x3C];                // 0x04
+    char field_4[0x4];                 // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0x40 - 0x24];        // 0x24
     Quaternion _Rotation;              // 0x40
     char field_50[0xA4 - 0x50];        // 0x50
 };
@@ -306,10 +336,19 @@ public:
     void Pause();
     void Reset();
     void Play();
+    void SetDeleteWhenDone(bool b) { _deleteWhenDone = b; }
 
-    char field_A4[0xE8 - 0xA4];        // 0xA4
+    char field_A4[0xCE - 0xA4];        // 0xA4
+    bool _deleteWhenDone;              // 0xCE
+    char field_CF[0xE8 - 0xCF];        // 0xCF
 };
 DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:
@@ -350,6 +389,11 @@ private:
     void Initialize();
     void KillScream();
     void PostBattle();
+    virtual void SetState(int state);
+public:
+    virtual void FrameTick();
+    virtual void Message(SwampScript* source, int message, void* data);
+private:
 
     ResourceHandle<AnimationResource> _animIdle;   // 0xBC
     ResourceHandle<AnimationResource> _animStomp;  // 0xC0
@@ -384,7 +428,7 @@ public:
     SwampString _miscPostBossMusic;    // 0x1AC
     char field_1C8[0x3DC - 0x1C8];     // 0x1C8
     float _ratRaceRubbleGravity;       // 0x3DC
-    char field_3E0[0x3E4 - 0x3E0];     // 0x3E0
+    float _ratRaceStaggerTime;         // 0x3E0
     float _ratRaceRubbleRandomness;    // 0x3E4
     int _ratRaceNumScreamsStage1;      // 0x3E8
     char field_3EC[0x3F4 - 0x3EC];     // 0x3EC
@@ -398,6 +442,7 @@ public:
     float _ratRacePatternRepeatDelay2; // 0x410
     float _ratRacePatternRepeatDelay3; // 0x414
     char field_418[0xA0C - 0x418];     // 0x418
+    float GetRatRaceStaggerTime() const { return _ratRaceStaggerTime; }
 };
 DECOMP_SIZE_ASSERT(Globals, 0xA0C);
 
@@ -558,11 +603,15 @@ void pin_emit_MrsGMain_dtor(MrsGMain* p)
 }
 
 enum CritterType { // NAME: proto-pdb:default.pdb
-    CRITTER_TYPE_ITEM = 0x1
+    CRITTER_TYPE_ITEM = 0x1,
+    CRITTER_TYPE_ENEMY = 0x2
 };
 
 class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
     void SetCollidable(bool c) { _collidable = c; }
 
     float _sphereRadius;               // 0xA4
@@ -582,6 +631,7 @@ DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool, bool);
     void OverrideTexture(const SwampString& name, const SwampString& newName);
     void SetShadow(bool, float);
@@ -592,9 +642,12 @@ public:
         _projectedShadowLightColor = color;
     }
 
-    char field_B4[0xC2 - 0xB4];        // 0xB4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xC2 - 0xB8];        // 0xB8
     bool _useAllLights;                // 0xC2
-    char field_C3[0xFC - 0xC3];        // 0xC3
+    char field_C3[0xF4 - 0xC3];        // 0xC3
+    int _shadowBone;                   // 0xF4
+    char field_F8[0xFC - 0xF8];        // 0xF8
     Vector3 _projectedShadowLightLoc;  // 0xFC
     Vector3 _projectedShadowLightColor; // 0x108
     char field_114[0x200 - 0x114];     // 0x114
@@ -631,6 +684,35 @@ void FloorHoleMain::AnimationFinished()
         ((CollidableNode*)_node)->SetCollidable(false);
         break;
     }
+}
+
+// FUNCTION: USA 0x00067C3F
+// NAME: proto-pdb:default.pdb
+MrsGMain::MrsGMain(SwampSceneNode* node)
+    : CritterMain(node), _screamTimer(0.0f), _screamWillHurt(false), _screamDelay(0.0f), _stompDelay(0.0f),
+      _repeatDelay(0.0f), _floorPieceCounter(1), _hurtCounter(0), _stompCamera(0), _canAttack(true)
+{
+    _animIdle = g_swamp->GetAnimationManager()->Load("mrsg_idle");
+    _animStomp = g_swamp->GetAnimationManager()->Load("mrsg_stomp");
+    _animDamage = g_swamp->GetAnimationManager()->Load("mrsg_damage01");
+    _animScream = g_swamp->GetAnimationManager()->Load("mrsg_scream");
+    _shockwaveEffect = g_particleManager->Create("shockwave", "RRRshockwave", false);
+    _node->AddChild(_shockwaveEffect);
+    _shockwaveEffect->SetLocation(Vector3(0.0f, -0.98f, 0.0f));
+    _shockwaveEffect->SetOption(SwampSceneNode::DontDraw, true, false);
+    _shockwaveEffect->SetDeleteWhenDone(false);
+    ((GatorNode*)_node)->_useAllLights = true;
+    Initialize();
+}
+
+// FUNCTION: USA 0x00067B3D
+// NAME: proto-pdb:default.pdb
+FloorHoleMain::FloorHoleMain(SwampSceneNode* node) : CritterMain(node)
+{
+    SwampString animname = format("%s_fall", node->GetName().c_str());
+    _animFall = g_swamp->GetAnimationManager()->Load(animname);
+    ((GatorNode*)_node)->_useAllLights = true;
+    SetState(STATE_IDLE);
 }
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
@@ -714,7 +796,9 @@ void RatRaceTryAgainMenu::Render(const Matrix& m) const
     _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, str.c_str(), 2, 0.0f);
 }
 
-class SoundNode; // NAME: proto-pdb:default.pdb
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+class Vince; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x000649EC
 // PROTOTYPE: PREVIEW 0x00450F83 identical
@@ -725,7 +809,21 @@ public:
     enum States { // NAME: proto-pdb:default.pdb
         STATE_NULL = 0,
         STATE_ATTACK = 1,
-        STATE_DAMAGE_BARRIER = 2
+        STATE_DAMAGE_BARRIER = 2,
+        STATE_DAMAGE_SOUND = 3,
+        STATE_FALL_DEATH = 4,
+        STATE_SOUND_DEATH = 5,
+        STATE_JUMP_FLOAT = 6,
+        STATE_JUMP_LAND = 7,
+        STATE_JUMP_START = 8,
+        STATE_RUN = 9,
+        STATE_SLOWDOWN = 10,
+        STATE_WEAK_JUMP_START = 11,
+        STATE_WEAK_JUMP_FLOAT = 12,
+        STATE_WEAK_JUMP_LAND = 13,
+        STATE_STAGGER = 14,
+        STATE_WAIT_MRSG = 15,
+        STATE_MENU = 16
     };
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_ATTACK = 0x14,
@@ -734,6 +832,13 @@ public:
     };
     virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
     virtual SwampString Save();
+    virtual void AnimationFinished();
+    virtual void InvalidateScript();
+    virtual void FrameTick();
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF& tdf);
+    virtual void SetState(int state);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
     void UpdateCamera(bool resetcamera);
@@ -753,7 +858,15 @@ private:
     ResourceHandle<AnimationResource> _animWeakJumpFloat;  // 0xEC
     ResourceHandle<AnimationResource> _animWeakJumpLand;   // 0xF0
     ResourceHandle<AnimationResource> _animStagger;        // 0xF4
-    char field_F8[0x128 - 0xF8];       // 0xF8
+    char field_F8[0xFC - 0xF8];        // 0xF8 (_idVinceJoint; not reached)
+    Vince* _vinceCowboy;               // 0xFC
+    Vector3 _trackCenter;              // 0x100
+    Vector2 _move;                     // 0x10C
+    float _staggerTimer;               // 0x114
+    float _speedDrag;                  // 0x118
+    float _staggerTime;                // 0x11C
+    int _resetCamera;                  // 0x120
+    bool _firstRide;                   // 0x124
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -798,7 +911,9 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     char field_200[0xC];               // 0x200
     void SetHomePosition(const Vector3& p) { _homePosition = p; }
+    const Vector3& GetHomePosition() const { return _homePosition; }
     bool IsOnFloor() const { return _OnFloor; }
+    int GetHealth() const { return _health; }
 
     Vector3 _Velocity;                 // 0x20C
     char field_218[0x234 - 0x218];     // 0x218
@@ -807,6 +922,9 @@ public:
     bool _OnFloor;                     // 0x250
     char field_251[0x268 - 0x251];     // 0x251
     CritterType _CritterType;          // 0x268
+    int _health;                       // 0x26C proto 0x25C
+    char field_270[0x288 - 0x270];     // 0x270
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
 };
 
 // FUNCTION: USA 0x00067BF9
@@ -881,6 +999,8 @@ void RockChunkMain::SetState(int state)
 class VinceOnRatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     VinceOnRatMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void SetState(int state);
     virtual void InvalidateScript();
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
@@ -1086,7 +1206,104 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetupShadows();
     void SetWhammyReady(bool);
+    bool GetWhammyReady() const { return _whammyReady; }
+
+    char field_28C[0x448 - 0x28C];     // 0x28C
+    bool _whammyReady;                 // 0x448 (proto 0x434; Vince.cpp:483)
 };
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_GAMESTART = 0x6
+};
+
+// FUNCTION: USA 0x00063CD5
+// NAME: proto-pdb:default.pdb
+void RodeoRatMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_ATTACK:
+        SetState(STATE_WAIT_MRSG);
+        break;
+    case STATE_DAMAGE_BARRIER:
+        SetState(STATE_STAGGER);
+        break;
+    case STATE_DAMAGE_SOUND:
+        if (pManager->GetVince()->GetHealth() > 0)
+            SetState(STATE_RUN);
+        else
+            SetState(STATE_SOUND_DEATH);
+        break;
+    case STATE_JUMP_LAND:
+        SetState(STATE_RUN);
+        break;
+    case STATE_JUMP_START:
+        SetState(STATE_JUMP_FLOAT);
+        break;
+    case STATE_SLOWDOWN:
+        SetState(STATE_RUN);
+        break;
+    case STATE_WEAK_JUMP_START:
+        SetState(STATE_WEAK_JUMP_FLOAT);
+        break;
+    case STATE_WEAK_JUMP_LAND:
+        if (_staggerTimer > 0.0f)
+            SetState(STATE_STAGGER);
+        else
+            SetState(STATE_RUN);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00064AA7
+// NAME: proto-pdb:default.pdb
+void RodeoRatMain::InvalidateScript()
+{
+    // !FAKE: c1xx front end; stand-in local; ends the string temporary before the test (not a PDB local)
+    Critter* tmp = pManager->Find("ratWall");
+    if (tmp)
+        tmp->SetCollidable(false);
+    if (_runSound) {
+        _runSound->Invalidate();
+        _runSound = 0;
+    }
+    if (_vinceCowboy) {
+        _vinceCowboy->SetModel(g_swamp->GetModelManager().Load("vince_base"));
+        // !FAKE: inliner; hand form of Critter::GetDefaultIdleAnim(); its out-of-line body is matched in another unit, a
+        // definition here duplicates it at link (LNK2005)
+        // Stands in for: _vinceCowboy->StartAnimation(_vinceCowboy->GetDefaultIdleAnim(), false, false);
+        _vinceCowboy->StartAnimation(ResourceHandle<AnimationResource>(_vinceCowboy->_defaultIdleAnim), false, false);
+        _vinceCowboy = 0;
+    }
+    SwampScript::InvalidateScript();
+}
+
+// FUNCTION: USA 0x000669C1
+// NAME: proto-pdb:default.pdb
+void FloorHoleMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_GAMESTART:
+        if (pManager->Find("mrsg"))
+            Message(this, MESSAGE_RESURRECT, 0);
+        break;
+    case MESSAGE_FALL:
+        SetState(STATE_FALL);
+        break;
+    case MESSAGE_RESURRECT:
+        _node->SetOption(SwampSceneNode::DontDraw, false, false);
+        ((CollidableNode*)_node)->SetCollidable(true);
+        ((Critter*)_node)->SetWorldPosition(((Critter*)_node)->GetHomePosition());
+        // !FAKE: inliner; hand form of Critter::GetDefaultIdleAnim(); its out-of-line body is matched in another unit, a
+        // definition here duplicates it at link (LNK2005)
+        // Stands in for: GetCritter()->StartAnimation(GetCritter()->GetDefaultIdleAnim(), false, false);
+        ((Critter*)_node)->StartAnimation(ResourceHandle<AnimationResource>(((Critter*)_node)->_defaultIdleAnim), false, false);
+        SetState(STATE_IDLE);
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+        break;
+    }
+}
 
 class GameCam { // NAME: proto-pdb:default.pdb
 public:
@@ -1127,6 +1344,61 @@ public:
 };
 
 extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00064515
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.35, bytes mismatch +0x48A: retail loads _node once after the "move" temp and keeps it in
+// the dead node slot across GetBoneIndex; ours reloads it for the _shadowBone store (stand-in local: 98.81, loads first;
+// PDB inline SetShadowBone(GetBoneIndex()) form: 99.35, reloads)
+// need: a form that evaluates _node after the string temp and holds it across the call (no PDB local; T19.c8, 3 att)
+RodeoRatMain::RodeoRatMain(SwampSceneNode* node)
+    : CritterMain(node), _runSound(0), _vinceCowboy(0), _move(0.0f, 0.0f), _staggerTimer(0.0f), _speedDrag(1.0f),
+      _resetCamera(0), _firstRide(true)
+{
+    _animAttack = g_swamp->GetAnimationManager()->Load("rodeorat_attack");
+    _animDamageBarrier = g_swamp->GetAnimationManager()->Load("rodeorat_damage_barrier");
+    _animDamageSound = g_swamp->GetAnimationManager()->Load("rodeorat_damage_sound");
+    _animFallDeath = g_swamp->GetAnimationManager()->Load("rodeorat_death");
+    _animScreamDeath = g_swamp->GetAnimationManager()->Load("rodeorat_death_sound");
+    _animJumpFloat = g_swamp->GetAnimationManager()->Load("rodeorat_jumpfloat");
+    _animJumpLand = g_swamp->GetAnimationManager()->Load("rodeorat_jumpland");
+    _animJumpStart = g_swamp->GetAnimationManager()->Load("rodeorat_jumpstart");
+    _animRun = g_swamp->GetAnimationManager()->Load("rodeorat_run");
+    _animSlowdown = g_swamp->GetAnimationManager()->Load("rodeorat_slowdown");
+    _animWeakJumpStart = g_swamp->GetAnimationManager()->Load("rodeorat_weakjumpstart");
+    _animWeakJumpFloat = g_swamp->GetAnimationManager()->Load("rodeorat_weakjumpfloat");
+    _animWeakJumpLand = g_swamp->GetAnimationManager()->Load("rodeorat_weakjumpland");
+    _animStagger = g_swamp->GetAnimationManager()->Load("rodeorat_stagger");
+    _staggerTime = gSettings.GetRatRaceStaggerTime();
+    ((CollidableNode*)_node)->SetCollidable(false);
+    ((Critter*)_node)->_CritterType = CRITTER_TYPE_ENEMY;
+    ((GatorNode*)_node)->SetShadow(true, ((GatorNode*)_node)->GetRadius() * 2.0f);
+    ((GatorNode*)_node)->_shadowBone = ((GatorNode*)_node)->_model._Resource->GetBoneIndex("move", false);
+}
+#endif
+
+// FUNCTION: USA 0x00065C84
+// NAME: proto-pdb:default.pdb
+VinceOnRatMain::VinceOnRatMain(SwampSceneNode* node) : CritterMain(node)
+{
+    _animAttack = g_swamp->GetAnimationManager()->Load("vincecowboy_attack");
+    _animDamageBarrier = g_swamp->GetAnimationManager()->Load("vincecowboy_damage_barrier");
+    _animDamageSound = g_swamp->GetAnimationManager()->Load("vincecowboy_damage_sound");
+    _animScreamDeath = g_swamp->GetAnimationManager()->Load("vincecowboy_death_sound");
+    _animJumpFloat = g_swamp->GetAnimationManager()->Load("vincecowboy_jumpfloat");
+    _animJumpLand = g_swamp->GetAnimationManager()->Load("vincecowboy_jumpland");
+    _animJumpStart = g_swamp->GetAnimationManager()->Load("vincecowboy_jumpstart");
+    _animRun = g_swamp->GetAnimationManager()->Load("vincecowboy_run");
+    _animSlowdown = g_swamp->GetAnimationManager()->Load("vincecowboy_slowdown");
+    _animWeakJumpStart = g_swamp->GetAnimationManager()->Load("vincecowboy_weakjumpstart");
+    _animWeakJumpFloat = g_swamp->GetAnimationManager()->Load("vincecowboy_weakjumpfloat");
+    _animWeakJumpLand = g_swamp->GetAnimationManager()->Load("vincecowboy_weakjumpland");
+    _animStagger = g_swamp->GetAnimationManager()->Load("vincecowboy_stagger");
+    ((CollidableNode*)_node)->SetCollidable(false);
+    _whammyReady = ((Vince*)_node)->GetWhammyReady();
+    ((Vince*)_node)->SetWhammyReady(false);
+}
 
 // FUNCTION: USA 0x00066320
 // PROTOTYPE: PREVIEW 0x004528AC identical

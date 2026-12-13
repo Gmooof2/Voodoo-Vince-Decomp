@@ -6,6 +6,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
     unsigned int size() const { return _Mysize; }
@@ -44,6 +45,12 @@ public:
 };
 
 class Critter : public GatorNode {
+public:
+    void SetSpecies(std::basic_string<char, std::char_traits<char>, std::allocator<char> > s);
+    void SetDeathTemporary(bool b) { _deathTemporary = b; }
+
+    char field_C1[0x260 - 0xC1];       // 0xC1 (not reached)
+    bool _deathTemporary;              // 0x260 proto 0x252 (retail layout +0x10, Critter.cpp:963)
 };
 
 class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -143,6 +150,7 @@ public:
 protected:
     SwampScript(SwampSceneNode*);
     void RegisterSaveLoadVar(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, bool*, bool);
+    void RegisterSaveLoadVar(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, std::basic_string<char, std::char_traits<char>, std::allocator<char> >*, const char*);
 
 public:
 
@@ -157,13 +165,18 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript {
 public:
     virtual ~CritterMain();
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual std::basic_string<char, std::char_traits<char>, std::allocator<char> > Save(); // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     Vector3 _wanderPatrolCenter;       // 0x50
-    char field_5C[0x60];               // 0x5C (_wanderPatrolRadius .. _chaseRangeOverride; not reached)
+    char field_5C[0xB8 - 0x5C];        // 0x5C (_wanderPatrolRadius .. _wanderLostTimeStart; not reached)
+    float _chaseRangeOverride;         // 0xB8
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
@@ -197,6 +210,14 @@ public:
     enum Messages {
         MESSAGE_MONSTER_KILLED = 0x14
     };
+    virtual void InvalidateScript();                               // vtable+0x60
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void DeathFX();                                        // vtable+0x70
+    virtual Vector3 GetAttackVectorStraight();                     // vtable+0x74
+    virtual Vector3 GetAttackVectorRight();                        // vtable+0x78
+    virtual Vector3 GetAttackVectorLeft();                         // vtable+0x7C
+    virtual float GetAttackVectorTolerance();                      // vtable+0x80
 
     char field_BC[0x240 - 0xBC];       // 0xBC (not reached)
 };
@@ -207,7 +228,17 @@ public:
     enum States {
         STATE_PATROL = 0x3
     };
+    BubbaGatorMain(SwampSceneNode* node);
+    virtual ~BubbaGatorMain();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void AnimationFinished();                              // vtable+0x18
+    virtual void AnimationTrigger(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, float, float, unsigned int); // vtable+0x28
+    Critter* GetBubbaGator() { return (Critter*)_node; }
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     char field_240[0x388 - 0x240];     // 0x240 (not reached)
 };
@@ -273,6 +304,7 @@ public:
     BubbaTrapRegionMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void EnteringRegion(SwampSceneNode* node);
+    virtual void LeavingRegion(SwampSceneNode* node);
     struct RegisterMe {
         RegisterMe();
     };
@@ -394,16 +426,12 @@ void MidwayRegionMain::EnteringRegion(SwampSceneNode* node)
     }
 }
 
-// T19.c1 (7.3): wall-vtable-relink; slot +0x3C fold 0x00023083 has no ?LeavingRegion@BubbaTrapRegionMain pin
 // FUNCTION: USA 0x0003E1A5
-#ifdef NON_MATCHING
-// best: match_one PASS 100 + bytes (T19.c1); precheck relink: .rdata digest (slot +0x3C); with LeavingRegion declared: external does not resolve by name
 BubbaTrapRegionMain::BubbaTrapRegionMain(SwampSceneNode* node)
     : SwampScript(node), _gatorCount(0), _didCamera(false), _active(false)
 {
     RegisterSaveLoadVar("didcamera", &_didCamera, false);
 }
-#endif
 
 // FUNCTION: USA 0x0003E1F9
 void BubbaTrapRegionMain::EnteringRegion(SwampSceneNode* node)
@@ -516,6 +544,13 @@ SwampScript* MidwayRegionMain::creationFunc(SwampSceneNode* node)
     return new("Midway\\Midway.cpp", 21) MidwayRegionMain(node);
 }
 
+// FUNCTION: USA 0x0003E87D
+// NAME: proto-pdb:default.pdb
+CageBubbaMain::CageBubbaMain(SwampSceneNode* node) : BubbaGatorMain(node)
+{
+    GetBubbaGator()->SetDeathTemporary(false);
+}
+
 // FUNCTION: USA 0x0003E89F
 MidwayRegionMain::RegisterMe::RegisterMe()
 {
@@ -526,6 +561,17 @@ MidwayRegionMain::RegisterMe::RegisterMe()
 BubbaTrapRegionMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("BubbaTrapRegionMain", creationFunc);
+}
+
+// FUNCTION: USA 0x0003E917
+// NAME: proto-pdb:default.pdb
+TrapBubbaGatorMain::TrapBubbaGatorMain(SwampSceneNode* node) : BubbaGatorMain(node)
+{
+    RegisterSaveLoadVar("awake", &_awake, false);
+    GetBubbaGator()->SetSpecies("bubbagator");
+    GetBubbaGator()->SetDeathTemporary(false);
+    _chaseRangeOverride = 10.0f;
+    RegisterSaveLoadVar("PatrolLoc", &_patrolLocator, "");
 }
 
 // FUNCTION: USA 0x0003E9F7

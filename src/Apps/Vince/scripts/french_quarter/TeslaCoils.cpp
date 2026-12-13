@@ -252,6 +252,9 @@ DECOMP_SIZE_ASSERT(TeslaCoilPartMain, 0x114);
 class TeslaCoilLowerMain : public TeslaCoilPartMain { // NAME: proto-pdb:default.pdb
 public:
     TeslaCoilLowerMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;                             // vtable+0x04
+    virtual void Activate();                                       // vtable+0x08
+    virtual void FrameTick();                                      // vtable+0x10
     virtual void Message(SwampScript*, int, void*);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -386,16 +389,12 @@ TeslaCoilPartMain::TeslaCoilPartMain(SwampSceneNode* node) : BasicDoorMain(node)
 // FUNCTION: USA 0x0008C008
 // PROTOTYPE: PREVIEW 0x00477B2B identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at vtable 0x001E23D0 +04
-// TestActivate boundary_0008BD11, +08 Activate 0x0008C232, +10 FrameTick 0x0008BD46 (unnamed); base ctor 0x0008BFB5 guarded (I10)
 TeslaCoilLowerMain::TeslaCoilLowerMain(SwampSceneNode* node) : TeslaCoilPartMain(node)
 {
     _animOpen = g_swamp->GetAnimationManager().Load("TeslaCoilLower_turnOn");
     GetBasicDoor()->SetRadius(0.35f);
     RegisterFrameTick();
 }
-#endif
 
 // FUNCTION: USA 0x0008C08E
 // NAME: proto-pdb:default.pdb

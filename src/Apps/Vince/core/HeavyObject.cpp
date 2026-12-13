@@ -22,6 +22,10 @@ class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3;              // NAME: proto-pdb:default.pdb
 
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_HEAVY_OBJECT = 0x40
+};
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     void SetScript(const SwampString&);
@@ -43,9 +47,17 @@ public:
 
     char field_AC[0x250 - 0xAC];       // 0xAC
     bool _OnFloor;                     // 0x250
-    char field_251[0x2C8 - 0x251];     // 0x251
+    char field_251[0x268 - 0x251];     // 0x251
+    CritterType _CritterType;          // 0x268 (proto 0x258)
+    char field_26C[0x2C8 - 0x26C];     // 0x26C
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x2F0 - 0x2C8];     // 0x2C8
+    bool _twoHandedCarry;              // 0x2F0 (proto 0x2E0)
+};
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 };
@@ -104,9 +116,14 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     Critter* GetCritter() { return (Critter*)GetNode(); }
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -123,20 +140,39 @@ public:
         MESSAGE_OBJECTSPECIFIC = 0x18
     };
 
+    CarriedObjectMain(SwampSceneNode* node);
     virtual ~CarriedObjectMain();
     virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void AnimationFinished();
+    CarriedObject* GetCarriedObject() { return (CarriedObject*)GetNode(); }
 
-    char field_BC[0xF8 - 0xBC];        // 0xBC
+    char field_BC[0xDA - 0xBC];        // 0xBC
+    bool _oldCollidable;               // 0xDA
+    char field_DB[0xF8 - 0xDB];        // 0xDB
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
 class HeavyObjectMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
+    HeavyObjectMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void FrameTick();
 };
 DECOMP_SIZE_ASSERT(HeavyObjectMain, 0xF8);
+
+// FUNCTION: USA 0x0010F0F8
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes PASS (7.4 T19.c12)
+// need: precheck relink `our ranges overlap at 0x0003C6C8`: slot-0 fold held by matched ??_GGasCanisterMain (RocketLab.obj) despite the ??_GHeavyObjectMain pin (C0390 caveat)
+HeavyObjectMain::HeavyObjectMain(SwampSceneNode* node) : CarriedObjectMain(node)
+{
+    _oldCollidable = true;
+    GetCritter()->_CritterType = CRITTER_TYPE_HEAVY_OBJECT;
+    GetCarriedObject()->_twoHandedCarry = true;
+}
+#endif
 
 // FUNCTION: USA 0x0010F12E
 // PROTOTYPE: PREVIEW 0x004F9A4C identical

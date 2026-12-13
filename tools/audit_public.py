@@ -16,9 +16,11 @@ field on both sides, T8 phase 2.4). xbox_ip null: `<scope> address: not checked 
 boot-folder, original-install (T4 phase 2.6): the last path component of the local config's boot_folder /
 original_install, case-insensitive whole word ([A-Za-z0-9_] boundaries); same pass rules as address, one shared list
 config/audit_private_accepted.txt. Key absent or null: `not checked` as for address; non-string or empty: refusal.
-user-path (T3 phase 3.6): only in a tree holding the marker file config/PUBLIC_TREE, over text blobs: a Windows user
-folder with a name after it, drive form or MSYS form, any case, any run of separators. No accept list. Without the
-marker the class does not run and prints no line, so this private repo's own history (which holds such paths) stays out.
+user-path (T3 phase 3.6): only in a tree holding the marker file config/PUBLIC_TREE, over every blob (7.4 T10.c2; was:
+text blobs only): a Windows user folder with a name after it, drive form or MSYS form, any case, any run of separators.
+No accept list. binary (7.4 T10.c2): in the same marker tree only, a non-text blob (NUL in its first SNIFF bytes) is a
+hit. Without the marker neither class runs nor prints a line, so this private repo's own history (which holds such
+paths) stays out. Worktree and staged scan on the same pool as history above POOL_MIN files (7.4 T10.c2).
 audit_public.py --public-ci (T3 phase 3.6): marker tree only, for a host with no local config or disc: tracked tree and
 full history (refuses a shallow clone), all classes but the three value classes, which print `not checked`. Exit 2 if
 the marker is absent or the manifest missing, empty or off its sidecar (no disc, so no coverage check). Limit: it does
@@ -65,7 +67,7 @@ import vv_inputs  # noqa: E402
 
 SELFTEST_DIR = REPO / ".run" / "1.1" / "audit_selftest"
 CLASSES = ("forbidden-hash", "magic", "oversize", "toolchain", "text-run", "address", "boot-folder",
-           "original-install", "user-path")
+           "original-install", "user-path", "binary")  # 7.4 T10.c2: + binary (marker tree only, as user-path)
 ACCEPT = REPO / "config" / "audit_address_accepted.txt"  # address class: accepted blob ids (T7 phase 2.1)
 ACCEPT_PRIVATE = REPO / "config" / "audit_private_accepted.txt"  # boot-folder, original-install (T4 phase 2.6)
 VALUE_KEYS = {"address": "xbox_ip", "boot-folder": "boot_folder", "original-install": "original_install"}
@@ -288,32 +290,40 @@ def _history_plan(scope, cwd, env, arg, cached):
     return paths, skip
 
 
+def _tree_plan(scope, cwd, env):
+    """[(key, [path])] in iter_scope's order for the worktree / staged scope (7.4 T10.c2: sized before the read, as
+    _history_plan): worktree key = path, files only; staged key = oid, non-gitlink entries sorted by path."""
+    if scope == "worktree":
+        names = _git(["ls-files", "-z"], cwd, env).decode("utf-8", "replace").split("\0")
+        return [(n, [n]) for n in sorted(set(filter(None, names))) if (Path(cwd) / n).is_file()]
+    ents = []
+    for rec in _git(["ls-files", "-s", "-z"], cwd, env).decode("utf-8", "replace").split("\0"):
+        if not rec:
+            continue
+        meta, _, path = rec.partition("\t")
+        mode, oid, _stage = meta.split()
+        if mode != "160000":
+            ents.append((path, oid))
+    ents.sort()
+    return [(oid, [path]) for path, oid in ents]
+
+
 def iter_scope(scope, cwd, env, arg=None, cached=None, plan=None):
     """Yield (path, oid or None, data) for a scope. cached (history only, 5.4 T5.c5): {(oid, path)} cached clean; an oid
     whose every path is in it is not read and yields data None under each path, after the read ones. plan (history /
-    range, 6.3 T15.c4): _history_plan's result, not recomputed."""
-    if scope == "worktree":
-        names = _git(["ls-files", "-z"], cwd, env).decode("utf-8", "replace").split("\0")
-        for n in sorted(set(filter(None, names))):
-            f = Path(cwd) / n
-            if f.is_file():
-                yield n, None, f.read_bytes()
+    range, 6.3 T15.c4): _history_plan's result, not recomputed; worktree / staged (7.4 T10.c2): _tree_plan's."""
+    if scope == "worktree":  # 7.4 T10.c2: names from _tree_plan; was: ls-files and is_file here
+        for n, _ps in (plan if plan is not None else _tree_plan(scope, cwd, env)):
+            yield n, None, (Path(cwd) / n).read_bytes()
     elif scope == "paths":
         for n in arg:
             yield n, None, Path(n).read_bytes()
-    elif scope == "staged":
-        ents = []
-        for rec in _git(["ls-files", "-s", "-z"], cwd, env).decode("utf-8", "replace").split("\0"):
-            if not rec:
-                continue
-            meta, _, path = rec.partition("\t")
-            mode, oid, _stage = meta.split()
-            if mode != "160000":
-                ents.append((path, oid))
-        ents.sort()
-        data = dict(_cat_blobs(sorted({o for _, o in ents}), cwd, env))
-        for path, oid in ents:
-            yield path, oid, data[oid]
+    elif scope == "staged":  # 7.4 T10.c2: entries from _tree_plan; was: ls-files -s parsed here
+        ents = plan if plan is not None else _tree_plan(scope, cwd, env)
+        data = dict(_cat_blobs(sorted({o for o, _ in ents}), cwd, env))
+        for oid, ps in ents:
+            for path in ps:
+                yield path, oid, data[oid]
     else:  # history / range
         paths, skip = plan or _history_plan(scope, cwd, env, arg, cached)  # 6.3 T15.c4: plan as audit computed it
         for oid, data in _cat_blobs([o for o in paths if o not in skip], cwd, env):  # each blob read once, yielded
@@ -460,8 +470,11 @@ def _verdict(scope, path, data, cwd, forbidden, rules):
     for c in VALUE_KEYS:
         if rules.get(c) is not None and address_hit(data, rules[c], rel):
             found.add(c)
-    if rules.get("user-path") is not None and is_text and rules["user-path"].search(data):  # = "user-path" in counts
-        found.add("user-path")
+    if rules.get("user-path") is not None:  # = "user-path" and "binary" in counts (7.4 T10.c2)
+        if rules["user-path"].search(data):  # 7.4 T10.c2: every blob; was: is_text and ...
+            found.add("user-path")
+        if not is_text and "magic" not in found:  # 7.4 T10.c2: a non-text blob in a public tree; 7.4 T11: not on a
+            found.add("binary")                   # magic hit (it fails already; a 3rd hit pushed magic out of gate.py:354's tail)
     return found, is_text
 
 
@@ -478,26 +491,56 @@ def _pool_init(*state):
 
 def _scan_chunk(chunk):
     """Pool worker (6.3 T15.c4): [[verdict per path] per (oid, paths) of chunk], in chunk order; the worker reads its
-    blobs with its own cat-file, so no blob bytes cross the pipe. _LINE_MEMO and _LOWERED are this worker's own."""
+    blobs with its own cat-file (worktree, 7.4 T10.c2: reads its files), so no blob bytes cross the pipe. _LINE_MEMO and
+    _LOWERED are this worker's own."""
     scope, cwd, env, forbidden, rules = _POOL
     out = []
-    for (oid, ps), (got, data) in zip(chunk, _cat_blobs([o for o, _ in chunk], cwd, env)):
+    if scope == "worktree":  # 7.4 T10.c2: key = path; a missing file raises
+        blobs = ((k, (Path(cwd) / k).read_bytes()) for k, _ in chunk)
+    else:
+        blobs = _cat_blobs([o for o, _ in chunk], cwd, env)
+    for (oid, ps), (got, data) in zip(chunk, blobs):
         if got != oid:
             raise RuntimeError(f"cat-file order: {got} for {oid}")
-        out.append([_verdict(scope, p, data, cwd, forbidden, rules) for p in ps])
+        bid = (_blob_id(data),) if scope == "worktree" else ()  # 7.4 T10.c3: worktree verdict + blob id (staged reuse)
+        out.append([_verdict(scope, p, data, cwd, forbidden, rules) + bid for p in ps])
     return out
+
+
+def _size(p):
+    """File size for chunk balancing (7.4 T10.c3); 0 if unreadable (its worker's read then fails closed)."""
+    try:
+        return os.stat(p).st_size
+    except OSError:
+        return 0
 
 
 def _pool_verdicts(scope, plan, cwd, env, forbidden, rules, workers):
     """Yield (path, oid, verdict or None) in iter_scope's order: the read blobs scanned by a spawn pool in contiguous
     chunks, merged back chunk by chunk in submit order, then the cached pairs (None). Fail closed: a worker that raises
-    or dies, or a short result, exits 2 before anything is yielded; never a partial scan (6.3 T15.c4)."""
+    or dies, or a short result, exits 2 before anything is yielded; never a partial scan (6.3 T15.c4). plan: a
+    _history_plan pair, or (worktree / staged, 7.4 T10.c2) a _tree_plan list, read whole, no cached pairs. Worktree
+    (7.4 T10.c3): chunks balanced by file size, each verdict (found, is_text, blob id)."""
     import multiprocessing  # here, not at the top: only the large scans pay for it
     from concurrent.futures import ProcessPoolExecutor
-    paths, skip = plan
-    read = [(o, ps) for o, ps in paths.items() if o not in skip]
-    n = -(-len(read) // (workers * POOL_CHUNKS))
-    chunks = [read[i:i + n] for i in range(0, len(read), n)]
+    if isinstance(plan, list):  # 7.4 T10.c2: tree plan
+        paths, skip, read = {}, set(), plan
+    else:
+        paths, skip = plan
+        read = [(o, ps) for o, ps in paths.items() if o not in skip]
+    if scope == "worktree":  # 7.4 T10.c3: bins balanced by file size (largest first to the lightest), each in plan order
+        k = min(len(read), workers * POOL_CHUNKS)
+        size = [_size(Path(cwd) / key) for key, _ps in read]
+        bins, load = [[] for _ in range(k)], [0] * k
+        for i in sorted(range(len(read)), key=lambda i: (-size[i], i)):
+            b = min(range(k), key=lambda b: (load[b], b))
+            bins[b].append(i)
+            load[b] += size[i]
+        idx = [sorted(b) for b in bins if b]
+    else:  # contiguous runs; was (worktree too, 7.4 T10.c2): the same
+        n = -(-len(read) // (workers * POOL_CHUNKS))
+        idx = [list(range(i, min(i + n, len(read)))) for i in range(0, len(read), n)]
+    chunks = [[read[i] for i in ix] for ix in idx]
     ex = ProcessPoolExecutor(workers, mp_context=multiprocessing.get_context("spawn"), initializer=_pool_init,
                              initargs=(scope, cwd, env, forbidden, rules))
     try:
@@ -510,44 +553,80 @@ def _pool_verdicts(scope, plan, cwd, env, forbidden, rules, workers):
         sys.exit(2)
     finally:
         ex.shutdown(wait=True, cancel_futures=True)
-    for c, r in zip(chunks, results):
-        for (oid, ps), vs in zip(c, r):
-            for path, v in zip(ps, vs):
-                yield path, oid, v
+    got = [None] * len(read)  # 7.4 T10.c3: merged by plan index; was: chunk by chunk (contiguous chunks only)
+    for ix, r in zip(idx, results):
+        for i, vs in zip(ix, r):
+            got[i] = vs
+    for (oid, ps), vs in zip(read, got):
+        for path, v in zip(ps, vs):
+            yield path, None if scope == "worktree" else oid, v  # 7.4 T10.c2: a worktree key is its path
     for oid in sorted(skip):
         for path in paths[oid]:
             yield path, oid, None
 
 
-def audit(scope, cwd, env, forbidden, arg=None, rules=None, cache=None):
+def _merge_reused(full, memo, rest):
+    """Yield (path, oid, verdict) over the staged plan full (7.4 T10.c3): memo's verdict for an (oid, path) the worktree
+    scan read, else the next of rest (the scanned remainder, in the same order)."""
+    for oid, ps in full:
+        for path in ps:
+            if (oid, path) in memo:
+                yield path, oid, memo[(oid, path)]
+                continue
+            p, o, v = next(rest)
+            if (p, o) != (path, oid):
+                raise RuntimeError(f"staged merge order: {p} {o} for {path} {oid}")
+            yield p, o, v
+    if next(rest, None) is not None:
+        raise RuntimeError("staged merge: scanned entries left over")
+
+
+def audit(scope, cwd, env, forbidden, arg=None, rules=None, cache=None, memo=None):
     """Return (counts {class: [hits, scanned]}, hits [(class, path, oid, commit)]); rules {value class: rule};
-    a value class absent from rules or None there is unchecked. cache: a HistoryCache, used by the history scope only."""
+    a value class absent from rules or None there is unchecked. cache: a HistoryCache, used by the history scope only.
+    memo (7.4 T10.c3, one run's rules): {(blob id, path): (found, is_text)}; worktree fills it, staged reuses an
+    entry whose (oid, path) is in it and reads and scans only the rest."""
     rules = rules or {}
-    counts = {c: [0, 0] for c in CLASSES if c != "user-path" or rules.get(c) is not None}
+    counts = {c: [0, 0] for c in CLASSES if c not in ("user-path", "binary") or rules.get("user-path") is not None}
     hits = []
     hc = cache if scope == "history" else None
     if hc:  # 5.5 T12.c3 (I73 F3): tips recorded, pairs under newer commits dropped, before iter_scope takes hc.clean
         hc.begin(cwd, env)
     cached = hc.clean if hc else None
-    plan = _history_plan(scope, cwd, env, arg, cached) if scope in ("history", "range") else None
+    plan, nread = None, 0
+    if scope in ("history", "range"):
+        plan = _history_plan(scope, cwd, env, arg, cached)
+        nread = len(plan[0]) - len(plan[1])
+    elif scope in ("worktree", "staged"):  # 7.4 T10.c2: was always the serial scan
+        plan = full = _tree_plan(scope, cwd, env)
+        if scope == "staged" and memo:  # 7.4 T10.c3: read only the entries the worktree scan did not see
+            plan = [(o, ps) for o, ps in full if (o, ps[0]) not in memo]
+        nread = len(plan)
     workers = min(POOL_MAX, os.cpu_count() or 1)
-    if plan and workers > 1 and len(plan[0]) - len(plan[1]) >= POOL_MIN:  # 6.3 T15.c4: was always the serial scan
+    if plan is not None and workers > 1 and nread >= POOL_MIN:  # 6.3 T15.c4: was always the serial scan
         scanned = _pool_verdicts(scope, plan, cwd, env, forbidden, rules, workers)
     else:
-        scanned = ((p, o, None if d is None else _verdict(scope, p, d, cwd, forbidden, rules))
+        bid = scope == "worktree" and memo is not None  # 7.4 T10.c3: the blob id for staged reuse
+        scanned = ((p, o, None if d is None else
+                    _verdict(scope, p, d, cwd, forbidden, rules) + ((_blob_id(d),) if bid else ()))
                    for p, o, d in iter_scope(scope, cwd, env, arg, cached, plan))
+    if scope == "staged" and memo:  # 7.4 T10.c3: the rest scanned whole (fails closed first), merged in plan order
+        rest = iter(list(scanned))
+        scanned = _merge_reused(full, memo, rest)
     for path, oid, verdict in scanned:
         if verdict is None:  # 5.4 T5.c5: a cached clean pair (same key): no class, text as recorded
             found, is_text = set(), oid not in hc.binary
             hc.hits += 1
         else:
-            found, is_text = verdict
+            found, is_text = verdict[:2]  # 7.4 T10.c3: a worktree verdict may carry its blob id; was: = verdict
+            if scope == "worktree" and memo is not None:
+                memo[(verdict[2], path)] = (found, is_text)
         if hc:
             hc.note(oid, path, found, is_text)
         for c in CLASSES:
             if c not in counts or (c in VALUE_KEYS and rules.get(c) is None):
                 continue
-            if c not in ("text-run", "user-path") or is_text:
+            if c != "text-run" or is_text:  # 7.4 T10.c2: user-path, binary over every blob; was: + user-path text only
                 counts[c][1] += 1
             if c in found:
                 counts[c][0] += 1
@@ -723,8 +802,10 @@ def run(scopes, forbidden, cwd, env, rules=None, cache=None):
     rules = rules or {}
     unchecked = [c for c in VALUE_KEYS if rules.get(c) is None]
     total = 0
+    names = [s for s, _a in scopes]
+    memo = {} if "worktree" in names and "staged" in names else None  # 7.4 T10.c3: staged reuses worktree verdicts
     for scope, arg in scopes:
-        counts, hits = audit(scope, cwd, env, forbidden, arg, rules, cache)
+        counts, hits = audit(scope, cwd, env, forbidden, arg, rules, cache, memo)
         report(scope if scope != "range" else f"range {arg}", counts, hits, unchecked)
         total += len(hits)
     print(f"audit_public: {'OK' if total == 0 else 'FAIL'} ({total} hits)"
@@ -1199,11 +1280,15 @@ def self_test():
                 "near-bare.txt": b'"C:' + bs + u + bs + b'"\n',
                 "near-other.txt": b"C:" + bs + b"Program Files" + bs + b"x and d:" + bs + b"beep" + bs + b"x\n",
                 "near-relative.txt": u + fs + b"x and /usr/x\n",
-                "near-word.txt": b"abc:" + bs + u + bs + b"x\n",
-                "near-binary.dat": b"\0" + b"C:" + bs + u + bs + b"x\n"}
+                "near-word.txt": b"abc:" + bs + u + bs + b"x\n"}
+        # was: + "near-binary.dat" (NUL-headed, holding a user path) among the passes; 7.4 T10.c2 catches it twice
         uput(um, near)
-        check("user-path near-misses pass (placeholder, bare, other folder, relative, word, binary)",
+        check("user-path near-misses pass (placeholder, bare, other folder, relative, word)",
               not ugot("staged", um, urm))
+        uput(um, {"near-binary.dat": b"\0" + b"C:" + bs + u + bs + b"x\n"})
+        check("user-path and binary catch a NUL-headed blob holding a user path (7.4 T10.c2)",
+              ugot("staged", um, urm) == {"near-binary.dat"} == ugot("staged", um, urm, "binary"))
+        _git([*cfgs, "rm", "-q", "-f", "--", "near-binary.dat"], um, env)
         uput(um, {"other-drive.txt": b"D:" + bs + u + bs + b"x\n"})
         check("user-path other drive letter caught", ugot("staged", um, urm) == {"other-drive.txt"})
         # comment-only accept lists, as the public tree ships them: they load, hold nothing, and a plant is caught

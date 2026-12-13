@@ -189,17 +189,22 @@ class UINode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     UINode();
     void SetOffscreenLoc(const Vector3& loc);
+    virtual void Update();                                         // vtable+0x1C (retail UAEXXZ)
 
     char field_A4[0xD4 - 0xA4];        // 0xA4
 };
 DECOMP_SIZE_ASSERT(UINode, 0xD4);
 
+// FUNCTION: USA 0x000578F3
+// NAME: proto-pdb:default.pdb
+// ??_GOverheatUI: compiler-generated with the vtable OverheatUI's ctor emits (C0024; 7.4 T19.c2)
 // FUNCTION: USA 0x0005790F
 // PROTOTYPE: PREVIEW 0x00444195 identical
 // NAME: proto-pdb:default.pdb
 class OverheatUI : public UINode { // NAME: proto-pdb:default.pdb
 public:
     OverheatUI();
+    virtual void Render(const Matrix&) const;                      // vtable+0x20 (retail UBEXABUMatrix)
     void SetOverheatIndicator(bool o) { _overheat = o; }
     void SetHeatIndicator(float hl) { _heatLevel = hl; }
 
@@ -380,7 +385,8 @@ ShootingCam::ShootingCam()
 // PROTOTYPE: PREVIEW 0x00443FE3 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink: our ranges overlap at 0x00057807 (our ??_GShootingUI inlines the implicit dtor; retail calls ??1ShootingUI) and Render override at unnamed 0x0005726C
+// best: match_one objdiff 100.0, bytes match; its ??_GShootingUI 54.55 (ours inlines the implicit ~ShootingUI, retail calls ??1ShootingUI 0x00057807); a user-declared dtor makes ??_G match but adds a vptr store to ??1 (75.8)
+// need: ??_GShootingUI calling the implicit ??1ShootingUI out of line (relink overlap at 0x00057807); Render 0x0005726C is named now (T19.c2 screen)
 ShootingUI::ShootingUI() : _x(0.0f), _y(0.0f)
 {
     SetOffscreenLoc(Vector3(0.0f, 0.0f, 0.0f));
@@ -391,8 +397,6 @@ ShootingUI::ShootingUI() : _x(0.0f), _y(0.0f)
 // FUNCTION: USA 0x00057819
 // PROTOTYPE: PREVIEW 0x0044409F identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6, att2: inline Sprite::SetLocation/SetScale); same walls as ShootingUI (??_G inlines implicit dtor; Render at unnamed 0x00057003)
 OverheatUI::OverheatUI() : _overheat(false), _heatLevel(0.0f)
 {
     SetOffscreenLoc(Vector3(0.0f, 0.0f, 0.0f));
@@ -403,4 +407,3 @@ OverheatUI::OverheatUI() : _overheat(false), _heatLevel(0.0f)
     _iconMask.SetLocation(500.0f, 320.0f);
     _iconMask.SetScale(1.75f);
 }
-#endif

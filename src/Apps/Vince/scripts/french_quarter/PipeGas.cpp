@@ -173,8 +173,16 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
+    virtual ~CritterMain();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();                                    // vtable+0x58
+    virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
+    virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+public:
     SwampSceneNode* GetNode() { return _node; }
 
     char field_4C[0xBC - 0x4C];        // 0x4C
@@ -188,6 +196,7 @@ public:
     };
 
     PipeGasMain(SwampSceneNode* node);
+    virtual void FrameTick();                                      // vtable+0x10
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
 
@@ -234,9 +243,6 @@ SwampSceneNode* CreateFlameHeatShimmer()
     return shimmer;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
-// (emitted ??_GPipeGasMain lands on the shared ??_G fold)
 // FUNCTION: USA 0x000816C8
 // PROTOTYPE: PREVIEW 0x0046D5BA near-identical
 // NAME: proto-pdb:default.pdb
@@ -247,7 +253,6 @@ PipeGasMain::PipeGasMain(SwampSceneNode* node) : CritterMain(node), _emitter(0),
     RegisterSaveLoadVar("lit", &_lit, false);
     _pipeJointId = ((Critter*)_node)->GetModel()().GetBoneIndex("locator_gas", false);
 }
-#endif
 
 // FUNCTION: USA 0x00081771
 // NAME: proto-pdb:default.pdb

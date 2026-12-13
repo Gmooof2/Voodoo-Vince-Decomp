@@ -168,6 +168,7 @@ public:
     };
     void SetOption(unsigned int option, bool value, bool recursive);
     bool GetOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    void SetScript(const SwampString&);
     SwampScript* GetScript() const;
     Vector3 GetFacing() const;
     const Quaternion& SetRotation(const Quaternion&);
@@ -323,7 +324,9 @@ public:
 
     const ResourceHandle<ModelResource>& GetModel() const { return _model; }
 
-    char field_A4[0xB0 - 0xA4];        // 0xA4
+    char field_A4[0xA8 - 0xA4];        // 0xA4
+    bool _collidable;                  // 0xA8 (src proto-pdb:default.pdb CollidableNode::_collidable)
+    char field_A9[0xB0 - 0xA9];        // 0xA9
     float _radius;                     // 0xB0 (src proto-pdb:default.pdb CollidableCylinder::_radius)
     ResourceHandle<ModelResource> _model; // 0xB4
     char field_B8[0x200 - 0xB8];       // 0xB8
@@ -404,6 +407,11 @@ extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void ShowHairPins(bool show);
+    void StayIdle(bool);
+    void SetReadyToUseObject(bool ready) { _readyToUseObject = ready; }
+
+    char field_26C[0x2FB - 0x26C];     // 0x26C
+    bool _readyToUseObject;            // 0x2FB (proto 0x2EB)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -478,7 +486,9 @@ public:
     Critter* GetCritter() { return (Critter*)_node; }
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50 (_wanderPatrolCenter .. _chaseRangeOverride; not reached)
@@ -505,6 +515,8 @@ public:
 };
 DECOMP_SIZE_ASSERT(ScareHouseDoor, 0x110);
 
+// FUNCTION: USA 0x000406B0
+// NAME: proto-pdb:default.pdb
 class CarRideMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     CarRideMain(SwampSceneNode* node);
@@ -663,6 +675,7 @@ public:
     virtual void TimerEvent(unsigned int id);
     void SetCreator(class MonsterSpawnLocatorMain* creator) { _creator = creator; }
     static void ResetKillQuip();
+    static void ClearKillQuip();
 
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -799,15 +812,10 @@ void CarRideMain::InvalidateScript()
 // FUNCTION: USA 0x0003F9AB
 // PROTOTYPE: PREVIEW 0x0047DAF5 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one ?AnimationFinished@TargetSwitchMain bytes match (masked 0), objdiff None; fold-name wall (C0377):
-// row 0x0003F9AB is named ?AnimationFinished@RagDollMain (proto FrontPorch.obj), refused `not defined in ScareHouse.obj`;
-// lift: the row renamed to the unit's folded ?AnimationFinished@TargetSwitchMain@@UAEXXZ (pin, symbols_pin.txt:4199) + re-cut
 void TargetSwitchMain::AnimationFinished()
 {
     SetState(STATE_UP);
 }
-#endif
 
 // FUNCTION: USA 0x0003F9B3
 // PROTOTYPE: PREVIEW 0x0042DE5E identical
@@ -1080,8 +1088,6 @@ void ScareHouseTryAgainMenu::Render(const Matrix& m) const
 // FUNCTION: USA 0x000404C0
 // PROTOTYPE: PREVIEW 0x0042E927 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (??_GCarRideMain 0x000406B0 too); relink: ??_7 slot +0x08 Activate 0x00041EDA has no retail name (needs a pin)
 CarRideMain::CarRideMain(SwampSceneNode* node)
     : CritterMain(node), _rider(0), _bone(-1), _switch1(false), _switch2(false), _firstRide(true), _speed(0.0f),
       _lastTime(0.0), _sound(0)
@@ -1097,7 +1103,6 @@ CarRideMain::CarRideMain(SwampSceneNode* node)
     _bone = p->GetModel()().GetBoneIndex("locator_vince", false);
     SetState(STATE_IDLE);
 }
-#endif
 
 // ??_GVinceCarRide 0x0004271B: no draft; companion wall (C0320): ctor 0x0004261B fails, 3 unresolved reloc targets
 // (7.2 T7.c4) un-guarded: boundary pin 0x00042749 landed (was objdiff 1.30, bytes match: cut ran to FUN_00042bfd)
@@ -1131,8 +1136,6 @@ void VinceCarRide::TimerEvent(unsigned int timerId)
 
 // FUNCTION: USA 0x000412BC
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; relink `our ranges overlap at 0x000E2D89`: slot 0 is the shared ??_G fold, no ??_GSewingBulletMain alias pin there
 SewingBulletMain::SewingBulletMain(SwampSceneNode* node) : CritterMain(node), _speed(0.0f)
 {
     // !FAKE: c2 register allocation; stand-in local; the PDB lists no such local, retail holds _node in edi throughout (match_one 79.63 -> 100.0)
@@ -1145,7 +1148,6 @@ SewingBulletMain::SewingBulletMain(SwampSceneNode* node) : CritterMain(node), _s
     FireFlyNode* p = g_particleManager->Create("needlebullet", "needleHatBullet", true);
     tmp->AddChild(p);
 }
-#endif
 
 // FUNCTION: USA 0x0004137B
 // PROTOTYPE: PREVIEW 0x0042F7E2 identical
@@ -1321,6 +1323,21 @@ SwampScript* TargetSwitchMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 274) TargetSwitchMain(node);
+}
+
+// FUNCTION: USA 0x00041EDA
+// NAME: proto-pdb:default.pdb
+void CarRideMain::Activate()
+{
+    // !FAKE: c2 register allocation; stand-in local; the PDB records no local, retail keeps pManager->GetVince() in esi; no before/after recorded
+    Vince* v1 = pManager->GetVince();
+    v1->SetScript("VinceCarRide");
+    v1->SetReadyToUseObject(false);
+    // !FAKE: inliner; hand form of CollidableNode::SetCollidable; _collidable (0xA8) sits in this unit's GatorNode span; no before/after recorded
+    // Stands in for: v1->SetCollidable(false);
+    v1->_collidable = false;
+    v1->StayIdle(true);
+    ScareHouseMonsterMain::ClearKillQuip();
 }
 
 class DoorCMain : public ScareHouseDoor {  // NAME: proto-pdb:default.pdb

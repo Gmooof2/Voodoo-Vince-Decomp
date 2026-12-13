@@ -123,6 +123,8 @@ private:
 };
 DECOMP_SIZE_ASSERT(ExtraLifeOfMysteryMain, 0xBC);
 
+// FUNCTION: USA 0x0003B78F
+// NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x0003B7AB
 // PROTOTYPE: PREVIEW 0x00429E6A identical
 // NAME: proto-pdb:default.pdb
@@ -134,7 +136,9 @@ public:
     };
 
     WheelOfMysteryMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
     virtual void Activate();
+    virtual void FrameTick();
     virtual void TimerEvent(unsigned int);
     virtual void Message(SwampScript* source, int message, void* data);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -331,10 +335,24 @@ public:
     bool field_260;                    // 0x260
 };
 
+class CarriedObject; // NAME: proto-pdb:default.pdb
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+
+    char field_264[0x300 - 0x264];     // 0x264
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
     void Remove(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -487,14 +505,23 @@ double RandomFloat(float, float);
 // FUNCTION: USA 0x0003B727
 // PROTOTYPE: PREVIEW 0x00429DE6 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match, with ??_G 0x0003B78F 100 + bytes (7.3 T20.c2); needs a pin for the
-// PDB override TestActivate at vtable 0x001CE960 +04 0x0003B7D4 (unnamed)
 WheelOfMysteryMain::WheelOfMysteryMain(SwampSceneNode* node) : CritterMain(node), _frogCount(0)
 {
     RegisterSaveLoadVar("DidCoin", &_didCoin, false);
 }
-#endif
+
+// FUNCTION: USA 0x0003B7D4
+// NAME: proto-pdb:default.pdb
+bool WheelOfMysteryMain::TestActivate() const
+{
+    if (_frogCount)
+        return false;
+    if (pManager->Find("extralifeofmystery"))
+        return false;
+    if (pManager->GetVince()->GetCarriedObject())
+        return false;
+    return true;
+}
 
 // FUNCTION: USA 0x0003B82B
 // PROTOTYPE: PREVIEW 0x00429EEA identical

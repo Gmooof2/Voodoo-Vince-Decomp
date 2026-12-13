@@ -188,11 +188,12 @@ class KosmoEnter : public SwampScript {
 public:
     KosmoEnter(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void AnimationFinished();
     virtual void TimerEvent(unsigned int timerId);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    float _currAlpha;                  // 0x4C
+    float _currAlpha;                // 0x4C
     float _deltaAlpha;                 // 0x50
     float _targetAlpha;                // 0x54
 public:
@@ -203,10 +204,11 @@ public:
 };
 DECOMP_SIZE_ASSERT(KosmoEnter, 0x58);
 
-// T19.c1 (7.3): wall-vtable-relink; slot 0 fold 0x00025012 has no ??_GKosmoEnter pin
+// T19.c7 (7.4): wall-vtable-relink; slot +0x18 0x000760BA has no ?AnimationFinished@KosmoEnter@@UAEXXZ pin
 // FUNCTION: USA 0x000773A4
 #ifdef NON_MATCHING
-// best: match_one PASS 100 + bytes (T19.c1); precheck relink: our ranges overlap at 0x00025012
+// best: match_one PASS 100 + bytes (T19.c7); precheck relink: external ?AnimationFinished@KosmoEnter@@UAEXXZ does not resolve by name (undeclared: .rdata digest); slot 0 ??_G fold 0x00025012 no longer overlaps (K18)
+// need: pin ?AnimationFinished@KosmoEnter@@UAEXXZ at 0x000760BA (mov eax,[ecx]; jmp [eax+0x60] = InvalidateScript)
 KosmoEnter::KosmoEnter(SwampSceneNode* node)
     : SwampScript(node), _currAlpha(0.0f), _deltaAlpha(0.26666668f), _targetAlpha(0.8f)
 {

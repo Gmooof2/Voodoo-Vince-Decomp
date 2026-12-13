@@ -52,10 +52,20 @@ public:
     float _CurSpeed;                   // 0x204
 };
 
+class CarriedObject : public Critter {
+public:
+    char field_208[0x2E9 - 0x208];     // 0x208
+    bool _wearable;                    // 0x2E9 proto 0x2D9
+};
+
 class Vince : public Critter {
 public:
     bool IsOnFire() const;
     void PlayHint(const SwampString&, const SwampString&);
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+
+    char field_208[0x300 - 0x208];     // 0x208
+    CarriedObject* _carriedObject;     // 0x300 proto 0x2F0
 };
 
 class CritterManager {
@@ -335,9 +345,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(PlayroomRegionMain, 0x64);
 
+// FUNCTION: USA 0x0009C32E
+// PROTOTYPE: PREVIEW 0x00487372 near-identical
+bool CrossBowMain::TestActivate() const
+{
+    CarriedObject* obj = pManager->GetVince()->GetCarriedObject();
+    if (obj && !obj->_wearable)
+        return false;
+    return true;
+}
+
 // FUNCTION: USA 0x0009C3EC
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; relink refuses: needs pins for unnamed vtable slots 0x0009C32E (TestActivate), 0x0009C4BF (Activate), ??_G 0x00107FBF (Activator.obj)
 CrossBowMain::CrossBowMain(SwampSceneNode* node)
     : CritterMain(node)
 {
@@ -346,7 +364,6 @@ CrossBowMain::CrossBowMain(SwampSceneNode* node)
     _id = tmp[tmp.size() - 1];
     _currentPitch = 0.0f;
 }
-#endif
 
 // FUNCTION: USA 0x0009C42F
 SwampScript* AreaLoad_Playroom2TumblerRoomRegionMain::creationFunc(SwampSceneNode* node)

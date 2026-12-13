@@ -77,9 +77,15 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript {
 public:
     CritterMain(SwampSceneNode* node);
+    virtual ~CritterMain();                                        // vtable+0x00
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0xBC - 0x50];        // 0x50 (not reached)
@@ -93,6 +99,9 @@ public:
         MESSAGE_DROP = 0x15
     };
     CarriedObjectMain(SwampSceneNode* node);
+    virtual ~CarriedObjectMain();                                  // vtable+0x00
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void AnimationFinished();                              // vtable+0x18
     virtual void Message(SwampScript* source, int message, void* data);
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
@@ -116,7 +125,8 @@ DECOMP_SIZE_ASSERT(AppleMain, 0xF8);
 
 // FUNCTION: USA 0x00085F61
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: fold-alias pin ??_GAppleMain at 0x0003C6C8 (relink: our ranges overlap at 0x0003C6C8)
+// best: match_one objdiff 100.0, bytes match (7.4 T19.c4, every slot named)
+// need: slot-0 fold 0x0003C6C8 held by matched ??_GGasCanisterMain (RocketLab.obj): relink our ranges overlap at 0x0003C6C8 (one ??_G per fold); our ??_GAppleMain is va_dis-equal to 0x0003C6C8 (calls ??1CarriedObjectMain), so the wall is relink's two-claimant fold, not our body
 AppleMain::AppleMain(SwampSceneNode* node)
     : CarriedObjectMain(node)
 {
@@ -244,7 +254,7 @@ inline Vector3 operator-(const Vector3& a, const Vector3& b) { return Vector3(a.
 
 // FUNCTION: USA 0x00086091
 #ifdef NON_MATCHING
-// best: match_one objdiff 50.53, bytes mismatch (free operator- stays out of line; retail inlines it); need: Vector3 difference inlined (D157 form did not inline under /O1); ??_G at shared fold 0x000E2D89; pin for unnamed slot +0x60 0x000F55F5
+// best: match_one objdiff 50.53, bytes mismatch (free operator- stays out of line; retail inlines it); need: Vector3 difference inlined (D157 form did not inline under /O1); pin for unnamed slot +0x60 0x000F55F5 (vtable 0x001E1078; still unnamed at 7.4 T19.c10; ??_GVinceThrowApple fold 0x000E2D89 pinned since 7.4 T16)
 VinceThrowApple::VinceThrowApple(SwampSceneNode* node)
     : VinceCutScene(node)
 {
@@ -284,7 +294,9 @@ DECOMP_SIZE_ASSERT(VinceKickedByHorse, 0x5C);
 
 // FUNCTION: USA 0x00086624
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: ??_G at shared fold 0x00025012; pin ?AnimationFinished@VinceKickedByHorse 0x00086739
+// best: match_one objdiff 100.0, bytes match (7.4 T19.c10; ??_G fold 0x00025012 and AnimationFinished 0x00086739 pinned)
+// need: fold-alias pin ?LosingControl@VinceKickedByHorse at 0x00085F5C (vtable 0x001E11E0 slot +2C = VinceWalkOut's body);
+// precheck relink: external ?LosingControl@VinceKickedByHorse does not resolve by name
 VinceKickedByHorse::VinceKickedByHorse(SwampSceneNode* node)
     : SwampScript(node)
 {

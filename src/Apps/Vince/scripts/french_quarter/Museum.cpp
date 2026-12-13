@@ -36,6 +36,7 @@ struct Quaternion { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 struct AABox; // NAME: proto-pdb:default.pdb
+struct Matrix; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -43,6 +44,13 @@ public:
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+protected:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     unsigned int GetZone() const;
     SwampScript* GetScript() const;
     const SwampString& GetName() const { return _Name; }
@@ -67,6 +75,13 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampCamera();
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+    virtual Matrix GetViewMatrix() const;                          // vtable+0x28
+    virtual const Matrix& GetProjectionMatrix() const;             // vtable+0x2C
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+
     char field_A4[0x10C - 0xA4];       // 0xA4 (not reached)
 };
 DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
@@ -74,6 +89,13 @@ DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
 class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
     GameCam();
+    virtual ~GameCam() {}
+    virtual void Activate();                                       // vtable+0x30
+    virtual void LosingControl();                                  // vtable+0x34
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+protected:
+    virtual void Update();                                         // vtable+0x1C
+public:
     char field_10C[0x11C - 0x10C];     // 0x10C (not reached)
 };
 DECOMP_SIZE_ASSERT(GameCam, 0x11C);
@@ -81,6 +103,9 @@ DECOMP_SIZE_ASSERT(GameCam, 0x11C);
 class MuseumUpperDeckCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
     MuseumUpperDeckCam();
+private:
+    virtual void Update();                                         // vtable+0x1C
+public:
 
     Vector3 _center;                   // 0x11C
 };
@@ -376,15 +401,12 @@ void CameraManager::SetDefaultCam(const SwampString& s)
 
 // FUNCTION: USA 0x000753BD
 // PROTOTYPE: PREVIEW 0x00461463 identical
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; relink: our ranges overlap at 0x000576D3 (slot 0 GameCam ??_G fold, no ??_GMuseumUpperDeckCam pin; slot +1C 0x00075142 unnamed)
 MuseumUpperDeckCam::MuseumUpperDeckCam()
 {
     // !FAKE: c2 block layout; pointer local; the name temporary is destroyed before the copy (match_one 74.19 -> 100)
     Locator* p = g_locatorManager->Find("locator_center");
     _center = p->GetLocation();
 }
-#endif
 
 // T19.c1 (7.3): wall-vtable-relink; slot 0 fold 0x000223AC has no ??_GMuseumUpperDeckRegionMain pin
 // FUNCTION: USA 0x0007548C

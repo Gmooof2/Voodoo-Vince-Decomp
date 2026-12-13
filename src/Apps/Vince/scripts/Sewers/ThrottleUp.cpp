@@ -175,8 +175,13 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void Message(SwampScript*, int, void*);                // vtable+0x34
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     Critter* GetCritter() { return (Critter*)_node; }
 
     int _state;                        // 0x4C
@@ -189,6 +194,10 @@ void* operator new(unsigned int size, const char* file, int line);
 class AirplaneMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     AirplaneMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;                             // vtable+0x04
+    virtual void Activate();                                       // vtable+0x08
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void SoundFinished(const SwampString&);                // vtable+0x40
 protected:
     virtual void DoDeath();                                        // vtable+0x70
 
@@ -299,13 +308,10 @@ void IrisCityMain::Message(SwampScript* from, int message, void* data)
 // FUNCTION: USA 0x000AA726
 // PROTOTYPE: PREVIEW 0x00495537 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; relink: ??_7 slots +0x14 TimerEvent 0x000AAB96 and +0x34 Message 0x000AADCA have no retail name (need pins)
 ThrottleUpAirplaneMain::ThrottleUpAirplaneMain(SwampSceneNode* node) : AirplaneMain(node), _firstRide(true)
 {
     _tryagainmenu = false;
 }
-#endif
 
 // FUNCTION: USA 0x000AA78E
 // PROTOTYPE: PREVIEW 0x00495587 identical

@@ -234,6 +234,7 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) ++_Resource->_RefCount; }
     ~ResourceHandle() { if (_Resource) --_Resource->_RefCount; }
     ResourceHandle& operator=(const ResourceHandle&);
@@ -282,9 +283,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+class Critter; // NAME: proto-pdb:default.pdb
+
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
+    Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -308,7 +316,12 @@ public:
 
     CrawdadJimmyMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void TimerEvent(unsigned int);
+    virtual void AnimationFinished();
     virtual void GainingControl(SwampScript*);
+    virtual void Message(SwampScript*, int, void*);
+    virtual void SoundFinished(const SwampString&);
 
     bool _didintro;                    // 0xBC
     bool _didchallenge;                // 0xBD
@@ -634,6 +647,38 @@ SwampScript* Activator_FanBoatCMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("CrawdadJimmys\\CrawdadJimmys.cpp", 578) Activator_FanBoatCMain(node);
+}
+
+class WorldData { // NAME: proto-pdb:default.pdb
+public:
+    struct ClipDistances { // NAME: proto-pdb:default.pdb
+        float world;                   // 0x00
+        float worldMirrored;           // 0x04
+        float objects;                 // 0x08
+        float objectsMirrored;         // 0x0C
+    };
+    static void SetClipDistances(const ClipDistances& cd) { _clipDistances = cd; }
+
+protected:
+    static ClipDistances _clipDistances;
+};
+DECOMP_SIZE_ASSERT(WorldData::ClipDistances, 0x10);
+
+// FUNCTION: USA 0x0001A525
+// NAME: proto-pdb:default.pdb
+CrawdadJimmyMain::CrawdadJimmyMain(SwampSceneNode* node) : CritterMain(node), _didintro(false), _didchallenge(false)
+{
+    // !FAKE: c2 register allocation; stand-in local; retail loads _node (edi) before the string temporary (match_one 97.26 -> 100.0)
+    Critter* v0 = GetCritter();
+    v0->SetDefaultIdleAnim(g_swamp->GetAnimationManager().Load("crawdadjimmy_idle001"));
+    _idleCheckTime = g_swamp->GetAnimationManager().Load("crawdadjimmy_idle002");
+    WorldData::ClipDistances cd;
+    cd.world = 50.0f;
+    cd.worldMirrored = 50.0f;
+    cd.objects = 50.0f;
+    cd.objectsMirrored = 50.0f;
+    WorldData::SetClipDistances(cd);
+    SetState(STATE_IDLE);
 }
 
 // FUNCTION: USA 0x0001A617

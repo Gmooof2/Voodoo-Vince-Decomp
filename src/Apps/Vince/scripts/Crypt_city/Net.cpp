@@ -230,6 +230,7 @@ void NetMain::AnimationFinished()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (??_GNetMain 0x00069D82 too); relink: ??_7 slots +0x08 0x00069917 and +0x14 TimerEvent 0x00069B3B have no retail name (need pins)
+// need: ??_7NetMain slot +0x04 boundary_00069D6B and slot +0x08 0x00069917 unnamed (K17: no names, 7.4 T13); +0x14 TimerEvent pinned since (T19.c2 screen)
 NetMain::NetMain(SwampSceneNode* node) : CarriedObjectMain(node), _caughtFlies(false)
 {
     _swipe = g_swamp->GetAnimationManager()->Load("Net_swipenet");

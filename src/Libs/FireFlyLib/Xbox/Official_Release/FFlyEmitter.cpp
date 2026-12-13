@@ -649,6 +649,7 @@ void FFlyEmitter::initialize()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 92.43, bytes mismatch (cl keeps a zero register in edi for the whole body; retail's esi zero dies after the rotation block)
+// 7.4 T20 M17: WALL compiler (both models), see validation.md "7.4 Thinker round"
 void FFlyEmitter::Step()
 {
     if (!_pool) {

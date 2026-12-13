@@ -144,6 +144,8 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -177,7 +179,15 @@ void pin_emit_VinceShared_dtor(VinceShared* p)
 class VinceMain : public VinceShared { // NAME: proto-pdb:default.pdb
 public:
     VinceMain(SwampSceneNode* node, int dummy);
+    virtual void AnimationFinished();
+    virtual void SecondaryAnimationFinished();
+    virtual void SecondaryAnimationInterrupted();
+    virtual void AnimationTrigger(const SwampString&, float, float, unsigned int);
+    virtual bool LosingControl(const SwampString&);
     virtual void Message(SwampScript*, int, void*);
+    virtual void SoundFinished(const SwampString&);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void InvalidateScript();
     virtual void SetState(int);
 protected:
     void CacheAnims();
@@ -222,6 +232,7 @@ void pin_emit_VinceMain_dtor(VinceMain* p)
 class VinceInWind : public VinceMain { // NAME: proto-pdb:default.pdb
 public:
     VinceInWind(SwampSceneNode* node);
+    virtual void FrameTick();
     virtual void Message(SwampScript* source, int message, void* data);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -269,9 +280,6 @@ extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000289E3
 // PROTOTYPE: PREVIEW 0x00417816 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes match (7.3 T20.c2); needs pins for PDB overrides at unnamed slots 0x001CC658
-// +10 FrameTick 0x00028A50; VinceMain +1C 0x000F5592, +24 0x000F55C0, +2C 0x000F5D76, +4C 0x000F78DD
 VinceInWind::VinceInWind(SwampSceneNode* node) : VinceMain(node, 0)
 {
     CacheAnims();
@@ -282,7 +290,6 @@ VinceInWind::VinceInWind(SwampSceneNode* node) : VinceMain(node, 0)
     VinceCam* p = (VinceCam*)g_CameraManager->Find("vincecam");
     p->_speed = 10.0f;
 }
-#endif
 
 // FUNCTION: USA 0x00028C26
 // PROTOTYPE: PREVIEW 0x00417A59 identical

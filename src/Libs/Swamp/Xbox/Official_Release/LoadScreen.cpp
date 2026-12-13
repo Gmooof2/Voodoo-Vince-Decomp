@@ -295,6 +295,7 @@ LoadScreen::LoadScreen()
 // best: match_one objdiff 93.07, bytes mismatch +0xB (5.2 T12.c22; was 79.41): body from `xor ebx, ebx` on is byte-equal; only the
 // first 0x28 B differ: retail loads and stores renderer first, then reloads g_swamp for the input; renderer declared first
 // keeps it in ebx (no ebx = 0), declared after the input lines gives retail's allocation but its load comes last (LoadScreen() same reload wall)
+// 7.4 T20 M17 fable: volatile local renderer read first: lands in [ebp-8] with ebx = 0, g_swamp reload for the input still absent (275 vs 280 B), 1 run, 95.48; WALL D116 (the reload needs the barred volatile read); draft kept in the baselined form
 void LoadScreen::Transition(bool bFromGame, float time)
 {
     // !FAKE: c2 register allocation; stand-in local; the PDB records no local for the input (edi in retail)

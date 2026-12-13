@@ -492,6 +492,7 @@ public:
     bool CounterIsCurrent();
     void RestartThrob();
 
+    virtual void Update();
     virtual void Render(const Matrix& m) const;
 
     float _drawnHealth;                // 0xD4
@@ -1623,7 +1624,8 @@ DECOMP_SIZE_ASSERT(OptionsMenuGuts, 0x314);
 // PROTOTYPE: PREVIEW 0x004CC734 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 82.76, bytes match; relink: ?Update@OptionsMenuGuts (slot +1C, boundary_000E4A2E) needs a pin
+// best: match_one objdiff 82.76, bytes match, va_dis obj no difference (T19.c3: slot +1C now named ?Update@OptionsMenuGuts);
+// need: objdiff 100 (D123): the gap is objdiff's, not the bytes or relocs; ??_GOptionsMenuGuts 0x000E1E61 waits on this dtor
 OptionsMenuGuts::~OptionsMenuGuts()
 {
 }
@@ -2681,6 +2683,8 @@ private:
 
 public:
     virtual ~PauseUI();
+    virtual void Update();
+    virtual void Render(const Matrix& m) const;
 
     OptionsMenuGuts* _optionsMenu;     // 0xD4
     Sprite _pauseBG;                   // 0xD8
@@ -2711,8 +2715,6 @@ DECOMP_SIZE_ASSERT(PauseUI, 0x2BC);
 // FUNCTION: USA 0x000E6194
 // PROTOTYPE: PREVIEW 0x004D14E6 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +1C (Update, 0x000EB82B) is unnamed, needs a pin
 PauseUI::~PauseUI()
 {
     if (_optionsMenu) {
@@ -2720,7 +2722,6 @@ PauseUI::~PauseUI()
         delete _optionsMenu;
     }
 }
-#endif
 
 // FUNCTION: USA 0x000EA35A
 // NAME: proto-pdb:default.pdb
@@ -2955,8 +2956,6 @@ template void std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> 
 // FUNCTION: USA 0x000E86A5
 // PROTOTYPE: PREVIEW 0x004D3963 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; relink .rdata differs: slot +1C (Update, 0x000E34AC) is unnamed, needs a pin
 HealthUI::HealthUI()
     : _drawnHealth(0.0f), _destHealth(0), _drawnMaxHealth(0), _newBagScale(1.0f), _newBagAlpha(0.0f), _fade(0.0f),
       _throbSin(-1.0f), _filling(false), _alarmDelay(100), _alarmTimer(0.0f)
@@ -2971,7 +2970,6 @@ HealthUI::HealthUI()
     for (i = 0; i < 4; i++)
         _cautionBagTex[i] = g_swamp->GetTextureManager().Load(format("healthBagCaution%02d", i + 1));
 }
-#endif
 
 // FUNCTION: USA 0x000E266C
 // NAME: proto-pdb:default.pdb

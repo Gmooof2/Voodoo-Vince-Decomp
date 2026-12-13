@@ -128,6 +128,8 @@ public:
 
     char field_A4[0x20C - 0xA4];       // 0xA4
     Vector3 _Velocity;                 // 0x20C
+    char field_218[0x264 - 0x218];     // 0x218
+    float _wallThreshold;              // 0x264 proto 0x254 (retail layout +0x10, Bead.cpp:205)
 };
 
 class SwampScript {
@@ -164,6 +166,8 @@ protected:
     void RegisterSaveLoadVar(const SwampString&, bool*, bool);
     void RegisterSaveLoadVar(const SwampString&, SwampString*, const char*);
 public:
+    void RegisterFrameTick();
+    void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
 
     char field_4[0x20 - 0x4];          // 0x04 (not reached)
     SwampSceneNode* _node;             // 0x20
@@ -223,6 +227,7 @@ class WalkwayDebrisMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     WalkwayDebrisMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int);
     Critter* GetDebris() { return (Critter*)_node; }
 private:
     void NewRotation();
@@ -278,6 +283,16 @@ void WalkwayDebrisMain::NewRotation()
     _axis = Vector3(BeepLib::RandomFloat(-1.0f, 1.0f), BeepLib::RandomFloat(-1.0f, 1.0f), BeepLib::RandomFloat(-1.0f, 1.0f));
     _axis.Normalize();
     _rotspeed = BeepLib::RandomFloat(6.283185307179586);
+}
+
+// FUNCTION: USA 0x0008AAE0
+// NAME: proto-pdb:default.pdb
+WalkwayDebrisMain::WalkwayDebrisMain(SwampSceneNode* node) : SwampScript(node)
+{
+    RegisterFrameTick();
+    RegisterTimerEvent(0, 5.0f, false);
+    GetDebris()->_wallThreshold = 0.174532935f;
+    NewRotation();
 }
 
 class SwampScriptManager {

@@ -17,13 +17,19 @@ private:
 };
 template <class T, class A> class deque {
 public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
     ~deque() { _Tidy(); }
+    unsigned int size() const { return _Mysize; }
 
 protected:
     void _Tidy();
 
 private:
-    char _pad00[0x14];
+    char _Alval;                       // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
@@ -34,6 +40,7 @@ inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right)
 }
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
 class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
@@ -43,6 +50,9 @@ public:
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -117,6 +127,8 @@ template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
     void PushBack(T);
     T Fetch();
+    unsigned int Size() const { return _queue.size(); }
+    void Shuffle();
 
     std::deque<T, std::allocator<T> > _queue; // 0x00
 };
@@ -143,6 +155,8 @@ public:
     SwampScript* GetScript() const;
     const Quaternion& SetFacing(const Vector3&);
     const Vector3& SetLocation(const Vector3&);
+    void RemoveNodeFromScene();
+    void AddChild(SwampSceneNode*);
     void SetScript(const SwampString&);
     unsigned int GetZone() const;
     const SwampString& GetName() const { return _Name; }
@@ -204,6 +218,7 @@ public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
     ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    void OverrideTexture(const SwampString&, const SwampString&);
     void SetAnimSpeed(float);
     Matrix GetBoneOrientation(const SwampString&) const;
     virtual void Render(const Matrix&) const;
@@ -217,11 +232,18 @@ public:
     virtual void Load(const BeepTDF&);
     ResourceHandle<AnimationResource> GetDefaultIdleAnim() const;
 
-    char field_200[0x2C8 - 0x200];     // 0x200 (not reached)
+    float _MaxSpeed;                   // 0x200
+    float _CurSpeed;                   // 0x204
+    char field_208[0x2C8 - 0x208];     // 0x208 (not reached)
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void EnableInput() { _inputEnabled = true; }
+
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8 (not reached)
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
 };
 
 class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
@@ -371,6 +393,15 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_PICKUP = 0x14,
+        MESSAGE_DROP = 0x15,
+        MESSAGE_USE = 0x16,
+        MESSAGE_CANCELUSE = 0x17,
+        MESSAGE_OBJECTSPECIFIC = 0x18
+    };
+    virtual void Message(SwampScript* source, int message, void* data);
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
 };
@@ -486,9 +517,20 @@ private:
 };
 DECOMP_SIZE_ASSERT(DialogueMovieRegionMain, 0xA4);
 
+class Horn : public SquareObject { // NAME: proto-pdb:default.pdb
+public:
+    bool GetIsJazzCat() const { return _isJazzCat; }
+
+    // retail SquareObject is 0x2F4 (prototype PDB 0x2E4): opaque tail, not reached
+    char field_2E4[0x2F4 - 0x2E4];     // 0x2E4 (not reached)
+    bool _isJazzCat;                   // 0x2F4 (proto 0x2E4)
+};
+
 class HornMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
     HornMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
+    Horn* GetHorn() { return (Horn*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -613,6 +655,9 @@ void pin_emit_SkeletonJazzGuyMain_dtor(SkeletonJazzGuyMain* p)
 // ??_GStoreDoorMain (with the ctor 0x00073AF7, matched 7.3 T20.c11): match_one bytes match, objdiff None (row named
 // ZombieCryptMain); ??_GZombieCryptMain `not defined in theSquare.obj`. Lift: rename the row to ??_GStoreDoorMain.
 
+// FUNCTION: USA 0x00073BE0
+// NAME: proto-pdb:default.pdb
+// ??_GStoreDoorMain (fold-alias pin, symbols_pin.txt); emitted with the vtable of the matched ctor 0x00073AF7
 class StoreDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum States { // NAME: proto-pdb:default.pdb
@@ -658,11 +703,18 @@ public:
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_SPECIAL_COSTUME = 0x14
     };
+    enum State { // NAME: proto-pdb:default.pdb
+        STATE_LEAVING = 0,
+        STATE_TALKING = 1
+    };
     VinceKickedOut(SwampSceneNode* node);
+    virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
+    Vince* GetVince() { return (Vince*)_node; }
 
     bool _playSpecialCostumeBall;      // 0x4C
-    char field_50[0x68 - 0x50];        // 0x50 (_state, _animNames; not reached)
+    State _state;                      // 0x50
+    SwampShuffleQueue<SwampString> _animNames; // 0x54
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
@@ -757,6 +809,38 @@ SwampScript* DialogueBurlesqueRegionMain::creationFunc(SwampSceneNode* node)
     return new("d:\\beep\\apps\\vince\\scripts\\french_quarter\\thesquare\\theSquare.h", 507) DialogueBurlesqueRegionMain(node);
 }
 
+// FUNCTION: USA 0x00071BC7
+// NAME: proto-pdb:default.pdb
+void HornMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_PICKUP:
+        if (GetHorn()->GetIsJazzCat()) {
+            Beret* beret = (Beret*)pManager->Find("Beret");
+            beret->RemoveNodeFromScene();
+            pManager->GetVince()->AddChild(beret);
+            beret->SetVisible(true);
+            beret->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
+            beret->SetVisible(true);
+        }
+        GetHorn()->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+        CarriedObjectMain::Message(source, message, data);
+        break;
+    case MESSAGE_DROP:
+        if (GetHorn()->GetIsJazzCat()) {
+            Beret* beret = (Beret*)pManager->Find("Beret");
+            beret->SetVisible(false);
+        }
+        CarriedObjectMain::Message(source, message, data);
+        break;
+    case MESSAGE_CANCELUSE:
+        break;
+    default:
+        CarriedObjectMain::Message(source, message, data);
+        break;
+    }
+}
+
 // FUNCTION: USA 0x000739B9
 // PROTOTYPE: PREVIEW 0x0045FAF7 identical
 // NAME: proto-pdb:default.pdb
@@ -797,8 +881,8 @@ SwampScript* VincePlayHorn::creationFunc(SwampSceneNode* node)
 // FUNCTION: USA 0x000720CF
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c11); relink `our ranges overlap at 0x00025012`: ??_GVincePlayHorn
-// at the Popup ??_G fold (slot 0), no own name there. Lift: ??_G fold-alias pin 0x00025012.
+// best: match_one objdiff 100.0, bytes match (T20.c11); slot 0 ??_GVincePlayHorn fold 0x00025012 pinned since 7.4 T16 (K18)
+// need: pin ?AnimationFinished@VincePlayHorn at boundary_00071473 (vtable 0x001DC398 slot +18; PDB override; 7.4 T19.c10 screen, not prechecked)
 VincePlayHorn::VincePlayHorn(SwampSceneNode* node) : SwampScript(node)
 {
     GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_playhorn"), true, false);
@@ -1151,6 +1235,21 @@ void SkeletonJazzGuyMain::SetState(int state)
     }
 }
 
+// FUNCTION: USA 0x00073D67
+// NAME: proto-pdb:default.pdb
+VinceKickedOut::VinceKickedOut(SwampSceneNode* node) : SwampScript(node)
+{
+    GetVince()->_CurSpeed = GetVince()->_MaxSpeed;
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_kickedout01.anim"), false, false);
+    _state = STATE_LEAVING;
+    _playSpecialCostumeBall = false;
+    if (_animNames.Size() == 0) {
+        for (int i = 0; i < 4; i++)
+            _animNames.PushBack(format("vince_dialog_kickedOut%02d", i + 1));
+        _animNames.Shuffle();
+    }
+}
+
 // FUNCTION: USA 0x00075042
 // NAME: proto-pdb:default.pdb
 void VinceKickedOut::Message(SwampScript* source, int message, void* data)
@@ -1181,6 +1280,8 @@ public:
 class VinceLeaveTheater : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceLeaveTheater(SwampSceneNode* node);
+    virtual void AnimationFinished();
+    Vince* GetVince() { return (Vince*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -1188,13 +1289,23 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_4C[0x50 - 0x4C];        // 0x4C (not reached)
+    int _stage;                        // 0x4C
 };
 DECOMP_SIZE_ASSERT(VinceLeaveTheater, 0x50);
+
+// FUNCTION: USA 0x00071CE0
+// NAME: proto-pdb:default.pdb
+VinceLeaveTheater::VinceLeaveTheater(SwampSceneNode* node) : SwampScript(node), _stage(0)
+{
+    GetVince()->_CurSpeed = GetVince()->_MaxSpeed;
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_carry2_walkstop.anim"), false, false);
+}
 
 class VinceLeaveStore1 : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceLeaveStore1(SwampSceneNode* node);
+    virtual void AnimationFinished();
+    Vince* GetVince() { return (Vince*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -1203,6 +1314,23 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(VinceLeaveStore1, 0x4C);
+
+// FUNCTION: USA 0x00071F19
+// NAME: proto-pdb:default.pdb
+VinceLeaveStore1::VinceLeaveStore1(SwampSceneNode* node) : SwampScript(node)
+{
+    GetVince()->_CurSpeed = GetVince()->_MaxSpeed;
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_carry1_walkstop.anim"), false, false);
+}
+
+// FUNCTION: USA 0x000713E1
+// NAME: proto-pdb:default.pdb
+void VinceLeaveStore1::AnimationFinished()
+{
+    InvalidateScript();
+    GetVince()->EnableInput();
+    AnimCam::Return(0.0f);
+}
 
 class BurlesqueClubRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -1219,6 +1347,8 @@ DECOMP_SIZE_ASSERT(BurlesqueClubRegionMain, 0x4C);
 class VinceLeaveBurlesque : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceLeaveBurlesque(SwampSceneNode* node);
+    virtual void AnimationFinished();
+    Vince* GetVince() { return (Vince*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -1226,9 +1356,19 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_4C[0x50 - 0x4C];        // 0x4C (not reached)
+    int _stage;                        // 0x4C
 };
 DECOMP_SIZE_ASSERT(VinceLeaveBurlesque, 0x50);
+
+// FUNCTION: USA 0x00072A10
+// NAME: proto-pdb:default.pdb
+VinceLeaveBurlesque::VinceLeaveBurlesque(SwampSceneNode* node) : SwampScript(node)
+{
+    GetVince()->_CurSpeed = GetVince()->_MaxSpeed;
+    GetVince()->OverrideTexture("vinceSkin", "vinceSkinBurlesque");
+    GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_burlesque_exit"), false, false);
+    _stage = 0;
+}
 
 class JazzClubRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:

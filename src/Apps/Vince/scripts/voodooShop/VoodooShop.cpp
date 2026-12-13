@@ -178,9 +178,28 @@ struct _FILETIME { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(_FILETIME, 0x8);
 
-class AABox;      // NAME: proto-pdb:default.pdb
-class Vector3;    // NAME: proto-pdb:default.pdb
-class Quaternion; // NAME: proto-pdb:default.pdb
+struct AABox;      // NAME: proto-pdb:default.pdb
+struct Vector3;    // NAME: proto-pdb:default.pdb
+struct Quaternion; // NAME: proto-pdb:default.pdb
+struct Matrix;    // NAME: proto-pdb:default.pdb
+class CXBFont;    // NAME: proto-pdb:default.pdb
+
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenHeight() const { return _screenHeight; }
+
+    char field_0[0x30];                // 0x00 (not reached)
+    int _screenHeight;                 // 0x30
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    SwampRenderer& GetRenderer() const { return *_renderer; }
+
+    char field_0[0x8];                 // 0x00 (not reached)
+    SwampRenderer* _renderer;          // 0x08
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -190,6 +209,11 @@ public:
     virtual Quaternion GetWorldRotation() const;           // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);         // vtable+0x10
     virtual void Invalidate();                             // vtable+0x14
+protected:
+    virtual void UpdateAnimation(unsigned int);            // vtable+0x18
+    virtual void Update();                                 // vtable+0x1C
+    virtual void Render(const Matrix&) const;              // vtable+0x20
+public:
     void RemoveTreeFromScene();
 
     char field_4[0xA4 - 0x4];          // 0x04
@@ -279,6 +303,10 @@ DECOMP_SIZE_ASSERT(Sprite, 0x4C);
 
 class UINode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    UINode();
+protected:
+    static CXBFont* _font;
+public:
     char field_A4[0xD4 - 0xA4];        // 0xA4
 };
 DECOMP_SIZE_ASSERT(UINode, 0xD4);
@@ -336,9 +364,41 @@ DECOMP_SIZE_ASSERT(SavedGamesScreen, 0x374);
 // NAME: proto-pdb:default.pdb
 template unsigned int std::vector<SavedGamesScreen::SavedGameInfo,std::allocator<SavedGamesScreen::SavedGameInfo> >::size()const;
 
+class BeepTDF;
+class CollisionResultObject;
+template <class T> class Ptr;
+
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    enum CollisionType { // NAME: proto-pdb:default.pdb
+        HorizontalCollision = 0,
+        VerticalCollision = 1
+    };
     virtual ~SwampScript();                                // vtable+0x00
+    virtual bool TestActivate() const;                             // vtable+0x04
+    virtual void Activate();                                       // vtable+0x08
+    virtual void Deactivate();                                     // vtable+0x0C
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
+    virtual void AnimationFinished();                              // vtable+0x18
+    virtual void SecondaryAnimationFinished();                     // vtable+0x1C
+    virtual void AnimationInterrupted();                           // vtable+0x20
+    virtual void SecondaryAnimationInterrupted();                  // vtable+0x24
+    virtual void AnimationTrigger(const SwampString&, float, float, unsigned int); // vtable+0x28
+    virtual bool LosingControl(const SwampString&);                // vtable+0x2C
+    virtual void GainingControl(SwampScript*);                     // vtable+0x30
+    virtual void Message(SwampScript*, int, void*);                // vtable+0x34
+    virtual void EnteringRegion(SwampSceneNode*);                  // vtable+0x38
+    virtual void LeavingRegion(SwampSceneNode*);                   // vtable+0x3C
+    virtual void SoundFinished(const SwampString&);                // vtable+0x40
+    virtual void SoundStreamerFinished(const SwampString&);        // vtable+0x44
+    virtual void MovieFinished(const SwampString&);                // vtable+0x48
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
+    virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
+    virtual void InvalidateScript();                               // vtable+0x60
 
     char field_4[0x4C - 0x4];          // 0x04
 };
@@ -347,6 +407,11 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~LevelScript();
+    virtual void TimerEvent(unsigned int);
+    virtual void LeavingRegion(SwampSceneNode*);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
+    virtual bool DoProgressHint(int, const SwampString&);          // vtable+0x64
     struct ProgressHint { // NAME: proto-pdb:default.pdb
         SwampString _name;             // 0x00
         unsigned int _time;            // 0x1C
@@ -419,7 +484,8 @@ void pin_emit_CaptionLine_delete(FrontEndMenu::CaptionLine* p)
 // fold-name wall (C0320, C0377). Subtitle@HUDUI belongs to HUDUI.cpp: match_one `not defined in VoodooShop.obj`.
 // Lift: re-cut 0x00138EA1 in the delink object under ??0CaptionLine (or move the row to that name).
 #ifdef NON_MATCHING
-// best: match_one ??0CaptionLine objdiff None (delink object names the VA ??0Subtitle), bytes match (masked 0)
+// best: match_one ??0CaptionLine objdiff None (delink object names the VA ??0Subtitle), bytes match (masked 0); T19.c6 (7.4) same
+// need: delink re-cut of 0x00138EA1 under ??0CaptionLine@FrontEndMenu (fold-name wall), and an [[emitter]] row for pin_emit_CaptionLine_copy
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit CaptionLine copy ctor in this unit (no matched
 // function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
 void pin_emit_CaptionLine_copy(void* p, const FrontEndMenu::CaptionLine& v)
@@ -466,6 +532,9 @@ DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 class VoodooShopLevelMain : public LevelScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~VoodooShopLevelMain();
+    virtual void FrameTick();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void EnteringRegion(SwampSceneNode*);
     void SetCamera(const char* name, bool reverse);
 
 private:
@@ -481,14 +550,11 @@ DECOMP_SIZE_ASSERT(VoodooShopLevelMain, 0x98);
 
 // FUNCTION: USA 0x0013A51E
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (??_G 0x0013A54A 100 beside it); the vptr store emits ??_7: needs pins for unnamed slots 0x0013BDB3 (+10), 0x0013BC5E (+34), 0x0013BCB5 (+38)
 VoodooShopLevelMain::~VoodooShopLevelMain()
 {
     _frontEndUI->RemoveTreeFromScene();
     delete _frontEndUI;
 }
-#endif
 
 // FUNCTION: USA 0x001390B7
 // PROTOTYPE: PREVIEW 0x00523109 identical
@@ -977,9 +1043,34 @@ public:
 private:
     // !FAKE: opaque tail; size from the retail creationFunc push (0x70); the PDB says 0x74, not reached
 private:
-    char field_4C[0x70 - 0x4C];        // 0x4C (not reached)
+    char field_4C[0x54 - 0x4C];        // 0x4C (not reached)
+public:
+    CXBFont* _font;                    // 0x54
+private:
+    char field_58[0x70 - 0x58];        // 0x58 (not reached)
 };
 DECOMP_SIZE_ASSERT(VinceCredits, 0x70);
+
+class CreditsScroll : public UINode { // NAME: proto-pdb:default.pdb
+public:
+    CreditsScroll(VinceCredits* credits);
+    virtual void Update();
+    virtual void Render(const Matrix&) const;
+
+    VinceCredits* _credits;            // 0xD4
+    float _starty;                     // 0xD8
+    int _startl;                       // 0xDC
+};
+DECOMP_SIZE_ASSERT(CreditsScroll, 0xE0);
+
+// FUNCTION: USA 0x0013C326
+// NAME: proto-pdb:default.pdb
+CreditsScroll::CreditsScroll(VinceCredits* credits) : _credits(credits)
+{
+    _starty = g_swamp->GetRenderer().GetScreenHeight() + 1;
+    _startl = 0;
+    _font = credits->_font;
+}
 
 // FUNCTION: USA 0x00138876
 // NAME: proto-pdb:default.pdb

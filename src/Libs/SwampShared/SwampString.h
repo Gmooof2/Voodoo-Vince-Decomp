@@ -31,7 +31,7 @@ protected:
 private:
     char _Alval;                       // 0x00
     union {
-        E _Buf[16];
+        E _Buf[16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E)]; // VC 7.1 _BUF_SIZE
         E* _Ptr;
     } _Bx;                             // 0x04
     unsigned int _Mysize;              // 0x14

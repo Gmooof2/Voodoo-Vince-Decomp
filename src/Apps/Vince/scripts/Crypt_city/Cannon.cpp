@@ -277,7 +277,6 @@ public:
     };
 
     CannonMain(SwampSceneNode* node);
-    virtual ~CannonMain();
     virtual void FrameTick();
     virtual void TimerEvent(unsigned int id);
     virtual void AnimationFinished();
@@ -310,9 +309,6 @@ void CannonMain::Message(SwampScript* source, int message, void* data)
     *(bool*)data = _state != STATE_UPRIGHT;
 }
 
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes PASS (7.3 T19.c2); wall: precheck relink `our ranges overlap at 0x000E2D89`
-// (emitted ??_GCannonMain lands on the shared ??_G fold, alone too; ??1 pin awaits the hand-pin sitting)
 // FUNCTION: USA 0x0005D5AE
 // PROTOTYPE: PREVIEW 0x00449A06 near-identical
 // NAME: proto-pdb:default.pdb
@@ -325,7 +321,6 @@ CannonMain::CannonMain(SwampSceneNode* node) : CritterMain(node)
     _pan = BeepLib::RandomFloat(-gSettings._maxCannonPan, gSettings._maxCannonPan);
     _pitch = BeepLib::RandomFloat(-gSettings._maxCannonPitchDown, gSettings._maxCannonPitchUp);
 }
-#endif
 
 // FUNCTION: USA 0x0005D628
 // PROTOTYPE: PREVIEW 0x00449A80 identical

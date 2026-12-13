@@ -45,6 +45,9 @@ DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class SwampSceneNode {
 public:
+    enum NodeOptions {
+        Invalid = 0x1
+    };
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
@@ -53,14 +56,34 @@ public:
     virtual void Invalidate();                                     // vtable+0x14
     unsigned int GetZone() const;
     const Quaternion& GetRotation() const { return _Rotation; }
+    bool GetOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    bool IsValid() const { return !GetOption(Invalid); }
 
     char field_4[0x40 - 0x4];          // 0x04 (not reached)
     Quaternion _Rotation;              // 0x40
+    char field_50[0x88 - 0x50];        // 0x50 (not reached)
+    unsigned int _RenderingOptions;    // 0x88
+    char field_8C[0xA4 - 0x8C];        // 0x8C (not reached)
 };
 
 class AnimationControl;
 class AnimationResource;
-template <class T> class ResourceHandle;
+template <class T> class ResourceHandle {
+public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
+    ResourceHandle& operator=(const ResourceHandle& h);
+
+    T& operator()() { return *_Resource; }
+    bool IsValid() const { return _Resource != 0; }
+
+    T* _Resource;                      // 0x00
+};
 struct Matrix;
 class ModelResource;
 
@@ -76,6 +99,17 @@ public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     ResourceHandle<AnimationControl>& StartSecondaryAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
     Matrix GetBoneOrientation(const SwampString&) const;
+    void SetPosBone(int b) { _posBone = b; }
+    ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
+    int GetBoneIndex(const SwampString& name, bool b) const;
+
+    char field_A4[0xB4 - 0xA4];        // 0xA4 (not reached)
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xD4 - 0xB8];        // 0xB8 (not reached)
+    int _posBone;                      // 0xD4
+    char field_D8[0x140 - 0xD8];       // 0xD8 (not reached)
+    ResourceHandle<AnimationControl> _currentAnim; // 0x140
+    char field_144[0x200 - 0x144];     // 0x144 (not reached)
 };
 
 class Critter : public GatorNode {
@@ -88,8 +122,10 @@ public:
     void MakeDead(bool);
     void SetVelocity(const Vector3& v) { _Velocity = v; }
 
-    char field_50[0x20C - 0x50];       // 0x50 (not reached)
+    char field_200[0x20C - 0x200];     // 0x200 (not reached)
     Vector3 _Velocity;                 // 0x20C
+    char field_218[0x26C - 0x218];     // 0x218 (not reached)
+    int _health;                       // 0x26C (proto 0x25C)
 };
 
 class Vince : public SwampSceneNode { // (Critter .. SwampSceneNode chain; not reached)
@@ -162,6 +198,8 @@ public:
     void Stop();
 };
 
+class ModelResource;
+
 class SoundManager {
 public:
     static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
@@ -211,6 +249,9 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
     void RegisterTimerEvent(unsigned int, float, bool);
+    void RemoveTimerEvents();
+    void RegisterFrameTick();
+    void UnRegisterFrameTick();
 
     char field_4[0x1C];                // 0x04 (_name; not reached)
     SwampSceneNode* _node;             // 0x20
@@ -262,29 +303,21 @@ class AnimationResource : public ResourceBase {
 };
 
 class ModelResource : public ResourceBase {
+public:
+    int GetBoneIndex(const SwampString&, bool) const;
 };
+
+inline int GatorNode::GetBoneIndex(const SwampString& name, bool b) const { return _model._Resource->GetBoneIndex(name, b); }
 
 class AnimationControl : public ResourceBase {
 public:
     void SubRef();
+    void SetAnimationTime(float time) { _time = time; }
+    float GetAnimationTime() const { return _time; }
     void SetAnimationSpeed(float);
-};
 
-template <class T> class ResourceHandle {
-public:
-    ResourceHandle() : _Resource(0) {}
-    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
-    ~ResourceHandle()
-    {
-        if (_Resource)
-            _Resource->SubRef();
-    }
-    ResourceHandle& operator=(const ResourceHandle& h);
-
-    T& operator()() { return *_Resource; }
-    bool IsValid() const { return _Resource != 0; }
-
-    T* _Resource;                      // 0x00
+    char field_24[0x38 - 0x24];        // 0x24 (not reached)
+    float _time;                       // 0x38
 };
 
 template <class T> class SwampShuffleQueue {
@@ -308,6 +341,7 @@ public:
         MESSAGE_MONSTER_KILLED = 0x14
     };
     virtual ~MonsterMain();
+    virtual void Message(SwampScript*, int, void*);
     virtual void DeathFX();                                        // vtable+0x70
 
 protected:
@@ -332,6 +366,7 @@ public:
         STATE_DEATH = 4
     };
     RoachMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void FrameTick();
     virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
@@ -393,6 +428,7 @@ DECOMP_SIZE_ASSERT(RoachBombMain, 0xD4); // was 0xCC
 // best: match_one objdiff 81.57, bytes mismatch at +0x5: frame 0x24 vs retail 0x30; the GetWorldPosition temps sit at
 // -0x18/-0x24 (ours share tovince's slot) vs retail -0x24/-0x30; body otherwise equal. Retail inlines a Vector3
 // difference the PDB records no operator for (D78/D117); 9 hand forms tried (T11.c4 log)
+// 7.4 T20 M17 fable: tovince declared first, componentwise fill: probe first diff +0x3 -> +0x3 (frame still 0x24), 0 runs, best 81.57
 void RoachMain::FrameTick()
 {
     float alertRange = gSettings.GetRoachAlertRange();
@@ -414,6 +450,92 @@ void RoachMain::FrameTick()
     }
 }
 #endif
+
+enum {
+    MESSAGE_DAMAGE = 0x0,
+    MESSAGE_VINCEDIED = 0x2,
+    MESSAGE_VINCE_DYING = 0x4,
+    MESSAGE_GAMESTART = 0x6,
+    MESSAGE_WHAMMY_START = 0x9,
+    MESSAGE_WHAMMY_FINISH = 0xa
+};
+
+// FUNCTION: USA 0x00132522
+void RoachMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_MONSTER_KILLED:
+        if (_hoverSound) {
+            _hoverSound->Stop();
+            _hoverSound->Invalidate();
+            _hoverSound = 0;
+        }
+        MonsterMain::Message(source, message, data);
+        break;
+    case MESSAGE_WHAMMY_START:
+        if (GetCritter()->_health > 0) {
+            // !FAKE: provenance; neutral stand-in local; the PDB proc records only pos, retail keeps the handle in edi to the case end (no before/after recorded)
+            ResourceHandle<AnimationControl> v0 = GetCritter()->GetCurrentAnimation();
+            _animTimeRestore = v0().GetAnimationTime();
+            Vector3 pos = _node->GetWorldPosition();
+            GetCritter()->SetPosBone(0);
+            _node->SetWorldPosition(pos);
+            MonsterMain::Message(source, message, data);
+        }
+        break;
+    case MESSAGE_WHAMMY_FINISH:
+        if (_node->IsValid()) {
+            GetCritter()->ReturnToHome();
+            GetCritter()->SetPosBone(GetCritter()->GetBoneIndex("move", false));
+            SetState(STATE_PATROL_REST);
+            // !FAKE: provenance; neutral stand-in local; the PDB proc records only pos, retail keeps the handle in edi to the case end (no before/after recorded)
+            ResourceHandle<AnimationControl> v0 = GetCritter()->GetCurrentAnimation();
+            v0().SetAnimationTime(_animTimeRestore);
+            MonsterMain::Message(source, message, data);
+        }
+        break;
+    case MESSAGE_GAMESTART:
+        SetState(STATE_PATROL_REST);
+        MonsterMain::Message(source, message, data);
+        break;
+    case MESSAGE_VINCE_DYING:
+        if (_state != STATE_DEATH) {
+            // !FAKE: provenance; neutral stand-in local; the PDB proc records only pos, retail keeps the handle in edi to the case end (no before/after recorded)
+            ResourceHandle<AnimationControl> v0 = GetCritter()->GetCurrentAnimation();
+            _animTimeRestore = v0().GetAnimationTime();
+            Vector3 pos = _node->GetWorldPosition();
+            GetCritter()->SetPosBone(0);
+            _node->SetWorldPosition(pos);
+            SetState(STATE_CELEBRATE);
+            RemoveTimerEvents();
+            UnRegisterFrameTick();
+        }
+        break;
+    case MESSAGE_VINCEDIED:
+        if (_state == STATE_CELEBRATE) {
+            GetCritter()->ReturnToHome();
+            GetCritter()->SetPosBone(GetCritter()->GetBoneIndex("move", false));
+            // !FAKE: provenance; neutral stand-in local; the PDB proc records only pos, retail keeps the handle in edi to the case end (no before/after recorded)
+            ResourceHandle<AnimationControl> v0 = GetCritter()->GetCurrentAnimation();
+            v0().SetAnimationTime(_animTimeRestore);
+            RegisterFrameTick();
+            SetState(STATE_PATROL_REST);
+        }
+        break;
+    case MESSAGE_DAMAGE:
+        if (_state != STATE_DEATH && GetCritter()->_health > 0) {
+            Vector3 pos = _node->GetWorldPosition();
+            GetCritter()->SetPosBone(0);
+            _node->SetWorldPosition(pos);
+            MonsterMain::Message(source, message, data);
+            SetState(STATE_DEATH);
+        }
+        break;
+    default:
+        MonsterMain::Message(source, message, data);
+        break;
+    }
+}
 
 // FUNCTION: USA 0x00132797
 void RoachMain::AnimationFinished()

@@ -1294,7 +1294,7 @@
 0x0002778D func 0x22 boundary_0002778D retail-disasm+cut-boundary boundary
 0x00028542 func 0x27 boundary_00028542 retail-disasm+cut-boundary boundary
 # removed 5.2 T6 (vtable slot pins replace this boundary label, T6.c1): 0x00037178 func - boundary_00037178 retail-disasm+cut-boundary boundary
-0x000371D5 func - boundary_000371D5 retail-disasm+cut-boundary boundary
+0x000371D5 func 0x1F ?Read@AsyncFileHandler@@UAE_NPAXI@Z proto-pdb-public+retail-disasm disasm-verified
 # removed 5.2 T6 (vtable slot pins replace this boundary label, T6.c1): 0x0003735F func - boundary_0003735F retail-disasm+cut-boundary boundary
 0x000453F4 func - boundary_000453F4 retail-disasm+cut-boundary boundary
 0x0004E418 func 0x2B3 ?TimerEvent@TentPlaneMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
@@ -1302,21 +1302,21 @@
 0x00054B62 func 0x16F2 ?SetState@KosmoJustDessertsCutscene@@EAEXH@Z proto-pdb-public+retail-disasm disasm-verified
 0x0005792E func 0x96 boundary_0005792E retail-disasm+cut-boundary boundary
 0x0005D58C func 0x22 boundary_0005D58C retail-disasm+cut-boundary boundary
-0x0005E484 func 0x28 boundary_0005E484 retail-disasm+cut-boundary boundary
+0x0005E484 func 0x28 ?AnimationFinished@CryptBlockMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 0x00069D6B func 0x17 boundary_00069D6B retail-disasm+cut-boundary boundary
-0x000778CB func 0x10 boundary_000778CB retail-disasm+cut-boundary boundary
+0x000778CB func 0x10 ?LosingControl@VinceInBlender@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified
 # removed 5.2 T6 (vtable slot pins replace this boundary label, T6.c1): 0x00078E59 func - boundary_00078E59 retail-disasm+cut-boundary boundary
 # removed 5.2 T6 (vtable slot pins replace this boundary label, T6.c1): 0x00079390 func - boundary_00079390 retail-disasm+cut-boundary boundary
 0x000795AC func 0x27 ?creationFunc@DoorStorageRoomMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
-0x00079B36 func 0x38F boundary_00079B36 retail-disasm+cut-boundary boundary
+0x00079B36 func 0x38F ?Message@FlourSackMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
 0x0007A055 func 0x30 boundary_0007A055 retail-disasm+cut-boundary boundary
 0x0007A206 func 0x22 boundary_0007A206 retail-disasm+cut-boundary boundary
 0x0007B1A9 func 0x22 boundary_0007B1A9 retail-disasm+cut-boundary boundary
 0x0007ECF4 func 0x27 ?creationFunc@SwitchSafeMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x00087735 func 0x18 boundary_00087735 retail-disasm+cut-boundary boundary
-0x0008BD11 func - boundary_0008BD11 retail-disasm+cut-boundary boundary
+0x0008BD11 func 0x35 ?TestActivate@TeslaCoilLowerMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 0x0009F2A9 func 0x387 ?SetState@EthelRocketLabCutscene@@EAEXH@Z proto-pdb-public+retail-disasm disasm-verified
-0x000A2332 func 0x25B boundary_000A2332 retail-disasm+cut-boundary boundary
+0x000A2332 func 0x25B ?CollidedWith@LaundryCarMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
 0x000A82B7 func 0xE boundary_000A82B7 retail-disasm+cut-boundary boundary
 0x000AA4ED func 0x2A boundary_000AA4ED retail-disasm+cut-boundary boundary
 0x000AA74C func 0x2A boundary_000AA74C retail-disasm+cut-boundary boundary
@@ -1326,7 +1326,7 @@
 0x00125530 func 0x10 ?Update@VinceLoadScreen@@UAEXXZ proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x001260DA func 0x22 boundary_001260DA retail-disasm+cut-boundary boundary
 0x001266E2 func 0x27 ?creationFunc@Bead3Main@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
-0x001291BE func 0x734 boundary_001291BE retail-disasm+cut-boundary boundary
+0x001291BE func 0x734 ?FrameTick@VinceSwing@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 0x00130455 func 0x30 boundary_00130455 retail-disasm+cut-boundary boundary
 0x0013D6F1 func 0x27 boundary_0013D6F1 retail-disasm+cut-boundary boundary
 # 3.2 T2 cut boundary (C0103 rule as the 3.1 T7 block): 0x00037363 ends boundary_0003735F (4 B); P = 0x00425A52 holds
@@ -1339,7 +1339,7 @@
 0x0009ECF8 func 0x30 boundary_0009ECF8 retail-disasm+cut-boundary boundary
 0x000A0650 func 0x27 ?creationFunc@ArmorDilloChuteMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x000E2D35 func 0x2A boundary_000E2D35 retail-disasm+cut-boundary boundary
-0x0010BBB8 func 0x23BC boundary_0010BBB8 retail-disasm+cut-boundary boundary
+0x0010BBB8 func 0x23BC ?Update@VinceCam@@EAEXXZ proto-pdb-public+retail-disasm disasm-verified
 # 4.3 T14 cut boundaries (C0103 rule as the 3.1 T7 block), ends of the 49 cut-extent rows (48 identical, 1 near).
 #   Public: one PDB public at P = protoVA + (T - VA), masked-equal over the proto proc length (9). Else boundary
 #   (40): no public at P, 2 publics at P, the single public's bytes differ, or (0x000180E1, 7 B) pin_rows route-func:callee-short.
@@ -1354,21 +1354,21 @@
 0x00048405 func 0x24 boundary_00048405 retail-disasm+cut-boundary boundary
 0x00048C7C func 0x2A boundary_00048C7C retail-disasm+cut-boundary boundary
 0x00049C33 func - boundary_00049C33 retail-disasm+cut-boundary boundary
-0x0004D5E1 func 0x318 boundary_0004D5E1 retail-disasm+cut-boundary boundary
+0x0004D5E1 func 0x318 ?Message@KosmoBotHeadMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
 0x0004FC97 func 0x33 boundary_0004FC97 retail-disasm+cut-boundary boundary
 0x000508FC func 0x2A boundary_000508FC retail-disasm+cut-boundary boundary
 0x00063CA7 func 0x16 boundary_00063CA7 retail-disasm+cut-boundary boundary
-0x00063DF0 func 0x108 boundary_00063DF0 retail-disasm+cut-boundary boundary
+0x00063DF0 func 0x108 ?SetState@VinceOnRatMain@@UAEXH@Z proto-pdb-public+retail-disasm disasm-verified
 0x00063FEB func 0x12 boundary_00063FEB retail-disasm+cut-boundary boundary
 0x0006405E func 0x27 boundary_0006405E retail-disasm+cut-boundary boundary
-0x00064C7F func - boundary_00064C7F retail-disasm+cut-boundary boundary
-0x00066139 func 0x1E7 boundary_00066139 retail-disasm+cut-boundary boundary
+0x00064C7F func 0x82F ?Message@RodeoRatMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00066139 func 0x1E7 ?Message@VinceOnRatMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
 0x00067BCF func 0x2A boundary_00067BCF retail-disasm+cut-boundary boundary
 0x0006810B func 0x25 boundary_0006810B retail-disasm+cut-boundary boundary
 0x0007BAF2 func 0x29 boundary_0007BAF2 retail-disasm+cut-boundary boundary
 0x0008B9DA func 0x27 ?creationFunc@SwitchMuseumMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x0009D917 func - boundary_0009D917 retail-disasm+cut-boundary boundary
-0x0009DFC9 func - boundary_0009DFC9 retail-disasm+cut-boundary boundary
+0x0009DFC9 func 0x358 ?FrameTick@FlamePipesMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 0x0009E621 func 0x27 boundary_0009E621 retail-disasm+cut-boundary boundary
 0x0009E9FC func 0x2A boundary_0009E9FC retail-disasm+cut-boundary boundary
 0x0009ECAD func 0x24 ?creationFunc@RocketLabRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
@@ -1378,7 +1378,7 @@
 0x000E11EA func 0x50 boundary_000E11EA retail-disasm+cut-boundary boundary
 0x000E439F func 0x8 ?AnimationFinished@PagesUIMain@@UAEXXZ proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x000E4596 func 0x177 boundary_000E4596 retail-disasm+cut-boundary boundary
-0x000E4A2E func 0x701 boundary_000E4A2E retail-disasm+cut-boundary boundary
+0x000E4A2E func 0x701 ?Update@OptionsMenuGuts@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 0x000E8A99 func 0x224 boundary_000E8A99 retail-disasm+cut-boundary boundary
 0x000EA4A9 func 0x170 boundary_000EA4A9 retail-disasm+cut-boundary boundary
 0x000EA6E8 func 0xACF ?Render@PauseUI@@UBEXABUMatrix@@@Z proto-pdb-public+retail-disasm disasm-verified
@@ -3149,12 +3149,15 @@
 0x00018774 func 0x22 ??_Elength_error@std@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00018774 func 0x22 ??_Glength_error@std@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000223AC func 0x2A ??_ECutsceneRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000223AC func 0x2A ??_GMirrorMonsterRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000223AC func 0x2A ??_GMuseumUpperDeckRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000223AC func 0x2A ??_GCutsceneRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_ECarnivalLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_EFrenchquarterLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_EMainstreetRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GCarnivalLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GFrenchquarterLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000244CE func 0x1C ??_GBakeryRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GMainstreetRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00025012 func - ??_EAssDoorRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00025012 func - ??_EBcboStartBattleRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -3175,6 +3178,7 @@
 0x000483A3 func 0x1C ??_EBumperCarHud@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000483A3 func 0x1C ??_GBumperCarHud@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000576D3 func 0x22 ??_EGameCam@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000576D3 func 0x22 ??_GMuseumUpperDeckCam@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000576D3 func 0x22 ??_GGameCam@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 # 6.5 T6.c1 item 6 hand: fold alias at 0x000946F7 (compiler_pin.md Hand pins (6.5 T6.c1)); above the cut-naming line
 0x000946F7 func 0x3 ?AnimationFinished@CutsceneDriver@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
@@ -3190,6 +3194,7 @@
 0x000946F7 func 0x3 ?TimerEvent@SwampScript@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
 # 6.4 T14.c2 V6.4-B20/B24 size - -> 0x3 (applied body); was: 0x000946F7 func - ?UpdateAnimation@SwampSceneNode@@MAEXI@Z proto-pdb-public+retail-disasm disasm-verified
 0x000946F7 func 0x3 ?UpdateAnimation@SwampSceneNode@@MAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x000946F7 func 0x3 ?Load@TrainMain@@UAEXABVBeepTDF@@@Z proto-pdb-public+retail-disasm disasm-verified
 0x000C114C func 0x1D ??_ESmartBase@@MAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000C114C func 0x1D ??_GSmartBase@@MAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000C6222 func 0x1C ??_EAmbientSound@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -3906,7 +3911,7 @@
 # re-enabled 5.2 T6 (R161, review)
 0x00019241 func 0x26 ?clear@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVSwampSceneNode@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVSwampSceneNode@@@std@@@2@$0A@@std@@@std@@QAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00082F83 func 0x34 ?SetLoadedNames@Critter@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@0@Z proto-pdb-public+anchor-window+caller-xref near-corr
-0x000C9FDF func 0x5 ?DestroyAll@RegionManager@@QAEXXZ proto-pdb-public+anchor-window+caller-xref near-corr
+0x000C9FDF func 0x5 ?DestroyAll@RegionManager@@QAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
 # re-enabled 5.2 T6 (R161, review)
 0x000E6C6F func 0x14 ?construct@?$allocator@VAreaStats@@@std@@QAEXPAVAreaStats@@ABV3@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00100B9A func 0x25 ?_Init@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVSwampSceneNode@@U?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PAVSwampSceneNode@@@std@@@2@$0A@@std@@@std@@IAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -4182,6 +4187,13 @@
 0x0003C6C8 func 0x1C ??_ECarriedObjectMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0003C6C8 func 0x1C ??_EHornMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0003C6C8 func 0x1C ??_GCarriedObjectMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GAppleMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GBowlingBallMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GHeavyObjectMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GMasqueradeMaskMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GMoneyMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GPopcornMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0003C6C8 func 0x1C ??_GSpringMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0003C6C8 func 0x1C ??_GHornMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0003DA72 <- proto 0x00411287 (64 publics, proc length 28); slots ??_7Switch_DoorOuthouseMain@@6B@ slot 0, ??_7Switch_ShipDoorMain@@6B@ slot 0, ??_7switch_wheelOfMysteryMain@@6B@ slot 0 (+8 more); pool rows carried 0, freed alone 0
 0x0003DA72 func 0x1C ??_EBasicWallSwitchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4215,12 +4227,12 @@
 0x0003DEB9 func 0x1C ??_EPitFrogMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0003DEB9 func 0x1C ??_GPitFrogMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0003F9AB <- proto 0x0047DAF5 (2 publics, proc length 8); slots ??_7TargetSwitchMain@@6B@ slot 6; pool rows carried 0, freed alone 0
-0x0003F9AB func 0x8 ?AnimationFinished@TargetSwitchMain@@UAEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0003FE18 <- proto 0x0042E2C3 (2 publics, proc length 28); slots ??_7LocatorMain@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x0003FE18 func 0x1C ??_ELocatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0003FE18 func 0x1C ??_GLocatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000406B0 <- proto 0x0042EB17 (4 publics, proc length 28); slots ??_7CarRideMain@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000406B0 func 0x1C ??_ECarRideMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000406B0 func 0x1C ??_GBarMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000406B0 func 0x1C ??_GCarRideMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000415E6 <- proto 0x0042FA4D (2 publics, proc length 45); slots ??_7MonsterSpawnLocatorMain@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000415E6 func 0x2D ??_EMonsterSpawnLocatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4275,6 +4287,7 @@
 0x0005F9A5 func 0x2B ??_EMoleTombMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0005F9A5 func 0x2B ??_GCryptBlockMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0005F9A5 func 0x2B ??_GMoleGateMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0005F9A5 func 0x2B ??_GBellRingerMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0005F9A5 func 0x2B ??_GMoleTombMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x00060646 <- proto 0x0044CC2E (3 publics, proc length 14); slots ??_7ReverseElevatorMain@@6B@ slot 6, ??_7ArmorDilloChuteMain@@6B@ slot 6; pool rows carried 0, freed alone 0
 0x00060646 func 0xE ?AnimationFinished@ArmorDilloChuteMain@@UAEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4324,6 +4337,7 @@
 0x0006C681 func 0x1C ??_GSwitchCryptMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GSwitchMuseumMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GTargetSwitchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0006C681 func 0x1C ??_GGateHarpMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GWheelPlatformAMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0006DE98 <- proto 0x0045A1D8 (4 publics, proc length 29); slots ??_7FFlyMinMaxCtrl@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x0006DE98 func 0x1D ??_EFFlyController@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4355,9 +4369,11 @@
 0x00073BE0 func 0x1C ??_EZombieCryptMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00073BE0 func 0x1C ??_GArmorDilloChuteMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00073BE0 func 0x1C ??_GReverseElevatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
-0x00073BE0 func 0x1C ??_GStoreDoorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00073BE0 func 0x1C ??_GSwitchSafeMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00073BE0 func 0x1C ??_GVinceGatekeeperJam@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00073BE0 func 0x1C ??_GVincePinHitMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00073BE0 func 0x1C ??_GZombieCryptMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00073BE0 func 0x1C ??_GStoreDoorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x00073E24 <- proto 0x0045FF5E (2 publics, proc length 38); slots ??_7VinceKickedOut@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x00073E24 func 0x26 ??_EVinceKickedOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00073E24 func 0x26 ??_GVinceKickedOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4383,6 +4399,7 @@
 0x0007C238 func 0x1C ??_ELighthouseMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0007C238 func 0x1C ??_EWallSwitchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0007C238 func 0x1C ??_GLighthouseMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0007C238 func 0x1C ??_GTerradactylMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0007C238 func 0x1C ??_GWallSwitchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0007E4C7 <- proto 0x0046A3D1 (2 publics, proc length 28); slots ??_7SafeHookRopeMain@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x0007E4C7 func 0x1C ??_ESafeHookRopeMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4519,7 +4536,6 @@
 0x000E2D89 func 0x1C ??_GThrottleUpAirplaneMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GUIBeadMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GUIBonusBagMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
-0x000E2D89 func 0x1C ??_GUIHealthMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GUIHeartMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GUIPageMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GVinceBlowBack@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4532,7 +4548,14 @@
 0x000E2D89 func 0x1C ??_GMirrorUrnMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GPipeGasMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GVinceDrinkjug@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GClockPlatformMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GSewingBulletMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GTrainingSignMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GVinceCutScene@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GVinceThrowApple@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GWrenchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GVoodooShopVinceMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GUIHealthMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000E6178 <- proto 0x004D14CA (2 publics, proc length 28); slots ??_7PauseUI@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000E6178 func 0x1C ??_EPauseUI@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E6178 func 0x1C ??_GPauseUI@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4544,11 +4567,13 @@
 0x000EDC3B func 0x2D ??_GCritterMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000F4F4E <- proto 0x004E0253 (4 publics, proc length 41); slots ??_7VinceGiblets@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000F4F4E func 0x29 ??_EVinceGiblets@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000F4F4E func 0x29 ??_GMonsterGiblets@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000F4F4E func 0x29 ??_GVinceGiblets@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000F89C0 <- proto 0x00470457 (6 publics, proc length 28); slots ??_7VinceInWind@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000F89C0 func 0x1C ??_EVinceInWind@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000F89C0 func 0x1C ??_EVinceMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000F89C0 func 0x1C ??_GVinceInWind@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000F89C0 func 0x1C ??_GVinceClockPlatform@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000F89C0 func 0x1C ??_GVinceMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000FDAE9 <- proto 0x00490FA2 (4 publics, proc length 28); slots ??_7AnimCam@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000FDAE9 func 0x1C ??_EAnimCam@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4654,26 +4679,26 @@
 0x0007F3A1 func 0x27 boundary_0007F3A1 retail-disasm+cut-boundary boundary
 0x0004322E func 0x37 boundary_0004322E retail-disasm+cut-boundary boundary
 0x0002D995 func 0x27 boundary_0002D995 retail-disasm+cut-boundary boundary
-0x00057ACA func 0x18 boundary_00057ACA retail-disasm+cut-boundary boundary
+0x00057ACA func 0x18 ?Load@GbcmlMain@@UAEXABVBeepTDF@@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00057CD9 func 0x30 boundary_00057CD9 retail-disasm+cut-boundary boundary
 0x0002D347 func 0x27 boundary_0002D347 retail-disasm+cut-boundary boundary
 0x00138852 func 0x24 boundary_00138852 retail-disasm+cut-boundary boundary
 # DISABLED: boundary_0002DF55 - 5.2 T6 / Original intent: row-end pin (C0103) / Why disabled: re-cut 1 adds DIR32 relocs to it from SwampWorld +0x3520, HUDUI +0x7AD2: constants equal to the VA (C0256 trap) / Re-enable if those sites are shown to be real references
 # 0x0002DF55 func - boundary_0002DF55 retail-disasm+cut-boundary boundary
 # 6.5 T6.c1 2026-11-14 closed (item 1): SwampWorld +0x3520 = 0x000C4573 and HUDUI +0x7AD2 = 0x000E86BE are imm32 loads pushed as the ctor argument of ??_H 0x00011023 (va_dis dis): real code pointers, not C0256 constants; the live pin is the 0x0002DF55 block below (was boundary_0002DF55, named by the 6.5 T6.c1 hand route)
-0x00030F8E func 0x1612 boundary_00030F8E retail-disasm+cut-boundary boundary
+0x00030F8E func 0x1612 ?FrameTick@FanBoatMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 0x000712FC func 0x27 boundary_000712FC retail-disasm+cut-boundary boundary
 # DISABLED: boundary_0002DE9D - 5.2 T6 / Original intent: row-end pin (C0103) / Why disabled: re-cut 1 adds DIR32 relocs to it from FFlyEmitter +0x4C2,+0x11C3, HeatShimmer +0x75C, SwampShadow +0xB2A: constants equal to the VA (C0256 trap) / Re-enable if those sites are shown to be real references
 # 0x0002DE9D func - boundary_0002DE9D retail-disasm+cut-boundary boundary
 # 6.5 T6.c1 2026-11-14 closed (item 6): FFlyEmitter 0x0006D045, 0x0006DD46, HeatShimmer 0x000D0664, SwampShadow 0x000D7956 are imm32 loads pushed as the ctor argument of ??_H 0x00011023 (va_dis dis): real code pointers; the VA is named by the 6.5 T6.c1 hand block (12-name fold, end of file), not by a boundary pin
 0x000ED8B6 func 0x49 boundary_000ED8B6 retail-disasm+cut-boundary boundary
 0x00030588 func 0x27 ?creationFunc@VinceExitBoat@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
-0x00057F45 func 0x29 boundary_00057F45 retail-disasm+cut-boundary boundary
+0x00057F45 func 0x29 ?TestActivate@ZombieCryptMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 0x000C6491 func 0x2BD boundary_000C6491 retail-disasm+cut-boundary boundary
 0x0002C0E1 func 0x27 boundary_0002C0E1 retail-disasm+cut-boundary boundary
 0x000743D3 func 0x22 boundary_000743D3 retail-disasm+cut-boundary boundary
 0x0003FE78 func 0x161 boundary_0003FE78 retail-disasm+cut-boundary boundary
-0x0005EE72 func 0x3F boundary_0005EE72 retail-disasm+cut-boundary boundary
+0x0005EE72 func 0x3F ?TimerEvent@MondoMolePuzzleRegionMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
 0x00070263 func 0x24 ?creationFunc@BakeryRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 0x000ED115 func 0x1A boundary_000ED115 retail-disasm+cut-boundary boundary
 0x00071473 func 0xF boundary_00071473 retail-disasm+cut-boundary boundary
@@ -4686,7 +4711,7 @@
 0x0002D7EE func 0x27 boundary_0002D7EE retail-disasm+cut-boundary boundary
 0x0008BC52 func 0x18 boundary_0008BC52 retail-disasm+cut-boundary boundary
 0x00043EB5 func 0x2A boundary_00043EB5 retail-disasm+cut-boundary boundary
-0x00135708 func 0x231 boundary_00135708 retail-disasm+cut-boundary boundary
+0x00135708 func 0x231 ?FrameTick@WhammyPropMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
 # 5.2 T6 (T6.c3) status reverted to site-corr: ??_7 lines at 0x001D6080, 0x001EB468, 0x001D80F8, 0x001CCEC0 (--promote-data 33ab8e9ec gave +data-bytes; pin_rows refuses route-global:name-kind-vs-tag, C0317)
 # 5.3 T3 name_sites --ambiguous bracket: 59 lines; pin_rows replant kept (D128-D130)
 0x000A179C func 0x75 ??0BasketCaseTryAgainMenu@@QAE@PAVSwampScript@@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
@@ -5186,6 +5211,7 @@
 0x0009AC80 func 0x12 ??1KosmoEggHud@@UAE@XZ proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x0009AC80 func 0x12 ??1TitleHud@@UAE@XZ proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x0003F9AB func 0x8 ?AnimationFinished@RagDollMain@@UAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x0003F9AB func 0x8 ?AnimationFinished@TargetSwitchMain@@UAEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001228EC func 0x12 ??1GbcmlMain@@UAE@XZ proto-pdb-public+site-corr+callee-bytes disasm-verified
 # 6.4 T14.c2 fold rename: V6.4-B20 0x001228EC named for its unit (Boomerang.cpp); moved from L5144 (was not last at the VA)
 0x001228EC func 0x12 ??1BoomerangMain@@UAE@XZ proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -5870,6 +5896,21 @@
 0x00025012 func 0x1C ??_GMuseumStartBattleRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func 0x1C ??_GBubbaTrapRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func 0x1C ??_GHoldText@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GEvilVinceBeginRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GFlameWallMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GGatesRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GPterybombMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceInWindmill@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceKickedByHorse@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceLeaveBurlesque@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceLeaveStore1@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceLeaveTheater@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVincePlayHorn@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceSwitch@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceWalkIn@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GVinceWindmillGibletsMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GWalkwayDebrisMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00025012 func 0x1C ??_GKosmoEnter@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func - ??_GPopup@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x001089F9 func 0x2A ??_ECutsceneDriver@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x001089F9 func 0x2A ??_GCutsceneDriver@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -6761,7 +6802,7 @@
 0x000419CA func 0x2A ?creationFunc@ScareHouseMonsterMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+proto-neighbour+retail-bytes disasm-verified
 # 5.5 T27.c2: sizes from applied/functions.jsonl (C0428)
 0x0008132B func 0x2A ?creationFunc@ReggieWreckageMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+registerme-twin corr-verified
-0x00121AFC func 0x39 boundary_00121AFC retail-disasm+cut-boundary boundary
+0x00121AFC func 0x39 ?HitBy@PowerIconMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
 0x0006C75B func 0x2A8 boundary_0006C75B retail-disasm+cut-boundary boundary
 0x000714F5 func 0x25 ?creationFunc@Beret@@CAPAVSwampSceneNode@@XZ proto-pdb-public+registerme-twin corr-verified
 0x00073A31 func 0x2A ?creationFunc@BeretMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z proto-pdb-public+registerme-twin corr-verified
@@ -7344,7 +7385,7 @@
 0x000E8680 func 0x25 ?creationFunc@UIHealth@@CAPAVSwampSceneNode@@XZ proto-pdb-public+registerme-twin corr-verified
 # 5.5 T7.c3 row-end pin (C0103, C0414): T = ??0RegisterMe@MrsGCollapsedMain 0x00068334 + 0x3C; no pinned
 #   RegisterMe pushes T; proto P = 0x004548E5 (one public, ?Message@MrsGMain) is not masked-equal at T.
-0x00068370 func 0x44A boundary_00068370 retail-disasm+cut-boundary boundary
+0x00068370 func 0x44A ?Message@MrsGMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
 # 5.5 T7.c4 creationFunc names by the RegisterMe twin route (C0421, I83): each row is the +0x1A push target
 #   of a pinned ??0RegisterMe@X row; the proto push dest has one public ?creationFunc@X@@; shift-family rows
 #   (T2 sec F chain census) named by their chain (symbols.txt fixed to the chain in T7.c4).
@@ -7952,7 +7993,7 @@
 0x001EDCEC data - ??_C@_0BN@EDDNLEEA@?4?1scripts?1common?2Boomerang?4h?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001EECB0 data - ??_7HeadslamWeapon@@6B@ proto-pdb-public+site-corr site-corr
 0x000430F7 func 0x27 boundary_000430F7 retail-disasm+cut-boundary boundary
-0x00050261 func 0x4FA boundary_00050261 retail-disasm+cut-boundary boundary
+0x00050261 func 0x4FA ?TimerEvent@RidesCannonMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
 0x001C8894 data - ??_C@_0BG@PEFJDMEE@JimmyEvilPlanCutscene?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001C8950 data - ??_C@_0BH@MBNBEPH@JimmyChallengeCutscene?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001C8F64 data - ??_C@_0BI@HNDKMFCK@VinceMeetsJimmyCutscene?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
@@ -8848,10 +8889,10 @@
 # 7.2 T1 (C0103 row-end pins, M37; V7.1-P10 tails + 0x00088DB1): T = row VA + row size, size by tools/pin_size.py propose; name: one proto public at P = protoVA + (T - VA) masked-equal over its proc length, else boundary_<T>
 0x00042749 func 0x4B4 boundary_00042749 retail-disasm+cut-boundary boundary
 0x00042BFD func 0x97 boundary_00042BFD retail-disasm+cut-boundary boundary
-0x000854AB func 0x4E boundary_000854AB retail-disasm+cut-boundary boundary
+0x000854AB func 0x4E ?HitBy@ClockPlatformMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
 0x00088FE6 func 0x63D boundary_00088FE6 retail-disasm+cut-boundary boundary
 0x00089623 func 0x424 boundary_00089623 retail-disasm+cut-boundary boundary
-0x0008ABD2 func 0x429 boundary_0008ABD2 retail-disasm+cut-boundary boundary
+0x0008ABD2 func 0x429 ?Message@WalkWayIntactMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
 # 7.2 T1 hand pin (vtable-slot evidence, compiler_pin.md ### Hand pins (7.2 T1); config/pin_hand.txt)
 0x00121AC4 func 0x14 ?TimerEvent@HoldText@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
 # 7.2 T4 name_sites --promote-corr --bss: 2 lines promoted in place; checker tools/pin_rows.py corr-verified / callee route (D113), near route (D115, 4.2 T9)
@@ -8926,3 +8967,146 @@
 0x001FC58C data - ??_7CDirectSoundSettings@DirectSound@@6B@ proto-pdb-public+site-corr+vptr-store corr-verified
 0x001FC624 data - ??_7CMcpxBuffer@DirectSound@@6B@ proto-pdb-public+site-corr+vptr-store corr-verified
 0x001FC668 data - ??_7CMcpxCore@DirectSound@@6B@ proto-pdb-public+site-corr+vptr-store corr-verified
+# 7.4 T16.c1 K13 (V7.4-R1, D140/D158): slot names by position (pin_hand.txt; compiler_pin.md ### Hand pins (7.4 T16))
+0x00018F31 func 0x137 ?FrameTick@TrapOnionMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00019BCD func 0x1A9 ?Message@TrapOnionMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00019ED3 func 0x54 ?SoundFinished@CrawdadJimmyMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0001A9C6 func 0x218 ?Activate@CrawdadJimmyMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0001ABDE func 0x36E ?Message@CrawdadJimmyMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0001AF4C func 0x1D9 ?AnimationFinished@CrawdadJimmyMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00028091 func 0x150 ?AnimationFinished@VinceInWindmill@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00028A50 func 0x1D6 ?FrameTick@VinceInWind@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0002A4ED func 0x2D9 ?SetState@HannahMain@@UAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x0002A7C6 func 0x230 ?FrameTick@HannahMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0002B2D2 func 0x157 ?AnimationFinished@HannahMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0002CC1E func 0x1CE ?FrameTick@CrawdadTrapMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0002CDEC func 0x182 ?SetState@CrawdadTrapMain@@EAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x0002DD80 func 0xDB ?TimerEvent@CrawdadTrapMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0002E3C5 func 0x55 ?SetState@FanBoatMain@@EAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x000331A2 func 0x9EB ?Message@FanBoatMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x000371F4 func 0x1F ?Write@AsyncFileHandler@@UAE_NPBXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0003B7D4 func 0x57 ?TestActivate@WheelOfMysteryMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00041EDA func 0x52 ?Activate@CarRideMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000433ED func 0x14B ?EnteringRegion@EvilVinceBeginRegionMain@@UAEXPAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00043689 func 0x97 ?TimerEvent@EvilVinceBeginRegionMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x00046E4F func 0xAC ?AnimationFinished@BumperCarMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00048511 func 0x591 ?Message@BumperCarMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00048CA6 func 0x136 ?CollidedWith@BumperCarMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00048DDC func 0xB3F ?FrameTick@BumperCarMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0004BA94 func 0x67 ?Message@ClownMissileMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0004EF87 func 0x24A ?Cleanup@KosmobotPreludeCutscene@@MAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0004F1D1 func 0x885 ?SetState@KosmobotPreludeCutscene@@EAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x00057003 func 0x1BB ?Render@OverheatUI@@UBEXABUMatrix@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0005726C func 0x161 ?Render@ShootingUI@@UBEXABUMatrix@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x000586AC func 0x12B ?TimerEvent@GbcmlMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x00058C59 func 0x102 ?Activate@ZombieCryptMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00058E2D func 0x122 ?Update@ZombieGuidanceCounselorHud@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00059DCF func 0xBAD ?Message@GbcmlMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0005C29D func 0x10A ?Message@SpringMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0005C4EF func 0x70 ?Message@VinceSpring@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0005CE01 func 0x119 ?InvalidateScript@VinceSpring@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0005D0CB func 0x404 ?FrameTick@VinceSpring@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0005E77D func 0x142 ?AnimationFinished@SwitchCryptMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0005F547 func 0x8B ?Message@MoleTombMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0006099D func 0x31 ?InvalidateScript@VinceGatekeeperJam@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00063CD5 func 0x72 ?AnimationFinished@RodeoRatMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00064AA7 func 0xEB ?InvalidateScript@RodeoRatMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000654AE func 0x70D ?SetState@RodeoRatMain@@UAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x00065BBB func 0x75 ?TimerEvent@RodeoRatMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x000669C1 func 0xCF ?Message@FloorHoleMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00069B3B func 0x182 ?TimerEvent@NetMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0006A5E2 func 0x33 ?AnimationFinished@LanternMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0006A8FD func 0x55 ?TestActivate@LanternMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x0006A9F4 func 0x13C ?TimerEvent@LanternMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0006FEC3 func 0xB5 ?EnteringRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0006FF78 func 0xB7 ?LeavingRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007002F func 0x154 ?DoProgressHint@BakeryRegionMain@@UAE_NHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00070807 func 0x69 ?TimerEvent@GatesRegionMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x000713E1 func 0x20 ?AnimationFinished@VinceLeaveStore1@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00071BC7 func 0x119 ?Message@HornMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00071D5A func 0x1BF ?AnimationFinished@VinceLeaveTheater@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00072ACA func 0xBF ?AnimationFinished@VinceLeaveBurlesque@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00073E4A func 0xD1 ?AnimationFinished@VinceKickedOut@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00075142 func 0xF1 ?Update@MuseumUpperDeckCam@@EAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000782F9 func 0x17B ?Message@BlenderMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007870F func 0x189 ?TimerEvent@BlenderMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x00079887 func 0x67 ?AnimationFinished@FlourSackMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00079EC5 func 0xC0 ?Load@FlourSackMain@@UAEXABVBeepTDF@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007A7AA func 0x298 ?Message@GingerDeadManMain@@EAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007BCC4 func 0x13B ?Activate@ScaleMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0007BDFF func 0x175 ?HitBy@ScaleMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007C27B func 0xDE ?Activate@WallSwitchMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0007DD6A func 0xC7 ?Message@CymbalsMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007F27D func 0x115 ?FrameTick@GasPumpMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008043C func 0xF8 ?CollidedWith@WrenchMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x000841C2 func 0x9F ?Update@DigitalClockHud@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00084DF8 func 0x3C5 ?Render@DigitalClockHud@@UBEXABUMatrix@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00086739 func 0xE8 ?AnimationFinished@VinceKickedByHorse@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008B523 func 0x115 ?Activate@SwitchMuseumMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008B638 func 0x96 ?TimerEvent@SwitchMuseumMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0008B7A0 func 0x1CD ?AnimationFinished@SwitchMuseumMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008BD46 func 0x36 ?FrameTick@TeslaCoilLowerMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008C232 func 0x148 ?Activate@TeslaCoilLowerMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008EDD1 func 0x6E ?AnimationFinished@DollyMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0008FCA6 func 0xBC ?Activate@DollyMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000949DE func 0x3F4 ?AnimationTrigger@TrainMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z proto-pdb-public+retail-disasm disasm-verified
+0x0009C32E func 0x21 ?TestActivate@CrossBowMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x0009C4BF func 0xFC ?Activate@CrossBowMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0009E321 func 0x299 ?FrameTick@FlameWallMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000A2939 func 0x232 ?Message@LaundryCarMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x000AAB96 func 0x7E ?TimerEvent@ThrottleUpAirplaneMain@@UAEXI@Z proto-pdb-public+retail-disasm disasm-verified
+0x000AADCA func 0x2A1 ?Message@ThrottleUpAirplaneMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x000E34AC func 0x38F ?Update@HealthUI@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000EB82B func 0x754 ?Update@PauseUI@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000F5592 func 0x2E ?SecondaryAnimationFinished@VinceMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000F55C0 func 0xB ?SecondaryAnimationInterrupted@VinceMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x000F5D76 func 0x9C ?LosingControl@VinceMain@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x000F6814 func 0xFF ?SetState@VinceShared@@UAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x000F78DD func 0x1F3 ?CollidedWith@VinceMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x000FDD0F func 0xF6 ?Update@AnimCam@@EAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0010B0A3 func 0x7F ?FrameTick@AreaLoadLocatorMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0010FE2A func 0x6EC ?FrameTick@BubbaGatorMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00110516 func 0x63F ?SetState@BubbaGatorMain@@MAEXH@Z proto-pdb-public+retail-disasm disasm-verified
+0x00112101 func 0x1F9 ?FrameTick@AmbientBirdMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x001213F6 func 0x118 ?Message@WeaponMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00121595 func 0x180 ?FrameTick@WeaponMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00132522 func 0x275 ?Message@RoachMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x00134E78 func 0x92 ?InvalidateScript@VinceWhammyMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x001353D6 func 0x12C ?FrameTick@WhammyResultBurstMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x001365DB func 0x5C ?AnimationFinished@VinceWalkIn@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00136A17 func 0x33 ?LosingControl@EyeCam@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00136DC1 func 0xBB ?Activate@EyeCam@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0013742A func 0x273 ?Update@EyeCam@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0013BC5E func 0x57 ?Message@VoodooShopLevelMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0013BCB5 func 0xFE ?EnteringRegion@VoodooShopLevelMain@@UAEXPAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0013BDB3 func 0x52F ?FrameTick@VoodooShopLevelMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0013C43C func 0x319 ?Render@CreditsScroll@@UBEXABUMatrix@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x0013E60B func 0x23B ?Update@ExtrasMenu@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x0013ECF2 func 0x3FF ?Update@ChaptersMenu@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+# 7.4 T16.c1 K14 (V7.4-K14, R11): fold slots the route admits; at 0x00123C87 KillerDilloMain's Save first (ChuteKillerDilloMain +58, inherited), TrainMain's last
+0x00123C87 func 0x32 ?Save@KillerDilloMain@@UAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00123C87 func 0x32 ?Save@TrainMain@@UAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00132407 func 0x8 ?Activate@TerradactylMain@@UAEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x001324C5 func 0x17 ?TimerEvent@RoachMain@@UAEXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x001324DC func 0xF ?SecondaryAnimationFinished@RoachMain@@UAEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 7.4 T16.c1 K15 (V7.4-R2): short-stub aliases by hand line (pin_hand.txt; compiler_pin.md ### Hand pins (7.4 T16))
+0x00023083 func 0x5 ?LeavingRegion@BubbaTrapRegionMain@@UAEXPAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@CaptainBrusqueMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@DollyMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@GeneratorMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@RidesCannonMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+# 7.4 T16.c1 K18 (V7.4-R11, D156): slot-0 ??_G fold aliases at VAs with no row (folds.md, singles.md:47-51)
+0x0003E9CA func 0x2D ??_GTrapBubbaGatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00057FFA func 0x29 ??_GCryptImpMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0007823D func 0x1C ??_GVinceInBlender@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000841A6 func 0x1C ??_GDigitalClockHud@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000F51F5 func 0x1C ??_GMonsterMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00107FBF func 0x2D ??_GCrossBowMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x001212EE func 0x1C ??_GGateMoleMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x001228D0 func 0x1C ??_GGbcmlMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0012A10D func 0x2D ??_GVinceCarryLight@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x001337F7 func 0x1C ??_GRoachMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00136462 func 0x2A ??_EWalkWayIntactMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00136462 func 0x2A ??_GWalkWayIntactMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00136462 func 0x2A ??_EVinceWalkOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x00136462 func 0x2A ??_GVinceWalkOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified

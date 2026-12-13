@@ -889,10 +889,7 @@ template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_trai
 
 // FUNCTION: USA 0x000C9FDF
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (6.5 T12.c20); precheck: near-corr pin has no lane near row -> pin pass
 void RegionManager::DestroyAll()
 {
     _regions.clear();
 }
-#endif

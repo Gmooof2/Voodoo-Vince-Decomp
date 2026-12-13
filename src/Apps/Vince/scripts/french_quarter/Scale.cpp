@@ -264,6 +264,8 @@ void ScaleMain::TimerEvent(unsigned int timerID)
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (??_GScaleMain 0x0007BC6F too); relink: ??_7 slots +0x08 Activate 0x0007BCC4 and +0x50 HitBy 0x0007BDFF have no retail name (need pins)
+// T19.c3 screen (C0300): +0x08 and +0x50 named since 7.4 T16; need: pin ?TestActivate@ScaleMain@@UBE_NXZ (PDB virtual) at
+// boundary_0007BAF2 (slot +0x04, unpinned), then declare it here; ??_GScaleMain 0x0007BC6F waits on this ctor
 ScaleMain::ScaleMain(SwampSceneNode* node) : CritterMain(node), _bVince(false), _vinceLanded(false)
 {
     _vinceOn = g_swamp->GetAnimationManager()->Load("scale_vinceOn");

@@ -1,5 +1,8 @@
 #include "../../../include/decomp.h"
 #include <xmmintrin.h>
+#include <string.h>
+// !FAKE: c2 intrinsic; file-scope pragma; retail inlines Matrix::Zero's memset as rep stosd in the MonsterGiblets ctor (as Blender.cpp)
+#pragma intrinsic(memset)
 
 inline void* operator new(unsigned int, void* p) { return p; }
 
@@ -111,6 +114,8 @@ public:
         iterator operator+(int _Off) const { return iterator(_Myptr + _Off); }
         T* _Myptr;
     };
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
+    ~vector() { _Tidy(); }
     unsigned int capacity() const { return (_Myfirst == 0 ? 0 : _Myend - _Myfirst); }
     iterator begin() { return iterator(_Myfirst); }
     iterator end() { return iterator(_Mylast); }
@@ -135,6 +140,7 @@ public:
 
 protected:
     void _Destroy(T* _First, T* _Last) { _Destroy_range(_First, _Last, this->_Alval); }
+    void _Tidy();
     void _Insert_n(iterator _Where, unsigned int _Count, const T& _Val);
     template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
     {
@@ -230,8 +236,27 @@ protected:
     }
     _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
 
+public:
+    _Tree() { _Init(); }
+
+protected:
+    void _Init();
+
     _Nodeptr _Myhead;                  // 0x04
     unsigned int _Mysize;              // 0x08
+};
+template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > >
+class map : public _Tree<_Tmap_traits<K, T, Pr, A, false> > { // VC 7.1 <map>, the members the MonsterMain ctor uses
+};
+template <class T, class A = allocator<T> > class deque { // VC 7.1 <deque>, the members the MonsterMain ctor uses
+public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
+
+    A _Alval;                          // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -339,7 +364,11 @@ struct Quaternion { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
-struct AABox;                // NAME: proto-pdb:default.pdb
+struct AABox { // NAME: proto-pdb:default.pdb
+    Vector3 low;                       // 0x00
+    Vector3 high;                      // 0x0C
+};
+DECOMP_SIZE_ASSERT(AABox, 0x18);
 class Vector4 { // NAME: proto-pdb:default.pdb
 public:
     void Set(const Vector3& v) { x = v.x; y = v.y; z = v.z; w = 1.0f; }
@@ -355,6 +384,7 @@ DECOMP_SIZE_ASSERT(Vector4, 0x10);
 struct Matrix { // NAME: proto-pdb:default.pdb
     Matrix() {}
     Matrix(const Quaternion& q, const Vector3& t) { Rotation(q); row[3].Set(t); }
+    void Zero() { memset(this, 0, sizeof(Matrix)); }
     void Rotation(const Quaternion&);
 
     Vector4 row[4];                    // 0x00
@@ -397,11 +427,16 @@ public:
     void SetScript(const SwampString&);
     void SetScale(Vector3);
     const Vector3& GetScale() const { return _Scale; }
+    void SetName(const SwampString& name) { _Name = name; }
 
-    char field_4[0x40 - 0x4];          // 0x04
+    char field_4[0x8 - 0x4];           // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0x40 - 0x24];        // 0x24
     Quaternion _Rotation;              // 0x40
     Vector3 _Scale;                    // 0x50
-    char field_5C[0xA4 - 0x5C];        // 0x5C
+    char field_5C[0x6C - 0x5C];        // 0x5C
+    AABox _BoundingBox;                // 0x6C
+    char field_84[0xA4 - 0x84];        // 0x84
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -410,13 +445,17 @@ public:
     virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
     virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
     virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+    void SetCollidable(bool b) { _collidable = b; }
 
-    char field_A4[0xAC - 0xA4];        // 0xA4
+    char field_A4[0xA8 - 0xA4];        // 0xA4
+    bool _collidable;                  // 0xA8
+    char field_A9[0xAC - 0xA9];        // 0xA9
 };
 DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
     float GetRadius() const { return _radius; }
 
     float _height;                     // 0xAC
@@ -434,11 +473,13 @@ public:
 };
 DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 
-class AnimationResource; // NAME: proto-pdb:default.pdb
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     unsigned int GetBoneCount() const;
+    const AABox& GetBounds() const;
 };
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
@@ -467,7 +508,7 @@ template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
     T Fetch();
 
-    char field_0[0x14];                // 0x00
+    std::deque<T> _queue;              // 0x00
 };
 
 class MultiAnimation { // NAME: proto-pdb:default.pdb
@@ -486,6 +527,13 @@ DECOMP_SIZE_ASSERT(MultiModel, 0x14);
 
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
+    GatorNode(const ResourceHandle<ModelResource>& mh);
+    virtual ~GatorNode();
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
 
     void CalcBounds(unsigned int) const;
@@ -497,7 +545,11 @@ public:
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
-// Retail layout (C0147): _health 0x25C -> 0x26C.
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_ENEMY = 0x2
+};
+
+// Retail layout (C0147): _deathTemporary 0x252 -> 0x260, _CritterType 0x258 -> 0x268, _health 0x25C -> 0x26C.
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     virtual void Load(const BeepTDF&);                             // vtable+0x34
@@ -510,8 +562,15 @@ public:
     char field_200[0x20C - 0x200];     // 0x200
     Vector3 _Velocity;                 // 0x20C
     SwampString _species;              // 0x218
-    char field_234[0x26C - 0x234];     // 0x234
+    char field_234[0x260 - 0x234];     // 0x234
+    bool _deathTemporary;              // 0x260 proto 0x252
+    char field_261[0x268 - 0x261];     // 0x261
+    CritterType _CritterType;          // 0x268 proto 0x258
     int _health;                       // 0x26C proto 0x25C
+    char field_270[0x284 - 0x270];     // 0x270
+    bool _respectsMonsterGeometry;     // 0x284 proto 0x274
+    char field_285[0x2C5 - 0x285];     // 0x285
+    bool _pauseDuringWhammy;           // 0x2C5 proto 0x2B5
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -637,12 +696,20 @@ private:
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
+    Critter* GetCritter() { return (Critter*)_node; }
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
 
-    char field_4C[0xBC - 0x4C];        // 0x4C
+    int _state;                        // 0x4C
+    Vector3 _wanderPatrolCenter;       // 0x50
+    char field_5C[0xBC - 0x5C];        // 0x5C
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
@@ -673,8 +740,22 @@ public:
     void UpdateKnockBack();
     void KnockBack(float amount);
     virtual ~MonsterMain();
+    MonsterMain(SwampSceneNode* node);
+    virtual void Message(SwampScript*, int, void*);
 
-    char field_BC[0x1B0 - 0xBC];       // 0xBC
+    ResourceHandle<AnimationResource> _animDamage; // 0xBC
+    MultiAnimation _multiAnimScared;   // 0xC0
+    MultiAnimation _multiAnimDamageSpin; // 0xD4
+    MultiAnimation _multiAnimDamagePunch; // 0xE8
+    MultiAnimation _multiAnimDamageDeath; // 0xFC
+    MultiAnimation _multiAnimDamageHeadSlam; // 0x110
+    MultiAnimation _multiAnimFlatten;  // 0x124
+    MultiAnimation _multiAnimFrozen;   // 0x138
+    MultiAnimation _multiAnimFrozenRecover; // 0x14C
+    MultiAnimation _multiAnimTwister;  // 0x160
+    MultiAnimation _multiAnimToxic;    // 0x174
+    MultiAnimation _multiAnimJackhammer; // 0x188
+    MultiAnimation _multiAnimPoked;    // 0x19C
     ResourceHandle<ModelResource> _modelDisintegrate; // 0x1B0
     MultiAnimation _multiAnimDisintegrate; // 0x1B4
     ResourceHandle<ModelResource> _modelCutHorizontal; // 0x1C8
@@ -682,10 +763,13 @@ public:
     ResourceHandle<ModelResource> _modelCutVertical; // 0x1E0
     MultiAnimation _multiAnimCutVertical; // 0x1E4
     MultiModel _multiModelGiblets;     // 0x1F8
-    char field_20C[0x230 - 0x20C];     // 0x20C
+    MultiAnimation _multiAnimCelebrate; // 0x20C
+    std::map<SwampString, SwampString> _texRemaps; // 0x220
+    bool _kickClusters;                // 0x22C
     float _knockBackAmount;            // 0x230
     float _knockBackTimer;             // 0x234
-    char field_238[0x240 - 0x238];     // 0x238
+    int _whammyType;                   // 0x238
+    ResourceHandle<ModelResource> _modelRestore; // 0x23C
 };
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
@@ -901,6 +985,34 @@ void MonsterGiblets::Explode()
     _alive = _model().GetBoneCount();
     for (std::vector<Giblet, std::allocator<Giblet> >::iterator it = _giblets.begin(); it != _giblets.end(); ++it)
         it->Init(this);
+}
+
+// FUNCTION: USA 0x000F4E73
+// NAME: proto-pdb:default.pdb
+MonsterGiblets::MonsterGiblets(const ResourceHandle<ModelResource>& mh) : GatorNode(mh), _age(0.0f)
+{
+    SetName("MonsterGiblets");
+    SetCollidable(false);
+    _deformMatrices.resize(_model().GetBoneCount());
+    for (std::vector<Matrix, std::allocator<Matrix> >::iterator it = _deformMatrices.begin(); it != _deformMatrices.end(); ++it) {
+        // !FAKE: inliner; hand-inlined call; Matrix::Identity stays out of line at /O1 x87, retail inlines it (as the VinceGiblets ctor, Blender.cpp)
+        // Stands in for: it->Identity()
+        it->Zero();
+        it->row[0].x = it->row[1].y = it->row[2].z = it->row[3].w = 1.0f;
+    }
+    _BoundingBox = _model().GetBounds();
+    _giblets.resize(_model().GetBoneCount());
+}
+
+// FUNCTION: USA 0x000F5020
+// NAME: proto-pdb:default.pdb
+MonsterMain::MonsterMain(SwampSceneNode* node) : CritterMain(node), _kickClusters(true), _knockBackAmount(0.0f), _knockBackTimer(0.0f)
+{
+    GetCritter()->_CritterType = CRITTER_TYPE_ENEMY;
+    GetCritter()->_pauseDuringWhammy = true;
+    GetCritter()->_deathTemporary = true;
+    GetCritter()->_respectsMonsterGeometry = true;
+    _wanderPatrolCenter = _node->GetWorldPosition();
 }
 
 // FUNCTION: USA 0x000F3F35

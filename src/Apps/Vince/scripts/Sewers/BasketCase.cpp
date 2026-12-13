@@ -128,6 +128,11 @@ public:
     T* _Resource;                      // 0x00
 };
 
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString& boneName, bool canFail) const;
+};
+
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     void SubRef();
@@ -260,7 +265,8 @@ public:
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
     void SetAnimSpeed(float);
     void GetBoneOrientation(int, Quaternion&, Vector3&) const;
-    char field_B4[0x14C];              // 0xB4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0x200 - 0xB8];       // 0xB8
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
@@ -441,6 +447,8 @@ public:
     LaundryCarMain(SwampSceneNode* node);
     virtual void FrameTick();
     virtual void AnimationFinished();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* hitter, const Ptr<CollisionResultObject>& cr);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -472,7 +480,7 @@ public:
     SoundNode* _sound;                 // 0x118
     bool _switchingLines;              // 0x11C
     bool _hintPlayed;                  // 0x11D
-    char field_11E[0x120 - 0x11E];     // 0x11E
+    bool _firstRide;                   // 0x11E
 };
 DECOMP_SIZE_ASSERT(LaundryCarMain, 0x120);
 
@@ -1075,6 +1083,25 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
 };
+
+// FUNCTION: USA 0x000A20BC
+// NAME: proto-pdb:default.pdb
+LaundryCarMain::LaundryCarMain(SwampSceneNode* node)
+    : CritterMain(node), _laundryBits(0), _hud(0), _rider(0), _bone(-1), _segment(-1), _line(-1), _speed(0.0f),
+      _linet(0.0f), _lineLength(0.0f), _lineStart(0.0f, 0.0f, 0.0f), _lineDir(0.0f, 0.0f, 0.0f),
+      _prevLineStart(0.0f, 0.0f, 0.0f), _jumpPct(0.0f), _sound(0), _switchingLines(false), _hintPlayed(false),
+      _firstRide(true)
+{
+    _animRide = g_swamp->GetAnimationManager().Load("laundrycar_ride");
+    _animJump = g_swamp->GetAnimationManager().Load("laundrycar_jump");
+    _animCornerRight = g_swamp->GetAnimationManager().Load("laundrycar_turnR");
+    _animCornerLeft = g_swamp->GetAnimationManager().Load("laundrycar_turnL");
+    // !FAKE: c2 register allocation; stand-in local; retail holds _node in edi from before the string temp to ReturnToHome (no PDB local)
+    Critter* v0 = GetCritter();
+    _bone = v0->_model().GetBoneIndex("locator_vinceSeat", false);
+    v0->ReturnToHome();
+    SetState(STATE_IDLE);
+}
 
 // FUNCTION: USA 0x000A2885
 // NAME: proto-pdb:default.pdb

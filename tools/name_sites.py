@@ -798,6 +798,10 @@ ACCEPTED_REASONS = {
     # "t65pending" (commit d38e0355c) removed at 6.5 T16.c2: its 10 sites STALE after re-cut t65b, targets pinned by the 6.5 T16.c1 pass
     # 6.5 T16.c2: sites opened by re-cut t65b in the bodies the T16.c1 pins sized or named (C0428 cascade); each target
     # has a proposal in derived/name_sites/pins.txt, left for the next pin pass (T16 runs one re-cut).
+    # 7.4 T21: the 7 check-cut FAILs re-cut t74r opened (accepted as a cascade at the T17 waiver, R1226), left for the next pin pass
+    "t74rpending": ("new site opened by re-cut t74r (7.4 T16, landed T18 c85fee808); accepted as a cascade at the T17 waiver"
+                    " (R1226), to be pinned at the next pin pass and re-cut",
+                    "c85fee808", "docs/ops/validation.md", "## 7.4 Cut (7.4 T16"),
     "t65bpending": ("new site opened by re-cut t65b in a body sized or named by the 6.5 T16.c1 pins (C0428 cascade);"
                     " pin proposal in derived/name_sites/pins.txt, needs a further pin pass and re-cut (6.5 T16)",
                     "ffca237e9", "config/retail/symbols_pin.txt", "# 6.5 T16.c1 pin pass"),
@@ -881,6 +885,14 @@ ACCEPTED_SITES = {
     (0x001058BD, 0x15D, 0x00104F3B): "t65bpending",
     (0x001058BD, 0x1E0, 0x00104F3B): "t65bpending",
     (0x001058BD, 0x1EF, 0x00104AF2): "t65bpending",
+    # 7.4 T21: 7 t74rpending keys (check-cut FAIL 7 after re-cut t74r, R1226); was 31 accepted sites, now 38
+    (0x0002DD80, 0x8F, 0x001C82F0): "t74rpending",
+    (0x0007002F, 0x40, 0x001DB384): "t74rpending",
+    (0x0007002F, 0x4E, 0x00238E50): "t74rpending",
+    (0x0007002F, 0x57, 0x000EF1B7): "t74rpending",
+    (0x00019BCD, 0xB4, 0x001C82F0): "t74rpending",
+    (0x0001ABDE, 0xC5, 0x001C82F0): "t74rpending",
+    (0x000841A6, 0x4, 0x00083FB4): "t74rpending",
 }
 
 

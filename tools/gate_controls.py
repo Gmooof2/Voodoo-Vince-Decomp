@@ -1712,6 +1712,92 @@ def _c_audit_pool_fail_closed(d):  # 6.3 T15.c4: a worker that raises or dies fa
     return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
 
 
+def _public_repo(d, blob):
+    """7.4 T10.c1: a scratch repo holding config/PUBLIC_TREE (a public tree: user-path and binary classes run) and
+    blob at x.dat, committed -> (repo, env)."""
+    repo = d / "repo"
+    env, git = _scratch_repo(repo, {"x.dat": blob})
+    (repo / "config").mkdir()
+    (repo / "config" / audit_public.PUBLIC_MARKER).write_bytes(b"")
+    git(["add", "config/" + audit_public.PUBLIC_MARKER])
+    git(["commit", "-q", "--no-verify", "-m", "marker"])
+    return repo, env
+
+
+def _audit_nul(pid, blob, cls, what):
+    """7.4 T10.c1 (R7.4-004): audit_public.run on worktree and staged of a public scratch repo -> FAIL, a HIT of class
+    cls on the NUL-headed blob x.dat in each scope."""
+    def make(d):
+        repo, env = _public_repo(d, blob)
+
+        def expect(r, v, g, i):
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                rc = audit_public.run([("worktree", None), ("staged", None)], set(), repo, env,
+                                      audit_public.build_rules({}, repo, env))
+            lines = out.getvalue().splitlines()
+            hit = [ln.split(" blob ")[0] for ln in lines if ln.startswith("HIT ")]
+            n = [ln for ln in lines if ln.split(":")[0] in {f"{s} {c}" for s in ("worktree", "staged")
+                                                             for c in (cls, "user-path")}]
+            print(f"control {pid}: rc {rc}; {n}; {hit}")
+            return (rc == 1 and all(f"HIT {s} {cls} x.dat" in hit for s in ("worktree", "staged")),
+                    f"audit_public {cls} x.dat (worktree, staged)")
+        print(f"control {pid}: public scratch repo, x.dat = {what}")
+        return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
+    return make
+
+
+_c_audit_public_nul = _audit_nul("audit-public-nul", b"\0control blob\n", "binary", "a NUL-headed blob")
+_UP = b"C:" + b"\\" + b"Users" + b"\\" + b"someone" + b"\\" + b"x"  # split: this file must not hold a user path
+_c_audit_public_nul_userpath = _audit_nul("audit-public-nul-userpath", b"\0" + _UP + b"\n", "user-path",
+                                          "a NUL-headed blob holding a user path")
+
+
+def _c_audit_pool_tree_fail_closed(d):  # 7.4 T10.c1: worktree / staged on the pool fail closed, exit 2
+    repo, env, forbidden, _at, _k = _pool_repo(d)
+    real = getattr(audit_public, "_tree_plan", None)  # c2's (key, [path]) plan; HEAD lacks it: never patched
+
+    def missing(scope, cwd, env_):  # a path not on disk (worktree) / an object not in the store (staged)
+        return [*real(scope, cwd, env_), ("missing.txt" if scope == "worktree" else "f" * 40, ["missing.txt"])]
+
+    def expect(r, v, g, i):
+        got = {}
+        for s in ("worktree", "staged"):
+            if real:
+                audit_public._tree_plan = missing
+            try:
+                raised = _pooled(lambda: _refusal(audit_public.audit, s, repo, env, forbidden))
+            finally:
+                if real:
+                    audit_public._tree_plan = real
+            died = _pooled(lambda: _refusal(audit_public.audit, s, repo, env, _KillOnLoad(forbidden)))
+            got[s] = raised, died
+            print(f"control audit-pool-tree-fail-closed: {s}: raising worker: "
+                  f"{raised.splitlines()[-1] if raised else ''}; dead worker: {died.splitlines()[-1] if died else ''}")
+        ok = all(x.startswith("exit 2: ") and f"audit_public: {s} scan worker failed: " in x
+                 for s, xs in got.items() for x in xs)
+        return ok, "audit_public pool worktree / staged (raising worker, dead worker -> exit 2)"
+    print("control audit-pool-tree-fail-closed: 2-worker pool on worktree and staged; a missing path / object; "
+          "a worker killed on load")
+    return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
+
+
+def _c_audit_staged_reuse(d):  # 7.4 T10.c3: staged reuses a worktree verdict only for the same (blob id, path)
+    repo, env, forbidden, _at, _k = _pool_repo(d)  # the forbidden plant committed and staged at p.txt
+    (repo / "p.txt").write_bytes(b"control clean rewrite\n")  # the worktree p.txt now clean, the index unchanged
+
+    def expect(r, v, g, i):
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            rc = _pooled(lambda: audit_public.run([("worktree", None), ("staged", None)], forbidden, repo, env, {}))
+        hit = [ln.split(" blob ")[0] for ln in out.getvalue().splitlines() if ln.startswith("HIT ")]
+        print(f"control audit-staged-reuse: rc {rc}; {hit}")
+        return (rc == 1 and hit == ["HIT staged forbidden-hash p.txt"]), "audit_public staged reuse (staged p.txt HIT)"
+    print("control audit-staged-reuse: scratch repo, forbidden plant staged at p.txt, worktree p.txt clean; "
+          "worktree + staged on a 2-worker pool")
+    return {"direct": True, "undo": lambda: _rmtree_ro(repo)}, expect
+
+
 def _pyc_of_child():
     """A spawn pool worker's sys.pycache_prefix (control pyc-pool-child)."""
     return sys.pycache_prefix
@@ -2746,8 +2832,9 @@ PIN_PLANTS = (
      0x000FFD8C, "hand-name-not-in-evidence"),
     ("H4", 0x001C8648, {"status": "disasm-verified", "tag": _PP + "site-corr+data-bytes"}, "route-global", 0x001C8648,
      "route-global:name-kind-vs-tag"),
-    ("H5", 0x001C8648, {"status": "disasm-verified", "tag": _PP + "retail-disasm"}, "hand-name-not-in-evidence",
-     0x001C8648, "hand-name-not-in-evidence"),
+    # 7.4 T21: moved, T16.c1's K13 lines cite ??_7CrawdadJimmyMain@@6B@ in compiler_pin.md; was 0x001C8648
+    ("H5", 0x001CDC3C, {"status": "disasm-verified", "tag": _PP + "retail-disasm"}, "hand-name-not-in-evidence",
+     0x001CDC3C, "hand-name-not-in-evidence"),
     ("T1", 0x00027A42, {"tag": None}, "grammar", 0x00027A42, "grammar"),
     ("N1", 0x00027A42, {"name": "?NotAPublic@@YAXXZ"}, "name-not-public", 0x00027A42, "name-not-public"),
     ("N2", 0x000E0887, {"name": "?NotAPublic@@YAXXZ"}, "name-not-public", 0x000E0887, "name-not-public"),
@@ -2839,6 +2926,44 @@ _c_pin_near_retag = _pin_plant("near-retag", 0x000B8AFF, dict(_NEAR, size="0x15A
 _c_pin_near_abs_site = _pin_plant("near-abs-site", 0x00155EF4, _NEAR, "route-near", 0x00155EF4,
                                   "route-near:no-agreeing-site")
 _c_pin_near_fold = _pin_plant("near-fold", 0x00018696, _NEAR, "route-near", 0x00018696, "route-near:multi-public")
+
+# 7.4 T10.c1 (F7): matched near-corr pin row 0x00018B34 (config/matched_set.toml entry copied onto the fixture list)
+NEAR_SHORT_VA = 0x00018B34
+
+
+def _c_pin_near_short(d, config=None):
+    """Through _core: a pin copy with matched near-corr row NEAR_SHORT_VA's size cut by one byte (matched_set.PINS and
+    pin_rows' cached State swapped for the copy, restored by undo), its real list entry appended to a fixture list
+    copy -> matched_set.check's `size` verdict fails, list size != the pin's (matched_set.py:605-606)."""
+    base, pins0 = pin_rows.state(config), matched_set.PINS
+    L = pin_rows.PIN.read_text(encoding="utf-8").splitlines()
+    i = next(k for k, ln in enumerate(L) if ln.startswith(f"0x{NEAR_SHORT_VA:08X} "))
+    f = L[i].split()
+    assert f[1] == "func" and f[-1] == "near-corr", f"pin-near-short: row 0x{NEAR_SHORT_VA:08X} not a near-corr func"
+    sym, size = f[3], int(f[2], 16)
+    f[2] = f"0x{size - 1:X}"
+    L[i] = " ".join(f)
+    p = _pin_scratch(d, pin_rows.PIN, "\n".join(L) + "\n")
+    ent = re.findall(r"\[\[function\]\]\nsymbol = " + re.escape(json.dumps(sym)) + r"\n(?:[^\n\[]+\n)+",
+                     LIST.read_text(encoding="utf-8"))
+    assert len(ent) == 1, f"pin-near-short: {len(ent)} list entries for row 0x{NEAR_SHORT_VA:08X}"
+    lp = d / "matched_set.toml"
+    lp.write_text(FIX_LIST.read_text(encoding="utf-8").rstrip("\n") + "\n\n" + ent[0], encoding="utf-8", newline="\n")
+    matched_set.PINS, pin_rows._STATE[config] = p, base.replant(p)
+    want = f"fail: list va 0x{NEAR_SHORT_VA:08X} size 0x{size:X} != symbols.txt 0x{NEAR_SHORT_VA:08X} 0x{size - 1:X}"
+    print(f"control pin-near-short: pin copy, near-corr row 0x{NEAR_SHORT_VA:08X} size 0x{size:X} -> 0x{size - 1:X}; "
+          "its list entry on a fixture list copy")
+
+    def undo():
+        matched_set.PINS = pins0
+        pin_rows._STATE[config] = base
+
+    def expect(r, v, g, i_):
+        got = v.get(sym, {}).get("size")
+        at = [x for x in i_.get("pin_rows", []) if x.split()[3:4] == [f"0x{NEAR_SHORT_VA:08X}"]]
+        print(f"control pin-near-short: size verdict: {got}; pin_rows lines at the row: {len(at)}")
+        return r != 0 and got == want, f"matched_set size (pin 0x{NEAR_SHORT_VA:08X} cut short)"
+    return {"list_path": lp, "undo": undo}, expect
 
 
 def _c_pin_literal_list(d, config=None):
@@ -4732,6 +4857,9 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("objdiff-pin", _c_objdiff_pin), ("audit-marker-contradiction", _c_audit_marker_contradiction),
             ("audit-renamed-blob", _c_audit_renamed_blob), ("audit-shallow", _c_audit_shallow),  # 4.5 T16.2
             ("audit-pool-merge", _c_audit_pool_merge), ("audit-pool-fail-closed", _c_audit_pool_fail_closed),  # 6.3 T15.c4
+            ("audit-public-nul", _c_audit_public_nul), ("audit-public-nul-userpath", _c_audit_public_nul_userpath),
+            ("audit-pool-tree-fail-closed", _c_audit_pool_tree_fail_closed),  # 7.4 T10.c1
+            ("audit-staged-reuse", _c_audit_staged_reuse),  # 7.4 T10.c3
             ("pyc-pool-child", _c_pyc_pool_child), ("pyc-sweep", _c_pyc_sweep),  # 6.4 T15 (I118)
             ("audit-paths-empty", _c_audit_paths_empty), ("audit-route-pin", _c_audit_route_pin),
             ("relink-bare-exit", _c_relink_bare_exit), ("relink-exit-zero", _c_relink_exit_zero),
@@ -4818,7 +4946,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-twin-class", _c_pin_twin_class),
             ("pin-near-retag", _c_pin_near_retag),  # 5.5 T28.c2 (G2)
             ("pin-near-abs-site", _c_pin_near_abs_site),
-            ("pin-near-fold", _c_pin_near_fold),
+            ("pin-near-fold", _c_pin_near_fold), ("pin-near-short", _c_pin_near_short),  # 7.4 T10.c1 (F7)
             ("pin-bracket-unit-range", _c_pin_bracket_unit_range),  # 5.5 T28.c4 (G7)
             ("pin-hand-retag", _c_pin_hand_retag), ("pin-hand-unused", _c_pin_hand_unused),  # 5.5 T28.c4 (G15)
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
@@ -4851,6 +4979,7 @@ CFG_CONTROLS = (_c_data_impostor, _c_xbe_wrong, _c_objdiff_cli, _c_objdiff_noexe
                 _c_pin_literal_list, _c_pin_unruled, _c_objdiff_pin, _c_audit_marker_contradiction,  # 4.5 T16.1
                 _c_toolchain_hash,  # 4.5 T16.2.c3
                 _c_pin_accepted_other_conflict, _c_pin_near_listed,  # 5.1 T3, T3.1
+                _c_pin_near_short,  # 7.4 T10.c1
                 _c_build_objname_path, _c_build_pool,  # 5.1 T4.c2; 5.4 T5.c4: +build-pool
                 _c_pin_slotnames_unnamed, _c_pin_slotnames_site_corr, _c_pin_slotnames_count,  # 5.3 T2.c4
                 _c_pin_slotnames_twin,  # 5.5 T4.c3

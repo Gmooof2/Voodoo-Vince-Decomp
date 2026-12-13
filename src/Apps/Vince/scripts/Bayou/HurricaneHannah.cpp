@@ -336,6 +336,7 @@ DECOMP_SIZE_ASSERT(LighthouseMain, 0xDC);
 class VinceWindmillGibletsMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceWindmillGibletsMain(SwampSceneNode* node);
+    virtual void AnimationFinished();                              // vtable+0x18
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -348,6 +349,7 @@ DECOMP_SIZE_ASSERT(VinceWindmillGibletsMain, 0x4C);
 class VinceInWindmill : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     VinceInWindmill(SwampSceneNode* node);
+    virtual void AnimationFinished();                              // vtable+0x18
 
     Vector3 _oldpos;                   // 0x4C
 };
@@ -522,8 +524,6 @@ void HurricaneHannahRegionMain::EnteringRegion(SwampSceneNode* node)
 // FUNCTION: USA 0x00027F76
 // PROTOTYPE: PREVIEW 0x00416DA9 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GVinceInWindmill pin, slot +18 (0x00028091) unnamed
 VinceInWindmill::VinceInWindmill(SwampSceneNode* node) : SwampScript(node)
 {
     _oldpos = _node->GetWorldPosition();
@@ -533,19 +533,15 @@ VinceInWindmill::VinceInWindmill(SwampSceneNode* node) : SwampScript(node)
     ((GatorNode*)GetNode())->StartAnimation(g_swamp->GetAnimationManager().Load("vince_HH_windmillDeath"), false, false);
     SoundManager::PlaySound("bhh_windmillchopnblow", 0x20, _node, true, 0.0f, 0.0f);
 }
-#endif
 
 // FUNCTION: USA 0x000281E1
 // PROTOTYPE: PREVIEW 0x00416FD9 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GVinceWindmillGibletsMain pin
 VinceWindmillGibletsMain::VinceWindmillGibletsMain(SwampSceneNode* node) : SwampScript(node)
 {
     ((GatorNode*)node)->StartAnimation(g_swamp->GetAnimationManager().Load("vince_giblets_HH_windmillDeath"), false, false);
     ((GatorNode*)node)->SetAnimSpeed(0.25f);
 }
-#endif
 
 // FUNCTION: USA 0x000282AB
 // NAME: proto-pdb:default.pdb

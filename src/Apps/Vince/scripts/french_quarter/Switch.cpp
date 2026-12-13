@@ -197,6 +197,7 @@ DECOMP_SIZE_ASSERT(SwitchMuseumMain, 0xC4);
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match; need: relink: our ranges overlap at 0x0006C681 (??_G fold); pins for unnamed slots 0x0007C169, 0x0008B523, 0x0008B638, 0x0008B7A0
+// need: slot +04 0x0007C169 unnamed (K16 Hold, V7.4-K16); +08/+14/+18 and ??_GSwitchMuseumMain 0x0006C681 now pinned (7.4 T19.c1 screen)
 SwitchMuseumMain::SwitchMuseumMain(SwampSceneNode* node)
     : CritterMain(node)
 {

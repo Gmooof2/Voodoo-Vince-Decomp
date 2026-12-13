@@ -1,0 +1,219 @@
+# 7.4 T16.c1: K13 hold-checks and the written pin items (V7.4-R1, R2, R8, R9, R11)
+Script: `t16_pins.py` (this folder); state from HEAD's pin files (C0021). Checks per the script docstring (plan note R1209). Names, VAs and counts only (D46).
+
+## Counts
+- K13 lines (one per VA; slots.md's 153 targets name 143 VAs) 143 ({'boundary': 24, 'override': 118, 't19': 1}); held 5; unequal-count or size-differs lines checked for a better fit 51
+- sizes: {'pin_size': 107, 'slots.md': 11, 'reach to next start 0x00065BBB': 1, 'reach to next start 0x00110516': 1, 'reach end': 2, 'boundary row': 19, 'reach to next start 0x00037213': 1, 'reach to next start 0x00037237': 1}; size notes 0
+- callee-pop sizer vs proto ret: {'agree': 141, 'no': 2}
+- K18 rows to write 50 + 4 at 0x00136462; already pinned 10; other 0
+
+## Held K13 lines (not written)
+- 0x0005FD88 ?Message@GateMoleMain@@UAEXPAVSwampScript@@HPAX@Z: better-fit: ??0GateMoleMain@@QAE@PAVSwampSceneNode@@@Z 22 differing (proto 15 instructions; held at 0x0005FEED) vs own 23 (proto 44, retail 27)
+- 0x0007DF60 ?TestActivate@CymbalsMain@@UBE_NXZ: better-fit: ?AnimationTrigger@CymbalsMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z 28 differing (proto 35 instructions; held at 0x0007DFD0) vs own 40 (proto 6, retail 43)
+- 0x00094DD2 ?AnimationFinished@TrainMain@@UAEXXZ: better-fit: ?Save@TrainMain@@UAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 51 differing (proto 17 instructions; held at no retail VA) vs own 60 (proto 9, retail 62)
+- 0x00037213 ?ReadAsync@AsyncFileHandler@@UAEXIPAXI0@Z: callee-pop: retail ret [12], decorated args 16
+- 0x00037237 ?WriteAsync@AsyncFileHandler@@UAEXIPBXIPAX@Z: callee-pop: retail ret [12], decorated args 16
+
+## K13 per line (VA name · size source · callee-pop · better-fit · notes)
+- override 0x0007F27D ?FrameTick@GasPumpMain@@UAEXXZ · size 0x115 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0013E60B ?Update@ExtrasMenu@@UAEXXZ · size 0x23B pin_size · ret 0 = args 0 (sizer agree) · fit own 33 differing (proto 198, retail 203); ExtrasMenu publics fitting better 0, equal 0
+- override 0x0013ECF2 ?Update@ChaptersMenu@@UAEXXZ · size 0x3FF pin_size · ret 0 = args 0 (sizer agree) · fit own 23 differing (proto 292, retail 315); ChaptersMenu publics fitting better 0, equal 0
+- override 0x0007A7AA ?Message@GingerDeadManMain@@EAEXPAVSwampScript@@HPAX@Z · size 0x298 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x000F6814 ?SetState@VinceShared@@UAEXH@Z · size 0xFF pin_size · ret 4 = args 4 (sizer agree) · fit own 24 differing (proto 103, retail 93); VinceShared publics fitting better 0, equal 0
+- override 0x0003B7D4 ?TestActivate@WheelOfMysteryMain@@UBE_NXZ · size 0x57 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00041EDA ?Activate@CarRideMain@@UAEXXZ · size 0x52 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00058E2D ?Update@ZombieGuidanceCounselorHud@@UAEXXZ · size 0x122 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0005E77D ?AnimationFinished@SwitchCryptMain@@UAEXXZ · size 0x142 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000669C1 ?Message@FloorHoleMain@@UAEXPAVSwampScript@@HPAX@Z · size 0xCF pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x00071BC7 ?Message@HornMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x119 pin_size · ret 12 = args 12 (sizer agree) · fit own 3 differing (proto 98, retail 99); HornMain publics fitting better 0, equal 0
+- override 0x00073E4A ?AnimationFinished@VinceKickedOut@@UAEXXZ · size 0xD1 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000E34AC ?Update@HealthUI@@UAEXXZ · size 0x38F slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000EB82B ?Update@PauseUI@@UAEXXZ · size 0x754 pin_size · ret 0 = args 0 (sizer agree) · fit own 330 differing (proto 600, retail 556); PauseUI publics fitting better 0, equal 0
+- override 0x0010B0A3 ?FrameTick@AreaLoadLocatorMain@@UAEXXZ · size 0x7F pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00112101 ?FrameTick@AmbientBirdMain@@UAEXXZ · size 0x1F9 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00134E78 ?InvalidateScript@VinceWhammyMain@@UAEXXZ · size 0x92 pin_size · ret 0 = args 0 (sizer agree) · fit own 9 differing (proto 42, retail 49); VinceWhammyMain publics fitting better 0, equal 0
+- override 0x001353D6 ?FrameTick@WhammyResultBurstMain@@UAEXXZ · size 0x12C pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x001213F6 ?Message@WeaponMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x118 pin_size · ret 12 = args 12 (sizer agree) · fit own 1 differing (proto 78, retail 79); WeaponMain publics fitting better 0, equal 0
+- override 0x00121595 ?FrameTick@WeaponMain@@UAEXXZ · size 0x180 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0005D0CB ?FrameTick@VinceSpring@@UAEXXZ · size 0x404 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0005C4EF ?Message@VinceSpring@@UAEXPAVSwampScript@@HPAX@Z · size 0x70 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0005CE01 ?InvalidateScript@VinceSpring@@UAEXXZ · size 0x119 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0004EF87 ?Cleanup@KosmobotPreludeCutscene@@MAEXXZ · size 0x24A slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0004F1D1 ?SetState@KosmobotPreludeCutscene@@EAEXH@Z · size 0x885 pin_size · ret 4 = args 4 (sizer agree) · fit own 36 differing (proto 652, retail 659); KosmobotPreludeCutscene publics fitting better 0, equal 0
+- override 0x00063CD5 ?AnimationFinished@RodeoRatMain@@UAEXXZ · size 0x72 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00064AA7 ?InvalidateScript@RodeoRatMain@@UAEXXZ · size 0xEB pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000654AE ?SetState@RodeoRatMain@@UAEXH@Z · size 0x70D reach to next start 0x00065BBB (pin_size refused unreached-bytes) · ret 4 = args 4 (sizer agree) · fit own 46 differing (proto 591, retail 600); RodeoRatMain publics fitting better 0, equal 0
+- override 0x00065BBB ?TimerEvent@RodeoRatMain@@UAEXI@Z · size 0x75 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0006A5E2 ?AnimationFinished@LanternMain@@UAEXXZ · size 0x33 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0006A8FD ?TestActivate@LanternMain@@UBE_NXZ · size 0x55 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0006A9F4 ?TimerEvent@LanternMain@@UAEXI@Z · size 0x13C pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x000782F9 ?Message@BlenderMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x17B pin_size · ret 12 = args 12 (sizer agree) · fit own 16 differing (proto 117, retail 127); BlenderMain publics fitting better 0, equal 0
+- override 0x0007870F ?TimerEvent@BlenderMain@@UAEXI@Z · size 0x189 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x000A2939 ?Message@LaundryCarMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x232 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0010FE2A ?FrameTick@BubbaGatorMain@@UAEXXZ · size 0x6EC reach to next start 0x00110516 (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit own 9 differing (proto 605, retail 604); BubbaGatorMain publics fitting better 0, equal 0
+- override 0x00110516 ?SetState@BubbaGatorMain@@MAEXH@Z · size 0x63F pin_size · ret 4 = args 4 (sizer agree) · fit own 32 differing (proto 541, retail 543); BubbaGatorMain publics fitting better 0, equal 0
+- override 0x0002A7C6 ?FrameTick@HannahMain@@UAEXXZ · size 0x230 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0002B2D2 ?AnimationFinished@HannahMain@@UAEXXZ · size 0x157 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0002A4ED ?SetState@HannahMain@@UAEXH@Z · size 0x2D9 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x000F5592 ?SecondaryAnimationFinished@VinceMain@@UAEXXZ · size 0x2E slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000F55C0 ?SecondaryAnimationInterrupted@VinceMain@@UAEXXZ · size 0xB reach end (pin_size refused unreached-bytes; C0060 audit: ends on ret, no branch leaves, no indirect jmp; next start 0x000F5609) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x000F5D76 ?LosingControl@VinceMain@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z · size 0x9C pin_size · ret 4 = args 4 (sizer agree) · fit own 8 differing (proto 54, retail 58); VinceMain publics fitting better 0, equal 0
+- override 0x000F78DD ?CollidedWith@VinceMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x1F3 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x00018F31 ?FrameTick@TrapOnionMain@@UAEXXZ · size 0x137 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00019BCD ?Message@TrapOnionMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x1A9 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x00019ED3 ?SoundFinished@CrawdadJimmyMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z · size 0x54 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0001A9C6 ?Activate@CrawdadJimmyMain@@UAEXXZ · size 0x218 slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0001ABDE ?Message@CrawdadJimmyMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x36E pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0001AF4C ?AnimationFinished@CrawdadJimmyMain@@UAEXXZ · size 0x1D9 slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00028091 ?AnimationFinished@VinceInWindmill@@UAEXXZ · size 0x150 pin_size · ret 0 = args 0 (sizer agree) · fit own 33 differing (proto 102, retail 122); VinceInWindmill publics fitting better 0, equal 0
+- override 0x0002CC1E ?FrameTick@CrawdadTrapMain@@UAEXXZ · size 0x1CE pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0002CDEC ?SetState@CrawdadTrapMain@@EAEXH@Z · size 0x182 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0002DD80 ?TimerEvent@CrawdadTrapMain@@UAEXI@Z · size 0xDB pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0002E3C5 ?SetState@FanBoatMain@@EAEXH@Z · size 0x55 pin_size · ret 4 = args 4 (sizer agree) · fit own 3 differing (proto 35, retail 38); FanBoatMain publics fitting better 0, equal 0
+- override 0x000331A2 ?Message@FanBoatMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x9EB pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x000433ED ?EnteringRegion@EvilVinceBeginRegionMain@@UAEXPAVSwampSceneNode@@@Z · size 0x14B pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x00043689 ?TimerEvent@EvilVinceBeginRegionMain@@UAEXI@Z · size 0x97 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0004BA94 ?Message@ClownMissileMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x67 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x00057003 ?Render@OverheatUI@@UBEXABUMatrix@@@Z · size 0x1BB pin_size · ret 4 = args 4 (sizer agree) · fit own 16 differing (proto 104, retail 114); OverheatUI publics fitting better 0, equal 0
+- override 0x0005726C ?Render@ShootingUI@@UBEXABUMatrix@@@Z · size 0x161 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x000586AC ?TimerEvent@GbcmlMain@@UAEXI@Z · size 0x12B pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x00058C59 ?Activate@ZombieCryptMain@@UAEXXZ · size 0x102 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00059DCF ?Message@GbcmlMain@@UAEXPAVSwampScript@@HPAX@Z · size 0xBAD pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0005C29D ?Message@SpringMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x10A pin_size · ret 12 = args 12 (sizer agree) · fit own 4 differing (proto 74, retail 74); SpringMain publics fitting better 0, equal 0
+- override 0x0005F547 ?Message@MoleTombMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x8B pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0005FD88 ?Message@GateMoleMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x5E pin_size · ret 12 = args 12 (sizer agree) · fit own 23 differing (proto 44, retail 27); GateMoleMain publics fitting better 3, equal 0 (best ??0GateMoleMain@@QAE@PAVSwampSceneNode@@@Z 22 differing, proto 15 instructions; its retail VAs 0x0005FEED) · HELD
+- override 0x0006099D ?InvalidateScript@VinceGatekeeperJam@@UAEXXZ · size 0x31 pin_size · no ret reached (args 0); unchecked (sizer no proto ret) · fit -
+- override 0x00069B3B ?TimerEvent@NetMain@@UAEXI@Z · size 0x182 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0006FEC3 ?EnteringRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z · size 0xB5 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0006FF78 ?LeavingRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z · size 0xB7 slots.md (pin_size refused unreached-bytes) · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0007002F ?DoProgressHint@BakeryRegionMain@@UAE_NHABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z · size 0x154 pin_size · ret 8 = args 8 (sizer agree) · fit -
+- override 0x00070807 ?TimerEvent@GatesRegionMain@@UAEXI@Z · size 0x69 pin_size · ret 4 = args 4 (sizer agree) · fit own 7 differing (proto 38, retail 34); GatesRegionMain publics fitting better 0, equal 0
+- override 0x000713E1 ?AnimationFinished@VinceLeaveStore1@@UAEXXZ · size 0x20 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00071D5A ?AnimationFinished@VinceLeaveTheater@@UAEXXZ · size 0x1BF pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00072ACA ?AnimationFinished@VinceLeaveBurlesque@@UAEXXZ · size 0xBF pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00075142 ?Update@MuseumUpperDeckCam@@EAEXXZ · size 0xF1 pin_size · ret 0 = args 0 (sizer agree) · fit own 21 differing (proto 80, retail 83); MuseumUpperDeckCam publics fitting better 0, equal 0
+- override 0x00079887 ?AnimationFinished@FlourSackMain@@UAEXXZ · size 0x67 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00079EC5 ?Load@FlourSackMain@@UAEXABVBeepTDF@@@Z · size 0xC0 pin_size · ret 4 = args 4 (sizer agree) · fit own 3 differing (proto 67, retail 69); FlourSackMain publics fitting better 0, equal 0
+- override 0x0007BCC4 ?Activate@ScaleMain@@UAEXXZ · size 0x13B pin_size · ret 0 = args 0 (sizer agree) · fit own 27 differing (proto 98, retail 115); ScaleMain publics fitting better 0, equal 0
+- override 0x0007BDFF ?HitBy@ScaleMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x175 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0007C27B ?Activate@WallSwitchMain@@UAEXXZ · size 0xDE pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0007DD6A ?Message@CymbalsMain@@UAEXPAVSwampScript@@HPAX@Z · size 0xC7 pin_size · ret 12 = args 12 (sizer agree) · fit own 24 differing (proto 54, retail 76); CymbalsMain publics fitting better 0, equal 0
+- override 0x0007DF60 ?TestActivate@CymbalsMain@@UBE_NXZ · size 0x70 pin_size · ret 0 = args 0 (sizer agree) · fit own 40 differing (proto 6, retail 43); CymbalsMain publics fitting better 4, equal 1 (best ?AnimationTrigger@CymbalsMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z 28 differing, proto 35 instructions; its retail VAs 0x0007DFD0) · HELD
+- override 0x0008043C ?CollidedWith@WrenchMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0xF8 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x000841C2 ?Update@DigitalClockHud@@UAEXXZ · size 0x9F pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00084DF8 ?Render@DigitalClockHud@@UBEXABUMatrix@@@Z · size 0x3C5 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x00086739 ?AnimationFinished@VinceKickedByHorse@@UAEXXZ · size 0xE8 pin_size · ret 0 = args 0 (sizer agree) · fit own 25 differing (proto 72, retail 88); VinceKickedByHorse publics fitting better 0, equal 0
+- override 0x0008B523 ?Activate@SwitchMuseumMain@@UAEXXZ · size 0x115 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0008B638 ?TimerEvent@SwitchMuseumMain@@UAEXI@Z · size 0x96 pin_size · ret 4 = args 4 (sizer agree) · fit -
+- override 0x0008B7A0 ?AnimationFinished@SwitchMuseumMain@@UAEXXZ · size 0x1CD pin_size · ret 0 = args 0 (sizer agree) · fit own 36 differing (proto 188, retail 161); SwitchMuseumMain publics fitting better 0, equal 0
+- override 0x0008EDD1 ?AnimationFinished@DollyMain@@UAEXXZ · size 0x6E pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0008FCA6 ?Activate@DollyMain@@UAEXXZ · size 0xBC pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0009C32E ?TestActivate@CrossBowMain@@UBE_NXZ · size 0x21 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0009C4BF ?Activate@CrossBowMain@@UAEXXZ · size 0xFC pin_size · ret 0 = args 0 (sizer agree) · fit own 4 differing (proto 91, retail 94); CrossBowMain publics fitting better 0, equal 0
+- override 0x0009E321 ?FrameTick@FlameWallMain@@UAEXXZ · size 0x299 pin_size · ret 0 = args 0 (sizer agree) · fit own 5 differing (proto 251, retail 250); FlameWallMain publics fitting better 0, equal 0
+- override 0x000AAB96 ?TimerEvent@ThrottleUpAirplaneMain@@UAEXI@Z · size 0x7E reach end (pin_size refused unreached-bytes; C0060 audit: ends on ret, no branch leaves, no indirect jmp; next start 0x000AAC3E) · ret 4 = args 4 (sizer agree) · fit -
+- override 0x000AADCA ?Message@ThrottleUpAirplaneMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x2A1 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x000FDD0F ?Update@AnimCam@@EAEXXZ · size 0xF6 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00132522 ?Message@RoachMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x275 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x001365DB ?AnimationFinished@VinceWalkIn@@UAEXXZ · size 0x5C pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00136A17 ?LosingControl@EyeCam@@UAEXXZ · size 0x33 pin_size · no ret reached (args 0); unchecked (sizer no proto ret) · fit -
+- override 0x00136DC1 ?Activate@EyeCam@@UAEXXZ · size 0xBB pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x0013742A ?Update@EyeCam@@UAEXXZ · size 0x273 pin_size · ret 0 = args 0 (sizer agree) · fit own 9 differing (proto 220, retail 225); EyeCam publics fitting better 0, equal 0
+- override 0x0013BC5E ?Message@VoodooShopLevelMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x57 pin_size · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0013BCB5 ?EnteringRegion@VoodooShopLevelMain@@UAEXPAVSwampSceneNode@@@Z · size 0xFE pin_size · ret 4 = args 4 (sizer agree) · fit own 22 differing (proto 90, retail 89); VoodooShopLevelMain publics fitting better 0, equal 0
+- override 0x0013BDB3 ?FrameTick@VoodooShopLevelMain@@UAEXXZ · size 0x52F pin_size · ret 0 = args 0 (sizer agree) · fit own 120 differing (proto 399, retail 419); VoodooShopLevelMain publics fitting better 0, equal 0
+- override 0x0013C43C ?Render@CreditsScroll@@UBEXABUMatrix@@@Z · size 0x319 pin_size · ret 4 = args 4 (sizer agree) · fit own 223 differing (proto 234, retail 262); CreditsScroll publics fitting better 0, equal 0
+- override 0x00028A50 ?FrameTick@VinceInWind@@UAEXXZ · size 0x1D6 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00048DDC ?FrameTick@BumperCarMain@@UAEXXZ · size 0xB3F pin_size · ret 0 = args 0 (sizer agree) · fit own 6 differing (proto 986, retail 983); BumperCarMain publics fitting better 0, equal 0
+- override 0x00046E4F ?AnimationFinished@BumperCarMain@@UAEXXZ · size 0xAC pin_size · ret 0 = args 0 (sizer agree) · fit own 7 differing (proto 62, retail 67); BumperCarMain publics fitting better 0, equal 0
+- override 0x00048511 ?Message@BumperCarMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x591 pin_size · ret 12 = args 12 (sizer agree) · fit own 148 differing (proto 466, retail 446); BumperCarMain publics fitting better 0, equal 0
+- override 0x00048CA6 ?CollidedWith@BumperCarMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x136 slots.md (pin_size refused unreached-bytes) · ret 12 = args 12 (sizer agree) · fit own 7 differing (proto 113, retail 114); BumperCarMain publics fitting better 0, equal 0
+- override 0x000854AB ?HitBy@ClockPlatformMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x4E boundary row · ret 12 = args 12 (sizer agree) · fit -
+- override 0x0008C232 ?Activate@TeslaCoilLowerMain@@UAEXXZ · size 0x148 pin_size · ret 0 = args 0 (sizer agree) · fit own 23 differing (proto 109, retail 118); TeslaCoilLowerMain publics fitting better 0, equal 0
+- override 0x0008BD46 ?FrameTick@TeslaCoilLowerMain@@UAEXXZ · size 0x36 pin_size · ret 0 = args 0 (sizer agree) · fit -
+- override 0x00094DD2 ?AnimationFinished@TrainMain@@UAEXXZ · size 0xA7 pin_size · ret 0 = args 0 (sizer agree) · fit own 60 differing (proto 9, retail 62); TrainMain publics fitting better 5, equal 0 (best ?Save@TrainMain@@UAE?AV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@XZ 51 differing, proto 17 instructions; its retail VAs none) · HELD
+- override 0x000949DE ?AnimationTrigger@TrainMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z · size 0x3F4 pin_size · ret 16 = args 16 (sizer agree) · fit own 104 differing (proto 268, retail 314); TrainMain publics fitting better 0, equal 0
+- boundary 0x00068370 ?Message@MrsGMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x44A boundary row · ret 12 = args 12 (sizer agree) · fit own 2 differing (proto 342, retail 340); MrsGMain publics fitting better 0, equal 0
+- boundary 0x0004D5E1 ?Message@KosmoBotHeadMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x318 boundary row · ret 12 = args 12 (sizer agree) · fit own 39 differing (proto 233, retail 259); KosmoBotHeadMain publics fitting better 0, equal 0
+- boundary 0x0005E484 ?AnimationFinished@CryptBlockMain@@UAEXXZ · size 0x28 boundary row · ret 0 = args 0 (sizer agree) · fit -
+- boundary 0x0005EE72 ?TimerEvent@MondoMolePuzzleRegionMain@@UAEXI@Z · size 0x3F boundary row · ret 4 = args 4 (sizer agree) · fit -
+- boundary 0x0009DFC9 ?FrameTick@FlamePipesMain@@UAEXXZ · size 0x358 slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- boundary 0x000E4A2E ?Update@OptionsMenuGuts@@UAEXXZ · size 0x701 boundary row · ret 0 = args 0 (sizer agree) · fit own 242 differing (proto 604, retail 579); OptionsMenuGuts publics fitting better 0, equal 0
+- boundary 0x0010BBB8 ?Update@VinceCam@@EAEXXZ · size 0x23BC boundary row · ret 0 = args 0 (sizer agree) · fit own 567 differing (proto 2923, retail 2926); VinceCam publics fitting better 0, equal 0
+- boundary 0x00121AFC ?HitBy@PowerIconMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x39 boundary row · ret 12 = args 12 (sizer agree) · fit -
+- boundary 0x001291BE ?FrameTick@VinceSwing@@UAEXXZ · size 0x734 boundary row · ret 0 = args 0 (sizer agree) · fit -
+- boundary 0x00135708 ?FrameTick@WhammyPropMain@@UAEXXZ · size 0x231 boundary row · ret 0 = args 0 (sizer agree) · fit -
+- boundary 0x000371D5 ?Read@AsyncFileHandler@@UAE_NPAXI@Z · size 0x1F slots.md (pin_size refused unreached-bytes) · ret 8 = args 8 (sizer agree) · fit own 2 differing (proto 15, retail 14); AsyncFileHandler publics fitting better 0, equal 0
+- boundary 0x000371F4 ?Write@AsyncFileHandler@@UAE_NPBXI@Z · size 0x1F reach to next start 0x00037213 (pin_size refused unreached-bytes) · ret 8 = args 8 (sizer agree) · fit -
+- boundary 0x00037213 ?ReadAsync@AsyncFileHandler@@UAEXIPAXI0@Z · size 0x24 reach to next start 0x00037237 (pin_size refused unreached-bytes) · ret [12] != args 16 (sizer agree) · fit - · HELD
+- boundary 0x00037237 ?WriteAsync@AsyncFileHandler@@UAEXIPBXIPAX@Z · size 0x24 pin_size · ret [12] != args 16 (sizer agree) · fit own 4 differing (proto 12, retail 11); AsyncFileHandler publics fitting better 0, equal 1 · HELD
+- boundary 0x00063DF0 ?SetState@VinceOnRatMain@@UAEXH@Z · size 0x108 boundary row · ret 4 = args 4 (sizer agree) · fit -
+- boundary 0x00064C7F ?Message@RodeoRatMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x82F slots.md (pin_size refused unreached-bytes) · ret 12 = args 12 (sizer agree) · fit own 12 differing (proto 622, retail 625); RodeoRatMain publics fitting better 0, equal 0
+- boundary 0x00066139 ?Message@VinceOnRatMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x1E7 boundary row · ret 12 = args 12 (sizer agree) · fit own 22 differing (proto 175, retail 176); VinceOnRatMain publics fitting better 0, equal 0
+- boundary 0x000A2332 ?CollidedWith@LaundryCarMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z · size 0x25B boundary row · ret 12 = args 12 (sizer agree) · fit own 2 differing (proto 209, retail 211); LaundryCarMain publics fitting better 0, equal 0
+- boundary 0x00030F8E ?FrameTick@FanBoatMain@@UAEXXZ · size 0x1612 boundary row · ret 0 = args 0 (sizer agree) · fit own 42 differing (proto 1813, retail 1791); FanBoatMain publics fitting better 0, equal 0
+- boundary 0x00050261 ?TimerEvent@RidesCannonMain@@UAEXI@Z · size 0x4FA boundary row · ret 4 = args 4 (sizer agree) · fit own 139 differing (proto 376, retail 435); RidesCannonMain publics fitting better 0, equal 0
+- boundary 0x00057F45 ?TestActivate@ZombieCryptMain@@UBE_NXZ · size 0x29 boundary row · ret 0 = args 0 (sizer agree) · fit -
+- boundary 0x000778CB ?LosingControl@VinceInBlender@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z · size 0x10 boundary row · ret 4 = args 4 (sizer agree) · fit -
+- boundary 0x00079B36 ?Message@FlourSackMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x38F boundary row · ret 12 = args 12 (sizer agree) · fit own 17 differing (proto 279, retail 284); FlourSackMain publics fitting better 0, equal 0
+- boundary 0x0008BD11 ?TestActivate@TeslaCoilLowerMain@@UBE_NXZ · size 0x35 slots.md (pin_size refused unreached-bytes) · ret 0 = args 0 (sizer agree) · fit -
+- t19 0x0008ABD2 ?Message@WalkWayIntactMain@@UAEXPAVSwampScript@@HPAX@Z · size 0x429 boundary row · ret 12 = args 12 (sizer agree) · fit -
+
+## K18 rows (fold VA, name, size source)
+- 0x00025012 ??_GEvilVinceBeginRegionMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GFlameWallMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GGatesRegionMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GPterybombMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceInWindmill@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceKickedByHorse@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceLeaveBurlesque@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceLeaveStore1@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceLeaveTheater@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVincePlayHorn@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceSwitch@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceWalkIn@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GVinceWindmillGibletsMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00025012 ??_GWalkwayDebrisMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GAppleMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GBowlingBallMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GHeavyObjectMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GMasqueradeMaskMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GMoneyMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GPopcornMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003C6C8 ??_GSpringMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GClockPlatformMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GSewingBulletMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GTrainingSignMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GVinceCutScene@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GVinceThrowApple@@UAEPAXI@Z 0x1C (pin row)
+- 0x000E2D89 ??_GWrenchMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00073BE0 ??_GVinceGatekeeperJam@@UAEPAXI@Z 0x1C (pin row)
+- 0x00073BE0 ??_GVincePinHitMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0006C681 ??_GGateHarpMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000223AC ??_GMirrorMonsterRegionMain@@UAEPAXI@Z 0x2A (pin row)
+- 0x000406B0 ??_GBarMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x00057FFA ??_GCryptImpMain@@UAEPAXI@Z 0x29 (proto proc length)
+- 0x0005F9A5 ??_GBellRingerMain@@UAEPAXI@Z 0x2B (pin row)
+- 0x000F51F5 ??_GMonsterMain@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x000F89C0 ??_GVinceClockPlatform@@UAEPAXI@Z 0x1C (pin row)
+- 0x000244CE ??_GBakeryRegionMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x0003E9CA ??_GTrapBubbaGatorMain@@UAEPAXI@Z 0x2D (proto proc length)
+- 0x000576D3 ??_GMuseumUpperDeckCam@@UAEPAXI@Z 0x22 (pin row)
+- 0x0007823D ??_GVinceInBlender@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x0007C238 ??_GTerradactylMain@@UAEPAXI@Z 0x1C (pin row)
+- 0x000841A6 ??_GDigitalClockHud@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x000F4F4E ??_GMonsterGiblets@@UAEPAXI@Z 0x29 (pin row)
+- 0x00107FBF ??_GCrossBowMain@@UAEPAXI@Z 0x2D (proto proc length)
+- 0x001212EE ??_GGateMoleMain@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x001228D0 ??_GGbcmlMain@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x0012A10D ??_GVinceCarryLight@@UAEPAXI@Z 0x2D (proto proc length)
+- 0x001337F7 ??_GRoachMain@@UAEPAXI@Z 0x1C (proto proc length)
+- 0x00025012 ??_GKosmoEnter@@UAEPAXI@Z 0x1C (pin row)
+- 0x000223AC ??_GMuseumUpperDeckRegionMain@@UAEPAXI@Z 0x2A (pin row)
+- 0x00136462 ??_EWalkWayIntactMain@@UAEPAXI@Z 0x2A (singles.md:47-51)
+- 0x00136462 ??_GWalkWayIntactMain@@UAEPAXI@Z 0x2A (singles.md:47-51)
+- 0x00136462 ??_EVinceWalkOut@@UAEPAXI@Z 0x2A (singles.md:47-51)
+- 0x00136462 ??_GVinceWalkOut@@UAEPAXI@Z 0x2A (singles.md:47-51)
+
+## Written (--write)
+- {'K13': 138, 'K14': 6, 'K15': 6, 'K18': 54, 'K23': 3, 'K24': 1}; dropped (pin_rows refusals) 0

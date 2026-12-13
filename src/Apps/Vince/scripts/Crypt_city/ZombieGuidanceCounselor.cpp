@@ -7,6 +7,7 @@
 #pragma warning(disable: 4530)
 #include <string>
 #include <deque>
+#include <queue>
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
 #ifndef NON_MATCHING
@@ -15,14 +16,17 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 namespace std {
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const char *);
 template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >::_Tidy(bool,unsigned int);
+// retail calls operator+(string, string) out of line from ZombieCryptMain's ctor (fold 0x0002C2AF, another unit's row)
+template <> basic_string<char,std::char_traits<char>,std::allocator<char> > operator+(
+    const basic_string<char,std::char_traits<char>,std::allocator<char> >&, const basic_string<char,std::char_traits<char>,std::allocator<char> >&);
 }
 #endif
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-class AABox;                 // NAME: proto-pdb:default.pdb
-class Quaternion;            // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
+struct Quaternion;           // NAME: proto-pdb:default.pdb
 class SoundResource;         // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
@@ -34,6 +38,12 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float z;                           // 0x08
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -53,6 +63,9 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& other);
+    T& operator()() { return *_Resource; }
     ~ResourceHandle()
     {
         if (_Resource)
@@ -62,17 +75,46 @@ public:
     T* _Resource;                      // 0x00
 };
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x18];                // 0x00
+    AnimationManager* GetAnimationManager() { return _animationManager; }
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString& boneName, bool canFail) const;
+};
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum SwampSceneNodeTypes { // NAME: proto-pdb:default.pdb
+        UI = 0x9
+    };
+    SwampSceneNode(int);
+    const SwampString& GetName() const { return _Name; }
     virtual ~SwampSceneNode();                         // vtable+0x00
     virtual const AABox& GetBounds() const;            // vtable+0x04
     virtual Vector3 GetWorldPosition() const;          // vtable+0x08
     virtual Quaternion GetWorldRotation() const;       // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);     // vtable+0x10
     virtual void Invalidate();                         // vtable+0x14
+protected:
     virtual void UpdateAnimation(unsigned int);        // vtable+0x18
     virtual void Update();                             // vtable+0x1C
     virtual void Render(const Matrix&) const;          // vtable+0x20
+public:
     void SetOption(unsigned int option, bool value, bool recursive);
 
     enum NodeOptions { // NAME: proto-pdb:default.pdb
@@ -81,7 +123,9 @@ public:
         Unlit = 0x200
     };
 
-    char field_4[0xA0];                // 0x04
+    int _Type;                         // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -108,7 +152,8 @@ public:
     void SetAnimSpeed(float);
     void OverrideTexture(const SwampString&, const SwampString&);
 
-    char field_B4[0xBE - 0xB4];        // 0xB4
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xBE - 0xB8];        // 0xB8
     bool _hasCollisionBSP;             // 0xBE
     char field_BF[0x200 - 0xBF];       // 0xBF
 };
@@ -126,7 +171,9 @@ public:
 
     char field_200[0x234 - 0x200];     // 0x200
     Vector3 _homePosition;             // 0x234
-    char field_240[0x2C8 - 0x240];     // 0x240
+    char field_240[0x2C5 - 0x240];     // 0x240
+    bool _pauseDuringWhammy;           // 0x2C5 proto 0x2B5
+    char field_2C6[0x2C8 - 0x2C6];     // 0x2C6
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -221,12 +268,17 @@ public:
         WANDER_PATROL = 1,
         WANDER_CHASE = 2
     };
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
     virtual void Message(SwampScript*, int, void*);
     void SetWanderPatrolCenter(const Vector3& center) { _wanderPatrolCenter = center; }
     void SetWanderPatrolRadius(float radius) { _wanderPatrolRadius = radius; }
@@ -259,11 +311,27 @@ public:
     long DrawText(float, float, unsigned long, const SwampString&, unsigned long, float);
 };
 
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class FontManager { // NAME: proto-pdb:default.pdb
+public:
+    CXBFont* Load(const char*);
+};
+
+FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
+
 class Sprite { // NAME: proto-pdb:default.pdb
 public:
+    Sprite();
+    void SetTexture(const SwampString&);
     void Render() const;
+    void SetLocation(int x, int y) { _loc.u = (float)x; _loc.v = (float)y; }
 
-    char field_0[0x4C];                // 0x00 (not reached)
+    Vector2 _loc;                      // 0x00
+    char field_8[0x18 - 0x8];          // 0x08 (_w .. _scale; not reached)
+    ResourceHandle<TextureResource> _texture; // 0x18
+    char field_1C[0x4C - 0x1C];        // 0x1C (_centered .. _rotation; not reached)
 };
 DECOMP_SIZE_ASSERT(Sprite, 0x4C);
 
@@ -282,6 +350,8 @@ DECOMP_SIZE_ASSERT(HUDUI, 0x2B0);
 
 class ZombieGuidanceCounselorHud : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    ZombieGuidanceCounselorHud();
+    virtual void Update();
     virtual void Render(const Matrix& m) const;
 
     CXBFont* _font;                    // 0xA4
@@ -350,6 +420,8 @@ DECOMP_SIZE_ASSERT(ZGCImpMain, 0x304);
 class CryptImpMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     CryptImpMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void Message(SwampScript* source, int message, void* data);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -357,20 +429,59 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_BC[0xD0 - 0xBC];        // 0xBC (not reached)
+    std::queue<Critter*, std::deque<Critter*, std::allocator<Critter*> > > _spawnImps; // 0xBC
 };
 DECOMP_SIZE_ASSERT(CryptImpMain, 0xD0);
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObjectMain(SwampSceneNode* node);
+    virtual ~CarriedObjectMain();
+    virtual void FrameTick();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void AnimationFinished();
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0xD4 - 0xA4];        // 0xA4 (not reached)
+    int _useParentBoneIndex;           // 0xD4
+    char field_D8[0xE8 - 0xD8];        // 0xD8 (not reached)
+};
+DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x2F0 - 0x2C8];     // 0x2C8 (_vinceAnimNames .. _tossDist; not reached)
+    bool _twoHandedCarry;              // 0x2F0 proto 0x2E0
+    bool _canDrop;                     // 0x2F1
+    bool _canPickUp;                   // 0x2F2
+};
+DECOMP_SIZE_ASSERT(CarriedObject, 0x2F4);
+
+class Gbcml : public CarriedObject { // NAME: proto-pdb:default.pdb
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+    FireFlyNode* _ffnode;              // 0x2F4 proto 0x2E4
+private:
+    static SwampSceneNode* creationFunc();
+};
+DECOMP_SIZE_ASSERT(Gbcml, 0x2F8);
+
 class GbcmlMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
     GbcmlMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF& tdf);
+    virtual void TimerEvent(unsigned int timerId);
     virtual void InvalidateScript();
+    Gbcml* GetGbcml() { return (Gbcml*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -378,7 +489,13 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_F8[0x114 - 0xF8];       // 0xF8 (_animImpCarry .. _lastAttractGameTime; not reached)
+    ResourceHandle<AnimationResource> _animImpCarry; // 0xF8
+    int _scoreVince;                   // 0xFC
+    int _scoreImps;                    // 0x100
+    Critter* _crypt;                   // 0x104
+    int _zombieAttractCounter;         // 0x108
+    int _maxZombies;                   // 0x10C
+    float _lastAttractGameTime;        // 0x110
     SwampSceneNode* _hud;              // 0x114
 };
 DECOMP_SIZE_ASSERT(GbcmlMain, 0x118);
@@ -487,8 +604,14 @@ public:
         MESSAGE_ON = 0x15,
         MESSAGE_OFF = 0x16
     };
+    ZombieCryptMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void Activate();
     virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual const char* GetPedestalLocatorName() const = 0;        // vtable+0x70
+    virtual const char* GetCameraPedastalName() const = 0;         // vtable+0x74
+    virtual const char* GetCameraAbsorbName() const = 0;           // vtable+0x78
 
     ResourceHandle<AnimationResource> _animIdle;   // 0xBC
     ResourceHandle<AnimationResource> _animAbsorb; // 0xC0
@@ -499,6 +622,9 @@ DECOMP_SIZE_ASSERT(ZombieCryptMain, 0xC8);
 class CryptHulaMain : public ZombieCryptMain { // NAME: proto-pdb:default.pdb
 public:
     CryptHulaMain(SwampSceneNode* node);
+    virtual const char* GetPedestalLocatorName() const;
+    virtual const char* GetCameraPedastalName() const;
+    virtual const char* GetCameraAbsorbName() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -511,6 +637,9 @@ DECOMP_SIZE_ASSERT(CryptHulaMain, 0xC8);
 class CryptBakerMain : public ZombieCryptMain { // NAME: proto-pdb:default.pdb
 public:
     CryptBakerMain(SwampSceneNode* node);
+    virtual const char* GetPedestalLocatorName() const;
+    virtual const char* GetCameraPedastalName() const;
+    virtual const char* GetCameraAbsorbName() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -523,6 +652,9 @@ DECOMP_SIZE_ASSERT(CryptBakerMain, 0xC8);
 class CryptClownMain : public ZombieCryptMain { // NAME: proto-pdb:default.pdb
 public:
     CryptClownMain(SwampSceneNode* node);
+    virtual const char* GetPedestalLocatorName() const;
+    virtual const char* GetCameraPedastalName() const;
+    virtual const char* GetCameraAbsorbName() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -535,6 +667,9 @@ DECOMP_SIZE_ASSERT(CryptClownMain, 0xC8);
 class CryptBelleMain : public ZombieCryptMain { // NAME: proto-pdb:default.pdb
 public:
     CryptBelleMain(SwampSceneNode* node);
+    virtual const char* GetPedestalLocatorName() const;
+    virtual const char* GetCameraPedastalName() const;
+    virtual const char* GetCameraAbsorbName() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -547,6 +682,9 @@ DECOMP_SIZE_ASSERT(CryptBelleMain, 0xC8);
 class CryptFootballMain : public ZombieCryptMain { // NAME: proto-pdb:default.pdb
 public:
     CryptFootballMain(SwampSceneNode* node);
+    virtual const char* GetPedestalLocatorName() const;
+    virtual const char* GetCameraPedastalName() const;
+    virtual const char* GetCameraAbsorbName() const;
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -785,6 +923,34 @@ void ZGCImpMain::DeathFX()
     SoundManager::PlaySound("monsterpoof", 0, _node, false, 0.0f, 0.0f);
 }
 
+// FUNCTION: USA 0x000585CA
+// PROTOTYPE: PREVIEW 0x00444DB3 identical
+// NAME: proto-pdb:default.pdb
+GbcmlMain::GbcmlMain(SwampSceneNode* node)
+    : CarriedObjectMain(node), _scoreVince(0), _scoreImps(0), _crypt(0), _zombieAttractCounter(0), _maxZombies(0),
+      _lastAttractGameTime(0.0f), _hud(0)
+{
+    GetGbcml()->_twoHandedCarry = true;
+    _animImpCarry = g_swamp->GetAnimationManager()->Load("gbcml_imp");
+    GetGbcml()->_ffnode->_useParentBoneIndex = GetGbcml()->_model().GetBoneIndex("root", false);
+    GetCritter()->_pauseDuringWhammy = true;
+}
+
+// FUNCTION: USA 0x00058A18
+// PROTOTYPE: PREVIEW 0x0044521D identical
+// NAME: proto-pdb:default.pdb
+ZombieCryptMain::ZombieCryptMain(SwampSceneNode* node)
+    : CritterMain(node), _on(false)
+{
+    // !FAKE: c2 register allocation; neutral stand-in local (the PDB lists none); retail holds the name address in edi across both loads
+    const SwampString& v0 = GetCritter()->GetName();
+    _animIdle = g_swamp->GetAnimationManager()->Load(v0 + SwampString("_idle"));
+    _animAbsorb = g_swamp->GetAnimationManager()->Load(v0 + SwampString("_absorb"));
+    GetCritter()->OverrideTexture("crypt331_as_a", "crypt331done_as_a");
+    GetCritter()->StartAnimation(_animIdle, false, false);
+    GetCritter()->SetAnimSpeed(0.0f);
+}
+
 // FUNCTION: USA 0x000589B6
 // PROTOTYPE: PREVIEW 0x004451BB identical
 // NAME: proto-pdb:default.pdb
@@ -825,6 +991,19 @@ void ZombieCryptMain::Message(SwampScript* source, int message, void* data)
     }
 }
 
+// FUNCTION: USA 0x00058D5B
+// PROTOTYPE: PREVIEW 0x00445560 identical
+// NAME: proto-pdb:default.pdb
+ZombieGuidanceCounselorHud::ZombieGuidanceCounselorHud()
+    : SwampSceneNode(UI), _throbSinVince(-1.0f), _throbSinImp(-1.0f), _impScore(0), _vinceScore(0)
+{
+    _font = GetFontManager().Load("counters");
+    _impHeadIcon.SetTexture("ZGCImpHeadIcon");
+    _impHeadIcon.SetLocation(512, 368);
+    _vinceHeadIcon.SetTexture("ZGCVinceHeadIcon");
+    _vinceHeadIcon.SetLocation(64, 368);
+}
+
 // FUNCTION: USA 0x00058F4F
 // PROTOTYPE: PREVIEW 0x00445754 identical
 // NAME: proto-pdb:default.pdb
@@ -852,6 +1031,18 @@ void ZombieGuidanceCounselorHud::Render(const Matrix& m) const
     _font->SetScaleFactors(v1, v1);
     _font->DrawText(129.0f, 400.0f, 0xFFFFFFFF, buffer, 0, 0.0f);
     _font->SetScaleFactors(1.0f, 1.0f);
+}
+
+// FUNCTION: USA 0x00057FFA
+// NAME: proto-pdb:default.pdb
+// ??_GCryptImpMain: compiler-generated with the vtable CryptImpMain's ctor emits (C0061)
+// FUNCTION: USA 0x00057F9A
+// PROTOTYPE: PREVIEW 0x004447FD identical
+// NAME: proto-pdb:default.pdb
+CryptImpMain::CryptImpMain(SwampSceneNode* node)
+    : CritterMain(node)
+{
+    GetCritter()->_pauseDuringWhammy = true;
 }
 
 // FUNCTION: USA 0x00057FD0
@@ -1301,16 +1492,6 @@ ZGCImp::RegisterMe::RegisterMe()
 {
     SwampNodeManager::Instance().Add("ZGCImp", creationFunc);
 }
-
-class Gbcml { // NAME: proto-pdb:default.pdb
-public:
-    struct RegisterMe { // NAME: proto-pdb:default.pdb
-        RegisterMe();
-    };
-    static RegisterMe registerMe;
-private:
-    static SwampSceneNode* creationFunc();
-};
 
 // FUNCTION: USA 0x0005BFA5
 // NAME: proto-pdb:default.pdb

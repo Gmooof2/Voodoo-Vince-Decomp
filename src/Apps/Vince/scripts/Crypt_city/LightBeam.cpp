@@ -523,6 +523,7 @@ void LightBeam::RenderBeam(bool bInside) const
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 98.90, bytes mismatch (retail reloads g_swamp before GetTextureManager; cl CSEs it, 30+ forms, flags too)
+// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
 void LightBeam::RenderLighting(bool bInside) const
 {
     if (DrawLevel::AreWeMirroring())

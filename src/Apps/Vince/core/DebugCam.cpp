@@ -174,6 +174,9 @@ DECOMP_SIZE_ASSERT(DebugCam, 0x11C);
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 99.10 (T12.c13), bytes mismatch +0xAC: slot order turn 0x64/Set temps 0x6c vs retail 0x70/0x60; tail v9/facing/delta order
+// 7.4 T20 M17 opus: turn declared before qh: probe first diff +0xAA -> +0x05 (frame 0xa0 -> 0xa8), 0 runs, best -
+// 7.4 T20 M17 opus: delta declared in the move block: probe first diff +0xAA -> +0xAA (same disassembly), 0 runs, best -
+// 7.4 T20 M17 opus: both moves together: probe first diff +0xAA -> +0x05 (frame 0xa8), 0 runs, best -
 void DebugCam::Update()
 {
     GameCam::Update();

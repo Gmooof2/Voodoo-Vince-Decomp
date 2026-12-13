@@ -232,6 +232,9 @@ public:
     float _rampUp;                     // 0x224
     float _doomedTimer;                // 0x228
     Vector3 _doomedStart;              // 0x22C
+
+private:
+    virtual void Update();                                         // vtable+0x1C
 };
 DECOMP_SIZE_ASSERT(VinceCam, 0x238);
 
@@ -594,7 +597,8 @@ DECOMP_SIZE_ASSERT(CameraHelperRegionMain, 0x9C);
 // PROTOTYPE: PREVIEW 0x004F6294 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; relink .rdata/.text digest: ??_7 slot +0x1C is VinceCam::Update at boundary_0010BBB8 (needs a pin under its name)
+// best: match_one objdiff 100.0, bytes match (7.4 T19.c5, Update slot +0x1C declared, now pinned)
+// need: precheck relink `our ranges overlap at 0x0011D423`: slot 0 ??_GVinceCam shares the ??_GShootingCam fold our ShootingCam.obj already emits (one ??_G per fold, C0297)
 VinceCam::VinceCam()
     : _speed(1.0f), _controlEnabled(true), _triggerEnabled(true), _lockPosition(false), _lockOrientation(false),
       _directionFixed(false), _fixedDirection(0.0f, 0.0f, 0.0f), _positionFixed(false),

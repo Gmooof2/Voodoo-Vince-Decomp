@@ -214,13 +214,10 @@ DECOMP_SIZE_ASSERT(EvilVinceBeginRegionMain, 0x54);
 
 // FUNCTION: USA 0x0004300B
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: ??_G at shared fold 0x00025012 (relink: our ranges overlap at 0x00025012); pins ?TimerEvent 0x00043689, ?EnteringRegion 0x000433ED
 EvilVinceBeginRegionMain::EvilVinceBeginRegionMain(SwampSceneNode* node)
     : SwampScript(node), _begun(false), _first(true), _hud(0)
 {
 }
-#endif
 
 // FUNCTION: USA 0x000430D3
 // NAME: proto-pdb:default.pdb
@@ -339,6 +336,7 @@ void MirrorMonsterRegionMain::Message(SwampScript* source, int message, void* da
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match; need: fold-alias pin ??_GMirrorMonsterRegionMain at 0x000223AC (relink: our ranges overlap at 0x000223AC)
+// need (7.4 T19.c5 screen, ??_G pin landed): slot +0x38 EnteringRegion is boundary_0004322E, no name (pin it as ?EnteringRegion@MirrorMonsterRegionMain)
 MirrorMonsterRegionMain::MirrorMonsterRegionMain(SwampSceneNode* node)
     : SwampScript(node)
 {

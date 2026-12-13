@@ -17,7 +17,9 @@ DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle() { if (_Resource) --_Resource->_RefCount; }
+    ResourceHandle& operator=(const ResourceHandle&);
     T* _Resource;                      // 0x00
 };
 
@@ -44,7 +46,10 @@ inline bool operator==(const basic_string<E, T, A>& left, const E* right)
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
-class BeepTDF;               // NAME: proto-pdb:default.pdb
+class BeepTDF { // NAME: proto-pdb:default.pdb
+public:
+    int GetIntRecord(const SwampString& id, int def) const;
+};
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
@@ -126,11 +131,17 @@ public:
     virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+    enum NodeOptions { DontDraw = 0x2 }; // NAME: proto-pdb:default.pdb
     const SwampString& GetName() const { return _Name; }
+    const Vector3& GetLocation() const { return _Location; }
+    const Vector3& SetLocation(const Vector3& loc);
+    void SetOption(unsigned int option, bool value, bool recursive);
 
     int _Type;                         // 0x04
     SwampString _Name;                 // 0x08
-    char field_24[0xA4 - 0x24];        // 0x24
+    char field_24[0x34 - 0x24];        // 0x24
+    Vector3 _Location;                 // 0x34
+    char field_40[0xA4 - 0x40];        // 0x40 (_Rotation ..; not reached)
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -149,7 +160,11 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_AC[0xB4 - 0xAC];        // 0xAC
+    void SetHeight(float);
+    void SetRadius(float);
+
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
@@ -158,9 +173,22 @@ public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
-    char field_B4[0x200 - 0xB4];       // 0xB4
+    char field_B4[0xC5 - 0xB4];        // 0xB4
+    bool _edgeGlow;                    // 0xC5
+    char field_C6[0x200 - 0xC6];       // 0xC6
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
+
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_NONE = 0x0,
+    CRITTER_TYPE_ITEM = 0x1,
+    CRITTER_TYPE_ENEMY = 0x2,
+    CRITTER_TYPE_STATIC = 0x4,
+    CRITTER_TYPE_CARRIEDOBJECT = 0x8,
+    CRITTER_TYPE_DUST = 0x10,
+    CRITTER_TYPE_FRIEND = 0x20,
+    CRITTER_TYPE_HEAVY_OBJECT = 0x40
+};
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
@@ -178,9 +206,21 @@ public:
     Vector3 _Velocity;                 // 0x20C
     char field_218[0x250 - 0x218];     // 0x218
     bool _OnFloor;                     // 0x250
-    char field_251[0x2C8 - 0x251];     // 0x251
+    // Retail layout (C0147): Critter grew +0x10 above 0x252, _wallThreshold 0x254 -> 0x264, _CritterType 0x258 -> 0x268, _isEyeItem 0x2B7 -> 0x2C7
+    char field_251[0x264 - 0x251];     // 0x251
+    float _wallThreshold;              // 0x264 proto 0x254
+    CritterType _CritterType;          // 0x268 proto 0x258
+    char field_26C[0x2C7 - 0x26C];     // 0x26C
+    bool _isEyeItem;                   // 0x2C7 proto 0x2B7
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
+
+// Retail layout: proto 0x2E0 + 0x10 (Critter growth).
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x2F0 - 0x2C8];     // 0x2C8
+    bool _twoHandedCarry;              // 0x2F0 proto 0x2E0
+};
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
@@ -253,7 +293,9 @@ public:
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+protected:
     virtual void SetState(int);                                    // vtable+0x6C
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -263,12 +305,18 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CarriedObjectMain();
-    char field_BC[0x3C];               // 0xBC
+    CarriedObject* GetCarriedObject() { return (CarriedObject*)GetNode(); }
+
+    ResourceHandle<AnimationResource> _animCarry; // 0xBC
+    char field_C0[0xD8 - 0xC0];        // 0xC0 (_animUse .. _owner; not reached)
+    bool _persistentFrameTick;         // 0xD8
+    char field_D9[0xF8 - 0xD9];        // 0xD9 (_useAnimDone .. _dropSoundName; not reached)
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
 class HeavyObjectMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
+    HeavyObjectMain(SwampSceneNode* node);
     virtual void FrameTick();
 };
 DECOMP_SIZE_ASSERT(HeavyObjectMain, 0xF8);
@@ -320,7 +368,11 @@ public:
     FlourSackMain(SwampSceneNode* node);
     virtual void Activate();
     virtual void FrameTick();
+    virtual void AnimationFinished();
+    virtual void Message(SwampScript*, int, void*);
     virtual void CollidedWith(CollisionType type, SwampSceneNode* critterhit, const Ptr<CollisionResultObject>& cr);
+    virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -339,6 +391,40 @@ public:
     bool _firstDrop;                   // 0x107
 };
 DECOMP_SIZE_ASSERT(FlourSackMain, 0x108);
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x000796EC
+// NAME: proto-pdb:default.pdb
+FlourSackMain::FlourSackMain(SwampSceneNode* node)
+    : HeavyObjectMain(node), _id(0), _pickedUp(false), _vinceInBounds(true), _destroyOnImpact(false), _firstDrop(true)
+{
+    _animCarry = g_swamp->GetAnimationManager().Load("flourSack_walk");
+    _animStuck = g_swamp->GetAnimationManager().Load("flourSack_stuck");
+    _animFall = g_swamp->GetAnimationManager().Load("flourSack_fall");
+    // !FAKE: c2 register allocation; stand-in local; retail keeps _node in edi across the calls, the PDB records no local; no before/after recorded
+    CarriedObject* v0 = GetCarriedObject();
+    v0->SetRadius(v0->_radius * 3.0f);
+    v0->SetHeight(v0->_height * 0.5f);
+    v0->_wallThreshold = 0.174532935f;
+    v0->_twoHandedCarry = true;
+    _persistentFrameTick = true;
+}
 
 // FUNCTION: USA 0x00079672
 // NAME: proto-pdb:default.pdb
@@ -372,6 +458,42 @@ void pin_emit_FlourSackMain_dtor(FlourSackMain* p)
 {
     p->FlourSackMain::~FlourSackMain();
 }
+
+// FUNCTION: USA 0x00079EC5
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 97.10, bytes mismatch +0x94 (7.4 T20.c3): only z's `mov [ebp-4],eax` sits before y's fadd
+// (retail after it); was 94.20 +0x8E (T19.c3, 15 att): ONSCALE SetLocation arg schedule; retail loads z
+// to eax before y's fadd and stores z after it, 0x28 frame (one Vector3 slot); temp-arg forms 91.20 (0x34 frame)
+// need: a source form for the SetLocation(Vector3(loc.x, loc.y + 0.1f, loc.z)) schedule (pack .run/7.4/t19/c3/pack)
+// 7.4 T20 M17 fable: y sum in stand-in v1 before z copy, stored after: probe first diff +0x8E -> +0x94, 1 runs, best 97.10 (kept; 6 reorderings of it probed, none better); 7.4 T20 M17 opus: z in stand-in v0 before y, stored after: probe first diff +0x8E -> +0x8E (z via x87, worse), 0 runs, best 94.20
+void FlourSackMain::Load(const BeepTDF& tdf)
+{
+    SetState(tdf.GetIntRecord("state", STATE_STUCK));
+    switch (_state) {
+    case STATE_NOTINWORLD:
+        GetCritter()->SetOption(SwampSceneNode::DontDraw, true, false);
+        break;
+    case STATE_ONSCALE:
+        GetCritter()->SetVelocity(Vector3(0.0f, 0.0f, 0.0f));
+        GetCritter()->_CritterType = CRITTER_TYPE_STATIC;
+        GetCritter()->_edgeGlow = false;
+        GetCritter()->_isEyeItem = false;
+        // !FAKE: c2 stack slot; inner block ends pos so it shares the velocity temporary's slot (C0214); the PDB records no local
+        // Stands in for: GetCritter()->SetLocation(Vector3(loc.x, loc.y + 0.1f, loc.z));
+        {
+            Vector3 pos;
+            pos.x = GetCritter()->GetLocation().x;
+            // !FAKE: c2 scheduling; neutral stand-in local; y sum before the z copy, stored after it, lifts the z load ahead of y's fld (match_one 94.20 -> 97.10)
+            float v1 = GetCritter()->GetLocation().y + 0.1f;
+            pos.z = GetCritter()->GetLocation().z;
+            pos.y = v1;
+            GetCritter()->SetLocation(pos);
+        }
+        break;
+    }
+}
+#endif
 
 // FUNCTION: USA 0x0007964B
 // PROTOTYPE: PREVIEW 0x0046565F identical

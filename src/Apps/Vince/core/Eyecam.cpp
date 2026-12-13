@@ -142,6 +142,11 @@ DECOMP_SIZE_ASSERT(EyeUI, 0xF4);
 
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+    virtual Matrix GetViewMatrix() const;                          // vtable+0x28
+    virtual const Matrix& GetProjectionMatrix() const;             // vtable+0x2C
+
     char field_A4[0x10C - 0xA4];       // 0xA4
 };
 DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
@@ -149,6 +154,9 @@ DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
 class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
     bool IsCurrentCamera() const { return _isCurrentCamera; }
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+    virtual void Activate();                                       // vtable+0x30
+    virtual void LosingControl();                                  // vtable+0x34
 
     char field_10C[0x118 - 0x10C];     // 0x10C
     bool _isCurrentCamera;             // 0x118
@@ -167,13 +175,15 @@ DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 
 // FUNCTION: USA 0x00136A64
 // NAME: proto-pdb:default.pdb
-// ??_GEyeCam: compiler-generated with the vtable EyeCam's ctor emits; not emitted while the ctor and dtor are guarded
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest (??_7EyeCam overrides at unnamed slots)
+// ??_GEyeCam: compiler-generated with the vtable EyeCam's ctor emits
 class EyeCam : public AnimCam { // NAME: proto-pdb:default.pdb
 public:
     EyeCam();
     virtual ~EyeCam();
+    virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix& m) const;
+    virtual void Activate();                                       // vtable+0x30
+    virtual void LosingControl();                                  // vtable+0x34
 
 private:
     void ReleaseUI() const;
@@ -199,23 +209,17 @@ void EyeCam::ReleaseUI() const
 // FUNCTION: USA 0x001369D4
 // PROTOTYPE: PREVIEW 0x00520BBD identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest: Update, Activate, LosingControl at unnamed 0x0013742A, 0x00136DC1, 0x00136A17
 EyeCam::EyeCam() : _ui(0), _offset(0.0f, 0.0f, 0.0f)
 {
 }
-#endif
 
 // FUNCTION: USA 0x00136A01
 // PROTOTYPE: PREVIEW 0x00520BEA ambiguous
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 29.17, bytes match (T20.c6); vptr store emits ??_7EyeCam: needs its unnamed override slots
 EyeCam::~EyeCam()
 {
     ReleaseUI();
 }
-#endif
 
 // FUNCTION: USA 0x00136A4A
 // PROTOTYPE: PREVIEW 0x00520C33 identical
@@ -308,6 +312,44 @@ public:
     char field_A4[0xC5 - 0xA4];        // 0xA4
     bool _edgeGlow;                    // 0xC5
 };
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+};
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+
+    char field_C8[0x300 - 0xC8];       // 0xC8 (not reached)
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00136A17
+// PROTOTYPE: PREVIEW 0x00520C00 near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 69.12, bytes mismatch +0x8 (retail keeps the carried object in eax and saves esi after the test; ours loads it into ecx after push esi; local, assign-in-if, ternary, hand-inlined SetVisible, in-class SetVisible all same)
+// need: a source form that keeps the carried object out of ecx (c2 register allocation); no PDB local to steer it
+void EyeCam::LosingControl()
+{
+    if (pManager->GetVince()->GetCarriedObject())
+        pManager->GetVince()->GetCarriedObject()->SetOption(SwampSceneNode::DontDraw, !_oldVisible, false);
+    ReleaseUI();
+}
+#endif
 
 // FUNCTION: USA 0x00136C72
 // PROTOTYPE: PREVIEW 0x00520E82 identical

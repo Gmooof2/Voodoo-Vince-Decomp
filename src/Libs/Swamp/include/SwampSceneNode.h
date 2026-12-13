@@ -41,6 +41,8 @@ public:
 
     const Vector3& SetLocation(const Vector3&);
     const Quaternion& SetRotation(const Quaternion& q);
+    void SetScale(Vector3);
+    const Vector3& GetScale() const { return _Scale; }
     const Quaternion& SetFacing(const Vector3& facing);
     SwampSceneNode* GetParent() { return _Parent; }
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
@@ -49,7 +51,9 @@ public:
     int _Type;                         // 0x04
     SwampString _Name;                 // 0x08
     SwampSceneNode* _Parent;           // 0x24
-    char field_28[0x88 - 0x28];        // 0x28
+    char field_28[0x50 - 0x28];        // 0x28
+    Vector3 _Scale;                    // 0x50
+    char field_5C[0x88 - 0x5C];        // 0x5C
     unsigned int _RenderingOptions;    // 0x88
     char field_8C[0xA4 - 0x8C];        // 0x8C
 };

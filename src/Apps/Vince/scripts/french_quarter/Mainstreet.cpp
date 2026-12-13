@@ -224,6 +224,7 @@ public:
         MESSAGE_FROGDIED = 0x14
     };
     GatesRegionMain(SwampSceneNode* node);
+    virtual void TimerEvent(unsigned int timerId);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void EnteringRegion(SwampSceneNode* node);
     virtual void Load(const BeepTDF& tdf);
@@ -463,6 +464,7 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool a, bool b);
+    void SetAnimSpeed(float);
 
     char field_A4[0x200 - 0xA4];       // 0xA4
 };
@@ -499,15 +501,12 @@ extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000707B9
 // PROTOTYPE: PREVIEW 0x0045C92D identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; vtable screen: slot 0 shared ??_G fold 0x00025012 lacks a ??_GGatesRegionMain pin, slot +14 (TimerEvent 0x00070807) unnamed
 GatesRegionMain::GatesRegionMain(SwampSceneNode* node)
     : SwampScript(node), _frogCount(0)
 {
     _solved = false;
     pManager->Remove("GateFrogA");
 }
-#endif
 
 class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
@@ -538,12 +537,47 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
     void DoCelebration();
+
+    char field_264[0x316 - 0x264];     // 0x264
+    bool _pause;                       // 0x316 proto 0x306
 };
 
 class AnimCam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
 };
+
+class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
+};
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void ResetLocation(bool);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00070807
+// NAME: proto-pdb:default.pdb
+void GatesRegionMain::TimerEvent(unsigned int timerId)
+{
+    if (timerId == TIMER_CUTAWAY) {
+        VinceCam* cam = (VinceCam*)g_CameraManager->Find("VINCECAM");
+        cam->ResetLocation(false);
+        AnimCam::Return(0.0f);
+        Vince* vince = pManager->GetVince();
+        vince->_pause = false;
+        vince->SetAnimSpeed(1.0f);
+    }
+}
 
 class Settings { // NAME: proto-pdb:default.pdb
 public:

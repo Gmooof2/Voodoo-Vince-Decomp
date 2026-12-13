@@ -26,13 +26,18 @@ private:
 };
 template <class T, class A = allocator<T> > class deque {
 public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
     ~deque() { _Tidy(); }
 
 protected:
     void _Tidy();
 
 private:
-    char _pad00[0x14];
+    char _Alval;                       // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right);
@@ -108,6 +113,9 @@ public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -129,8 +137,11 @@ public:
     SwampScript* GetScript() const;
     void SetOption(unsigned int option, bool on, bool recurse);
     unsigned int GetZone() const;
+    const Vector3& GetLocation() const { return _Location; }
 
-    char field_4[0xA4 - 0x4];          // 0x04
+    char field_4[0x34 - 0x4];          // 0x04
+    Vector3 _Location;                 // 0x34
+    char field_40[0xA4 - 0x40];        // 0x40
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -155,6 +166,8 @@ class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
+    ResourceHandle& operator=(const ResourceHandle& h);
     ResourceHandle(const ResourceHandle<T>& h) : _Resource(h._Resource)
     {
         if (_Resource)
@@ -185,6 +198,7 @@ DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationResource> GetDefaultIdleAnim() const { return _defaultIdleAnim; }
+    void SetDefaultIdleAnim(ResourceHandle<AnimationResource> ah);
 
     char field_200[0x288 - 0x200];     // 0x200
     ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 (proto 0x278)
@@ -194,11 +208,20 @@ DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 proto 0x2E5
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
     Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species,
                     ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -266,6 +289,7 @@ public:
         STATE_CRUMPLED = 0x1
     };
     CaptainBrusqueMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Activate();
     virtual void InvalidateScript();
@@ -365,11 +389,14 @@ public:
     void NotifyMatchingRegions(const char* prefix, SwampScript* source, int message, void* data);
 };
 
+class SoundManager; // NAME: proto-pdb:default.pdb
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
+    SoundManager& GetSoundManager() const { return *_soundManager; }
 
     char field_0[0x18];                // 0x00
     AnimationManager* _animationManager; // 0x18
@@ -377,6 +404,7 @@ public:
     ModelManager* _modelManager;       // 0x28
     char field_2C[0x30 - 0x2C];        // 0x2C
     RegionManager* _regionManager;     // 0x30
+    SoundManager* _soundManager;       // 0x34
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
@@ -396,6 +424,8 @@ extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
 template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
     T Fetch();
+    void PushBack(T rval);
+    void Shuffle();
 
     std::deque<T> _queue;              // 0x00
 };
@@ -407,13 +437,14 @@ public:
     void SetMaxDistance(float);
 };
 
-class SoundManager { // NAME: proto-pdb:default.pdb
+class SoundManager : public ResourceManager<SoundResource> { // NAME: proto-pdb:default.pdb
 public:
     static SoundNode* CreateSound(const ResourceHandle<SoundResource>&, const SwampString&, unsigned int, SwampSceneNode*, bool);
 };
 
 class MultiAnimation { // NAME: proto-pdb:default.pdb
 public:
+    void Load(const SwampString& baseName, const char* formatString, int startindex);
     ResourceHandle<AnimationResource> FetchAnim() { return _animQueue.Fetch(); }
     operator ResourceHandle<AnimationResource>() { return FetchAnim(); }
     SwampShuffleQueue<ResourceHandle<AnimationResource> > _animQueue; // 0x00
@@ -435,6 +466,9 @@ public:
         STATE_NOTHAPPY = 0x2
     };
     DollyMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void AnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void InvalidateScript();
@@ -526,8 +560,6 @@ void ButlerStartRegionMain::EnteringRegion(SwampSceneNode* node)
 // FUNCTION: USA 0x0008F03A
 // PROTOTYPE: PREVIEW 0x0047A76A identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink .rdata digest: TestActivate override at unnamed fold 0x00051F8C (slot +04)
 CaptainBrusqueMain::CaptainBrusqueMain(SwampSceneNode* node) : CritterMain(node), _dolly(0)
 {
     Locator* dollyloc = g_locatorManager->Find("locator_dolly");
@@ -539,7 +571,6 @@ CaptainBrusqueMain::CaptainBrusqueMain(SwampSceneNode* node) : CritterMain(node)
                                      dollyloc->GetLocation(), _node->GetWorldRotation(), _node->GetZone());
     SetState(STATE_IDLE);
 }
-#endif
 
 // FUNCTION: USA 0x0008F131
 // PROTOTYPE: PREVIEW 0x0047A861 identical
@@ -596,6 +627,28 @@ void DollyMain::SetState(int state)
     }
 }
 #endif
+
+// FUNCTION: USA 0x0008F3D8
+// NAME: proto-pdb:default.pdb
+DollyMain::DollyMain(SwampSceneNode* node) : CritterMain(node), _poodle(0), field_C4(false)
+{
+    GetCritter()->SetDefaultIdleAnim(g_swamp->GetAnimationManager().Load("dolly_idle"));
+    // !FAKE: c2 register allocation; stand-in locals sequenced in the call's object expression; retail spills the model
+    // manager, then reuses one _node load for the location, rotation and zone args (match_one 92.85 -> 95.17 -> 100.0)
+    // Stands in for: _poodle = pManager->Create("poodle", "poodle", "poodle", g_swamp->GetModelManager().Load("poodle_base"), _node->GetLocation(), _node->GetWorldRotation(), _node->GetZone());
+    ModelManager* v0; SwampSceneNode* v1; CritterManager* v2;
+    _poodle = (v0 = &g_swamp->GetModelManager(), v1 = _node, v2 = pManager)->Create("poodle", "poodle", "poodle", v0->Load("poodle_base"),
+                                      v1->GetLocation(), v1->GetWorldRotation(), v1->GetZone());
+    _poodle->SetDefaultIdleAnim(g_swamp->GetAnimationManager().Load("poodle_idle"));
+    _animDollyGiggle = g_swamp->GetAnimationManager().Load("dolly_ambientgiggle001");
+    _animPoodleGiggle = g_swamp->GetAnimationManager().Load("poodle_ambientgiggle001");
+    _giggleComments.PushBack(g_swamp->GetSoundManager().Load("dolly_bm_01"));
+    _giggleComments.PushBack(g_swamp->GetSoundManager().Load("dolly_bm_02"));
+    _giggleComments.PushBack(g_swamp->GetSoundManager().Load("dolly_bm_03"));
+    _giggleComments.Shuffle();
+    _animNotHappy.Load("dolly_dollynothappy", "%s%02d", 1);
+    SetState(STATE_IDLE);
+}
 
 // FUNCTION: USA 0x0008F769
 // PROTOTYPE: PREVIEW 0x0047AE99 identical
@@ -699,11 +752,30 @@ public:
 
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
+    static void Return(float);
     static AnimCam* SwitchTo(const SwampString&, float, bool, float);
 };
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double Random(unsigned int, unsigned int);
+}
+
+// FUNCTION: USA 0x0008EDD1
+// PROTOTYPE: PREVIEW 0x0047A490 near-identical
+// NAME: proto-pdb:default.pdb
+void DollyMain::AnimationFinished()
+{
+    if (_state == STATE_NOTHAPPY) {
+        pManager->_vinceCache->_inputEnabled = true;
+        AnimCam::Return(0.0f);
+        SetState(STATE_IDLE);
+        field_BC = (int)BeepLib::Random(3, 7);
+    } else if (--field_BC <= 0) {
+        SetState(field_C4 != false);
+        field_BC = (int)BeepLib::Random(3, 7);
+    } else {
+        SetState(STATE_IDLE);
+    }
 }
 
 // FUNCTION: USA 0x0008F9C0

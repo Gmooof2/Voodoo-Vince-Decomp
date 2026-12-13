@@ -7,6 +7,7 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    int compare(const E* _Ptr) const;
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -54,9 +55,18 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetElapsedTime() const { return _elapsed; }
+
+    float _elapsed;                    // 0x00
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x18];                        // 0x00
+    char field_0[0x4];                         // 0x00
+    SwampInput* _input;                        // 0x04
+    char field_8[0x18 - 0x8];                  // 0x08
     AnimationManager* _animationManager;       // 0x18
     char field_1C[0x68 - 0x1C];                // 0x1C
 };
@@ -71,9 +81,24 @@ public:
     virtual void Activate();                                       // vtable+0x08
 };
 
+struct Vector3;    // NAME: proto-pdb:default.pdb
+struct Quaternion; // NAME: proto-pdb:default.pdb
+struct AABox;      // NAME: proto-pdb:default.pdb
+struct Matrix;     // NAME: proto-pdb:default.pdb
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+protected:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     SwampScript* GetScript() const;
 
     int _Type;                         // 0x04
@@ -85,6 +110,10 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual ~SwampCamera();
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
+    virtual Matrix GetViewMatrix() const;                          // vtable+0x28
+    virtual const Matrix& GetProjectionMatrix() const;             // vtable+0x2C
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
     ResourceHandle<AnimationControl> StartPlayback(const ResourceHandle<AnimationResource>&, bool, bool);
 
     char field_A4[0xC4 - 0xA4];        // 0xA4
@@ -97,49 +126,77 @@ class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
     GameCam();
     virtual ~GameCam() {}
-    virtual void Activate();
+    virtual void Activate();                                       // vtable+0x30
+    virtual void LosingControl();                                  // vtable+0x34
+    virtual Vector3 GetViewPosition() const;                       // vtable+0x24
 
     float _shakeFactor;                // 0x10C
     float _shakeDuration;              // 0x110
     float _shakeTimer;                 // 0x114
     bool _isCurrentCamera;             // 0x118
     bool _isAnimated;                  // 0x119
+
+protected:
+    virtual void Update();                                         // vtable+0x1C
 };
 DECOMP_SIZE_ASSERT(GameCam, 0x11C);
 
+// FUNCTION: USA 0x000FDAE9
+// NAME: proto-pdb:default.pdb
+// ??_GAnimCam (alias ??_EAnimCam): compiler-generated with the vtable AnimCam's ctor emits
 class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
     AnimCam();
     virtual ~AnimCam();
     virtual void Activate();
-protected:
+    static void Return(float delay);
+private:
     virtual void Update();
 public:
 
     float _holdTime;                               // 0x11C
     float _delay;                                  // 0x120
     ResourceHandle<AnimationControl> _camPath;     // 0x124
+private:
+    static SwampString s_returnCamera;
 };
 DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetAnimSpeed(float);
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0x316 - 0xA4];       // 0xA4
+    bool _pause;                       // 0x316 proto 0x306
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
 // FUNCTION: USA 0x000FDA9A
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; relink refuses: needs a pin for unnamed slot 0x000FDD0F (?Update@AnimCam), and ??_7GameCam overlap at 0x001D5F74 (inline ~GameCam)
 AnimCam::AnimCam()
     : _holdTime(0.0f), _delay(0.0f)
 {
 }
-#endif
 
 // FUNCTION: USA 0x000FDAC3
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; ??_G 0x000FDAE9 matches beside it; relink refuses as the ctor (slot 0x000FDD0F unnamed, ??_7GameCam overlap 0x001D5F74)
 AnimCam::~AnimCam()
 {
 }
-#endif
 
 // FUNCTION: USA 0x000FDB05
 // PROTOTYPE: PREVIEW 0x004E8961 identical
@@ -155,4 +212,30 @@ void AnimCam::Activate()
     }
     if (GetScript())
         GetScript()->Activate();
+}
+
+// FUNCTION: USA 0x000FDD0F
+// PROTOTYPE: PREVIEW 0x004E8B6B near-identical
+// NAME: proto-pdb:default.pdb
+void AnimCam::Update()
+{
+    GameCam::Update();
+    if (_isCurrentCamera && _holdTime != 0.0f) {
+        if (_delay > 0.0f) {
+            _delay -= g_swamp->_input->GetElapsedTime();
+            if (_delay <= 0.0f)
+                _delay = 0.0f;
+        }
+        if (_delay <= 0.0f) {
+            if (s_returnCamera.compare("vincecam") == 0) {
+                // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); pManager reloaded without it (match_one 94.33 -> 100.0)
+                Vince* p = pManager->_vinceCache;
+                p->_pause = false;
+                p->SetAnimSpeed(1.0f);
+            }
+            if (_isAnimated)
+                _camPath = StartPlayback(ResourceHandle<AnimationResource>(), false, false);
+            Return(0.0f);
+        }
+    }
 }

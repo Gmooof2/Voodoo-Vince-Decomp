@@ -54,9 +54,15 @@ protected:
     virtual void Render(const Matrix&) const;                      // vtable+0x20
 
 public:
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
     SwampScript* GetScript() const;
     const Quaternion& GetRotation() const { return _Rotation; }
     void SetScript(const SwampString&);
+    Vector3 GetFacing() const;
+    const Quaternion& SetFacing(const Vector3&);
+    void SetOption(unsigned int, bool, bool);
 
     char field_4[0x40 - 0x4];          // 0x04
     Quaternion _Rotation;              // 0x40
@@ -106,9 +112,14 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+class Critter; // NAME: proto-pdb:default.pdb
+
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    Critter* GetCritter();
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -121,20 +132,29 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_A4[0xD4 - 0xA4];        // 0xA4
+    char field_A4[0xA8 - 0xA4];        // 0xA4
+    bool _collidable;                  // 0xA8 (CollidableNode)
+    char field_A9[0xD4 - 0xA9];        // 0xA9
     int _posBone;                      // 0xD4
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void CheckRegions();
+    int GetHealth() const { return _health; }
 
     char field_D8[0x20C - 0xD8];       // 0xD8
     Vector3 _Velocity;                 // 0x20C
+    char field_218[0x26C - 0x218];     // 0x218
+    int _health;                       // 0x26C (proto 0x25C)
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    Critter* GetVehicle() const;
 };
+
+inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
@@ -315,11 +335,17 @@ public:
         STATE_DRIVING = 3,
         STATE_PARKING = 4,
         STATE_CRASHFORWARD = 5,
-        STATE_CRASHREVERSE = 6
+        STATE_CRASHREVERSE = 6,
+        STATE_FLATTEN = 7
     };
     BumperCarMain(SwampSceneNode* node);
     virtual ~BumperCarMain();
     virtual bool TestActivate() const;
+    virtual void Activate();
+    virtual void FrameTick();
+    virtual void AnimationFinished();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -327,6 +353,7 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
     void RestoreVinceCam();
+    virtual void SetState(int);
 
 public:
     char field_BC[0xF4 - 0xBC];        // 0xBC
@@ -374,6 +401,38 @@ void BumperSwitchMain::Message(SwampScript* source, int message, void* data)
     SwitchMain::Message(source, message, data);
 }
 
+// FUNCTION: USA 0x00046E4F
+// NAME: proto-pdb:default.pdb
+void BumperCarMain::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_CRASHFORWARD: {
+        Vector3 facing = GetCritter()->GetFacing();
+        // !FAKE: inliner; hand form of the Vector3 negation (component temporary); no before/after recorded
+        // Stands in for: facing = -facing; (no unary operator- in the PDB)
+        Vector3 tmp;
+        tmp.x = -facing.x;
+        tmp.y = -facing.y;
+        tmp.z = -facing.z;
+        facing = tmp;
+        facing.y = 0.0f;
+        GetCritter()->SetFacing(facing);
+        GetCritter()->SetOption(SwampSceneNode::DontDraw, false, false);
+    }
+    case STATE_CRASHREVERSE:
+        GetCritter()->_collidable = true;
+        if (pManager->GetVince()->GetVehicle() == GetCritter())
+            SetState(STATE_IDLE);
+        else
+            SetState(STATE_PARKED);
+        break;
+    case STATE_FLATTEN:
+        if (pManager->GetVince()->GetHealth() > 0)
+            SetState(STATE_IDLE);
+        break;
+    }
+}
+
 class VinceEnterBumperCar : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual void AnimationFinished();
@@ -401,8 +460,6 @@ void VinceEnterBumperCar::AnimationFinished()
 // FUNCTION: USA 0x00047498
 // PROTOTYPE: PREVIEW 0x00434C9A identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes match; vtable screen: slots +10, +18, +34, +4C (0x00048DDC, 0x00046E4F, 0x00048511, 0x00048CA6) unnamed, need pins
 BumperCarMain::~BumperCarMain()
 {
     // !FAKE: c1xx front end; stand-in local; the PDB records no local, retail keeps the Find result in edi
@@ -412,7 +469,6 @@ BumperCarMain::~BumperCarMain()
         tmp->_speed = _oldCamSpeed;
     }
 }
-#endif
 
 // FUNCTION: USA 0x00047592
 // PROTOTYPE: PREVIEW 0x00434D94 identical

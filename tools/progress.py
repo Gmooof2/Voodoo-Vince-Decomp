@@ -36,6 +36,8 @@ Readability (6.2 T5): default and --last runs add, after the bytes denominator l
   units in ruled form R of U, !FAKE levers L, field_ placeholders F` (readability_census.form_counts on the src of
   last.json tree.head, extracted under .run/<phase>/progress_src/ and removed after; standard §6); no tree.head ->
   refused (2). --self-test feeds a planted fixture src to the same line.
+Function map (7.4 T4): a default run that exits 0 then runs function_map.write on the same last.json
+  (docs/function_map.{md,svg}, wrote/unchanged per file; its rc becomes the exit code).
 Exit: 0 ok; 1 a check failed; 2 refusal (stderr `progress: REFUSED <why>`).
 """
 import argparse
@@ -482,6 +484,9 @@ def main(argv):
         # 6.2 T5: was lines[-6:] (+ the readability line); 6.5 T18: was lines[-7:] (+ the lever line)
         wrote = write_doc(DOC, lines[-8:], now)
         print(f"{'wrote' if wrote else 'unchanged (figures equal; not rewritten)'} {_rel(DOC)}")
+        import function_map  # 7.4 T4 (I134): lazy; docs/function_map.{md,svg} from the same last.json
+        rc, fl = function_map.write(lp)
+        _print(rc, fl)
     return rc
 
 

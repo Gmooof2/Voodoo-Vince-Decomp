@@ -393,25 +393,22 @@ Ptr<CollisionResultObject> SwampCollide::GetCollisionResult(const SwampSceneNode
 // FUNCTION: USA 0x000B1F90
 // PROTOTYPE: PREVIEW 0x0049CD5A identical
 // NAME: proto-pdb:default.pdb
-// best: match_one objdiff 95.17 (4.4 T13.c5); frame slots match retail; open: normLineDir.z is `fmul [mem]`
-// (retail `fld; fmul st1`, rcpLen popped later) and lineDir*pct loads pct first (retail loads lineDir.x first);
-// T12.c26 lever A (`const float& v = rcpLen`, `lineDir.k * v|pct`, ref-bound call temp, member stores) neutral: 95.17
-// 6.4 T14.c4 (M17 lever, 0 runs): `const float& lz|lx|ly = lineDir.k` (C0359) before normLineDir / before rcpLen /
-// at lineDir, in the pct product: 8 free probes, +0xA3 `fmul [lineDir.z]` unchanged (lx only reorders the tail dot)
-#ifdef NON_MATCHING
 Ptr<CollisionResultObject> CollidableNode::CheckLineAgainstSphere(const Vector3& start, const Vector3& end, float radius,
                                                                   const Vector3& spherePos, float sphereRadius) const
 {
+    // !FAKE: c2 x87 operand order; dead initialisers of rcpLen and pct (older than lineDir); match_one 95.17 -> 100
+    float rcpLen = 0.0f;
+    float pct = 0.0f;
     Vector3 lineDir(end.x - start.x, end.y - start.y, end.z - start.z);
     // !FAKE: c2 x87 code; neutral stand-in local; the PDB has no local for this difference
     Vector3 toSphere(spherePos.x - start.x, spherePos.y - start.y, spherePos.z - start.z);
     if (lineDir.x * toSphere.x + lineDir.y * toSphere.y + lineDir.z * toSphere.z > 0.0f) {
-        const float rcpLen = FastReciprocalSquareRoot(lineDir.LengthSquared());
+        rcpLen = FastReciprocalSquareRoot(lineDir.LengthSquared());
         Vector3 normLineDir(lineDir.x * rcpLen, lineDir.y * rcpLen, lineDir.z * rcpLen);
         Sphere sphere(spherePos, radius + sphereRadius);
         float tin, tout;
         if (sphere.RayIntersects(start, normLineDir, tin, tout)) {
-            const float pct = tin * rcpLen;
+            pct = tin * rcpLen;
             if (pct < 1.0f) {
                 Ptr<CollisionResultObject> result = SwampCollide::GetCollisionResult(this, pct);
                 // !FAKE: c2 x87 code; neutral stand-in locals v0, v1; retail scales before adding (inlined operators)
@@ -420,6 +417,7 @@ Ptr<CollisionResultObject> CollidableNode::CheckLineAgainstSphere(const Vector3&
                 { // !FAKE: c2 frame slots; inner block; it lets planeNormal share lineDir's slot (C0232)
                     Vector3 planeNormal = Normalize(Vector3(projectedPos.x - spherePos.x, projectedPos.y - spherePos.y,
                                                             projectedPos.z - spherePos.z));
+                    // !FAKE: provenance; neutral stand-in v1 for the operator*'s product (no PDB local); no before/after recorded
                     Vector3 v1(planeNormal.x * sphereRadius, planeNormal.y * sphereRadius, planeNormal.z * sphereRadius);
                     Vector3 touchPoint(v1.x + spherePos.x, v1.y + spherePos.y, v1.z + spherePos.z);
                     // !FAKE: c2 x87 code; neutral stand-in local; retail sums x and y before z
@@ -433,7 +431,6 @@ Ptr<CollisionResultObject> CollidableNode::CheckLineAgainstSphere(const Vector3&
     }
     return SwampCollide::GetNewResult();
 }
-#endif
 
 // FUNCTION: USA 0x000B2166
 // NAME: proto-pdb:default.pdb

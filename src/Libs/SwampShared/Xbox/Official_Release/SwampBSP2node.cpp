@@ -267,8 +267,9 @@ unsigned int BSPnode::HitTag(const Vector3& loc, const CheckInfo& info) const
 // FUNCTION: USA 0x000DF873
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.90, bytes mismatch; the 0x44-0x67 frame slots (retail pct 0x44, inner-counter spill 0x48,
-// result 0x4c, t 0x54, pctEdge 0x60, bInside 0x67) and one x87 operand order (closest.y: retail equation.y * v10 load order)
+// best: match_one objdiff 99.92, bytes mismatch +0x3A (7.4 T20.c2, dead-init v10 fixed the closest.y x87 order); left: the 0x44-0x67 frame slots
+// (retail pct 0x44, inner-counter spill 0x48, result 0x4c, t 0x54, pctEdge 0x60, bInside 0x67). Before: 99.90 with that x87 order open
+// 7.4 T20 M17 fable: lever 1 pct first stmt + pctEdge = 0.0f before bInside: probe first diff +0x38 -> +0x2D (ndiff 34 -> 43), 0 runs, best -; 7.4 T20 M17 fable: lever 2 float v10 bare decl before equation: probe first diff +0x38 -> +0x38 (ndiff 34 -> 34), 0 runs, best -; 7.4 T20 M17 fable: lever 2 float v10 = 0.0f dead init before equation: probe first diff +0x38 -> +0x38 (+0x325 fixed, ndiff 34 -> 32), 1 runs, best 99.92; 7.4 T20 M17 fable: levers 1 and 2 together (bare / dead init): probe first diff +0x38 -> +0x2D (ndiff 43 / 41), 0 runs, best -
 BSPnode::SphereHitResult BSPnode::SphereHitTag(const Vector3& start, const Vector3& end, const CheckInfo& info) const
 {
     SphereHitResult result;
@@ -303,12 +304,14 @@ BSPnode::SphereHitResult BSPnode::SphereHitTag(const Vector3& start, const Vecto
             }
             Vector3 delta(v3 - startX, endY - startY, 0.0f);
             Vector3 dir = Normalize(delta);
+            // !FAKE: c2 x87 operand order; dead init makes v10 older than equation; closest.y loads equation.y first (match_one 99.90 -> 99.92)
+            float v10 = 0.0f;
             Vector3 equation(dir.y, -dir.x, 0.0f);
             // !FAKE: c2 x87 operand order; named y term v5; equation.z y term first (match_one 99.60 -> 99.90)
             float v5 = startY * equation.y;
             equation.z = -(v5 + equation.x * startX);
             // !FAKE: inliner; stand-in v10 for the scalar argument of the inlined Vector3 * float; no before/after recorded
-            float v10 = -equation.z;
+            v10 = -equation.z;
             Vector3 closest(equation.x * v10, equation.y * v10, equation.z * v10);
             float pctEdge;
             if (closest.x >= 0.0f) {

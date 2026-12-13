@@ -159,11 +159,17 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     char field_24[0x260 - 0x24];       // 0x24 (not reached)
     char field_260;                    // 0x260 (proto _maxHealth int; retail stores a byte)
+    char field_261[0x288 - 0x261];     // 0x261 (not reached)
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
+    void DoCelebration();
+
+    char field_28C[0x316 - 0x28C];     // 0x28C (not reached)
+    bool _pause;                       // 0x316 proto 0x306
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -318,6 +324,10 @@ public:
 };
 DECOMP_SIZE_ASSERT(PopupManager, 0x18);
 
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_VINCEDIED = 0x2
+};
+
 class MoleHole { // NAME: proto-pdb:default.pdb
 public:
     MoleHole();
@@ -331,10 +341,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(MoleHole, 0x10);
 
-// 7.3 T20.c5: ??_GMondoMolePuzzleRegionMain match_one 100, bytes match with the ctor 0x0005F06C; emitted only with it (guarded: slot
-// +0x14 ?TimerEvent@MondoMolePuzzleRegionMain sits at boundary_0005EE72, needs a pin under its name; relink .rdata digest)
 // FUNCTION: USA 0x0005F12D
 // NAME: proto-pdb:default.pdb
+// ??_GMondoMolePuzzleRegionMain (alias ??_E): compiler-generated with the vtable the ctor 0x0005F06C emits
 // FUNCTION: USA 0x0005F149
 // PROTOTYPE: PREVIEW 0x0044B5B0 identical
 // NAME: proto-pdb:default.pdb
@@ -384,8 +393,6 @@ DECOMP_SIZE_ASSERT(MondoMolePuzzleRegionMain, 0x2EC);
 // FUNCTION: USA 0x0005F06C
 // PROTOTYPE: PREVIEW 0x0044B4D3 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pin ?TimerEvent@MondoMolePuzzleRegionMain@@UAEXI@Z at boundary_0005EE72 (relink .rdata digest at vtable slot +0x14, 0x001D81AC)
 MondoMolePuzzleRegionMain::MondoMolePuzzleRegionMain(SwampSceneNode* node)
     : SwampScript(node), _started(false), _solved(false)
 {
@@ -401,9 +408,7 @@ MondoMolePuzzleRegionMain::MondoMolePuzzleRegionMain(SwampSceneNode* node)
         }
     }
 }
-#endif
 
-// 7.3 T19.c3: ??_GMoleTombMain not emitted (match_one: not defined); needs ctor 0x0005F92A, undrafted
 // FUNCTION: USA 0x0005F9A5 FOLDED
 // PROTOTYPE: PREVIEW 0x004583BE identical
 // NAME: proto-pdb:default.pdb
@@ -425,6 +430,7 @@ public:
     virtual void Activate();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
 private:
     void CreateMole();
     static SwampScript* creationFunc(SwampSceneNode* node);
@@ -437,7 +443,8 @@ DECOMP_SIZE_ASSERT(MoleTombMain, 0xC4);
 // FUNCTION: USA 0x0005F92A
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pin ?Message@MoleTombMain 0x0005F547 (vtable +0x34 unnamed); ??_GMoleTombMain (0x0005F9A5 fold) inlining as MoleGateMain
+// best: match_one objdiff 100.0, bytes match (7.4 T19.c5: Message 0x0005F547 drafted, Save declared; slots all named)
+// need: ??_GMoleTombMain (0x0005F9A5 fold) inlines the implicit ~MoleTombMain, ours calls ??1 (relink: retail opcode 8b != ours e8 at 0x0005F9A9); same dtor-user scaffold + [[emitter]] row as MoleGateMain
 MoleTombMain::MoleTombMain(SwampSceneNode* node)
     : CritterMain(node), _mole(0)
 {
@@ -584,6 +591,7 @@ private:
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match; need: pins ??_GGateMoleMain 0x001212EE and ?Message@GateMoleMain 0x0005FD88 (vtable slots 0, +0x34 unnamed)
+// need (7.4 T19.c5 screen, ??_G pin landed): pin ?Message@GateMoleMain@@UAEXPAVSwampScript@@HPAX@Z at 0x0005FD88 (slot +0x34 still unnamed)
 GateMoleMain::GateMoleMain(SwampSceneNode* node)
     : MondoMoleMain(node), _tomb(0), _holeRow(0), _holeCol(0)
 {
@@ -635,6 +643,20 @@ void GateMoleMain::SetState(int state)
     MondoMoleMain::SetState(state);
     if (_state == STATE_HIDE_READY)
         RegisterTimerEvent(TIMER_BORED, BeepLib::RandomFloat(5.0f, 20.0f), false);
+}
+
+// FUNCTION: USA 0x0005EE72
+// PROTOTYPE: PREVIEW 0x0044B2B1 near-identical
+// NAME: proto-pdb:default.pdb
+void MondoMolePuzzleRegionMain::TimerEvent(unsigned int id)
+{
+    AnimCam::Return(0.0f);
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Vince cache in esi across the calls (match_one 61.67 -> 100.0)
+    Vince* p = pManager->_vinceCache;
+    p->_pause = false;
+    p->SetAnimSpeed(1.0f);
+    if (_solved)
+        p->DoCelebration();
 }
 
 // FUNCTION: USA 0x0005EEB1
@@ -770,6 +792,29 @@ void MoleTombMain::CreateMole()
     _mole->GetScript()->Activate();
 }
 #endif
+
+// FUNCTION: USA 0x0005F547
+// PROTOTYPE: PREVIEW 0x0044B9AE near-identical
+// NAME: proto-pdb:default.pdb
+void MoleTombMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_VINCEDIED:
+        if (MondoMolePuzzleRegionMain::GetPuzzleScript()->GetMoleCount() && !_mole) {
+            CreateMole();
+            SetState(STATE_DOWN);
+            // !FAKE: inliner; hand-inlined copy of _defaultIdleAnim; retail inlines GetDefaultIdleAnim, which CrawdadJimmys.cpp defines out of line (0x19E39), no before/after recorded
+            // Stands in for: GetCritter()->GetDefaultIdleAnim()
+            GetCritter()->StartAnimation(ResourceHandle<AnimationResource>(GetCritter()->_defaultIdleAnim), false, false);
+        }
+        break;
+    case MESSAGE_POPUP:
+        GetCritter()->StartAnimation(_rise, false, false);
+        _mole = 0;
+        SetState(STATE_UP);
+        break;
+    }
+}
 
 // FUNCTION: USA 0x0005F5D2
 // PROTOTYPE: PREVIEW 0x0044BA39 identical
