@@ -188,6 +188,8 @@ class AABox;                // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
 class ModelManager;          // NAME: proto-pdb:default.pdb
 
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
+
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
@@ -231,6 +233,7 @@ struct Quaternion { // NAME: proto-pdb:default.pdb
     void Set(float, float, float);
     void Set(const Vector3&, float);
     Quaternion& operator*=(const Quaternion&);
+    void Apply(const Vector3&, Vector3&) const;
 
     Vector3 v;                         // 0x00
     float w;                           // 0x0C
@@ -351,6 +354,8 @@ namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(double);
 double RandomFloat(float, float);
 unsigned int Random();
+SwampString StripPath(const SwampString&);
+SwampString StripExtension(const SwampString&);
 }
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
@@ -368,9 +373,16 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
 class SoundResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    float GetPlaybackTime() const { return _playbackTime; }
+
+    char field_24[0x38 - 0x24];        // 0x24 (_buffer .. _format; not reached)
+    float _playbackTime;               // 0x38
 };
 
 class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString&, bool) const;
 };
 
 class AnimationControl { // NAME: proto-pdb:default.pdb
@@ -383,6 +395,7 @@ public:
     ResourceHandle() : _Resource(0) {}
     ResourceHandle& operator=(const ResourceHandle&);
     bool IsValid() const { return _Resource != 0; }
+    T& operator()() { return *_Resource; }
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource)
     {
         if (_Resource)
@@ -412,11 +425,24 @@ public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl> TransitionAnimation(ResourceHandle<AnimationResource>, float, bool, bool);
     Matrix GetBoneOrientation(const SwampString&) const;
+    Matrix GetBoneOrientation(int) const;
+};
+
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void Play();
+    void SetMinDistance(float);
+    void SetMaxDistance(float);
+
+    char field_50[0xAC - 0x50];        // 0x50 (not reached)
+    int _useParentBoneIndex;           // 0xAC
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void PlaySound(const SwampString&, unsigned int, bool, float, float);
+    void PlaySound(ResourceHandle<SoundResource>, unsigned int, bool, float, float);
+    SoundNode* CreateSound(ResourceHandle<SoundResource>, unsigned int, bool);
     ResourceHandle<AnimationResource> GetDefaultIdleAnim() const;
     void SetDefaultIdleAnim(ResourceHandle<AnimationResource>);
     CritterCollision MoveMyFatAss(float, unsigned int);
@@ -427,7 +453,9 @@ public:
     virtual void Stun(float);                                      // vtable+0x3C
     virtual float GetGravity();                                    // vtable+0x40
 
-    char field_50[0x184 - 0x50];       // 0x50
+    char field_50[0xB4 - 0x50];        // 0x50
+    ResourceHandle<ModelResource> _model; // 0xB4 (GatorNode)
+    char field_B8[0x184 - 0xB8];       // 0xB8
     float _animSoundRange;             // 0x184 (GatorNode)
     char field_188[0x20C - 0x188];     // 0x188
     Vector3 _Velocity;                 // 0x20C
@@ -495,6 +523,7 @@ enum { // NAME: proto-pdb:default.pdb
 template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
 public:
     void PushBack(T rval);
+    T Fetch();
 
     std::deque<T> _queue;              // 0x00
 };
@@ -1150,6 +1179,57 @@ ReggieMain::ReggieMain(SwampSceneNode* node) : GasPumpMain(node)
     }
 }
 
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+    void SetSubtitle(const unsigned short*, float);
+private:
+    static HUDUI* _self;
+};
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString&);
+};
+
+// FUNCTION: USA 0x0008082F
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 89.97, bytes mismatch at +0x11 (7.5 T16.c2, 5 att): dist sits at -8 / the length temp and
+// tauntSound at -4 (retail swapped), tauntSound in ecx not esi so the handle copy keeps its null test; body otherwise equal
+void ReggieMain::Message(SwampScript* from, int message, void* data)
+{
+    if (message == MESSAGE_DO_TAUNT) {
+        float dist = gSettings._mainstreetReggiePrimoTauntDistance;
+        // !FAKE: c2 register allocation; neutral stand-in local; retail loads pManager->_vinceCache into ebx first
+        Vince* v0 = pManager->_vinceCache;
+        // !FAKE: inliner; neutral stand-in locals; hand form of retail's inlined Vector3 difference and length (C0191)
+        // Stands in for: if ((v0->GetWorldPosition() - _node->GetWorldPosition()).ApproxLength() <= dist) (no free
+        // operator- in the PDB)
+        const Vector3* p = &_node->GetWorldPosition();
+        const Vector3* q = &v0->GetWorldPosition();
+        Vector3 d;
+        d.z = q->z - p->z;
+        d.y = q->y - p->y;
+        d.x = q->x - p->x;
+        float v1 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (FastReciprocalSquareRoot(v1) * v1 <= dist) {
+            ResourceHandle<SoundResource> tauntSound = _taunts.Fetch();
+            if (tauntSound.IsValid()) {
+                GetReggie()->PlaySound(tauntSound, 8, true, dist * 0.3f, dist * 2.0f);
+                // !FAKE: inliner; hand form of the inline ResourceBase::GetName (as Vince.cpp); _Name stays field_0
+                // Stands in for: BeepLib::StripExtension(BeepLib::StripPath(tauntSound().GetName()))
+                SwampString soundName = BeepLib::StripExtension(BeepLib::StripPath(*(const SwampString*)&tauntSound()));
+                HUDUI::Instance().SetSubtitle(LocalizedStrings::Instance().GetGameString(soundName),
+                                              tauntSound().GetPlaybackTime());
+            }
+        }
+    }
+    GasPumpMain::Message(from, message, data);
+}
+#endif
+
 // FUNCTION: USA 0x00080967
 // PROTOTYPE: PREVIEW 0x0046C956 identical
 // NAME: proto-pdb:default.pdb
@@ -1200,6 +1280,58 @@ ReggieWreckageMain::ReggieWreckageMain(SwampSceneNode* node) : CritterMain(node)
     _taunts.PushBack(taunt);
     AnimationFinished();
 }
+
+// FUNCTION: USA 0x000810D1
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 86.40, bytes mismatch at +0x15 (7.5 T16.c2, 5 att): frame equal; the length temp sits at -4
+// and taunt at -0xC (retail -0x10 and -0x8), and retail keeps taunt._sound in esi (ours reloads it, so the handle
+// copy keeps its null test, +0x17 B); else-first order 16.85, compiler-temp length and esi stand-in unchanged
+void ReggieWreckageMain::TimerEvent(unsigned int id)
+{
+    if (id == TIMER_TAUNT) {
+        float dist = gSettings._mainstreetReggiePrimoTauntDistance;
+        int bone = GetCritter()->_model().GetBoneIndex("move", false);
+        Matrix m = GetCritter()->GetBoneOrientation(bone);
+        // !FAKE: inliner; neutral stand-in local; hand form of the by-value Quaternion::Apply (no PDB record, as Roach.cpp)
+        // Stands in for: Vector3 pos = GetCritter()->GetRotation().Apply(m[3]) + _node->GetWorldPosition();
+        Vector3 pos = m[3];
+        {
+            Vector3 v0; // !FAKE: c2 stack layout; block scope; retail shares the slot with the position temps (frame 0xA4 -> 0x98)
+            GetCritter()->GetRotation().Apply(pos, v0);
+            pos = v0;
+        }
+        pos += _node->GetWorldPosition();
+        // !FAKE: inliner; neutral stand-in locals; hand form of retail's inlined Vector3 difference and length (C0191)
+        // Stands in for: if ((pManager->_vinceCache->GetWorldPosition() - pos).ApproxLength() > dist) (no free
+        // operator- in the PDB)
+        const Vector3* q = &pManager->_vinceCache->GetWorldPosition();
+        Vector3 d;
+        d.z = q->z - pos.z;
+        d.y = q->y - pos.y;
+        d.x = q->x - pos.x;
+        float v1 = d.x * d.x + d.y * d.y + d.z * d.z;
+        if (FastReciprocalSquareRoot(v1) * v1 > dist) {
+            RegisterTimerEvent(TIMER_TAUNT, (float)(BeepLib::RandomFloat(2.0) + 2.0), false);
+        } else {
+            ReggieTaunt taunt = _taunts.Fetch();
+            GetCritter()->TransitionAnimation(taunt._anim, 0.25f, false, false);
+            if (taunt._sound.IsValid()) {
+                // !FAKE: inliner; hand form of the inline ResourceBase::GetName (as Vince.cpp); _Name stays field_0
+                // Stands in for: BeepLib::StripExtension(BeepLib::StripPath(taunt._sound().GetName()))
+                SwampString soundName = BeepLib::StripExtension(BeepLib::StripPath(*(const SwampString*)&taunt._sound()));
+                SoundNode* snd = GetCritter()->CreateSound(taunt._sound, 10, true);
+                snd->SetMinDistance(dist * 0.3f);
+                snd->SetMaxDistance(dist * 2.0f);
+                snd->_useParentBoneIndex = bone;
+                snd->Play();
+                HUDUI::Instance().SetSubtitle(LocalizedStrings::Instance().GetGameString(soundName),
+                                              taunt._sound().GetPlaybackTime());
+            }
+        }
+    }
+}
+#endif
 
 // row-end pin 5.4 T26.c1
 // FUNCTION: USA 0x00081304

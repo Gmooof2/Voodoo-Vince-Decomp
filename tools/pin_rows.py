@@ -11,6 +11,9 @@ Tables (5.5 T28.c4): units_text.txt (LISTED) against the units.toml read: a unit
   `0x<VA8><TAB><name><TAB><kind><TAB><tag><TAB><evidence class><TAB><pointer>`: a hand/xref row not listed fails
   `hand-row-not-listed` (5.5 T4), one whose kind/tag differs from its listed pair `hand-tag-differs`; a listed pair no
   hand/xref row uses fails `hand-stale ... unused`. State.units_path / utext_path / hand_path: replant re-reads them.
+  7.5 T7 (K26, R7.5-013 option A): each listed hand/xref row's VA is proved (State.hand_va): a vtable-slot line by the
+  computed slot (`hand-va-not-slot`, `hand-va-uncomputable:<why>`), any other by its evidence text naming the name and
+  `0x<VA8>` (`hand-va-not-in-evidence`).
 Library: check(cfg, build_dir, list_path=MATCHED) -> [fail line] (the gate; I10 over list_path's functions);
   row_ok(symbol, cfg=None) -> True | reason (D118 `_pin_row`); state(cfg).replant(pin, accepted) -> a State over another
   pin file / accepted list, inputs and site index shared (the gate's pin-plant controls).
@@ -119,6 +122,9 @@ STATUSES = ("disasm-verified", "corr-verified", "site-corr", "near-corr", "bound
 ACCEPTED_STATUS = ("disasm-verified", "corr-verified", "near-corr", "boundary")  # I10; site-corr alone refused (D102)
 PE_EXEC = 0x20000000 | 0x20  # IMAGE_SCN_MEM_EXECUTE | IMAGE_SCN_CNT_CODE
 VT_CAP, STR_CAP, EXT_CAP = 64, 0x10000, 0x1000
+HAND_MEMBER = re.compile(r"\?[A-Za-z_]\w*@([A-Za-z_][\w@]*?)@@")  # 7.5 T7 (K26): `?M@X@@...` -> class X
+HAND_HEX8 = re.compile(r"(?<![0-9A-Za-z])0x([0-9A-Fa-f]{8})(?![0-9A-Fa-f])")  # 7.5 T7 (K26): a `0x<VA8>` token
+HAND_NAMECH = re.compile(r"[\w@?$]")  # 7.5 T7 (K26): a name character (a name matches as a whole token)
 PP = "proto-pdb-public+"
 # (kind, tag) -> (status, route, public claimed). From name_sites pin_line, the near apply, the pin file's hand sections
 # (4.2 T3) and D113. route None: the tag claims no byte route (site test only).
@@ -552,7 +558,8 @@ class State:
 
     def load_tables(self):
         """5.5 T28.c4: the tables read from this State's paths: utext (units_path, last unit of a name wins, as
-        before), uproj (its projection, units_text_proj), utext_file (utext_path), hand and hand_tags (hand_path)."""
+        before), uproj (its projection, units_text_proj), utext_file (utext_path), hand and hand_tags (hand_path);
+        7.5 T7 (K26): hand_ptr (hand_path)."""
         try:
             units = tomllib.loads(self.units_path.read_text(encoding="utf-8"))["unit"]
         except (OSError, tomllib.TOMLDecodeError, KeyError) as e:
@@ -563,6 +570,22 @@ class State:
         self.utext_file = load_units_text(self.utext_path)
         self.hand_tags = self.load_hand_tags(self.hand_path)
         self.hand = set(self.hand_tags)
+        self.hand_ptr = self.load_hand_ptr(self.hand_path)
+
+    @staticmethod
+    def load_hand_ptr(path=HAND):
+        """7.5 T7 (K26): pin_hand.txt -> {(VA, name): (evidence class, cited compiler_pin.md line)}; rows as
+        load_hand_tags (run first, it validates them), the pointer field `compiler_pin.md:<L> ...`."""
+        out = {}
+        for i, ln in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            if not ln.strip() or ln.startswith("#"):
+                continue
+            f = ln.split("\t")
+            m = re.match(r"compiler_pin\.md:(\d+)\b", f[5])
+            if not m:
+                raise Refuse(f"{path.name}:{i}: pointer wants compiler_pin.md:<line>")
+            out[(int(f[0], 16), f[1])] = (f[4].strip(), int(m.group(1)))
+        return out
 
     @staticmethod
     def load_hand_tags(path=HAND):
@@ -1004,6 +1027,87 @@ class State:
         for r in live:
             if r.get("cls") and r["cls"][1] in ("vptr", "single"):  # 7.3 T10 (D153, D154): after every func row's
                 self.corr_route(r)  # route, so a storer's or caller's accepted VA reads final fails
+        self.hand_va(live)  # 7.5 T7 (K26): after the vptr/single pass, accepted names final
+
+    @staticmethod
+    def ev_bullet(ev, ln):
+        """7.5 T7 (K26): compiler_pin.md line ln (1-based) -> its whole `- ` bullet: up to its `- ` start, down to the
+        next `- `, heading or blank line ('' when ln is outside the file)."""
+        if not 1 <= ln <= len(ev):
+            return ""
+        start = lambda s: s.lstrip().startswith("- ")  # noqa: E731
+        stop = lambda s: not s.strip() or s.lstrip().startswith("#")  # noqa: E731
+        lo = hi = ln - 1
+        while not start(ev[lo]) and lo > 0 and not stop(ev[lo - 1]) and not stop(ev[lo]):
+            lo -= 1
+        while hi + 1 < len(ev) and not start(ev[hi + 1]) and not stop(ev[hi + 1]):
+            hi += 1
+        return "\n".join(ev[lo:hi + 1])
+
+    @staticmethod
+    def ev_has(text, n, va):
+        """7.5 T7 (K26): text names n as a whole token (no name character either side) and holds `0x<VA8>` == va."""
+        p, named = 0, False
+        while not named and (p := text.find(n, p)) >= 0:
+            a, b = text[p - 1:p] if p else "", text[p + len(n):p + len(n) + 1]
+            named = not (a and HAND_NAMECH.match(a)) and not (b and HAND_NAMECH.match(b))
+            p += 1
+        return named and any(int(m.group(1), 16) == va for m in HAND_HEX8.finditer(text))
+
+    def hand_slot_va(self, n, x, evid, own):
+        """7.5 T7 (K26): member n of class x -> (retail VA, None) | (None, why): proto ??_7x@@6B@ (one public) -> retail
+        table T (the one vptr_evid VA a store of that public by a class-x own storer writes; vindex own keys carry
+        `@@`) -> the vt_slots retail dwords of the slots whose proto target's publics hold n; 2+ slots (a fold) give a
+        VA only when every such dword is one VA."""
+        vt = f"??_7{x}@@6B@"
+        pts = self.byname.get(vt, set())
+        if len(pts) != 1:
+            return None, "no-proto-vt" if not pts else f"proto-vt-ambiguous:{len(pts)}"
+        pt, = pts
+        ts = sorted({t for t, es in evid.items() for (pub, q, _f) in es if pub == vt and x + "@@" in own.get(q, ())})
+        if len(ts) != 1:
+            return None, ("no-own-store-corresponding" if not ts
+                          else "retail-vt-ambiguous:" + ",".join(f"0x{t:08X}" for t in ts))
+        slots = self.vt_slots(pt, ts[0])
+        vs = sorted({rv for pv, rv in slots if n in self.pubs.get(pv, ())})
+        if not vs:
+            return None, f"name-in-no-slot:{len(slots)}-slots"
+        if len(vs) != 1:
+            return None, "slots-differ:" + ",".join(f"0x{v:08X}" for v in vs)
+        return vs[0], None
+
+    def hand_va(self, live):
+        """7.5 T7 (K26, R7.5-013 option A): each hand/xref row listed in pin_hand.txt gets its VA proved, else one fail.
+        Slot class (name `?M@X@@...`, its cited bullet `retail ??_7X@@6B@ (0x..) slot k`): VA == hand_slot_va, else
+        `hand-va-not-slot`; no computed VA `hand-va-uncomputable:<why>` (a fold name in several slots passes only when
+        every such slot's retail dword is the one VA). Any other line: its evidence text names the name and `0x<VA8>`,
+        else `hand-va-not-in-evidence`. Evidence text, three readings: the cited `- ` bullet (ev_bullet); a
+        `va-on-adjacent-line` line (pin_hand.txt header) adds the cited line's previous and next lines; a pointer at a
+        `### ` heading takes that heading's section, to the next heading of level 1-3. vptr_evid is read before any fail
+        is added (accepted_of reads fails)."""
+        ev, evid, own = self.evid.splitlines(), self.vptr_evid(), self.vindex()[3]
+        for r in live:
+            key = (r.get("va"), r.get("name"))
+            if not (r.get("cls") and r["cls"][1] in ("hand", "xref") and key in self.hand_ptr):
+                continue
+            (va, n), (ecls, ln) = key, self.hand_ptr[key]
+            bul, m = self.ev_bullet(ev, ln), HAND_MEMBER.match(n)
+            if m and re.search(r"retail " + re.escape(f"??_7{m.group(1)}@@6B@") + r" \(?0x[0-9A-Fa-f]{8}\)? slot \d+", bul):
+                got, why = self.hand_slot_va(n, m.group(1), evid, own)
+                if why:
+                    r["fails"].append(f"hand-va-uncomputable:{why}")
+                elif got != va:
+                    r["fails"].append("hand-va-not-slot")
+                continue
+            if 1 <= ln <= len(ev) and ev[ln - 1].startswith("### "):
+                end = next((k for k in range(ln, len(ev)) if re.match(r"#{1,3} ", ev[k])), len(ev))
+                text = "\n".join(ev[ln - 1:end])
+            elif ecls == "va-on-adjacent-line":
+                text = "\n".join([*ev[max(ln - 2, 0):ln - 1], bul, *ev[ln:ln + 1]])
+            else:
+                text = bul
+            if not self.ev_has(text, n, va):
+                r["fails"].append("hand-va-not-in-evidence")
 
     def registerme_pushes(self, live):
         """5.5 T4: [(X, proto dest, retail dest)] of each `push imm32` abs mask (0x68 before it on both sides) in each

@@ -199,7 +199,7 @@ D87 | Address class: a blob holding the configured xbox_ip passes only when acce
 
 D88 | A scratch reader copied into a second task is promoted to tools/ in the task that copies it | tools,scratch,candidate | active | Phase 2.2 T12 binding (filed 2.6 T9)
 
-D89 | Ledger counts: an attempt row is kind attempt with rc 0 or 1; a matched symbol is ledgered iff it has an rc-0 attempt row | ledger,candidate | active | Phase 2.2 T2, 2.5 T2 binding (filed 2.6 T9)
+D89 | Ledger counts: an attempt row is kind attempt with rc 0 or 1; a matched symbol is ledgered iff it has an rc-0 attempt row | ledger,candidate,amended-by:D159 | active | Phase 2.2 T2, 2.5 T2 binding (filed 2.6 T9)
 
 D90 | Relink route: .text originals are COMDATs ordered by /ORDER, data split at our VA, and a new match is a swap | relink,candidate | active | Phase 2.3 T4 binding (filed 2.6 T9)
 
@@ -398,3 +398,17 @@ D156 | Fold overlap ruled as pins only: the fold-alias route also names ??_G, ??
 D157 | A unit-local free inline Vector3 operator under !FAKE: inliner is allowed only in a row at 100 with equal bytes; amends D117 | matching,msvc,inline,d78,provenance,gate,ratified | active | 7.3 T6 sitting, developer 2026-12-10 (items 8, 9; W5, W6); amends D117; filed 7.3 T7
 
 D158 | A slot-position hand pin also needs (iv): an inherited prototype public's base table holds the same VA; amends D140 | pins,vtable,slot,hand-pin,ratified | active | 7.4 T12 sitting, developer 2026-12-12 (K13, W1); amends D140; filed 7.4 T13
+
+T17 | recut_cmp could admit a shared-data OTHER (PTR_ label rename, data field into a new sized body) whose target, pointee or referrer is a changed row, so the next such cut proves clean on its own. | recut,recut_cmp,tool,ratified | active | phase 7.5 plan (rule card, developer 2026-12-14); from 7.4 T17; body filed 7.5 T1
+
+M40 | (Developer, 2026-12-14) D89 amended: a listing run counts as an attempt, a probe never does and is never a verdict, and no tool runs a listing unprompted; M17 unchanged. | - | superseded-by:D159 | phase 7.5 plan
+
+M41 | (Developer, 2026-12-14) Every new wall note in pool_notes carries one cause class from a fixed list: x87 order, register choice, stack layout, merged tail, inlining, rule wall, unknown. | pool_notes,wall,cause-class,ratified | active | phase 7.5 plan (rule card, developer 2026-12-14; R1250); body filed 7.5 T1
+
+M42 | (Developer, 2026-12-14) Each new compiler-behaviour cookbook entry carries one "transfers when:" line naming the compiler options and code shape where the technique applies. | cookbook,transfers-when,ratified | active | phase 7.5 plan (rule card, developer 2026-12-14; R1250); body filed 7.5 T1
+
+D159 | A listing run counts as an attempt; a probe never does and is never a verdict; no tool runs a listing unprompted; M17 unchanged; amends D89 | ledger,attempt,probe,ratified | active | 7.5 plan approval, developer 2026-12-14 (rule card; R1248 (5)); amends D89; filed 7.5 T1
+
+D160 | A unit's opt may move to /O1 /Oy /Ob1 without a sitting when every matched row passes the control and the gate confirms; amends C0121's plan-decision clause | matching,msvc,opt,ob1,inline,ratified | active | 7.5 plan approval, developer 2026-12-14 (rule card T19 of 7.4); amends C0121; filed 7.5 T1
+
+T27 | A unit's opt may move to /O1 /Oy /Ob1 without a sitting when every matched row of the unit passes the control and the gate confirms (C0121; Hannah, VinceSpring, BeepAlloc precedents). | - | active | phase 7.5 plan (proposed as T19; id taken by the 5.5 rule superseded by D136)

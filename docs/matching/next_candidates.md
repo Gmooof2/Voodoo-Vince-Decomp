@@ -25,7 +25,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - functions.jsonl rows 10388. Excluded in order: not identical 5254; targetVAs != 1 0; no unit 73; unit not game 1436; unit not delink 473; tail 0; fold 28; no symbol 55; boundary 5. Pool 3064.
 - Pass 2114; fail 950. Rows failing each check (a row may fail several): sig 0; reloc 253; c0035 0; bodymax 1; library 780.
 - Tags `y` in the pool: float 869; switch 2; bittest 168; inlined 0; vcall 622; eh 78.
-- done: `y` iff (symbol, va) is a `[[function]]` row of config/matched_set.toml (every row gate-verified, D40). Done 2603 in the pool of 4064 matched.
+- done: `y` iff (symbol, va) is a `[[function]]` row of config/matched_set.toml (every row gate-verified, D40). Done 2609 in the pool of 4071 matched.
 
 ## Pins (config/compiler_pin.toml)
 - 0x00044995 std::fill<Vector3 *,Vector3> (rank 521, size 33): fail
@@ -148,6 +148,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x000DF3B0 Bog::GetRoot
 - 0x000DF3D9 Bog::GetVertices
 - 0x00130504 VinceBoardTrolley::AnimationFinished
+- 0x001324DC CrawdaddyMain::AnimationFinished; RoachMain::SecondaryAnimationFinished
 - 0x00132E05 RoachBombMain::Message
 - 0x001338F3 WhammyResultCutHorizontalMain::TimerEvent; WhammyResultCutMain::TimerEvent; WhammyResultCutVerticalMain::TimerEvent; WhammyResultDisintegrateMain::TimerEvent
 - 0x0013D4F1 FrontEndUI::Update
@@ -334,8 +335,10 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x001120CF AmbientBirdMain::TimerEvent
 - 0x001219A7 FireRegionMain::FrameTick
 - 0x0013043E VinceExitTrolley::AnimationFinished
+- 0x001324C5 RoachMain::TimerEvent; SausageGrinderMain::TimerEvent
 - 0x00140BBA std::auto_ptr<BeepFile>::~auto_ptr<BeepFile>
 - 0x0003918E zcalloc
+- 0x00057ACA GbcmlMain::Load; ZGCImpMain::Load; ZombieMain::Load
 - 0x0005EEB1 std::basic_string<char,std::char_traits<char>,std::allocator<char> >::rbegin
 - 0x0008BA65 TerradactylMain::Message
 - 0x000AE33E AABox::Empty
@@ -1108,6 +1111,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x0013E236 FrontEndUI::FrontEndUI
 - 0x00028864 VinceInWind::Message
 - 0x0002C0B4 CrawdadTrapMain::Message
+- 0x0003E9CA TrapBubbaGatorMain::`scalar deleting destructor'
 - 0x000415E6 MonsterSpawnLocatorMain::`scalar deleting destructor'
 - 0x0005EDF9 Popup::Activate
 - 0x00071482 SkeletonJazzGuyMain::AnimationFinished
@@ -1125,6 +1129,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x000F41B9 MonsterFall::TimerEvent
 - 0x0011FC71 MondoMoundMain::Message
 - 0x00129BDA VinceSwing::~VinceSwing
+- 0x0012A10D VinceCarryLight::`scalar deleting destructor'
 - 0x0012D241 LocInfo::LocInfo
 - 0x0012D2EA TrolleyManager::MapStop::MapStop
 - 0x001318CC GoldenJuneBugMain::`scalar deleting destructor'
@@ -2549,6 +2554,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x0006C290 BellMain::TimerEvent
 - 0x00029068 VinceBlowBack::FrameTick
 - 0x0005127F CarnivalRideMain::Message
+- 0x00029E9F HannahMain::HannahMain
 - 0x000B9F6F SoundResource::SoundResource
 - 0x000F8041 VinceFallOfDoom::FrameTick
 - 0x001048B0 LevelLoader::Slot::Load
@@ -2754,7 +2760,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 102 | 0x000DF3B0 | 15 | Bog::GetRoot | Xbox\Official_Release\SwampBog.obj | - | - | - | ? | - | - | y |
 | 103 | 0x000DF3D9 | 15 | Bog::GetVertices | Xbox\Official_Release\SwampBog.obj | - | - | - | ? | - | - | y |
 | 104 | 0x00130504 | 15 | VinceBoardTrolley::AnimationFinished | core\XBox\OfficialRelease\Trolley.obj | - | - | - | ? | - | - | y |
-| 105 | 0x001324DC | 15 | CrawdaddyMain::AnimationFinished; RoachMain::SecondaryAnimationFinished | core\XBox\OfficialRelease\Roach.obj | - | - | - | ? | y | - | - |
+| 105 | 0x001324DC | 15 | CrawdaddyMain::AnimationFinished; RoachMain::SecondaryAnimationFinished | core\XBox\OfficialRelease\Roach.obj | - | - | - | ? | y | - | y |
 | 106 | 0x00132E05 | 15 | RoachBombMain::Message | core\XBox\OfficialRelease\Roach.obj | - | - | - | ? | - | - | y |
 | 107 | 0x001338F3 | 15 | WhammyResultCutHorizontalMain::TimerEvent; WhammyResultCutMain::TimerEvent; WhammyResultCutVerticalMain::TimerEvent; WhammyResultDisintegrateMain::TimerEvent | core\XBox\OfficialRelease\Whammy.obj | - | - | - | ? | y | - | y |
 | 108 | 0x0013D4F1 | 15 | FrontEndUI::Update | Xbox\OfficialRelease\FrontEndUI.obj | - | - | - | ? | - | - | y |
@@ -2890,9 +2896,9 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 296 | 0x001120CF | 23 | AmbientBirdMain::TimerEvent | core\XBox\OfficialRelease\AmbientBird.obj | - | - | - | ? | y | - | y |
 | 297 | 0x001219A7 | 23 | FireRegionMain::FrameTick | core\XBox\OfficialRelease\FireRegion.obj | y | - | - | ? | - | - | y |
 | 298 | 0x0013043E | 23 | VinceExitTrolley::AnimationFinished | core\XBox\OfficialRelease\Trolley.obj | y | - | - | ? | - | - | y |
-| 299 | 0x001324C5 | 23 | RoachMain::TimerEvent; SausageGrinderMain::TimerEvent | core\XBox\OfficialRelease\Roach.obj | - | - | - | ? | y | - | - |
+| 299 | 0x001324C5 | 23 | RoachMain::TimerEvent; SausageGrinderMain::TimerEvent | core\XBox\OfficialRelease\Roach.obj | - | - | - | ? | y | - | y |
 | 302 | 0x0003918E | 24 | zcalloc | Xbox\Official_Release\BeepZlib.obj | - | - | - | ? | - | - | y |
-| 303 | 0x00057ACA | 24 | GbcmlMain::Load; ZGCImpMain::Load; ZombieMain::Load | Xbox\OfficialRelease\ZombieGuidanceCounselor.obj | - | - | - | ? | y | - | - |
+| 303 | 0x00057ACA | 24 | GbcmlMain::Load; ZGCImpMain::Load; ZombieMain::Load | Xbox\OfficialRelease\ZombieGuidanceCounselor.obj | - | - | - | ? | y | - | y |
 | 305 | 0x0008BA65 | 24 | TerradactylMain::Message | Xbox\OfficialRelease\Terradactyl.obj | - | - | - | ? | - | - | y |
 | 306 | 0x000AE33E | 24 | AABox::Empty | Xbox\Official_Release\SwampGatorNode.obj | y | - | - | ? | - | - | y |
 | 309 | 0x000D4ACC | 24 | SwampDebugGeometry::SwampDebugGeometry | Xbox\Official_Release\SwampDebugGeometry.obj | - | - | - | ? | - | - | y |
@@ -3492,7 +3498,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 1107 | 0x00028864 | 45 | VinceInWind::Message | Xbox\OfficialRelease\VinceInWind.obj | y | - | - | ? | y | - | y |
 | 1108 | 0x0002C0B4 | 45 | CrawdadTrapMain::Message | Xbox\OfficialRelease\BogWallow.obj | - | - | - | ? | - | - | y |
 | 1109 | 0x0002D8E6 | 45 | DockSubMain::`scalar deleting destructor'; FortuneTellerMain::`scalar deleting destructor'; LiftMain::`scalar deleting destructor' | Xbox\OfficialRelease\BogWallow.obj | - | - | y | ? | - | - | - |
-| 1110 | 0x0003E9CA | 45 | TrapBubbaGatorMain::`scalar deleting destructor' | Xbox\OfficialRelease\Midway.obj | - | - | y | ? | - | - | - |
+| 1110 | 0x0003E9CA | 45 | TrapBubbaGatorMain::`scalar deleting destructor' | Xbox\OfficialRelease\Midway.obj | - | - | y | ? | - | - | y |
 | 1111 | 0x000415E6 | 45 | MonsterSpawnLocatorMain::`scalar deleting destructor' | Xbox\OfficialRelease\ScareHouse.obj | - | - | y | ? | - | - | y |
 | 1112 | 0x0005EDF9 | 45 | Popup::Activate | Xbox\OfficialRelease\MoleGatePuzzle.obj | y | - | - | ? | - | - | y |
 | 1113 | 0x00071482 | 45 | SkeletonJazzGuyMain::AnimationFinished | Xbox\OfficialRelease\theSquare.obj | y | - | - | ? | y | - | y |
@@ -3508,7 +3514,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 1126 | 0x00107FBF | 45 | ActivatorMain::`scalar deleting destructor'; CrossBowMain::`scalar deleting destructor' | core\XBox\OfficialRelease\Activator.obj | - | - | y | ? | - | - | - |
 | 1127 | 0x0011FC71 | 45 | MondoMoundMain::Message | core\XBox\OfficialRelease\MondoMole.obj | - | - | - | ? | y | - | y |
 | 1128 | 0x00129BDA | 45 | VinceSwing::~VinceSwing | core\XBox\OfficialRelease\VinceSwing.obj | - | - | - | ? | - | - | y |
-| 1129 | 0x0012A10D | 45 | VinceCarryLight::`scalar deleting destructor' | core\XBox\OfficialRelease\VinceCarryLight.obj | - | - | y | ? | - | - | - |
+| 1129 | 0x0012A10D | 45 | VinceCarryLight::`scalar deleting destructor' | core\XBox\OfficialRelease\VinceCarryLight.obj | - | - | y | ? | - | - | y |
 | 1130 | 0x0012D241 | 45 | LocInfo::LocInfo | core\XBox\OfficialRelease\SignTrolley.obj | - | - | - | ? | - | - | y |
 | 1131 | 0x0012D2EA | 45 | TrolleyManager::MapStop::MapStop | core\XBox\OfficialRelease\SignTrolley.obj | - | - | - | ? | - | - | y |
 | 1132 | 0x001318CC | 45 | GoldenJuneBugMain::`scalar deleting destructor' | core\XBox\OfficialRelease\GoldJuneBug.obj | - | - | y | ? | - | - | y |
@@ -4664,7 +4670,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 2875 | 0x0010B97E | 481 | VinceCam::VinceCam | core\XBox\OfficialRelease\VinceCam.obj | y | - | - | ? | - | - | - |
 | 2876 | 0x00029068 | 482 | VinceBlowBack::FrameTick | Xbox\OfficialRelease\Hannah.obj | y | - | - | ? | y | - | y |
 | 2878 | 0x0005127F | 485 | CarnivalRideMain::Message | Xbox\OfficialRelease\LandORides.obj | y | - | - | ? | y | - | y |
-| 2879 | 0x00029E9F | 486 | HannahMain::HannahMain | Xbox\OfficialRelease\Hannah.obj | - | - | - | ? | - | - | - |
+| 2879 | 0x00029E9F | 486 | HannahMain::HannahMain | Xbox\OfficialRelease\Hannah.obj | - | - | - | ? | - | - | y |
 | 2881 | 0x000F8041 | 486 | VinceFallOfDoom::FrameTick | core\XBox\OfficialRelease\Vince.obj | y | - | - | ? | y | - | y |
 | 2882 | 0x0007FDA7 | 488 | GasPumpMain::TimerEvent | Xbox\OfficialRelease\GasPumps.obj | y | - | - | ? | y | - | - |
 | 2883 | 0x001048B0 | 491 | LevelLoader::Slot::Load | core\XBox\OfficialRelease\LevelLoader.obj | - | - | - | ? | - | - | y |
@@ -5740,7 +5746,7 @@ None.
 - Near rows 1260. Excluded in order: no unit 108; unit not game 0; unit not delink 186; tail 0; fold 10; no lane name 390. Pool 566.
 - Pass 315; fail 251. Rows failing each check (a row may fail several): sig 0; reloc 233; c0035 0; bodymax 0; library 26.
 - By size bucket (match_one.BUCKETS), pool/passing: 1-8 1/1; 9-16 3/2; 17-32 16/11; 33-64 246/181; 65-128 59/35; 129+ 241/85.
-- Done 288.
+- Done 289.
 
 ### Near passing rows
 
@@ -6050,7 +6056,7 @@ None.
 | 507 | 0x000A1C3F | 656 | 98.65 | LaundryCarMain::SetState | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | y | - | y |
 | 509 | 0x0007A7AA | 664 | 99.12 | GingerDeadManMain::Message | Xbox\OfficialRelease\GingerDM.obj | y | - | - | ? | y | - | y |
 | 512 | 0x0006AD77 | 680 | 98.96 | SpotLightBeam::SpotLightBeam | Xbox\OfficialRelease\LightBeam.obj | y | - | - | ? | - | - | - |
-| 513 | 0x0005CB52 | 687 | 99.0 | VinceSpring::VinceSpring | Xbox\OfficialRelease\VinceSpring.obj | y | - | - | ? | y | - | - |
+| 513 | 0x0005CB52 | 687 | 99.0 | VinceSpring::VinceSpring | Xbox\OfficialRelease\VinceSpring.obj | y | - | - | ? | y | - | y |
 | 514 | 0x00129E56 | 695 | 99.56 | VinceCarryLight::VinceCarryLight | core\XBox\OfficialRelease\VinceCarryLight.obj | - | - | - | ? | - | - | y |
 | 518 | 0x0001A090 | 758 | 99.64 | CrawdadJimmyMain::SetState | Xbox\OfficialRelease\CrawdadJimmys.obj | y | - | - | ? | y | - | y |
 | 532 | 0x00065C84 | 1003 | 99.68 | VinceOnRatMain::VinceOnRatMain | Xbox\OfficialRelease\RatRaceRodeo.obj | - | - | - | ? | - | - | y |

@@ -1,0 +1,248 @@
+{
+ "all": {
+  "alone": [],
+  "alone_bytes": 0,
+  "alone_rows": 0,
+  "carry": [
+   "0x00019BCD",
+   "0x0001ABDE",
+   "0x0002DD80",
+   "0x0005FEED",
+   "0x0007E082",
+   "0x00083F7A"
+  ],
+  "co_blockers": 17,
+  "label": "all 12 items together",
+  "name": null,
+  "name_source": null,
+  "va": null,
+  "with": [
+   "0x00019BCD",
+   "0x0001ABDE",
+   "0x0002DD80",
+   "0x0005FEED",
+   "0x0007E082",
+   "0x00083F7A"
+  ],
+  "with_bytes": 2019,
+  "with_rows": 6
+ },
+ "inputs": {
+  "config/matched_set.toml": "dcf028cc759f",
+  "config/pin_hand.txt": "9ca4934513ab",
+  "config/pool_notes.toml": "23d9c295b8f1",
+  "config/retail/symbols.txt": "a8224607ed34",
+  "config/retail/symbols_pin.txt": "609849fba852",
+  "derived/candidates/candidates.jsonl": "7fb649d1e852",
+  "derived/name_sites/names.jsonl": "f899e59a1fe0",
+  "derived/name_sites/residue.jsonl": "46648c211242",
+  "docs/matching/pool_buckets.md": "087d4ae79ccd",
+  "tools/naming_levers.py": "8f55153feba6"
+ },
+ "items": [
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "co_blockers": 12,
+   "label": "t74rpending 0x00019BCD+0xB4",
+   "name": "??_C@ (string literal)",
+   "name_source": "proposed checked",
+   "va": "0x001C82F0",
+   "with": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "with_bytes": 1522,
+   "with_rows": 3
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "co_blockers": 12,
+   "label": "t74rpending 0x0001ABDE+0xC5",
+   "name": "??_C@ (string literal)",
+   "name_source": "proposed checked",
+   "va": "0x001C82F0",
+   "with": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "with_bytes": 1522,
+   "with_rows": 3
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "co_blockers": 12,
+   "label": "t74rpending 0x0002DD80+0x8F",
+   "name": "??_C@ (string literal)",
+   "name_source": "proposed checked",
+   "va": "0x001C82F0",
+   "with": [
+    "0x00019BCD",
+    "0x0001ABDE",
+    "0x0002DD80"
+   ],
+   "with_bytes": 1522,
+   "with_rows": 3
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "t74rpending 0x0007002F+0x40",
+   "name": "??_C@ (string literal)",
+   "name_source": "pin disasm-verified",
+   "va": "0x001DB384",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "t74rpending 0x0007002F+0x4E",
+   "name": "?pManager@@3PAVCritterManager@@A",
+   "name_source": "pin corr-verified",
+   "va": "0x00238E50",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "t74rpending 0x0007002F+0x57",
+   "name": "?Find@CritterManager@@QAEPAVCritter@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z",
+   "name_source": "pin near-corr",
+   "va": "0x000EF1B7",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x00083F7A"
+   ],
+   "co_blockers": 3,
+   "label": "t74rpending 0x000841A6+0x4",
+   "name": "??1DigitalClockHud@@UAE@XZ",
+   "name_source": "proposed checked",
+   "va": "0x00083FB4",
+   "with": [
+    "0x00083F7A"
+   ],
+   "with_bytes": 58,
+   "with_rows": 1
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x0005FEED"
+   ],
+   "co_blockers": 1,
+   "label": "K13 better-fit",
+   "name": null,
+   "name_source": null,
+   "va": "0x0005FD88",
+   "with": [
+    "0x0005FEED"
+   ],
+   "with_bytes": 63,
+   "with_rows": 1
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [
+    "0x0007E082"
+   ],
+   "co_blockers": 1,
+   "label": "K13 better-fit",
+   "name": null,
+   "name_source": null,
+   "va": "0x0007DF60",
+   "with": [
+    "0x0007E082"
+   ],
+   "with_bytes": 376,
+   "with_rows": 1
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "K13 better-fit",
+   "name": null,
+   "name_source": null,
+   "va": "0x00094DD2",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "K13 callee-pop",
+   "name": null,
+   "name_source": null,
+   "va": "0x00037213",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  },
+  {
+   "alone": [],
+   "alone_bytes": 0,
+   "alone_rows": 0,
+   "carry": [],
+   "co_blockers": 0,
+   "label": "K13 callee-pop",
+   "name": null,
+   "name_source": null,
+   "va": "0x00037237",
+   "with": [],
+   "with_bytes": 0,
+   "with_rows": 0
+  }
+ ]
+}

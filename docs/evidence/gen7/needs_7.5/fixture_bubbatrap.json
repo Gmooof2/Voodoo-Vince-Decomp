@@ -1,0 +1,175 @@
+{
+ "commit": "0011d3c2f94b237e4877c23c41fdcc4760567213",
+ "lane": "identical",
+ "name": "BubbaTrapRegionMain::BubbaTrapRegionMain",
+ "note": {
+  "bucket": "wall-vtable-relink",
+  "key": "0x0003E1A5",
+  "text": "6.5 T18.c5: ??0BubbaTrapRegionMain bytes equal; relink overlap at 0x00025012: needs ??_GBubbaTrapRegionMain fold-alias pin (C0430) \u00b7 7.3 T19: T19.c1 100+bytes; .rdata slot +0x3C needs pin ?LeavingRegion@BubbaTrapRegionMain at fold 0x00023083 (hand-pin; D153, D156)"
+ },
+ "sites": [
+  {
+   "accepted": true,
+   "kind": "rel",
+   "off": 15,
+   "oname": "??0SwampScript@@IAE@PAVSwampSceneNode@@@Z",
+   "owner": "0x000ACE6A",
+   "status": "unverified",
+   "target": "0x000ACE6A"
+  },
+  {
+   "accepted": true,
+   "kind": "abs",
+   "off": 25,
+   "oname": "??_C@ (string literal)",
+   "owner": "0x001CF8F4",
+   "status": "disasm-verified",
+   "target": "0x001CF8F4"
+  },
+  {
+   "accepted": true,
+   "kind": "abs",
+   "off": 34,
+   "oname": "??_7BubbaTrapRegionMain@@6B@",
+   "owner": "0x001CF890",
+   "status": "corr-verified",
+   "target": "0x001CF890"
+  },
+  {
+   "accepted": true,
+   "kind": "rel",
+   "off": 47,
+   "oname": "??0?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@QAE@PBD@Z",
+   "owner": "0x000117DE",
+   "status": "unverified",
+   "target": "0x000117DE"
+  },
+  {
+   "accepted": true,
+   "kind": "rel",
+   "off": 60,
+   "oname": "?RegisterSaveLoadVar@SwampScript@@IAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@PA_N_N@Z",
+   "owner": "0x000AD04F",
+   "status": "unverified",
+   "target": "0x000AD04F"
+  },
+  {
+   "accepted": true,
+   "kind": "rel",
+   "off": 71,
+   "oname": "?_Tidy@?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@IAEX_NI@Z",
+   "owner": "0x000111D6",
+   "status": "unverified",
+   "target": "0x000111D6"
+  }
+ ],
+ "size": 84,
+ "symbol": "??0BubbaTrapRegionMain@@QAE@PAVSwampSceneNode@@@Z",
+ "token_pins": {
+  "0x00023083": [],
+  "0x00025012": [
+   {
+    "kind": "func",
+    "name": "??_EAssDoorRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_EBcboStartBattleRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_ECutsceneAnimationScript@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_EFireRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_ESwampScript@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_EUIClusterMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GAssDoorRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GBcboStartBattleRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GCutsceneAnimationScript@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GFireRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GSwampScript@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GUIClusterMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_ECrawdaddyHintRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_EPopup@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GCrawdaddyHintRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GMonsterFall@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GMuseumStartBattleRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GBubbaTrapRegionMain@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GHoldText@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   },
+   {
+    "kind": "func",
+    "name": "??_GPopup@@UAEPAXI@Z",
+    "status": "disasm-verified"
+   }
+  ]
+ },
+ "va": "0x0003E1A5",
+ "why": "known answer 1: two needs, from its pool_notes need clauses"
+}

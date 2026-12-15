@@ -6,7 +6,9 @@ CLI: gate.py [--self-test | --warm-audit] [--config P]
   --warm-audit as no args, the audit also reading that cache (audit_public --warm); refused with --self-test.
   --self-test  tests/gate/src + tests/gate/matched_set.toml (the gate fixture, NOT the matched set); banner first;
                never writes last.json; the positive run passes on rc 0 AND its global key set == POSITIVE_GLOBALS + `target <unit>`
-               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then 159 controls (5.3 T2.c4: +pin-slotnames-
+               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then 287 controls (7.5 T13: +lock-shadow-pkg,
+               -audit-lazy-pkg, -pyc (G2), last-red-global (G1), pin-single-scan, pin-vptr-claimed (C1); 281 before;
+               159 after 5.3 T2.c4: +pin-slotnames-
                unnamed, -site-corr, -count (a `??_7` row retagged `+slot-names` passes, then a slot stripped of names,
                named only by a site-corr row, retail one slot longer -> `route-slotnames:<why>`), +pin-bracket-outside,
                -ambiguous (a func row retagged `+unit-bracket+callee-bytes` passes, then its lower anchor moved onto it,
@@ -125,7 +127,8 @@ CLI: gate.py [--self-test | --warm-audit] [--config P]
                a control's kw "undo" (env / monkeypatch restore) runs in the runner's finally. objdiff, marker, asm
                assert build pass + their verdict text, d26 `cl exit 0` + D4002, body_sha1 / xbe_sha1 their verdict
                text, target `sha256`, audit rc 1 + its magic HIT line.
-Layers: lock (verifier_lock.check, D76: listed files vs config/verifier.sha256, no unlisted tools/ module loaded; on
+Layers: lock (verifier_lock.check, D76: listed files vs config/verifier.sha256, no unlisted tools/ module loaded;
+7.5 T13 G2: + _shadow_sourceless, no tools/ package dir or .pyc/.pyw/.pyd file named as a stdlib or lock name; on
 fail prints `FAIL lock: <causes>` and returns 1 at once, no other layer); check_env (subprocess rc 0, `--config` the gate's); matched_set.load;
 cut (2.1 T2: byte_compare.cut_check on the delink dir; an absent/malformed/stale cut.complete prints
 `gate: REFUSED cut: <reason>` and returns 2, no per-unit row; 4.5 T16.2.c5 G17: then sha256(hashes.txt) == the
@@ -165,7 +168,8 @@ objdiff bytes relink audit provenance annotations pins lock-imports report; a la
 dirty <path>` per such path (run() only: the real gate and the self-test's positive run, not the controls; 4.5
 T16.2.c5 G16; listed_dirty 5.5 T12.c2 G1), then `N passed, F failed of N` (functions).
 A function passes iff matched_set.is_done over ALL its verdicts. Build dir removed on pass, kept (path printed) on fail.
-last.json: {date, xbe_sha1, rows: [{symbol, unit, va, size, body_sha1, verdicts, passed}], audit_not_checked: [class],
+last.json: {date, rc, verdict (pass iff rc 0), globals_failed ([global]; 7.5 T13 G1), xbe_sha1,
+rows: [{symbol, unit, va, size, body_sha1, verdicts, passed}], audit_not_checked: [class],
 layer_seconds: {layer: s}, tree: {head, dirty (`git status --porcelain` line count), list_sha256 (the list file),
 fp_sha256 (config/verifier.sha256), listed_dirty ([LISTED + FP paths differing from HEAD, untracked included])},
 warm_audit (bool: the audit read its history cache), config (the --config path or null)} (hashes only, D46; tree 4.5
@@ -603,6 +607,8 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
     # verifier lock (D76): first; an unproven verifier's verdicts mean nothing, so no other layer runs on a fail
     lock_root = Path(lock_root) if lock_root else REPO
     causes = verifier_lock.check(lock_root, lock_fp, lock_modules, lock_names)  # was: no lock_names (4.5 T16.1)
+    causes += _shadow_sourceless(lock_root, [*(lock_names if lock_names is not None else list(sys.modules)),
+                                             *sys.stdlib_module_names])  # 7.5 T13 (G2): before any lane; was: none
     glob["lock"] = "pass" if not causes else "fail: " + "; ".join(causes)
     if causes:
         print(f"FAIL lock: {'; '.join(causes)}")
@@ -960,13 +966,16 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
         f"; FAIL globals: {', '.join(gfail)}" if gfail else "")
     print(info["count_line"])
     allok = n >= 1 and npass == n and all(v == "pass" for v in glob.values())
-    if write_last:
-        _write_last(LAST, list_path, xbe_sha1, rows, info, secs, info.get("tree"))
+    rc = 2 if refused else (0 if allok else 1)  # 7.5 T13 (G1): before the writer; was: computed in the return
+    if write_last:  # 7.5 T13 (G1, R7.5-014): + the run's rc and failed globals; was: rows only (a red global left
+        # every row passed)
+        _write_last(LAST, list_path, xbe_sha1, rows, info, secs, info.get("tree"), rc,
+                    [k for k, v in glob.items() if v != "pass"])
     if allok:
         shutil.rmtree(bdir, ignore_errors=True)
     else:
         print(f"gate: build dir kept: {bdir}")
-    return (2 if refused else (0 if allok else 1)), verd, glob, info
+    return rc, verd, glob, info
 
 
 def _tree(list_path, root=None):  # 4.5 T16.2.c5 (G16): -> {head, dirty, list_sha256, fp_sha256, listed_dirty}; None
@@ -989,6 +998,26 @@ def _tree(list_path, root=None):  # 4.5 T16.2.c5 (G16): -> {head, dirty, list_sh
             "listed_dirty": None if dif is None or new is None else sorted(set((dif + new).split()))}
 
 
+def _shadow_sourceless(root, names):  # 7.5 T13 (G2, R7.5-014): the lock layer's shadow rule beyond tools/<name>.py
+    """-> causes for each root/tools entry whose top-level name (before the first dot) is a top-level name of names
+    (the lock names + sys.stdlib_module_names): a package dir (holds __init__.py/.pyc/.pyw/.pyd) -> `shadow package
+    tools/N/`; a sourceless module file (.pyc, .pyw, .pyd, ABI tags included) not LISTED -> `shadow module
+    tools/<file>`. Either is imported from the tools dir before the stdlib by a tools script (the audit child included).
+    Was: verifier_lock.unlisted's tools/N.py only, at lock-imports (after the lanes)."""
+    td, top = Path(root) / "tools", {n.split(".")[0] for n in names}
+    listed = {p.lower() for p in verifier_lock.LISTED}
+    out = []
+    for p in sorted(td.iterdir()) if td.is_dir() else ():
+        rel = f"tools/{p.name}"
+        if p.name.split(".")[0] not in top:
+            continue
+        if p.is_dir() and any((p / f"__init__{x}").is_file() for x in (".py", ".pyc", ".pyw", ".pyd")):
+            out.append(f"shadow package {rel}/")
+        elif p.is_file() and p.suffix.lower() in (".pyc", ".pyw", ".pyd") and rel.lower() not in listed:
+            out.append(f"shadow module {rel}")
+    return out
+
+
 def _cut_pinned(tdir, pin, cut_pin=None):  # 4.5 T16.2.c5 (G17): None when sha256(tdir/hashes.txt) == the pin's line
     """The pin file (CUT_PIN; lines `<sha256>  retail-<pin[:8]>`, a hash only, D46) is the cut's seal outside it."""
     p = Path(cut_pin) if cut_pin else CUT_PIN
@@ -1001,10 +1030,12 @@ def _cut_pinned(tdir, pin, cut_pin=None):  # 4.5 T16.2.c5 (G17): None when sha25
     return None if _sha(Path(tdir) / "hashes.txt", "sha256") == want else f"cut: hashes.txt sha256 != {name}"
 
 
-def _write_last(path, list_path, xbe_sha1, rows, info, secs, tree=None):  # 4.5 T16.2.c5: factored out of _core
+def _write_last(path, list_path, xbe_sha1, rows, info, secs, tree=None, rc=None, globals_failed=None):  # 4.5 T16.2.c5:
+    # factored out of _core. 7.5 T13 (G1): rc, globals_failed (None: unknown, verdict fail); was: neither
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     doc = {"date": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+           "rc": rc, "verdict": "pass" if rc == 0 else "fail", "globals_failed": globals_failed,  # 7.5 T13 (G1)
            "xbe_sha1": xbe_sha1, "rows": rows, "audit_not_checked": info["audit_not_checked"],
            "layer_seconds": secs, "tree": tree or _tree(list_path),  # G16; was: no tree
            "warm_audit": bool(info.get("warm_audit")), "config": info.get("config")}  # 5.5 T12.c2 (I73 F2); was: none

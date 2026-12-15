@@ -1,6 +1,12 @@
 #include "../../../../include/decomp.h"
 
 #pragma warning(disable: 4530) // no /EH in the unit flags; as Oven.cpp
+#ifdef NON_MATCHING
+// !FAKE: c2 intrinsics; file-scope pragma; retail inlines fcos in FanBoatMain::CollidedWith under /O1 /Oy (as
+// Critter.cpp); declared first so the pragma precedes <math.h>
+extern "C" double __cdecl cos(double);
+#pragma intrinsic(cos)
+#endif
 #include <string>
 #include <vector>
 #include <deque>
@@ -194,9 +200,23 @@ public:
 };
 DECOMP_SIZE_ASSERT(DumbBase, 0x4);
 
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
 class BSPQueryResultObject : public DumbBase { // NAME: proto-pdb:default.pdb
 public:
-    char field_4[0x40 - 0x4];          // 0x04 (_tag .. _platformRot; not reached)
+    unsigned int HitTag() const { return _tag; }
+    const Vector4& ImpactPlane() const { return _plane; }
+
+    unsigned int _tag;                 // 0x04
+    char field_8[0x10 - 0x8];          // 0x08 (_pct, _blindData; not reached)
+    Vector4 _plane;                    // 0x10
+    char field_20[0x40 - 0x20];        // 0x20 (_bone .. _platformRot; not reached)
 };
 DECOMP_SIZE_ASSERT(BSPQueryResultObject, 0x40);
 
@@ -407,7 +427,11 @@ class GatorNode : public CollidableNode { // NAME: proto-pdb:default.pdb (via Co
 public:
     float _height;                     // 0xAC (CollidableCylinder)
     float _radius;                     // 0xB0 (CollidableCylinder)
-    char field_B4[0xD4 - 0xB4];        // 0xB4 (not reached)
+    bool HasCollisionBSP() const { return _hasCollisionBSP; }
+
+    char field_B4[0xBE - 0xB4];        // 0xB4 (not reached)
+    bool _hasCollisionBSP;             // 0xBE
+    char field_BF[0xD4 - 0xBF];        // 0xBF (not reached)
     int _posBone;                      // 0xD4
     char field_D8[0xF4 - 0xD8];        // 0xD8 (_blendMode .. _shadowTex; not reached)
     int _shadowBone;                   // 0xF4
@@ -419,13 +443,16 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void CheckRegions();
     void SetVelocity(const Vector3& vel) { _Velocity = vel; }
+    const Vector3& GetVelocity() const { return _Velocity; }
 
     char field_200[0x20C - 0x200];     // 0x200 (not reached)
     Vector3 _Velocity;                 // 0x20C
     char field_218[0x234 - 0x218];     // 0x218 (_species; not reached)
     Vector3 _homePosition;             // 0x234
     Quaternion _homeRotation;          // 0x240
-    char field_250[0x2C8 - 0x250];     // 0x250 (not reached)
+    char field_250[0x264 - 0x250];     // 0x250 (not reached)
+    float _wallThreshold;              // 0x264 proto 0x254
+    char field_268[0x2C8 - 0x268];     // 0x268 (not reached)
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
@@ -603,11 +630,23 @@ DECOMP_SIZE_ASSERT(FanBoatExitArea, 0x88);
 class WalkSounds { // NAME: proto-pdb:default.pdb
 public:
     typedef std::map<unsigned int, std::vector<ResourceHandle<SoundResource> > > TagToSoundsMap;
+    void SetCurrentSurface(unsigned int);
+    void PlayASound(SwampSceneNode*) const;
 
     unsigned int _currentSurface;      // 0x00
     TagToSoundsMap _sounds;            // 0x04
 };
 DECOMP_SIZE_ASSERT(WalkSounds, 0x10);
+
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
 
 class FanBoatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -625,6 +664,7 @@ public:
     Vector3 GetParkingDest(const SwampString&);
     virtual bool TestActivate() const;
     virtual void Activate();
+    virtual void CollidedWith(CollisionType type, SwampSceneNode* critter, const Ptr<CollisionResultObject>& cr);
     FanBoat* GetBoat() { return (FanBoat*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -654,7 +694,10 @@ private:
     SwampString _curPad;               // 0x188
     float _curParkingPct;              // 0x1A4
     WalkSounds _bumpSounds;            // 0x1A8
-    char field_1B8[0x210 - 0x1B8];     // 0x1B8 (_grindSound .. _wake; not reached)
+    bool _okToBump;                    // 0x1B8 proto 0x1BC
+    float _timeSinceLastBump;          // 0x1BC proto 0x1C0
+    char field_1C0[0x20C - 0x1C0];     // 0x1C0 (_lastHit .. _driveInTimer; not reached)
+    FanBoatWake* _wake;                // 0x20C
 };
 DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
 
@@ -709,6 +752,53 @@ bool FanBoatMain::TestActivate() const
 {
     return _state == 1 ? true : false;
 }
+
+// FUNCTION: USA 0x0002E169
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 83.70, bytes mismatch at +0x6 (7.5 T16.c2): retail keeps cr in edx and the velocity
+// address in eax (ours edx/ecx); the else branch's speed is an inline asm sqrt (rsqrtss + fcompi/fcmovbe, D116, C0324)
+void FanBoatMain::CollidedWith(CollisionType type, SwampSceneNode* critter, const Ptr<CollisionResultObject>& cr)
+{
+    Vector3 normal = (const Vector3&)cr->ImpactPlane();
+    // !FAKE: c2 register allocation; neutral stand-in local; retail computes the velocity address once for both copies
+    const Vector3* p = &GetBoat()->GetVelocity();
+    Vector3 vel = *p;
+    // !FAKE: inliner; neutral stand-in local; retail copies the velocity a second time for the horizontal speed
+    // Stands in for: the by-value Vector3 argument of an inlined horizontal length (no PDB record)
+    Vector3 v0 = *p;
+    if (critter && !((GatorNode*)critter)->HasCollisionBSP())
+        return;
+    if (normal.y > cos(GetBoat()->_wallThreshold)) {
+        // !FAKE: inliner; neutral stand-in local; hand form of the inlined dot product and Vector3 operators
+        // Stands in for: Vector3 proj = vel - normal * Dot(vel, normal); (no Dot, operator* or operator- in the PDB)
+        float tmp = normal.x * vel.x + normal.y * vel.y + normal.z * vel.z;
+        Vector3 v2; // !FAKE: inliner; neutral stand-in local; the operator* result (block above)
+        v2.x = normal.x * tmp;
+        v2.y = normal.y * tmp;
+        v2.z = normal.z * tmp;
+        Vector3 proj;
+        proj.x = vel.x - v2.x;
+        proj.y = vel.y - v2.y;
+        proj.z = vel.z - v2.z;
+        GetBoat()->SetVelocity(proj);
+        if (proj.x * vel.x + proj.y * vel.y + proj.z * vel.z < 0.0f) {
+            _wake->_deleteWhenEmpty = true;
+            _wake = 0;
+        }
+    } else if (_okToBump) {
+        float v1 = v0.z * v0.z + v0.x * v0.x;
+        // !FAKE: inliner; stand-in call; retail inlines an asm sqrt (rsqrtss + fcompi/fcmovbe), D116 forbids the form
+        // Stands in for: an inline asm square root of v1 clamped at zero (no PDB record)
+        if (v1 * FastReciprocalSquareRoot(v1) > 0.5f && _timeSinceLastBump > 0.3f) {
+            _bumpSounds.SetCurrentSurface(cr->HitTag());
+            _bumpSounds.PlayASound(_node);
+            _timeSinceLastBump = 0.0f;
+            _okToBump = false;
+        }
+    }
+}
+#endif
 
 // FUNCTION: USA 0x0002E2E6
 // PROTOTYPE: PREVIEW 0x0041CCA9 identical

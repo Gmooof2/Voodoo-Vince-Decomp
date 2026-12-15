@@ -358,6 +358,10 @@ class FireFlyNode;
 
 class RoachMain : public MonsterMain {
 public:
+    enum Timers {
+        TIMER_READY = 0,
+        TIMER_HOVER_SOUND = 1
+    };
     enum States {
         STATE_PATROL = 0,
         STATE_PATROL_REST = 1,
@@ -368,7 +372,9 @@ public:
     RoachMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void FrameTick();
+    virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
+    virtual void SecondaryAnimationFinished();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
@@ -450,6 +456,23 @@ void RoachMain::FrameTick()
     }
 }
 #endif
+
+// FUNCTION: USA 0x001324C5
+void RoachMain::TimerEvent(unsigned int timerId)
+{
+    if (timerId == TIMER_READY && _state == STATE_PATROL_REST)
+        SetState(STATE_PATROL);
+}
+
+// FUNCTION: USA 0x001324DC
+void RoachMain::SecondaryAnimationFinished()
+{
+    switch (_state) {
+    case STATE_ATTACK:
+        SetState(STATE_PATROL_REST);
+        break;
+    }
+}
 
 enum {
     MESSAGE_DAMAGE = 0x0,

@@ -844,6 +844,80 @@ def _c_lock_shadow_audit_lazy(d):  # 6.6 T8 (V6.6-G3 G2): an unlisted tools/<std
         "lock-imports (shadow module tools/multiprocessing.py, a stdlib name not in sys.modules)")
 
 
+def _c_lock_shadow_pkg(d):  # 7.5 T13 (G2, R7.5-014): an unlisted package dir tools/hashlib/ (its __init__.py) shadows
+    # the stdlib name -> the lock layer fails naming it; was: the shadow rule saw tools/<name>.py only
+    r, fp = _lock_repo(d)
+    (r / "tools" / "hashlib").mkdir()
+    (r / "tools" / "hashlib" / "__init__.py").write_text("# gate control: a package shadowing the stdlib hashlib\n",
+                                                         encoding="utf-8", newline="\n")
+    print("control lock-shadow-pkg: scratch tools/hashlib/__init__.py (an unlisted package)")
+    return _lock_kw(r, fp, "shadow package tools/hashlib/")
+
+
+def _c_lock_shadow_audit_lazy_pkg(d):  # 7.5 T13 (G2, R7.5-014): an unlisted package tools/multiprocessing/ (the audit
+    # child imports multiprocessing lazily, after lock-imports) -> the lock layer fails, the audit child never starts (a
+    # stub audit_public.py in scratch writes a marker if run); was: the audit child ran under the shadow
+    r, fp = _lock_repo(d)
+    (r / "tools" / "multiprocessing").mkdir()
+    (r / "tools" / "multiprocessing" / "__init__.py").write_text(
+        "# gate control: a package shadowing the stdlib multiprocessing\n", encoding="utf-8", newline="\n")
+    at, ran = d / "audit_tools", d / "audit_ran.txt"
+    at.mkdir()
+    (at / "audit_public.py").write_text(f"from pathlib import Path\nPath({str(ran)!r}).write_text('ran')\n",
+                                        encoding="utf-8", newline="\n")
+    names = [n for n in sys.modules if n.split(".")[0] != "multiprocessing"]  # as lock-shadow-audit-lazy
+    print("control lock-shadow-audit-lazy-pkg: scratch tools/multiprocessing/__init__.py (unlisted); lock names "
+          "without multiprocessing; the audit lane from a scratch stub that marks a run")
+    kw, lock_ok = _lock_kw(r, fp, "shadow package tools/multiprocessing/", (), names)
+
+    def expect(rv, v, g, i):
+        print(f"control lock-shadow-audit-lazy-pkg: audit child {'RAN' if ran.exists() else 'not run'}; "
+              f"audit_public global {g.get('audit_public', 'absent')}")
+        return (lock_ok(rv, v, g, i)[0] and "audit_public" not in g and not ran.exists(),
+                "lock (shadow package tools/multiprocessing/), the audit child not run")
+    return {**kw, "run_audit": True, "audit_tools": at}, expect
+
+
+def _c_lock_shadow_pyc(d):  # 7.5 T13 (G2, R7.5-014): a sourceless tools/multiprocessing.pyc (a real pyc; a path entry
+    # imports it before the stdlib) -> the lock layer fails naming it; was: the shadow rule saw tools/<name>.py only
+    import py_compile
+    r, fp = _lock_repo(d)
+    src = d / "shadow_src.py"
+    src.write_text("# gate control: a sourceless module shadowing the stdlib multiprocessing\n", encoding="utf-8",
+                   newline="\n")
+    py_compile.compile(str(src), cfile=str(r / "tools" / "multiprocessing.pyc"), doraise=True)
+    names = [n for n in sys.modules if n.split(".")[0] != "multiprocessing"]
+    print("control lock-shadow-pyc: scratch tools/multiprocessing.pyc (sourceless, unlisted); lock names without "
+          "multiprocessing")
+    return _lock_kw(r, fp, "shadow module tools/multiprocessing.pyc", (), names)
+
+
+def _c_last_red_global(d):  # 7.5 T13 (G1, R7.5-014): a write_last _core run (scratch lock root; LAST rebound to scratch)
+    # with check_env forced red -> its last.json says verdict fail, globals_failed [check_env]; was: rows only, every
+    # row passed, so a red-global run left an all-passed record
+    r, fp = _lock_repo(d)
+    orig, last, p = _tool, G.LAST, d / "last.json"
+
+    def tool(name, *a, **k):  # every other _tool call runs the real one
+        if name == "check_env":
+            return "fail: gate control last-red-global"
+        return orig(name, *a, **k)
+    vars(G)["_tool"], vars(G)["LAST"] = tool, p  # set last in make: restored by the runner's undo (finally)
+    print(f"control last-red-global: check_env forced red; last.json written to {d.name}/last.json")
+
+    def undo():
+        vars(G)["_tool"], vars(G)["LAST"] = orig, last
+
+    def expect(rv, v, g, i):
+        doc = json.loads(p.read_text(encoding="utf-8")) if p.is_file() else {}
+        rows = doc.get("rows", [])
+        print(f"control last-red-global: rc {rv}; last.json rows {len(rows)}, passed {sum(bool(x.get('passed')) for x in rows)}; "
+              f"verdict {doc.get('verdict', 'absent')}; globals_failed {doc.get('globals_failed', 'absent')}")
+        return (rv == 1 and g.get("check_env") == "fail: gate control last-red-global" and doc.get("verdict") == "fail"
+                and doc.get("globals_failed") == ["check_env"]), "last.json (verdict fail, globals_failed [check_env])"
+    return {"lock_root": r, "lock_fp": fp, "write_last": True, "undo": undo}, expect
+
+
 def _c_lock_crlf(d):
     r, fp = _lock_repo(d)
     p = "tools/matched_set.py"
@@ -3402,13 +3476,15 @@ def _c_pin_slotnames_own_base(d, config=None):
     return {"direct": True}, expect
 
 
-def _pin_corr_plant(pid, route, moves, want, passes=None, inplace=None):
+def _pin_corr_plant(pid, route, moves, want, passes=None, inplace=None, accept=None):
     """kw `direct` (7.3 T10; D153 class V, D154 class S): moves [(name, to VA)], route "vptr" | "single". Unplanted:
     each name of passes (default the moved names) has its own pin row retagged `route`'s tag corr-verified in memory,
     corr_route on the base State -> no fail. In place (inplace (name, reason)): that name's own row retagged the same ->
     fails equal [reason]. Planted: a pin file copy where each moved name's line is rewritten at its to VA (retagged
     the same) and any other line at a to VA is dropped; State.replant (the gate's dispatch) -> each moved row's
-    `route-<route>:` fails equal [want] (want None: 1+ such fail, the reason printed, V7.3-B1 / X9)."""
+    `route-<route>:` fails equal [want] (want None: 1+ such fail, the reason printed, V7.3-B1 / X9).
+    accept (7.5 T13, C1): (proto proc, retail VA): during the planted replant only, State.accepted_of names that proc
+    at that retail VA (its first public), as a passing pin row of it there would; was: pin file plants only."""
     tag = _PP + ("site-corr+vptr-store" if route == "vptr" else "site-corr+single-caller")
 
     def make(d, config=None):
@@ -3450,7 +3526,16 @@ def _pin_corr_plant(pid, route, moves, want, passes=None, inplace=None):
                 r0, fails = retag(inplace[0])
                 print(f"control {pid}: in place: 0x{r0['va']:08X} {inplace[0]} fails {fails}")
                 ok = ok and fails == [inplace[1]]
-            s = base.replant(p)
+            acc = pin_rows.State.accepted_of
+            if accept:  # 7.5 T13 (C1): restored in finally; was: s = base.replant(p) alone
+                q2, v2 = accept
+                m2 = sorted(base.pubs[q2])[0]
+                pin_rows.State.accepted_of = lambda self, q: (v2, m2, None) if q == q2 else acc(self, q)
+                print(f"control {pid}: planted: proto proc 0x{q2:08X} {m2} accepted at 0x{v2:08X}")
+            try:
+                s = base.replant(p)
+            finally:
+                pin_rows.State.accepted_of = acc
             for n, to in moves:
                 rs = [r for r in s.by_row_name.get(n, ()) if r.get("va") == to]
                 fails = rs[0]["fails"] if len(rs) == 1 else ["no-planted-row"]
@@ -3465,9 +3550,11 @@ def _pin_corr_plant(pid, route, moves, want, passes=None, inplace=None):
 # 7.3 T10: V7.2-C8's plant, V7.3-B1's sibling, V7.2-C9's swap, V7.3-X9's swap with callers outside the site index
 _c_pin_vptr_plant = _pin_corr_plant("pin-vptr-plant", "vptr", [("??_7GateFrogMain@@6B@", 0x001CEC78)],
                                     "route-vptr:store-va-differs")
-# pin-vptr-sibling: D153's plant at 0x001DB09C (refused, any reason) and V7.3-B1's sibling-storer case in place: the
-# table's own row at 0x001DB0AC, whose storer's retail image is masked-equal to ??_EFFlyController's, no second storer
-_c_pin_vptr_sibling = _pin_corr_plant("pin-vptr-sibling", "vptr", [("??_7FFlyControllerV3@@6B@", 0x001DB09C)], None,
+# pin-vptr-sibling: D153's plant at 0x001DB09C (refused: slot-count-differs) and V7.3-B1's sibling-storer case in place:
+# the table's own row at 0x001DB0AC, whose storer's retail image is masked-equal to ??_EFFlyController's, no second
+# storer. 7.5 T13 (C1): want exact; was: None (any route-vptr: fail)
+_c_pin_vptr_sibling = _pin_corr_plant("pin-vptr-sibling", "vptr", [("??_7FFlyControllerV3@@6B@", 0x001DB09C)],
+                                      "route-vptr:slot-count-differs",
                                       ["??_7FrogOfMysteryMain@@6B@"],
                                       ("??_7FFlyControllerV3@@6B@", "route-vptr:storer-sibling"))
 _c_pin_single_swap = _pin_corr_plant("pin-single-swap", "single", [("?_debug_state@ZoneNode@@1IA", 0x00238114),
@@ -3475,7 +3562,19 @@ _c_pin_single_swap = _pin_corr_plant("pin-single-swap", "single", [("?_debug_sta
                                      "route-single:ref-va-differs")
 _c_pin_single_outside = _pin_corr_plant("pin-single-outside", "single", [
     ("?$S3@?1??Instance@SwampScriptManager@@SAAAV2@XZ@4IA", 0x002250EC),
-    ("?$S1@?1??Instance@SwampNodeManager@@SAAAV2@XZ@4IA", 0x00225088)], None)
+    ("?$S1@?1??Instance@SwampNodeManager@@SAAAV2@XZ@4IA", 0x00225088)], "route-single:caller-unnamed")  # 7.5 T13 (C1):
+# want exact; was: None (any route-single: fail)
+# 7.5 T13 (C1, R7.5-014): pin-single-scan: ?_vaf@HeatShimmer (a site-corr row) retagged single-caller in place: its one
+# proto caller corresponds, the whole-image scan finds a retail dword into its extent outside that caller
+_c_pin_single_scan = _pin_corr_plant("pin-single-scan", "single", [
+    ("?_vaf@HeatShimmer@@0U_D3DVERTEXATTRIBUTEFORMAT@@A", 0x002386A8)], "route-single:retail-other-ref",
+    ["?_debug_state@ZoneNode@@1IA"])
+# pin-vptr-claimed: ??_7StandardFileHandler in place (passes unplanted); ??1ZipFileHandler's proto proc (masked-equal to
+# ??1StandardFileHandler's retail image) accepted at that retail dtor: its ??_7ZipFileHandler store corresponds to
+# StandardFileHandler's table. No pin-file plant reaches the check here (vptr_evid: 0 VAs of 2+ tables; a planted func
+# row for the sibling storer fails va-two-names / callee-name-rule, so accepted_of never names it)
+_c_pin_vptr_claimed = _pin_corr_plant("pin-vptr-claimed", "vptr", [("??_7StandardFileHandler@@6B@", 0x001CDC84)],
+                                      "route-vptr:va-claimed-by-other", accept=(0x00425B5F, 0x00037475))
 
 
 def _c_pin_data_two_names(d, config=None):
@@ -4106,6 +4205,45 @@ def _c_pin_hand_unused(d, config=None):
     return {"direct": True}, expect
 
 
+HAND_VA_TO = 0x00017884  # 7.5 T7 (K26, R7.5-013): a retail vtable-slot func VA no symbols.txt row, pin row or hand line names
+
+
+def _pin_hand_va(pid, name, why):
+    """kw `direct` (7.5 T7.c2, K26): the passing listed hand line `name` moved to the unnamed HAND_VA_TO in both a pin
+    copy and a pin_hand copy (a State copy's hand_path, so `hand-row-not-listed` does not fire), rows re-run
+    (State.replant) -> `why` (`hand-va-not-slot` / `hand-va-not-in-evidence`) at HAND_VA_TO."""
+    def make(d, config=None):
+        base = pin_rows.state(config)
+        (va0, n), = [k for k in base.hand_tags if k[1] == name]
+        r0 = next(r for r in base.rows if (r.get("va"), r.get("name")) == (va0, n))
+        assert not r0["fails"], f"control {pid}: base row 0x{va0:08X} {pin_rows.mask(n)} fails {r0['fails']}"
+        assert (HAND_VA_TO not in base.sy_va and not base.by_row_va.get(HAND_VA_TO)
+                and all(v != HAND_VA_TO for v, _n in base.hand_tags)), f"control {pid}: 0x{HAND_VA_TO:08X} is named"
+        at = f"0x{HAND_VA_TO:08X}"
+        L = pin_rows.PIN.read_text(encoding="utf-8").splitlines()
+        i = next(k for k, ln in enumerate(L) if ln.split()[:1] == [f"0x{va0:08X}"] and ln.split()[3:4] == [n])
+        L[i] = at + L[i][10:]
+        H = pin_rows.HAND.read_text(encoding="utf-8").splitlines()
+        j = base.hand_tags[(va0, n)][2] - 1
+        assert H[j].split("\t")[:2] == [f"0x{va0:08X}", n], f"control {pid}: pin_hand line {j + 1} moved"
+        H[j] = at + H[j][10:]
+        p = _pin_scratch(d, pin_rows.PIN, "\n".join(L) + "\n")
+        s = copy.copy(base)
+        s.hand_path = _pin_scratch(d, pin_rows.HAND, "\n".join(H) + "\n")
+        print(f"control {pid}: pin + pin_hand copies, 0x{va0:08X} {pin_rows.mask(n)} (pin_hand:{j + 1}) moved to {at}")
+
+        def expect(r_, v, g, i):
+            new = _pin_new(pid, base, s.replant(p))
+            return _pin_has(new, why, at), f"pin-row {why} {at}"
+        return {"direct": True}, expect
+    return make
+
+
+_c_pin_hand_wrong_va_slot = _pin_hand_va("pin-hand-wrong-va-slot",
+                                         "?LeavingRegion@WaterRegionMain@@UAEXPAVSwampSceneNode@@@Z", "hand-va-not-slot")
+_c_pin_hand_wrong_va_bullet = _pin_hand_va("pin-hand-wrong-va-bullet", "__EH_prolog", "hand-va-not-in-evidence")
+
+
 def _c_pin_two_names_stale(d, config=None):
     """kw `direct` (5.5 T13, T28 leftover): pin_rows.TWO_NAMES_LISTED + one key no data row uses (a fixed live data-row
     VA, 0x001674E0 `_D3D__RenderState`, another name; 6.3 T13: was the first listed VA, the dict now empty) while rows
@@ -4220,7 +4358,8 @@ def _c_lock_uncommitted(d):  # kw `direct` (5.5 T12.c2, G1 ruling 1a): a LISTED 
         out = {}
         for name, ld in (("dirty", t.get("listed_dirty")), ("clean", [])):
             p = d / f"last_{name}.json"
-            p.write_text(json.dumps({"rows": [], "tree": {**clean, "listed_dirty": ld}}), encoding="utf-8")
+            p.write_text(json.dumps({"rows": [], "verdict": "pass", "rc": 0, "globals_failed": [],  # 7.5 T29: past
+                                     "tree": {**clean, "listed_dirty": ld}}), encoding="utf-8")  # T28's verdict check
             env = {**os.environ, "PYTHONPYCACHEPREFIX": sys.pycache_prefix}
             q = subprocess.run([sys.executable, str(TOOLS / "progress.py"), "--last", str(p)], cwd=REPO, env=env,
                                stdin=subprocess.DEVNULL, capture_output=True, text=True, errors="replace")
@@ -4835,6 +4974,8 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("lock-symlink", _c_lock_symlink), ("symtab-pin", _c_symtab_pin),
             ("lock-imports", _c_lock_imports), ("lock-shadow", _c_lock_shadow),
             ("lock-shadow-audit-lazy", _c_lock_shadow_audit_lazy),  # 6.6 T8
+            ("lock-shadow-pkg", _c_lock_shadow_pkg), ("lock-shadow-audit-lazy-pkg", _c_lock_shadow_audit_lazy_pkg),
+            ("lock-shadow-pyc", _c_lock_shadow_pyc), ("last-red-global", _c_last_red_global),  # 7.5 T13 (G1, G2)
             ("relink", _c_relink), ("relink-entry", _c_relink_entry), ("relink-literal", _c_relink_literal),
             ("relink-fold", _c_relink_fold), ("relink-samename", _c_relink_samename), ("relink-weak", _c_relink_weak),
             ("prov-hedge", _c_prov_hedge), ("prov-proto-pdb", _c_prov_proto), ("prov-name-retail", _c_prov_name),
@@ -4949,11 +5090,14 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-near-fold", _c_pin_near_fold), ("pin-near-short", _c_pin_near_short),  # 7.4 T10.c1 (F7)
             ("pin-bracket-unit-range", _c_pin_bracket_unit_range),  # 5.5 T28.c4 (G7)
             ("pin-hand-retag", _c_pin_hand_retag), ("pin-hand-unused", _c_pin_hand_unused),  # 5.5 T28.c4 (G15)
+            ("pin-hand-wrong-va-slot", _c_pin_hand_wrong_va_slot),  # 7.5 T7 (K26)
+            ("pin-hand-wrong-va-bullet", _c_pin_hand_wrong_va_bullet),
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
             ("pin-data-two-names", _c_pin_data_two_names),  # 5.5 T28.c5 (G12)
             ("pin-symbols-second-label", _c_pin_symbols_second_label),  # 6.3 T13 (I92)
             ("pin-vptr-plant", _c_pin_vptr_plant), ("pin-vptr-sibling", _c_pin_vptr_sibling),  # 7.3 T10 (D153)
             ("pin-single-swap", _c_pin_single_swap), ("pin-single-outside", _c_pin_single_outside),  # 7.3 T10 (D154)
+            ("pin-single-scan", _c_pin_single_scan), ("pin-vptr-claimed", _c_pin_vptr_claimed),  # 7.5 T13 (C1)
             ("prov-baseline-stale", _c_prov_baseline_stale), ("prov-locals-neutral", _c_prov_locals_neutral),  # 5.5 T13
             ("prov-locals-noproc", _c_prov_locals_noproc), ("prov-scratch-shared", _c_prov_scratch_shared),
             ("prov-attr", _c_prov_attr), ("prov-pragma-scope", _c_prov_pragma_scope),
@@ -4999,6 +5143,7 @@ CFG_CONTROLS = (_c_data_impostor, _c_xbe_wrong, _c_objdiff_cli, _c_objdiff_noexe
                 _c_pin_slotnames_own_base, _c_pin_data_two_names,  # 5.5 T28.c5 (G8, G12)
                 _c_pin_symbols_second_label,  # 6.3 T13 (I92)
                 _c_pin_vptr_plant, _c_pin_vptr_sibling, _c_pin_single_swap, _c_pin_single_outside,  # 7.3 T10
+                _c_pin_single_scan, _c_pin_vptr_claimed,  # 7.5 T13 (C1)
                 _c_prov_scratch_shared, _c_pin_two_names_stale,  # 5.5 T13
                 _c_prov_header_locals, _c_prov_fake_reword_stands,  # 6.2 T7.c2
                 _c_audit_utf16,  # 5.5 T14.c1

@@ -802,6 +802,14 @@ void ZGCImpMain::AnimationFinished()
         SetState(STATE_PROTECT_PATROL);
 }
 
+// FUNCTION: USA 0x00057ACA
+// NAME: proto-pdb:default.pdb
+void GbcmlMain::Load(const BeepTDF& tdf)
+{
+    CritterMain::Load(tdf);
+    GetCritter()->ReturnToHome();
+}
+
 // FUNCTION: USA 0x00057AE2
 // PROTOTYPE: PREVIEW 0x00444355 identical
 // NAME: proto-pdb:default.pdb

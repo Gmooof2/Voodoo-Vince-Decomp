@@ -1,0 +1,49 @@
+{
+ "commit": "9d45f41c78ae76839c8d3526b83ab84b80929bfc",
+ "lane": "identical",
+ "name": "Matrix::Euler",
+ "note": null,
+ "sites": [
+  {
+   "accepted": true,
+   "kind": "rel",
+   "off": 30,
+   "oname": "?Normalize@@YA?AUVector4@@ABU1@@Z",
+   "owner": "0x000DC7CE",
+   "status": "unverified",
+   "target": "0x000DC7CE"
+  },
+  {
+   "accepted": false,
+   "kind": "rel",
+   "off": 61,
+   "oname": "__CIasin",
+   "owner": "0x00141EA8",
+   "status": "site-corr",
+   "target": "0x00141EA8"
+  },
+  {
+   "accepted": false,
+   "kind": "abs",
+   "off": 74,
+   "oname": null,
+   "owner": null,
+   "status": null,
+   "target": "0x001EC620"
+  },
+  {
+   "accepted": true,
+   "kind": "abs",
+   "off": 87,
+   "oname": "__real@b3d6bf95",
+   "owner": "0x001D24AC",
+   "status": "disasm-verified",
+   "target": "0x001D24AC"
+  }
+ ],
+ "size": 165,
+ "symbol": "?Euler@Matrix@@QBEXAAM00@Z",
+ "token_pins": {},
+ "va": "0x000DDA7D",
+ "why": "known answer 2 fallback: one unresolved + one provisional target"
+}

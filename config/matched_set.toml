@@ -33118,3 +33118,59 @@ va = 0x000B1F90
 size = 0x1D6
 xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "88abc97304bfd674d825082578267e553a3b17f1"
+
+[[function]]
+symbol = "??0HannahMain@@QAE@PAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\Hannah.obj"
+va = 0x00029E9F
+size = 0x1E6
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "366f9de87d078af67134100634d6a2df05dd83ec"
+
+[[function]]
+symbol = "??0VinceSpring@@QAE@PAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\VinceSpring.obj"
+va = 0x0005CB52
+size = 0x2AF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "aac8a921f96c9d5dca395b44aeee844c9cd6bd36"
+
+[[function]]
+symbol = "?TimerEvent@RoachMain@@UAEXI@Z"
+unit = "core\\XBox\\OfficialRelease\\Roach.obj"
+va = 0x001324C5
+size = 0x17
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "430170a0a6f9714021f250cd01486c9ee6a3771f"
+
+[[function]]
+symbol = "?SecondaryAnimationFinished@RoachMain@@UAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\Roach.obj"
+va = 0x001324DC
+size = 0xF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "f67565c83b2d98ca9a32e028c5f7ef887003d21e"
+
+[[function]]
+symbol = "?Load@GbcmlMain@@UAEXABVBeepTDF@@@Z"
+unit = "Xbox\\OfficialRelease\\ZombieGuidanceCounselor.obj"
+va = 0x00057ACA
+size = 0x18
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "f801fbf99aa6f0e7a926c9ebe66e9bf55e51d579"
+
+[[function]]
+symbol = "??_GTrapBubbaGatorMain@@UAEPAXI@Z"
+unit = "Xbox\\OfficialRelease\\Midway.obj"
+va = 0x0003E9CA
+size = 0x2D
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8ccd5adc31c1fc970a95ad7d185f9b579525b6e2"
+
+[[function]]
+symbol = "??_GVinceCarryLight@@UAEPAXI@Z"
+unit = "core\\XBox\\OfficialRelease\\VinceCarryLight.obj"
+va = 0x0012A10D
+size = 0x2D
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "f67cb360e314c6199605350eeffd967bd5e129ce"

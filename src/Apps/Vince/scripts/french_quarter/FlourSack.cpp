@@ -465,7 +465,7 @@ void pin_emit_FlourSackMain_dtor(FlourSackMain* p)
 // best: match_one objdiff 97.10, bytes mismatch +0x94 (7.4 T20.c3): only z's `mov [ebp-4],eax` sits before y's fadd
 // (retail after it); was 94.20 +0x8E (T19.c3, 15 att): ONSCALE SetLocation arg schedule; retail loads z
 // to eax before y's fadd and stores z after it, 0x28 frame (one Vector3 slot); temp-arg forms 91.20 (0x34 frame)
-// need: a source form for the SetLocation(Vector3(loc.x, loc.y + 0.1f, loc.z)) schedule (pack .run/7.4/t19/c3/pack)
+// need: a source form for the SetLocation(Vector3(loc.x, loc.y + 0.1f, loc.z)) schedule (stop pack: docs/evidence/gen7/stop_packs_7.4/packs.py 00079EC5, C0053)
 // 7.4 T20 M17 fable: y sum in stand-in v1 before z copy, stored after: probe first diff +0x8E -> +0x94, 1 runs, best 97.10 (kept; 6 reorderings of it probed, none better); 7.4 T20 M17 opus: z in stand-in v0 before y, stored after: probe first diff +0x8E -> +0x8E (z via x87, worse), 0 runs, best 94.20
 void FlourSackMain::Load(const BeepTDF& tdf)
 {

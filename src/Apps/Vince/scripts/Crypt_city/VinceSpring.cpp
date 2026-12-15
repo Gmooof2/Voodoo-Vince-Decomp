@@ -643,9 +643,6 @@ VinceSpring::~VinceSpring()
 
 // FUNCTION: USA 0x0005CB52
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 93.60 at unit opt /O1 /Oy (SetState auto-inlined); 100.0 + bytes under control /O1 /Oy /Ob1 (T19.c13)
-// need: units.toml VinceSpring.obj opt "/O1 /Oy /Ob1" (C0121; all 14 unit rows pass match_one under that control)
 VinceSpring::VinceSpring(SwampSceneNode* node) : CritterMain(node), _state(STATE_NONE), _playingRaspberry(false)
 {
     _jumpFacing = GetVince()->GetFacing();
@@ -674,12 +671,12 @@ VinceSpring::VinceSpring(SwampSceneNode* node) : CritterMain(node), _state(STATE
     float elevation = gSettings.GetVinceSpringCameraElevation();
     float lookAhead = gSettings.GetVinceSpringCameraLookAhead();
     // !FAKE: c1xx front end; neutral stand-in local v0; retail holds the Find result in edi across three uses (no PDB record)
+    // Stands in for: ((VinceCam*)g_CameraManager->Find("vincecam"))->TransitionTo(orbitRadius, elevation, lookAhead, 0.5f); (and the two setters on the same Find result)
     VinceCam* v0 = (VinceCam*)g_CameraManager->Find("vincecam");
     v0->TransitionTo(orbitRadius, elevation, lookAhead, 0.5f);
     v0->SetVSpeedFactor(2.0f);
     v0->SetTurnSpeedFactor(8.0f);
 }
-#endif
 
 // FUNCTION: USA 0x0005C6F9
 // PROTOTYPE: PREVIEW 0x00448C66 near-identical

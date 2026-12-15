@@ -574,6 +574,10 @@ TrapBubbaGatorMain::TrapBubbaGatorMain(SwampSceneNode* node) : BubbaGatorMain(no
     RegisterSaveLoadVar("PatrolLoc", &_patrolLocator, "");
 }
 
+// FUNCTION: USA 0x0003E9CA
+// ??_GTrapBubbaGatorMain: compiler-generated with the vtable TrapBubbaGatorMain's ctor emits (C0024; 7.5 T16.c2)
+class TrapBubbaGatorMain;
+
 // FUNCTION: USA 0x0003E9F7
 BubbaGatorDoorsMain::RegisterMe::RegisterMe()
 {

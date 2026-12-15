@@ -636,9 +636,6 @@ float QuickRand::GetRandomFloat()
 
 // FUNCTION: USA 0x00029E9F
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 96.96 under unit opt /O1 /Oy (SetAttackLevel inlined); control /O1 /Oy /Ob1: objdiff 100.0 + bytes PASS (7.4 T19.c12)
-// need: opt ruling: Hannah.obj /O1 /Oy -> /O1 /Oy /Ob1 (C0121); all 31 matched Hannah.obj rows pass the /Ob1 control (T19.c12 ledger); then precheck (slot names all present)
 HannahMain::HannahMain(SwampSceneNode* node)
     : CritterMain(node), _fanCount(0), _effect(0), _battleOn(false), _gary(0), _tickSound(0)
 {
@@ -650,7 +647,6 @@ HannahMain::HannahMain(SwampSceneNode* node)
     _loopSound = SoundManager::CreateSound("hurrbigroar", 5, GetNode(), true);
     SetAttackLevel(1);
 }
-#endif
 
 // FUNCTION: USA 0x00028CBE
 // PROTOTYPE: PREVIEW 0x00417AF6 identical
@@ -1265,7 +1261,7 @@ void HannahMain::TossCrap()
 #ifdef NON_MATCHING
 // best: match_one objdiff 88.58, bytes mismatch +0x14 (7.4 T20.c3): this in esi as retail, but a zero register ebx (retail none)
 // was 72.14 (7.4 T19.c4, 10 att): stack 0x68 and TIMER/BLOW blocks as retail; this in ebx; with a zero register edi (retail esi, no zero register); STATE_IDLE operator- stays out of line (retail inlines both uses)
-// need: a form that inlines the IDLE vince-minus-node subtraction (z-first into diff) and frees edi; stop pack .run/7.4/t19/c4/hannah_sbs.txt
+// need: a form that inlines the IDLE vince-minus-node subtraction (z-first into diff) and frees edi; stop pack: docs/evidence/gen7/stop_packs_7.4/packs.py 0002A7C6 (C0053)
 // 7.4 T20 M17 opus: IDLE pointer locals + diff = Vector3(..): probe first diff +0x12 -> +0x3 (frame 0x5C), 0 runs, best 72.14; 7.4 T20 M17 opus: same + TIMER/BLOW const Vector3* p (TIMER p->x * elapsed): probe first diff +0x12 -> +0x3 (frame 0x74), 0 runs, best 72.14; 7.4 T20 M17 fable: IDLE pointer locals + diff.Set(..): probe first diff +0x12 -> +0x3 (frame 0x5C), 0 runs, best 72.14; 7.4 T20 M17 fable: same + TIMER critter local v3/pointer p, BLOW pointer p: probe first diff +0x12 -> +0x14, 1 runs, best 88.58 (kept; D157 operator- still used by TIMER); 7.4 T20 M17 both: fable IDLE + opus TIMER/BLOW: probe first diff +0x12 -> +0x14, 1 runs, best 86.43
 // !FAKE: inliner; unit-local free inline Vector3 operator (D157); ?FrameTick@HannahMain 0x0002A7C6 guarded, no row at 100
 inline Vector3 operator-(const Vector3& a, const Vector3& b)

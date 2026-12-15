@@ -244,6 +244,11 @@ VinceCarryLight::VinceCarryLight(SwampSceneNode* node) : VinceMain(node, 0)
     SetState(STATE_PICKINGUP);
 }
 
+// ??_GVinceCarryLight: compiler-generated with the vtable VinceCarryLight's ctor emits (C0024; 7.5 T16.c2)
+// FUNCTION: USA 0x0012A10D
+// NAME: proto-pdb:default.pdb
+class VinceCarryLight;
+
 // FUNCTION: USA 0x00129DEE
 // PROTOTYPE: PREVIEW 0x0051285F identical
 // NAME: proto-pdb:default.pdb

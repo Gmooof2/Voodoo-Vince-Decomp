@@ -1011,7 +1011,7 @@ language = "c++"
 machine = "pentium pro"
 security_checks = false
 fltcg = 0
-opt = "/O1 /Oy"  # was "unknown"; 3.3 T6.c1: GetRandomFloat passes; /O2 control 84.96 mismatch; /Oy- passes (ebp frame either way)
+opt = "/O1 /Oy /Ob1"  # was "/O1 /Oy" (was "unknown"; 3.3 T6.c1: GetRandomFloat passes; /O2 control 84.96 mismatch; /Oy- passes (ebp frame either way)); 7.5 T16: 30 of 30 matched rows control "/O1 /Oy /Ob1" PASS (D160)
 
 [[unit]]
 name = "Xbox\\OfficialRelease\\FanHurricane.obj"
@@ -2187,7 +2187,7 @@ language = "c++"
 machine = "pentium pro"
 security_checks = false
 fltcg = 0
-opt = "/O1 /Oy"  # was "unknown"; 4.3 T6: ?creationFunc@VinceSpring@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z control "/O1 /Oy" PASS; /O2 control fails (87.69231, C0135)
+opt = "/O1 /Oy /Ob1"  # was "/O1 /Oy" (was "unknown"; 4.3 T6: ?creationFunc@VinceSpring@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z control "/O1 /Oy" PASS; /O2 control fails (87.69231, C0135)); 7.5 T16: 13 of 13 matched rows control "/O1 /Oy /Ob1" PASS (D160)
 
 [[unit]]
 name = "Xbox\\OfficialRelease\\Cannon.obj"

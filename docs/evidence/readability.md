@@ -8402,17 +8402,17 @@ src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:305 uncited
 <!-- readability:NAME-SCAN -->
 ## NAME-SCAN
 
-- HEAD: `840ef74fc2f9b4a43684b03fb182ee6f3a30854e`
+- HEAD: `67a6da3f477386e643ea2ab601937d64e1fa5c34`
 - Tree: working-copy allowlist
 
 - names in the list: 23017
-- files scanned: 1330, binary skipped: 0
-- tagged-src: exact 137329, variant 0, mangled 55
-- untagged-src: exact 2035, variant 53873, mangled 3
-- symbols-config: exact 68542, variant 12297, mangled 8478
-- tests: exact 1547, variant 2273, mangled 3
-- tools: exact 24538, variant 19510, mangled 46
-- docs: exact 225126, variant 84672, mangled 17438
+- files scanned: 1361, binary skipped: 0
+- tagged-src: exact 137657, variant 0, mangled 55
+- untagged-src: exact 2030, variant 53972, mangled 3
+- symbols-config: exact 68558, variant 12306, mangled 8481
+- tests: exact 1788, variant 2462, mangled 5
+- tools: exact 24801, variant 19748, mangled 48
+- docs: exact 232095, variant 87771, mangled 18189
 - untagged-src rows: 849, listed 849, unlisted 0
 - unused LISTED entries: 0
 - name_scan: 0 unlisted untagged-src rows

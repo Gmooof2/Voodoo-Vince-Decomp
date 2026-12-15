@@ -284,7 +284,7 @@ def render(inp, fig, rd=None):
             f"bytes denominator: {_rel(inp['summ_path'])} sections[], sum of game + (mixed + unidentified where "
             f"dominant == game) + {m} bytes"] + (rd or []) + [
             f"remainder: {B - a} functions, {D - c} bytes",
-            f"claim type: gate verdicts (D40), rows with matched_set.is_done in {_rel(inp['last_path'])}",
+            f"claim type: gate verdicts (D123), rows with matched_set.is_done in {_rel(inp['last_path'])}",
             f"last.json date: {inp['last'].get('date')}"]
 
 
@@ -371,6 +371,22 @@ def self_test():
         results.append(ok)
         print(f"control stale-xdk: unchecked rc {rc0} == 0 (did not fail), checked rc {rc1} == 2 "
               f"{'ok' if ok else 'FAIL'} ({l1[-1]})")
+        # 7.5 T15 (V7.5-G3 G1): every row passed, one global failed (gate.py _write_last's verdict block, 7.5 T13):
+        # last_current must refuse it; the green twin (verdict pass, rc 0, no failed global) must not
+        tr = {k: hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+              for k, p in (("list_sha256", REPO / "config" / "matched_set.toml"),
+                           ("fp_sha256", REPO / "config" / "verifier.sha256"))}
+        tr["listed_dirty"] = []
+        red = dict(doc, rows=rows[:-1], tree=tr, rc=1, verdict="fail", globals_failed=["relink"])
+        vp = d / "last_verdict.json"
+        vp.write_text(json.dumps(red, indent=1) + "\n", encoding="utf-8", newline="\n")
+        why_red = last_current(vp)
+        vp.write_text(json.dumps(dict(red, rc=0, verdict="pass", globals_failed=[]), indent=1) + "\n",
+                      encoding="utf-8", newline="\n")
+        why_green = last_current(vp)
+        ok = bool(why_red) and "verdict" in why_red and why_green is None
+        results.append(ok)
+        print(f"control last-red-global: red {why_red!r}, green {why_green!r} {'ok' if ok else 'FAIL'}")
         flip =dict(doc, xbe_sha1=("0" if pin[0] != "0" else "1") + pin[1:])
         lp.write_text(json.dumps(flip, indent=1) + "\n", encoding="utf-8", newline="\n")
         rc, _, lines = run(lp)
@@ -420,7 +436,8 @@ def last_current(last_path):
     """5.5 T6 (C1): -> refusal text or None. last.json must hold no failed row and a `tree` block (gate.py _write_last)
     whose list_sha256 / fp_sha256 equal config/matched_set.toml / config/verifier.sha256 now; head and dirty are not
     compared (a log commit moves head without touching a verdict); 5.5 T12.c2 (G1): its listed_dirty must be present
-    and empty (no LISTED file differed from HEAD at the gate). Default and --last runs; --self-test is
+    and empty (no LISTED file differed from HEAD at the gate); 7.5 T15 (V7.5-G3 G1): verdict "pass", rc 0 and
+    globals_failed [] (gate.py _write_last, 7.5 T13), so a run red only at a global check is no count. Default and --last runs; --self-test is
     fixture-only (its last.json carries a deliberate failed row and no tree)."""
     if not last_path.is_file():
         return None  # load() refuses absence
@@ -428,6 +445,10 @@ def last_current(last_path):
     bad = [r.get("symbol") for r in last.get("rows", []) if not r.get("passed")]
     if bad:
         return f"{_rel(last_path)} has {len(bad)} failed row(s), first {bad[0]} (fix and re-run PY tools/gate.py)"
+    v, rc, gf = last.get("verdict"), last.get("rc"), last.get("globals_failed")  # 7.5 T15 (V7.5-G3 G1)
+    if v != "pass" or rc != 0 or gf != []:
+        return (f"{_rel(last_path)} verdict {v} rc {rc} globals_failed {gf} (a red gate run, or one before 7.5 T13; "
+                "re-run PY tools/gate.py)")
     tree = last.get("tree") or {}
     for k, p in (("list_sha256", REPO / "config" / "matched_set.toml"),
                  ("fp_sha256", REPO / "config" / "verifier.sha256")):  # gate.py LIST, verifier_lock.FP
