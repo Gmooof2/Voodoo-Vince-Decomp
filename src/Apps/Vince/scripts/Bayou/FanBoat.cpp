@@ -13,10 +13,12 @@ extern "C" double __cdecl cos(double);
 #include <set>
 #include <map>
 #include <math.h>
+#include <float.h>
 #include <xmmintrin.h>
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
 class BeepTDF;               // NAME: proto-pdb:default.pdb
+class SoundNode;             // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
@@ -70,7 +72,9 @@ DECOMP_SIZE_ASSERT(AABox, 0x18);
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x630];               // 0x000 (not reached)
+    char field_0[0x610];               // 0x000 (not reached)
+    float _fanBoatMaxRampAngle;        // 0x610
+    char field_614[0x630 - 0x614];     // 0x614 (not reached)
     float _fanBoatWakeSegmentLife;     // 0x630
     float _fanBoatWakeWidthStart;      // 0x634
     float _fanBoatWakeWidthEnd;        // 0x638
@@ -118,7 +122,7 @@ DECOMP_SIZE_ASSERT(SwampGamePad, 0x98);
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     enum SwampSceneNodeTypes { Geometry = 0x5 };
-    enum NodeOptions { DeferredButNotSorted = 0x20 };
+    enum NodeOptions { DontDraw = 0x2, DeferredButNotSorted = 0x20 };
 
     SwampSceneNode(int type);
     virtual ~SwampSceneNode();                                     // vtable+0x00
@@ -134,6 +138,7 @@ protected:
 public:
     const Quaternion& GetRotation() const { return _Rotation; }
     const SwampString& GetName() const { return _Name; }
+    Vector3 GetFacing() const;
     class SwampScript* GetScript() const;
     void SetScript(const SwampString&);
     void SetOption(unsigned int option, bool value, bool recursive);
@@ -249,6 +254,9 @@ class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME
 class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
 };
 
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void SetTexture(unsigned long, const ResourceHandle<TextureResource>&);
@@ -267,11 +275,14 @@ public:
     PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
     VertexShaderManager& GetVertexShaderManager() const { return *_vertexShaderManager; }
     TextureManager& GetTextureManager() const { return *_textureManager; }
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
-    char field_C[0x2C - 0xC];          // 0x0C (not reached)
+    char field_C[0x18 - 0xC];          // 0x0C (not reached)
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x2C - 0x1C];        // 0x1C (not reached)
     PixelShaderManager* _pixelShaderManager; // 0x2C
     char field_30[0x38 - 0x30];        // 0x30 (not reached)
     TextureManager* _textureManager;   // 0x38
@@ -331,10 +342,13 @@ template <> void deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::Wake
 template <> void deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::_Xlen() const; // 0x0001D5C2
 template <> void deque<FanBoatWake::WakeSegment,std::allocator<FanBoatWake::WakeSegment> >::_Growmap(unsigned int); // 0x00030A12, defined below
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const char*); // 0x000117DE
+template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(); // 0x00017A85
 template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >::_Tidy(bool, unsigned int); // 0x000111D6
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >& basic_string<char,std::char_traits<char>,std::allocator<char> >::assign(const basic_string<char,std::char_traits<char>,std::allocator<char> >&, unsigned int, unsigned int); // 0x00011655
 template <> void vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Xlen() const; // 0x00139A45
 template <> void vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::_Tidy(); // 0x000C7B97
+template <> void vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::_Tidy(); // 0x0001A63E (FanBoatMain ctor's member dtors)
+template <> void _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Tidy(); // 0x00032A3F (FanBoatMain ctor's member dtors)
 template <> void _Uninit_fill_n<basic_string<char,std::char_traits<char>,std::allocator<char> > *,unsigned int,basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<basic_string<char,std::char_traits<char>,std::allocator<char> > > >(basic_string<char,std::char_traits<char>,std::allocator<char> > *,unsigned int,const basic_string<char,std::char_traits<char>,std::allocator<char> >&,std::allocator<basic_string<char,std::char_traits<char>,std::allocator<char> > >&,_Nonscalar_ptr_iterator_tag); // 0x00030B31
 template <> std::basic_string<char,std::char_traits<char>,std::allocator<char> > * _Uninit_copy<std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >(std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > *,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > &,_Nonscalar_ptr_iterator_tag); // 0x000304DD (try/catch body)
 template <> void _Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Erase(std::_Tree_nod<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Node *); // 0x0003289B, guarded below
@@ -375,6 +389,8 @@ public:
     void RegisterFrameTick();
 protected:
     SwampScript(SwampSceneNode*);
+    void RegisterSaveLoadVar(const SwampString&, bool*, bool);
+    void RegisterSaveLoadVar(const SwampString&, Vector3*, Vector3);
 public:
 
     char field_4[0x1C];              // 0x04 (_name; not reached)
@@ -400,7 +416,10 @@ DECOMP_SIZE_ASSERT(SwampScriptManager::ScriptTimerEvent, 0x14);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -429,9 +448,12 @@ public:
     float _radius;                     // 0xB0 (CollidableCylinder)
     bool HasCollisionBSP() const { return _hasCollisionBSP; }
 
-    char field_B4[0xBE - 0xB4];        // 0xB4 (not reached)
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xBE - 0xB8];        // 0xB8 (not reached)
     bool _hasCollisionBSP;             // 0xBE
-    char field_BF[0xD4 - 0xBF];        // 0xBF (not reached)
+    char field_BF[0xC0 - 0xBF];        // 0xBF (not reached)
+    bool _movingPlatform;              // 0xC0
+    char field_C1[0xD4 - 0xC1];        // 0xC1 (not reached)
     int _posBone;                      // 0xD4
     char field_D8[0xF4 - 0xD8];        // 0xD8 (_blendMode .. _shadowTex; not reached)
     int _shadowBone;                   // 0xF4
@@ -630,6 +652,7 @@ DECOMP_SIZE_ASSERT(FanBoatExitArea, 0x88);
 class WalkSounds { // NAME: proto-pdb:default.pdb
 public:
     typedef std::map<unsigned int, std::vector<ResourceHandle<SoundResource> > > TagToSoundsMap;
+    WalkSounds(const SwampString&);
     void SetCurrentSurface(unsigned int);
     void PlayASound(SwampSceneNode*) const;
 
@@ -664,6 +687,8 @@ public:
     Vector3 GetParkingDest(const SwampString&);
     virtual bool TestActivate() const;
     virtual void Activate();
+    virtual void FrameTick();
+    virtual void Message(SwampScript*, int, void*);
     virtual void CollidedWith(CollisionType type, SwampSceneNode* critter, const Ptr<CollisionResultObject>& cr);
     FanBoat* GetBoat() { return (FanBoat*)_node; }
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -675,28 +700,47 @@ private:
     virtual void SetState(int state);
 
     float _waterSurfaceY;              // 0xBC
-    char field_C0[0xE8 - 0xC0];        // 0xC0 (_interp .. _destRot; not reached)
+    float _interp;                     // 0xC0
+    char field_C4[0xE8 - 0xC4];        // 0xC4 (_interpTotal .. _destRot; not reached)
     Quaternion _noBankRot;             // 0xE8
-    char field_F8[0x108 - 0xF8];       // 0xF8 (_bank .. _ignition; not reached)
+    float _bank;                       // 0xF8
+    bool _jumping;                     // 0xFC
+    float _onLand;                     // 0x100
+    bool _onSlipperyLand;              // 0x104
+    bool _isNeutral;                   // 0x105
+    bool _ignition;                    // 0x106
     ResourceHandle<AnimationResource> _animRudder; // 0x108
     ResourceHandle<AnimationResource> _animIdle; // 0x10C
     ResourceHandle<AnimationResource> _animDriving; // 0x110
     ResourceHandle<AnimationResource> _animImpact; // 0x114
-    char field_118[0x12C - 0x118];     // 0x118 (_rudderAnimLength .. _wallRecoverRate; not reached)
+    char field_118[0x120 - 0x118];     // 0x118 (_rudderAnimLength, _rudderAnimPos; not reached)
+    float _wallRecoverTimer;           // 0x120
+    float _wallRecoverTimeMax;         // 0x124
+    float _wallRecoverRate;            // 0x128
     ResourceHandle<ModelResource> _oldModel; // 0x12C
-    char field_130[0x148 - 0x130];     // 0x130 (_idleSound .. _baseRot; not reached)
+    SoundNode* _idleSound;             // 0x130
+    SoundNode* _driveSound;            // 0x134
+    char field_138[0x148 - 0x138];     // 0x138 (_baseRot; not reached)
     float _curThrottle;                // 0x148
     float _oldCamSpeed;                // 0x14C
     float _oldFOV;                     // 0x150
-    char field_154[0x15C - 0x154];     // 0x154 (_FOVBlend, _boostTimer; not reached)
+    float _FOVBlend;                   // 0x154
+    float _boostTimer;                 // 0x158
     std::vector<SwampString> _dockPads; // 0x15C
-    char field_16C[0x188 - 0x16C];     // 0x16C (_parkingDist .. _destLoc; not reached)
+    float _parkingDist;                // 0x16C
+    char field_170[0x188 - 0x170];     // 0x170 (_startLoc, _destLoc; not reached)
     SwampString _curPad;               // 0x188
     float _curParkingPct;              // 0x1A4
     WalkSounds _bumpSounds;            // 0x1A8
     bool _okToBump;                    // 0x1B8 proto 0x1BC
     float _timeSinceLastBump;          // 0x1BC proto 0x1C0
-    char field_1C0[0x20C - 0x1C0];     // 0x1C0 (_lastHit .. _driveInTimer; not reached)
+    char field_1C0[0x1C8 - 0x1C0];     // 0x1C0 (_lastHit; not reached)
+    bool _useDefaultStartLoc;          // 0x1C8
+    Vector3 _defaultLoc;               // 0x1CC
+    Vector3 _defaultFacing;            // 0x1D8
+    Vector3 _puzzleLoc;                // 0x1E4
+    Vector3 _puzzleFacing;             // 0x1F0
+    char field_1FC[0x20C - 0x1FC];     // 0x1FC (_driveInDest, _driveInTimer; not reached)
     FanBoatWake* _wake;                // 0x20C
 };
 DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
@@ -1386,6 +1430,33 @@ FanBoatMain::~FanBoatMain()
     }
 }
 #endif
+
+// FUNCTION: USA 0x00032A6A
+// NAME: proto-pdb:default.pdb
+FanBoatMain::FanBoatMain(SwampSceneNode* node)
+    : CritterMain(node), _interp(0.0f), _bank(0.0f), _jumping(false), _onLand(0.0f), _onSlipperyLand(false),
+      _isNeutral(false), _ignition(true), _wallRecoverTimer(0.0f), _wallRecoverTimeMax(0.0f), _wallRecoverRate(0.0f),
+      _idleSound(0), _driveSound(0), _curThrottle(0.0f), _oldFOV(0.0f), _FOVBlend(0.0f), _boostTimer(0.0f),
+      _parkingDist(FLT_MAX), _bumpSounds("fanbt"), _okToBump(true), _timeSinceLastBump(FLT_MAX), _wake(0)
+{
+    GetBoat()->_movingPlatform = true;
+    _waterSurfaceY = 0.0f;
+    _noBankRot = _node->GetWorldRotation();
+    _animRudder = g_swamp->GetAnimationManager().Load("fanboatvince_rudder");
+    _animIdle = g_swamp->GetAnimationManager().Load("fanboatvince_idle01");
+    _animDriving = g_swamp->GetAnimationManager().Load("fanboatvince_forward01");
+    _animImpact = g_swamp->GetAnimationManager().Load("fanboatvince_impact01");
+    GetBoat()->_wallThreshold = gSettings._fanBoatMaxRampAngle * 0.017453292f;
+    _oldModel = GetBoat()->_model;
+    SetState(STATE_DOCKED);
+    RegisterSaveLoadVar("UseDefaultStartLoc", &_useDefaultStartLoc, false);
+    RegisterSaveLoadVar("DefaultStartLoc", &_defaultLoc, _node->GetWorldPosition());
+    RegisterSaveLoadVar("DefaultStartFacing", &_defaultFacing, _node->GetFacing());
+    RegisterSaveLoadVar("PuzzleStartLoc", &_puzzleLoc, _node->GetWorldPosition());
+    RegisterSaveLoadVar("PuzzleStartFacing", &_puzzleFacing, _node->GetFacing());
+    _node->SetOption(SwampSceneNode::DontDraw, true, true);
+    GetBoat()->SetCollidable(false);
+}
 
 // FUNCTION: USA 0x00032F07
 // PROTOTYPE: PREVIEW 0x0042168D identical

@@ -8,6 +8,8 @@ public:
     basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
+    basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
@@ -191,6 +193,7 @@ public:
 
     void RegisterFrameTick();
     void UnRegisterFrameTick();
+    void RegisterTimerEvent(unsigned int, float, bool);
     SwampSceneNode* GetNode() { return _node; }
 protected:
     SwampScript(SwampSceneNode* node);
@@ -991,13 +994,32 @@ ArmorDilloChuteMain::RegisterMe::RegisterMe()
 }
 
 class SwitchMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_TURNINGON = 1
+    };
 
-    char field_BC[0x13C - 0xBC];       // 0xBC (not reached)
+    char field_BC[0x11C - 0xBC];       // 0xBC (not reached)
+    SwampString _target;               // 0x11C
+    char field_138[0x13C - 0x138];     // 0x138 (not reached)
 };
 DECOMP_SIZE_ASSERT(SwitchMain, 0x13C);
 
 class BasicWallSwitchMain : public SwitchMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual void AnimationFinished();
 };
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+};
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 WHEELPLATFORM_RAMP_TIME (module symbols); pinned _WHEELPLATFORM_RAMP_TIME 0x001E7924
+// (D162, docs/evidence/compiler_pin.md:892); helper of the guarded Switch_ArmorDilloChuteMain::AnimationFinished
+static const float WHEELPLATFORM_RAMP_TIME = 3.0f;
+#endif
 DECOMP_SIZE_ASSERT(BasicWallSwitchMain, 0x13C);
 
 class Switch_SwitchBoxGateMain : public BasicWallSwitchMain { // NAME: proto-pdb:default.pdb
@@ -1026,7 +1048,11 @@ DECOMP_SIZE_ASSERT(Switch_ReverseElevatorMain, 0x13C);
 
 class Switch_ArmorDilloChuteMain : public BasicWallSwitchMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CS = 1
+    };
     Switch_ArmorDilloChuteMain(SwampSceneNode* node);
+    virtual void AnimationFinished();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -1035,6 +1061,24 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(Switch_ArmorDilloChuteMain, 0x13C);
+
+// FUNCTION: USA 0x000A0343
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; wall: precheck relink refuses `reference to _WHEELPLATFORM_RAMP_TIME
+// 0x001E7924 inside our .rdata data with no external symbol to retarget to` (the D162 static is a local .rdata symbol).
+// Lift: a relink rule retargeting D162 static data (as for g_CurrentFont, xbfont.cpp)
+void Switch_ArmorDilloChuteMain::AnimationFinished()
+{
+    if (_state == STATE_TURNINGON) {
+        _target = "Chute";
+        AnimCam::SwitchTo("camera_armordilloChuteA", 0.0f, false, 0.0f);
+        RegisterTimerEvent(TIMER_CS, WHEELPLATFORM_RAMP_TIME, false);
+        pManager->GetVince()->PlayHint("charmaine_r_mt_06", "");
+    }
+    BasicWallSwitchMain::AnimationFinished();
+}
+#endif
 
 // FUNCTION: USA 0x000A06A1
 // NAME: proto-pdb:default.pdb

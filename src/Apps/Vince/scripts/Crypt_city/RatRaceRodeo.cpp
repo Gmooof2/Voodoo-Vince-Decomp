@@ -1,4 +1,7 @@
 #include "../../../../include/decomp.h"
+// !FAKE: c2 intrinsics; file-scope pragma; retail inlines fabs in MrsGMain::FrameTick without /Oi (C0333)
+extern "C" double __cdecl fabs(double);
+#pragma intrinsic(fabs)
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -85,6 +88,7 @@ DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
+    Quaternion(float x_, float y_, float z_, float w_) { v.x = x_; v.y = y_; v.z = z_; w = w_; }
     void Set(float, float, float);
 
     Vector3 v;                         // 0x00
@@ -128,6 +132,8 @@ public:
 
     void RegisterFrameTick();
     void RegisterTimerEvent(unsigned int, float, bool);
+    void UnRegisterFrameTick();
+    void RemoveTimerEvents();
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -274,11 +280,20 @@ public:
     int _screenHeight;                 // 0x30
 };
 
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetElapsedTime() const { return _elapsed; }
+
+    float _elapsed;                    // 0x00
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampRenderer& GetRenderer() const { return *_renderer; }
+    SwampInput& GetInput() const { return *_input; }
 
-    char field_0[0x8];                 // 0x00
+    char field_0[0x4];                 // 0x00
+    SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
     char field_C[0x18 - 0xC];          // 0x0C
     AnimationManager* GetAnimationManager() { return _animationManager; }
@@ -355,6 +370,8 @@ public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
+    bool CanCreate(const SwampString&) const;
+    SwampScript* Create(const SwampString&, SwampSceneNode*) const;
 };
 
 // FUNCTION: USA 0x00067E94
@@ -431,7 +448,8 @@ public:
     float _ratRaceStaggerTime;         // 0x3E0
     float _ratRaceRubbleRandomness;    // 0x3E4
     int _ratRaceNumScreamsStage1;      // 0x3E8
-    char field_3EC[0x3F4 - 0x3EC];     // 0x3EC
+    int _ratRaceNumScreamsStage2;      // 0x3EC
+    int _ratRaceNumScreamsStage3;      // 0x3F0
     float _ratRaceScreamDelay1;        // 0x3F4
     float _ratRaceScreamDelay2;        // 0x3F8
     float _ratRaceScreamDelay3;        // 0x3FC
@@ -441,7 +459,9 @@ public:
     float _ratRacePatternRepeatDelay1; // 0x40C
     float _ratRacePatternRepeatDelay2; // 0x410
     float _ratRacePatternRepeatDelay3; // 0x414
-    char field_418[0xA0C - 0x418];     // 0x418
+    char field_418[0x41C - 0x418];     // 0x418
+    int _ratRaceCheatingBastard;       // 0x41C
+    char field_420[0xA0C - 0x420];     // 0x420
     float GetRatRaceStaggerTime() const { return _ratRaceStaggerTime; }
 };
 DECOMP_SIZE_ASSERT(Globals, 0xA0C);
@@ -1128,6 +1148,74 @@ RockChunkMain::~RockChunkMain()
     }
 }
 
+// name: proto PDB S_LDATA32 screamTime (module symbols); pinned _screamTime 0x001D94B0 (D162, 8.3 T10)
+static const float screamTime = 5.0f;
+
+// FUNCTION: USA 0x00066C04
+// NAME: proto-pdb:default.pdb
+void RockChunkMain::DestroyRock()
+{
+    Vector3 loc = _node->GetWorldPosition();
+    loc.y += 0.05f;
+    Critter* crit = pManager->Create("RockImpactweapon", "RockImpactweapon", "RockImpactweapon", ResourceHandle<ModelResource>(),
+        Vector3(0.0f, 0.0f, 0.0f), Quaternion(0.0f, 0.0f, 0.0f, 1.0f), 0);
+    crit->SetWorldPosition(loc);
+    crit->GetScript()->Message(this, 0x17, 0);
+    // !FAKE: c2 scheduling; stand-in local v1 (not a PDB local); retail calls format before the float pushes (probe 62 diff lines -> 0, with v0)
+    const SwampString* v1;
+    {
+        // !FAKE: c2 scheduling; stand-in local v0 and pointer to the format result; retail reads _node before Random (probe 62 diff lines -> 0)
+        // Stands in for: SoundManager::PlaySound(format("ccrr_imp%02d", BeepLib::Random() % 3 + 1), 0, _node, false, screamTime, 20.0f);
+        SwampSceneNode* v0 = _node;
+        SoundManager::PlaySound(*(v1 = &(const SwampString&)format("ccrr_imp%02d", BeepLib::Random() % 3 + 1)), 0, v0, false, screamTime, 20.0f);
+    }
+    {
+        // !FAKE: c2 scheduling; stand-in local v0 and pointer to the format result; retail reads _node before Random (probe 62 diff lines -> 0)
+        // Stands in for: SoundManager::PlaySound(format("ccrr_rockhit%02d", BeepLib::Random() % 4 + 1), 0, _node, false, screamTime, 20.0f);
+        SwampSceneNode* v0 = _node;
+        SoundManager::PlaySound(*(v1 = &(const SwampString&)format("ccrr_rockhit%02d", BeepLib::Random() % 4 + 1)), 0, v0, false, screamTime, 20.0f);
+    }
+    _node->Invalidate();
+}
+
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
+// name: proto PDB S_LDATA32 ringSpeed (module symbols); pinned _ringSpeed 0x001D94B4 (D162, 8.3 T10)
+static const float ringSpeed = 6.0f;
+
+// FUNCTION: USA 0x000663E4
+// NAME: proto-pdb:default.pdb
+void MrsGMain::FrameTick()
+{
+    if (_screamTimer > 0.0f) {
+        _screamTimer -= g_swamp->GetInput().GetElapsedTime();
+        if (_screamTimer <= 0.0f) {
+            KillScream();
+        } else if (_screamWillHurt) {
+            Critter* rat = pManager->Find("rodeorat");
+            if (rat->IsOnFloor()) {
+                // !FAKE: inliner; stand-in locals, pointers to the call results and hand form of the inlined Vector3 free operator- and ApproxLength; no PDB record (D78); probe 81 diff lines -> 24
+                // Stands in for: Vector3 torat = rat->GetWorldPosition() - _node->GetWorldPosition(); float v0 = torat.ApproxLength(); no operator- in the PDB
+                const Vector3* v4 = &_node->GetWorldPosition();
+                const Vector3* v5 = &rat->GetWorldPosition();
+                float v6 = v5->z - v4->z;
+                float v7 = v5->y - v4->y;
+                float v8 = v5->x - v4->x;
+                Vector3 torat(v8, v7, v6);
+                // !FAKE: inliner; stand-in local v1; squared length of the hand-form ApproxLength above (part of the same probe 81 -> 24)
+                float v1 =torat.x * torat.x + torat.y * torat.y + torat.z * torat.z;
+                float v0 = FastReciprocalSquareRoot(v1) * v1;
+                float v2 = (screamTime - _screamTimer) * ringSpeed;
+                // !FAKE: c2 x87 order; stand-in local v3; retail keeps a copy of fabs on the stack for the compare (probe 24 diff lines -> 0)
+                float v3 = fabs(torat.y);
+                if (v0 < v2 + 2.0f && v0 > v2 && v3 < 1.5f) {
+                    rat->GetScript()->Message(this, 0x15, &torat); // proto-pdb:default.pdb RodeoRatMain::MESSAGE_SCREAMHIT
+                    _screamWillHurt = false;
+                }
+            }
+        }
+    }
+}
+
 // FUNCTION: USA 0x00065C30
 // PROTOTYPE: PREVIEW 0x004521BC identical
 // NAME: proto-pdb:default.pdb
@@ -1503,6 +1591,126 @@ void MrsGMain::Activate()
     RegisterFrameTick();
 }
 
+class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
+
+    char field_11C[0x128 - 0x11C];     // 0x11C (not reached)
+};
+DECOMP_SIZE_ASSERT(AnimCam, 0x128);
+
+// FUNCTION: USA 0x00068370
+// NAME: proto-pdb:default.pdb
+void MrsGMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case 0: // message 0: name unknown
+        _hurtCounter++;
+        if (_hurtCounter < 3 && gSettings._ratRaceCheatingBastard == 0) {
+            SetState(STATE_DAMAGE);
+            switch (_hurtCounter) {
+            case 1:
+                ((Critter*)_node)->OverrideTexture("mrsg", "mrsgDamage01");
+                _attackCounterMax = gSettings._ratRaceNumScreamsStage2;
+                _attackCounter = _attackCounterMax;
+                break;
+            case 2:
+                ((Critter*)_node)->OverrideTexture("mrsg", "mrsgDamage02");
+                _attackCounterMax = gSettings._ratRaceNumScreamsStage3;
+                _attackCounter = _attackCounterMax;
+                break;
+            }
+            _stompCamera = AnimCam::SwitchTo("camera_mrsGDamage", 0.0f, false, 0.0f);
+        } else {
+            // !FAKE: c1xx front end; stand-in local; ends the string temporary before the call (not a PDB local)
+            Critter* tmp = pManager->Find("rodeorat");
+            tmp->GetScript()->Message(this, 0x1B, 0); // message 0x1B: name unknown
+            if (SwampScriptManager::Instance().CanCreate("RatRaceDeathCutscene"))
+                SwampScriptManager::Instance().Create("RatRaceDeathCutscene", 0);
+            else
+                Message(this, 0x1A, 0); // message 0x1A: name unknown
+        }
+        break;
+    case 6: { // proto-pdb:default.pdb SwampScript::SOUND_STREAMER_FINISHED
+        CritterMain::Message(source, message, data);
+        // !FAKE: c1xx front end; stand-in local; ends the string temporary before the call (not a PDB local)
+        RegionTrigger* tmp = g_swamp->GetRegionManager().Find("cutscene");
+        bool didintro = false;
+        tmp->GetScript()->Message(this, 0x14, &didintro); // message 0x14: name unknown
+        SetState(didintro ? STATE_IDLE : STATE_FROZEN);
+        break;
+    }
+    case 0x14: // message 0x14: name unknown
+        _canAttack = true;
+        UnRegisterFrameTick();
+        _attackCounter = _attackCounterMax;
+        SetState(STATE_INITIAL_IDLE);
+        break;
+    case 0x15: // message 0x15: name unknown
+        _attackCounter = _attackCounterMax;
+        KillScream();
+        break;
+    case MESSAGE_RESET_ATTACK_TIMER:
+        if (_canAttack)
+            RegisterTimerEvent(TIMER_ATTACK, *(float*)data, false);
+        break;
+    case MESSAGE_LAST_ROCK: {
+        float delay;
+        switch (_hurtCounter) {
+        case 0:
+            delay = gSettings._ratRacePatternRepeatDelay1;
+            break;
+        case 1:
+            delay = gSettings._ratRacePatternRepeatDelay2;
+            break;
+        default:
+            delay = gSettings._ratRacePatternRepeatDelay3;
+            break;
+        }
+        Message(this, MESSAGE_RESET_ATTACK_TIMER, &delay);
+        break;
+    }
+    case 0x18: { // message 0x18: name unknown
+        _screamTimer = 0.0f;
+        _screamWillHurt = false;
+        // !FAKE: c2 register allocation; dummy local; pManager read before the GetZone call (as MrsGMain::Activate)
+        // Stands in for: pManager->FindAllMatching(rocks, "rockchunk", _node->GetZone());
+        CritterManager* p;
+        std::vector<Critter*> rocks;
+        (p = pManager)->FindAllMatching(rocks, "rockchunk", _node->GetZone());
+        for (std::vector<Critter*>::iterator it = rocks.begin(); it != rocks.end(); ++it)
+            (*it)->Invalidate();
+        RemoveTimerEvents();
+        _canAttack = false;
+        SetState(STATE_IDLE);
+        break;
+    }
+    case 0x19: // message 0x19: name unknown
+        if (_state != STATE_DEATH)
+            SetState(STATE_DEATH);
+        break;
+    case 0x1A: { // message 0x1A: name unknown
+        // !FAKE: c1xx front end; stand-in local; ends the string temporary before the call (not a PDB local)
+        Critter* tmp = pManager->Find("mrsgcollapsed");
+        tmp->SetOption(SwampSceneNode::DontDraw, false, true);
+        tmp->GetScript()->Message(this, 0x16, 0); // message 0x16: name unknown
+        PostBattle();
+        InvalidateScript();
+        break;
+    }
+    case 0x1B: // message 0x1B: name unknown
+        if (_state != STATE_DEATH) {
+            _hurtCounter = 3;
+            Message(this, 0, 0);
+        }
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+        break;
+    }
+}
+
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual void EnteringRegion(SwampSceneNode* node);
@@ -1565,11 +1773,6 @@ RatRaceRodeoRegionMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("RatRaceRodeoRegionMain", creationFunc);
 }
-
-class AnimCam { // NAME: proto-pdb:default.pdb
-public:
-    static void Return(float);
-};
 
 // FUNCTION: USA 0x00066740
 // PROTOTYPE: PREVIEW 0x00452CCC identical

@@ -6,6 +6,7 @@ Usage: PY tools/name_sites.py [--unit U] [--apply] [--doc] [--rows P] [--control
        | --control bracket-positive|bracket-planted|bracket-ambiguous|fold-alias-planted|fold-k1-planted
        | --control bracket-own-dtor | --control disabled-apply
        | --control registerme-planted|abs-site-planted|push-start-planted
+       | --literal-content [--apply] [--pins FILE] | --control literal-content-planted [--tool PATH]
 Rows: pool rows (derived/candidates/candidates.jsonl minus config/matched_set.toml), all or one unit.
 Per row: identity re-verified (prototype default.exe bytes at protoVA vs retail XBE bytes at va, `size` bytes,
   proto_map.mask_proc each side: same (off, kind) mask list, equal unmasked bytes), else its sites -> proto-mismatch.
@@ -110,6 +111,16 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   .run/<phase>/t3/ambiguous_abs-site_push_starts.txt (gap_scan input). --control registerme-planted (a body with
   another class's literal), abs-site-planted (wrong body, else wrong proto), push-start-planted (a pushed non-entry
   dest that is no masked hit): exit 0 only when refused class-<cls>.
+--literal-content [--apply] [--pins FILE] (8.3 T9, D161): the literal-by-content route (tools/literal_content.py) over
+  the census C1 keys (reloc-target/.rdata): a string key passing D161 A-D gets `<VA> data - <??_C@ name>
+  proto-pdb-public+site-corr+literal-bytes disasm-verified`; floats and other types never; a key passing A only by
+  4-alignment with a printable byte before is held; refused: name chosen for two VAs, name in a table at another VA, VA
+  already named. Backstop: pin_rows replant of a scratch copy until fail-free; candidates.compute on it vs the base copy
+  gives the rows freed. Dry: counts, .run/<phase>/t9/literal_content_proposals.txt (key, backstop, line, rows freed);
+  --apply appends the admitted lines through apply_write (dup gate, replant). --control literal-content-planted
+  [--tool PATH]: planted cases (A, B, C, D, a mid-string 4-aligned start, a literal one byte off, name at another VA,
+  one name for two VAs, conflict key 0x001EF988, a strict float key, the backstop on a two-VA pair) all refused and one
+  real strict string key admitted; exit 0 when all hold. --tool loads a mutant copy of the route module.
 Exit: 0 ok; 1 control or --check-cut failed; 2 refusal (missing input, retail sha mismatch, bad args, --apply VA already
   named, --promote-data with --control/--check-cut/--doc, --promote-data --apply without one data site-corr line per VA).
 """
@@ -869,20 +880,10 @@ ACCEPTED_SITES = {
     (0x0007002F, 0x57, 0x000EF1B7): "t74rpending",
     # 8.2 T10: 14 t82rpending keys (check-cut FAIL 14 after re-cut t82r, cascade sites C0478; T9 review D2,
     # docs/ops/validation/gen8.md:84); was 8 accepted sites, now 22
-    (0x000AA70E, 0xE, 0x001EAA10): "t82rpending",
-    (0x0006E053, 0x11, 0x000D2F17): "t82rpending",
-    (0x0006E814, 0x14, 0x0006E0DB): "t82rpending",
-    (0x000CC443, 0x14, 0x000CBF05): "t82rpending",
-    (0x000EC96B, 0x14, 0x000EC85C): "t82rpending",
-    (0x000194D0, 0x13, 0x000192BA): "t82rpending",
-    (0x000F8403, 0x8, 0x000F8258): "t82rpending",
     # 8.2 T14.c2: 2 t82rpending keys STALE at the cut 12 walk (0x0013E52F +0x1 -> 0x001534BA, 0x0013E4C1 +0x1 -> 0x001534B0:
     # targets now no-public residue after the T14 re-delink; C0305) dropped; was 22 accepted sites, now 20
-    (0x00060A56, 0x1A, 0x001D8AB4): "t82rpending",
-    (0x00060B93, 0xA, 0x001D8AD8): "t82rpending",
-    (0x0002BB08, 0x1E, 0x001CCD78): "t82rpending",
-    (0x0002BB08, 0x3B, 0x001CCD6C): "t82rpending",
-    (0x0002BB08, 0x5E, 0x001CCD58): "t82rpending",
+    # 8.3 T10.c3 (2026-12-16): the 12 remaining t82rpending keys STALE after re-cut t83r (targets pinned by T10.c2
+    # d832ca951; C0305) dropped; was 20 accepted sites, now 8
 }
 
 
@@ -1960,6 +1961,106 @@ def controls():
     return name_sites_controls
 
 
+LIT_OUT = byte_compare._phase_run_dir() / "t9"  # 8.3 T9 (D161): --literal-content's proposal list and trial copies
+
+
+def run_literal_content(apply):
+    """8.3 T9 (D161): the literal-by-content route (tools/literal_content.py) over the census C1 keys. Dry: counts, the
+    backstop replant and the rows freed (candidates.compute on scratch copies), the proposal list in LIT_OUT; --apply
+    appends the backstop-admitted lines through apply_write (its dup gate and pin_rows replant decide again)."""
+    sys.modules.setdefault("name_sites", sys.modules[__name__])
+    import literal_content as lc
+    cen = lc.Census()
+    route = lc.Route(cen.img, cen.x["byname"], load_table())
+    J = route.judge(cen.ty)
+    hx = lc.hx
+    TY = ("string", "float4", "float8")
+    tyc = Counter(e["ty"] if e["ty"] in TY else "other" for e in J.values())
+    strs = [e for e in J.values() if e["ty"] == "string"]
+    props = [e for e in strs if e["verdict"] == "propose"]
+    mid = [e for e in J.values() if e["verdict"] == "hold"]
+    print(f"name_sites --literal-content (D161): C1 keys {len(J)} (" + ", ".join(f"{k} {tyc[k]}" for k in TY + ("other",))
+          + f"); string keys {len(strs)}: proposed {len(props)}, held mid-string {len(mid)}, refused "
+          f"{sum(e['verdict'] == 'refuse' for e in strs)}")
+    for lab, es in (("string", strs), ("float (never proposed)", [e for e in J.values() if e["ty"] in TY[1:]])):
+        cc = Counter((k, v) for e in es if e["conds"] for k, v in e["conds"].items())
+        print(f"  conditions over {lab} keys ({len(es)}): " + "; ".join(
+            f"{k} fail {cc[(k, 'fail')]} undecided {cc[(k, 'undecided')]}" for k in "ABCD"))
+        for k in "ABCD":
+            vs = [e["t"] for e in es if e["conds"] and e["conds"][k] != "pass"]
+            if vs:
+                print(f"    {k} not pass: " + ", ".join(hx(t) for t in sorted(vs)))
+    ao = [e for e in strs if e["align_only"]]
+    print(f"  string keys passing A's start test only by 4-alignment: {len(ao)}; byte before printable "
+          f"{sum(e['mid'] for e in ao)} (held when passing A-D: {len(mid)}); other byte before "
+          f"{sum(not e['mid'] for e in ao)}")
+    if mid:
+        print("    held mid-string: " + ", ".join(hx(e["t"]) for e in sorted(mid, key=lambda e: e["t"])))
+    rc = Counter(w.split(":")[0] if w.startswith("kind:") else w for e in J.values() for w in e["why"]
+                 if w in ("two-vas", "other-va", "va-named", "no-content") or w.startswith("kind:"))
+    print("  refusals by reason (all keys): " + ", ".join(f"{k} {v}" for k, v in sorted(rc.items())) + "; kind: "
+          + ", ".join(f"{k} {v}" for k, v in sorted(Counter(e["ty"] for e in J.values() if e["ty"] != "string").items())))
+    lines = [e["line"] for e in sorted(props, key=lambda e: e["t"])]
+    scr = LIT_OUT / "trial"
+    scr.mkdir(parents=True, exist_ok=True)
+    pin_text = SYMS_PIN.read_bytes().decode("utf-8")
+    bp, pp = scr / "pin_base.txt", scr / "pin_literal_content.txt"
+    try:
+        bp.write_bytes(pin_text.encode("utf-8"))
+        base = cen.compute(bp)
+        try:
+            r = lc.backstop(cen, pin_text, lines, pp)
+        except pin_rows.Refuse as e:
+            raise Refuse(f"pin_rows: {e}")
+        rows = cen.compute(pp)
+    finally:
+        bp.unlink(missing_ok=True)
+        pp.unlink(missing_ok=True)
+        try:
+            scr.rmdir()
+        except OSError:
+            pass
+    fr = Counter(";".join(f) or "admitted" for f in r["first"].values())
+    print(f"  backstop (pin_rows replant, scratch copy): lines {len(lines)}; round 1 " + (", ".join(
+        f"{k} {v}" for k, v in sorted(fr.items(), key=lambda kv: (-kv[1], kv[0]))) or "none") + f"; rounds to fail-free "
+          f"{r['rounds']}; admitted {len(r['admitted'])}; existing rows whose fails moved {r['moved']}")
+    freed, partly, other = lc.effect(cen, base, rows)
+    hv = {x["va"]: nd for x, nd in cen.held}
+    alone = [x for x in freed if all(k[0] == "va" for k in hv[x["va"]])]
+    sz = lambda xs: f"{len(xs)} rows {sum(x['size'] for x in xs):,} B"  # noqa: E731
+    print(f"  rows: held failing -> passing {sz(freed)}; freed alone (no need left) {sz(alone)}; still a note or bucket "
+          f"need {sz([x for x in freed if x not in alone])}; losing blockers, still held {sz(partly)}; not-held rows "
+          f"passing {other}")
+    pt = {e["t"] for e in props}
+    by_key = defaultdict(list)
+    for x in freed:
+        for k in hv[x["va"]]:
+            if k[0] == "va" and k[1] in pt:
+                by_key[k[1]].append(f"{hx(x['va'])}{'' if x in alone else '(+note/bucket)'}")
+    adm = set(r["admitted"])
+    out = LIT_OUT / "literal_content_proposals.txt"
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(f"# name_sites --literal-content (D161): {len(props)} proposed, {len(adm)} admitted by the backstop; "
+                "key<TAB>backstop<TAB>line<TAB>rows it frees (held rows going to passing whose needs hold the key)\n")
+        for e in sorted(props, key=lambda e: e["t"]):
+            f.write(f"{hx(e['t'])}\t{'admitted' if e['line'] in adm else ';'.join(r['first'][e['line']])}\t{e['line']}"
+                    f"\t{' '.join(by_key[e['t']]) or '-'}\n")
+        for e in sorted(mid, key=lambda e: e["t"]):
+            f.write(f"# held mid-string {hx(e['t'])}\t{e['line']}\n")
+        for e in sorted(J.values(), key=lambda e: e["t"]):
+            if e["verdict"] == "refuse":
+                f.write(f"# refused {hx(e['t'])} {e['ty']}: {','.join(e['why']) or 'no name'}\n")
+    print(f"  wrote {out.relative_to(REPO).as_posix()}")
+    if not apply:
+        return 0
+    lines = [ln for ln in lines if ln in adm]
+    if not lines:
+        print("  --apply: no admitted line")
+        return 0
+    return apply_write([{"va": ln.split()[0], "evidence": "checked"} for ln in lines], lines, None,
+                       what=f"{byte_compare._phase_run_dir().name} name_sites --literal-content (D161)")
+
+
 def main(argv):
     global MIN_ROWS, SYMS_PIN
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
@@ -1970,8 +2071,13 @@ def main(argv):
                                                  "near-planted",
                                                  "near-callee-planted", "planted-corr", "bracket-positive",
                                                  "bracket-planted", "bracket-ambiguous", "fold-alias-planted",
-                                                 "fold-k1-planted", "bracket-own-dtor", "disabled-apply") + AMB_NEW_CTL
-                                                 + AMB_T11_CTL)
+                                                 "fold-k1-planted", "bracket-own-dtor", "disabled-apply",
+                                                 "literal-content-planted") + AMB_NEW_CTL + AMB_T11_CTL)
+    ap.add_argument("--literal-content", action="store_true",
+                    help="8.3 T9 (D161): literal-by-content route over the census C1 keys; dry by default (counts, "
+                         ".run/<phase>/t9/literal_content_proposals.txt); --apply appends the admitted lines")
+    ap.add_argument("--tool", metavar="PATH", help="--control literal-content-planted: load the route module from PATH "
+                                                   "(a mutant copy; default tools/literal_content.py)")
     ap.add_argument("--ambiguous", choices=AMB_CLS,
                     help="5.3 T3: dry writer over the ambiguous rows of one ruled class (D128-D130; T13.2.c3: k1, "
                          "D115, D113, caller-xref; T11.1.c1: registerme, abs-site); lines to "
@@ -2020,6 +2126,21 @@ def main(argv):
             return 2
         try:
             return C.run_disabled_control()
+        except Refuse as e:
+            print(f"name_sites: REFUSED {e}")
+            return 2
+    lit_ctl = a.control == "literal-content-planted"  # 8.3 T9 (D161)
+    if a.tool and not lit_ctl:
+        print("name_sites: REFUSED --tool goes with --control literal-content-planted")
+        return 2
+    if a.literal_content or lit_ctl:
+        ok = ("--literal-content", "--apply", "--pins") if a.literal_content else ("--control", "--tool")
+        if a.literal_content and a.control or [x for x in argv if x.startswith("--") and x.split("=")[0] not in ok]:
+            print("name_sites: REFUSED --literal-content takes only --apply and --pins; --control "
+                  "literal-content-planted only --tool PATH")
+            return 2
+        try:
+            return run_literal_content(a.apply) if a.literal_content else C.run_literal_content_planted(a.tool)
         except Refuse as e:
             print(f"name_sites: REFUSED {e}")
             return 2
@@ -2168,10 +2289,11 @@ def main(argv):
     return 0
 
 
-def apply_write(pins, lines, unit, replant=True):
+def apply_write(pins, lines, unit, replant=True, what=None):
     """--apply's filter and write (5.4 T1 factored out of main for the controls): the dup gate, the pin_rows replant
     (replant=False: skipped, the disabled-apply control), the append to SYMS_PIN. 5.4 T1: proposals at a DISABLED VA are dropped
-    first (drop_disabled), and the write refuses while one remains. -> exit code."""
+    first (drop_disabled), and the write refuses while one remains. what (8.3 T9): the header's run name instead of
+    the 3.1 T6 site-correspondence header. -> exit code."""
     lines, pins = drop_disabled(lines, pins)
     have = {va for va, *_ in load_table()}
     dup = [e["va"] for e in pins if int(e["va"], 16) in have]
@@ -2200,8 +2322,8 @@ def apply_write(pins, lines, unit, replant=True):
     old = SYMS_PIN.read_bytes().decode("utf-8")
     hdr = (f"# 3.1 T6 name_sites{' --unit ' + unit if unit else ''}: {len(lines)} lines; evidence "
            f"docs/evidence/correspondence.md \"## Site-correspondence naming (3.1 T5)\"; 4.2 T10: pin_rows replant "
-           f"kept, --min-rows {MIN_ROWS}")
-    sep = "" if not old or old.endswith("\n") else "\n"
+           f"kept, --min-rows {MIN_ROWS}") if what is None else f"# {what}: {len(lines)} lines; pin_rows replant kept"
+    sep ="" if not old or old.endswith("\n") else "\n"
     SYMS_PIN.write_bytes((old + sep + hdr + "\n" + "".join(ln + "\n" for ln in lines)).encode("utf-8"))
     print(f"  applied {len(lines)} line(s) to {SYMS_PIN}")
     return 0

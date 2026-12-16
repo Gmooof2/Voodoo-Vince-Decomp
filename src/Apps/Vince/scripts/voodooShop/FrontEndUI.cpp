@@ -836,6 +836,50 @@ ExtrasMenu::~ExtrasMenu()
 {
 }
 
+class SwampScriptManager { // NAME: proto-pdb:default.pdb
+public:
+    static SwampScriptManager& Instance();
+    SwampScript* Create(const SwampString& name, SwampSceneNode* node) const;
+    bool CanCreate(const SwampString& name) const;
+};
+
+// FUNCTION: USA 0x0013E60B
+// NAME: proto-pdb:default.pdb
+void ExtrasMenu::Update()
+{
+    if (_playingCredits)
+        return;
+    const SwampGamePad* pad = g_swamp->_input->GetPad(0);
+    if (pad->WasButtonPressed(0)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        if (_state > 0)
+            _state--;
+        else
+            _state = STATE_MAX - 1;
+    } else if (pad->WasButtonPressed(1)) {
+        SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+        if (++_state >= STATE_MAX)
+            _state = STATE_CREDITS;
+    } else if (pad->WasButtonPressed(8) || pad->WasButtonPressed(4)) {
+        switch (_state) {
+        case STATE_CREDITS:
+            SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+            if (SwampScriptManager::Instance().CanCreate("VinceCredits")) {
+                SwampScriptManager::Instance().Create("VinceCredits", 0);
+                _playingCredits = true;
+            }
+            break;
+        case STATE_DEMOS:
+            SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);
+            SwampScriptManager::Instance().Create("DemoLauncher", 0);
+            break;
+        }
+    } else if (pad->WasButtonPressed(9) || pad->WasButtonPressed(5)) {
+        Invalidate();
+    }
+    FrontEndMenu::Update();
+}
+
 // FUNCTION: USA 0x0013E10E
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING

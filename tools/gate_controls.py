@@ -4247,7 +4247,9 @@ _c_pin_hand_wrong_va_bullet = _pin_hand_va("pin-hand-wrong-va-bullet", "__EH_pro
 # ??_7VinceInWind 0x001CC658 slot 10; its base table ??_7VinceMain 0x001EEA70 holds the VA at the same slot.
 HAND_IV_NAME = "?AnimationTrigger@VinceMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z"
 HAND_IV_VA, HAND_IV_BASE, HAND_IV_CITED, HAND_IV_SLOT = 0x000F77EC, 0x001EEA70, 0x001CC658, 10
-HAND_IV_UNC = (0x001080C6, "?FrameTick@ActivatorMain@@UAEXXZ")  # pin_rows.IV_UNCOMPUTABLE (slot_pins_8.2.md:91-96)
+# pin_rows.IV_UNCOMPUTABLE (slot_pins_8.2.md:91-96). 8.3 T11: was (0x001080C6, "?FrameTick@ActivatorMain@@UAEXXZ"),
+# computable since re-cut t83r's ActivatorMain class V row; BasicDoorMain's ??_7 stays unpinned (V8.3-R13, K37).
+HAND_IV_UNC = (0x00138E4E, "?GetDefaultState@BasicDoorMain@@UBEHXZ")
 
 
 def _img_dword(base, s, va, old, new):

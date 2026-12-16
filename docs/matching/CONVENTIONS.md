@@ -76,6 +76,9 @@ int LocString_GetStringID(...)
   `struct_<VA %08X of the first function using it>`. A value of unknown type keeps a sized integer and says so:
   `int field_1C; // 0x1C undefined4`. A placeholder is renamed only with evidence (PDB, retail string), and the new
   name gets its `NAME:` tag.
+- A file-scope static the prototype PDB holds only as a non-public record (D162, 8.3): declared `static` under the
+  record's name N (`NAME: proto-pdb:default.pdb`); its pin and gate name is the emitted `_N`, never the record name as
+  written. Not for shared names, `$S` guards, function-local statics or C++ static functions (D78).
 - A gate function row needs the retail symbol name (`config/retail/symbols.txt`), so a matched function's name is that
   row's name and its tag is that row's source column.
 - No renaming of PDB names while the repository is private (D42). Decided for release (D108, developer 2026-10-30):

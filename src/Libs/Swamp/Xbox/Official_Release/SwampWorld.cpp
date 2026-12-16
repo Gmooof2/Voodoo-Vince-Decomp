@@ -1761,6 +1761,57 @@ void ZoneNode::CleanupAfterRasterCheck() const
     v0.SetStreamSource(0, 0);
 }
 
+// FUNCTION: USA 0x000C28FB
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c3, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss) at 0x000C2968
+// need: D116 wall (C0324, C0410, C0524): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+void ZoneNode::ChunkRenderSetup(FloodChunk& chunk, const ResourceHandle<MaterialResource>& material, unsigned int& stateModifications,
+                                const _D3DVERTEXATTRIBUTEFORMAT* declaration) const
+{
+    // not drafted: wall screened before drafting (8.3 T14.c3); body left to the round that lifts the wall
+}
+#endif
+
+// FUNCTION: USA 0x000C121F
+// NAME: proto-pdb:default.pdb
+void ZoneNode::ChunkRenderCleanup(const FloodChunk& chunk, const unsigned int& stateModifications) const
+{
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+    // Stands in for: SetRenderState(D3D__RenderState[0x67], 0); (XDK inline, retail state index)
+    D3D__DirtyFlags |= 0x3000;
+    D3D__RenderState[0x67] = 0;
+    if (chunk.auxBuffer.Data)
+        D3DDevice_SetStreamSource(1, 0, 0);
+    if (stateModifications & 1) {
+        Vector4 materialInfo = {0.0f, 0.0f, 0.5f, 1.0f};
+        D3DDevice_SetVertexShaderConstant1(0x68, &materialInfo);
+    }
+    if (stateModifications & 2) {
+        Vector4 Scaling = {0.0f, 0.0f, 0.0f, 16.0f};
+        D3DDevice_SetVertexShaderConstant1(0x66, &Scaling);
+        D3DDevice_SetVertexShaderConstant1(0x67, &Scaling);
+    }
+    if (stateModifications & 4) {
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState bodies; retail encodings, constant-folded
+        // Stands in for: SetTextureStageState(0, D3DTSS_ADDRESSU, 1); (0, ADDRESSV, 1); (1, ADDRESSU, 1); (1, ADDRESSV, 1); (2, ADDRESSU, 1); (2, ADDRESSV, 1); (2, ADDRESSW, 1); (XDK inlines)
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][0] = 1;
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][1] = 1;
+        D3D__DirtyFlags |= 1 << 1;
+        D3D__TextureState[1][0] = 1;
+        D3D__DirtyFlags |= 1 << 1;
+        D3D__TextureState[1][1] = 1;
+        D3D__DirtyFlags |= 1 << 2;
+        D3D__TextureState[2][0] = 1;
+        D3D__DirtyFlags |= 1 << 2;
+        D3D__TextureState[2][1] = 1;
+        D3D__DirtyFlags |= 1 << 2;
+        D3D__TextureState[2][2] = 1;
+    }
+}
+
 // FUNCTION: USA 0x000C12DD
 // PROTOTYPE: PREVIEW 0x004AC2A6 identical
 // NAME: proto-pdb:default.pdb

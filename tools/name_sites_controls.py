@@ -699,3 +699,148 @@ def run_disabled_control():
     finally:
         name_sites.SYMS_PIN, name_sites.drop_disabled = saved
         shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_literal_content_planted(tool=None):
+    """8.3 T9 (D161) --control literal-content-planted [--tool PATH]: the route module (tools/literal_content.py, or
+    the copy at PATH: a mutant) over the real census C1 keys, then planted cases, each on a copy.copy() of the Route
+    with one input replaced in memory, each refused by its own check: A (a strict key's string, its references and
+    public seen at VA+1, not 4-aligned, byte before printable; every strict string is 4-aligned in place),
+    B (the content copied to another referenced .rdata VA), C (a proto .rdata/.data copy at a 4-aligned item start),
+    D (a second ??_C@ public with the bytes), mid-string (a 4-aligned target, byte before printable: held), a literal
+    one byte off (one retail byte changed: no public, D), name at another VA (table), one name for two VAs, conflict
+    key 0x001EF988 (refused), a strict float key (refused by kind alone), the backstop (pin_rows replant) on one name
+    at two VAs; and one real strict string key proposed and admitted by the backstop. Scratch
+    .run/<phase>/literal_content_ctl/ (removed). Exit 0 when all hold, else 1."""
+    import copy
+    import importlib.util
+    from pathlib import Path
+    ctl = "literal-content-planted"
+    path = Path(tool).resolve() if tool else Path(name_sites.__file__).resolve().parent / "literal_content.py"
+    if not path.is_file():
+        raise name_sites.Refuse(f"--tool {tool}: not a file")
+    spec = importlib.util.spec_from_file_location("literal_content_under_test", path)
+    lc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lc)
+    hx = lc.hx
+    print(f"name_sites --control {ctl}: route module {path.name}")
+    cen = lc.Census()
+    route = lc.Route(cen.img, cen.x["byname"], load_table())
+    J = route.judge(cen.ty)
+    passes = lambda e: e["conds"] and all(v == "pass" for v in e["conds"].values())  # noqa: E731
+    good = sorted(t for t, e in J.items() if e["ty"] == "string" and passes(e) and e["name"] and not e["why"]
+                  and e["det"]["before"] == b"\0" and e["len"] >= 3)
+    t0 = next(iter(good), None)
+    t1 = next((t for t in good if t != t0), None)
+    ta = next((t for t in good if t % 4 == 0), None)
+    tf = next((t for t, e in sorted(J.items()) if e["ty"] in ("float4", "float8") and passes(e) and e["name"]
+               and set(e["why"]) <= {f"kind:{e['ty']}"}), None)
+    if None in (t0, t1, ta, tf):
+        print(f"name_sites --control {ctl}: DID NOT RUN: no real strict key to plant on (t0 {hx(t0)}, t1 {hx(t1)}, "
+              f"4-aligned {hx(ta)}, float {hx(tf)})")
+        return 1
+    n0, c0 = J[t0]["name"], route.content(t0, "string")
+    n1, c1 = J[t1]["name"], route.content(t1, "string")
+
+    def cp(patch=None):
+        r = copy.copy(route)
+        if patch:
+            orig = route.rbytes
+
+            def rb(va, n):
+                b = orig(va, n)
+                if b is None:
+                    return b
+                b = bytearray(b)
+                for v, x in patch.items():
+                    if va <= v < va + n:
+                        b[v - va] = x
+                return bytes(b)
+            r.rbytes = rb
+        return r
+
+    plants = []  # (label, route copy, {key: type} judged, key checked, verdict wanted, own reason wanted or None)
+    S = lambda *ts: {t: cen.ty.get(t) for t in ts}  # noqa: E731
+    ts = t0 + 1
+    r = cp()
+
+    def rb(va, n):
+        b = route.rbytes(va - 1, n)
+        if b is None:
+            return b
+        b = bytearray(b)
+        if va <= ts - 1 < va + n:
+            b[ts - 1 - va] = 0x41
+        return bytes(b)
+    r.rbytes = rb
+    r.refs = lambda t, f=route.refs: f(t0) if t == ts else f(t)
+    r.referenced = lambda v, f=route.referenced: v != t0 and f(v)
+    plants.append((f"A: {hx(t0)}'s string at +1, not 4-aligned, byte before printable", r, {ts: "string"}, ts,
+                   "refuse", "A:fail"))
+    r = cp()
+    o = route.R.lo
+    assert o + len(c0) < t0
+    r.rbuf = c0 + route.rbuf[len(c0):]
+    r.referenced = lambda v, f=route.referenced: v == o or f(v)
+    plants.append((f"B: content also at referenced .rdata {hx(o)}", r, S(t0), t0, "refuse", "B:fail"))
+    r = cp()
+    sv, buf = route.pim[0]
+    i = next(i for i in range((-sv) % 4, len(buf) - len(c0), 4) if not route.in_lit(sv + i))
+    r.pim = [(sv, buf[:i] + c0 + buf[i + len(c0):])] + route.pim[1:]
+    plants.append((f"C: proto copy at {hx(sv + i)}", r, S(t0), t0, "refuse", "C:fail"))
+    r = cp()
+    r.lit = defaultdict(set, route.lit)
+    r.lit[c0] = route.lit[c0] | {"??_C@_0PLANTED@"}
+    plants.append(("D: a second ??_C@ public with the bytes", r, S(t0), t0, "refuse", "D:fail"))
+    plants.append(("mid-string: 4-aligned, byte before printable", cp({ta - 1: 0x41}), S(ta), ta, "hold", None))
+    x = next(v for v in (c0[1] ^ 1, c0[1] ^ 2, c0[1] ^ 4) if v and v != c0[1])
+    off = bytearray(c0)
+    off[1] = x
+    if bytes(off) in route.lit:
+        print(f"name_sites --control {ctl}: DID NOT RUN: the one-byte-off content at {hx(t0)} has a public")
+        return 1
+    plants.append(("a literal one byte off (retail byte +1 changed)", cp({t0 + 1: x}), S(t0), t0, "refuse", "D:fail"))
+    r = cp()
+    r.tab = defaultdict(set, route.tab)
+    r.tab[n0] = route.tab.get(n0, set()) | {t0 + 0x1000}
+    plants.append((f"name already at another VA {hx(t0 + 0x1000)}", r, S(t0), t0, "refuse", "other-va"))
+    r = cp()
+    r.lit = defaultdict(set, route.lit)
+    r.lit[c1] = {n0}
+    plants.append((f"one name for two VAs (with {hx(t1)})", r, S(t0, t1), t0, "refuse", "two-vas"))
+    plants.append((f"one name for two VAs (with {hx(t0)})", r, S(t0, t1), t1, "refuse", "two-vas"))
+    plants.append(("conflict key (float4)", cp(), S(0x001EF988), 0x001EF988, "refuse", None))
+    plants.append((f"strict {J[tf]['ty']} key (kind alone)", cp(), S(tf), tf, "refuse", f"kind:{J[tf]['ty']}"))
+    ok = True
+    for lab, rr, tys, t, want, why in plants:
+        if None in tys.values():
+            print(f"  {lab} {hx(t)}: DID NOT RUN (not a C1 key)")
+            ok = False
+            continue
+        e = rr.judge(tys)[t]
+        good_ = e["verdict"] == want and (why is None or why in e["why"])
+        print(f"  {lab} {hx(t)}: {e['verdict']} ({','.join(e['why']) or '-'}): "
+              + (f"{'held' if want == 'hold' else 'refused'} as expected" if good_ else "DID NOT FAIL"))
+        ok &= good_
+    tmp = byte_compare._phase_run_dir() / "literal_content_ctl"
+    shutil.rmtree(tmp, ignore_errors=True)
+    tmp.mkdir(parents=True)
+    pin_text = name_sites.SYMS_PIN.read_bytes().decode("utf-8")
+    try:
+        bs = lc.backstop(cen, pin_text, [lc.line_for(t0, n0), lc.line_for(t1, n0)], tmp / "pin_two.txt")
+        fl = [";".join(f) for f in bs["first"].values()]
+        good_ = not bs["admitted"] and all(fl)
+        print(f"  backstop: one name at {hx(t0)} and {hx(t1)}: round 1 {' | '.join(fl) or '-'}; admitted "
+              f"{len(bs['admitted'])}: " + ("refused as expected" if good_ else "DID NOT FAIL"))
+        ok &= good_
+        tr = min(t for t, e in J.items() if e["verdict"] == "propose")
+        bs = lc.backstop(cen, pin_text, [J[tr]["line"]], tmp / "pin_real.txt")
+        fl = ";".join(next(iter(bs["first"].values())))
+        good_ = bs["admitted"] == [J[tr]["line"]] and not fl and bs["moved"] == 0
+        print(f"  real strict string key {hx(tr)}: proposed; backstop round 1 {fl or 'admitted'}, existing rows moved "
+              f"{bs['moved']}: " + ("admitted as expected" if good_ else "NOT ADMITTED"))
+        ok &= good_
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print(f"name_sites --control {ctl}: " + ("all planted cases refused, the real key admitted" if ok else "FAILED"))
+    return 0 if ok else 1

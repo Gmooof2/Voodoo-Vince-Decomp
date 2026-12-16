@@ -597,6 +597,7 @@ class WrenchMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     WrenchMain(SwampSceneNode* node);
     virtual void FrameTick();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -1139,6 +1140,27 @@ void PrimoMain::TimerEvent(unsigned int timerId)
 Critter* PrimoMain::GetPartner()
 {
     return pManager->Find("Reggie");
+}
+
+// FUNCTION: USA 0x0008043C
+// NAME: proto-pdb:default.pdb
+void WrenchMain::CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr)
+{
+    Critter* vince = pManager->GetVince();
+    if (critterHit == vince) {
+        if (vince->GetHealth() > 0 && !vince->IsDead()) {
+            DamageSourceInfo dsi;
+            dsi.sourceType = "reggie";
+            dsi.attackType = "wrench";
+            vince->GetScript()->Message(this, MESSAGE_DAMAGE, &dsi);
+            SoundManager::PlaySound("reggimpv", 0, _node, false, 0.0f, 0.0f);
+            Critter* reggie = pManager->Find("reggie");
+            if (reggie) {
+                reggie->GetScript()->Message(this, 0x16, 0);
+            }
+        }
+    }
+    InvalidateScript();
 }
 
 // FUNCTION: USA 0x00080534

@@ -10,9 +10,15 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
+    basic_string& assign(const E* _Ptr);
     const E* c_str() const { return _Myptr(); }
     const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
+    bool empty() const { return _Mysize == 0; }
+    basic_string substr(unsigned int _Off = 0, unsigned int _Count = npos) const { return basic_string(*this, _Off, _Count); }
+    static const unsigned int npos = (unsigned int)(-1);
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
@@ -44,6 +50,8 @@ private:
     T* _Mylast;                        // 0x08
     T* _Myend;                         // 0x0C
 };
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right); // NAME: proto-pdb:default.pdb
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 typedef std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > SwampWString;
@@ -180,16 +188,25 @@ public:
     int _screenHeight;                 // 0x30
 };
 
+class SwampSceneNode;        // NAME: proto-pdb:default.pdb
+
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    void AddNode(SwampSceneNode* node, unsigned int);
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
     SwampRenderer& GetRenderer() const { return *_renderer; }
+    SwampScene& GetScene() const { return *_scene; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
-    char field_C[0xC];                 // 0x0C
+    SwampScene* _scene;                // 0x0C
+    char field_10[0x8];                // 0x10
     AnimationManager* _animationManager; // 0x18
 };
 
@@ -228,11 +245,17 @@ protected:
 public:
     void SetOption(unsigned int option, bool on, bool recurse);
     SwampScript* GetScript() const;
+    void SetScript(const SwampString&);
     Vector3 GetFacing() const;
     const Quaternion& SetRotation(const Quaternion&);
     const Quaternion& SetFacing(const Vector3&);
+    const SwampString& GetName() const { return _Name; }
+    unsigned int GetZone() const;
+    const Vector3& SetLocation(const Vector3&);
 
-    char field_4[0xA0];                // 0x04
+    char field_4[0x4];                 // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -291,8 +314,11 @@ public:
     void SetWhammyReady(bool);
     void SetTargetLocation(const SwampString&, bool);
     void PlayHint(const SwampString&, const SwampString&);
+    void StayIdle(bool);
 
-    char field_2C8[0x448 - 0x2C8];     // 0x2C8
+    char field_2C8[0x2FB - 0x2C8];     // 0x2C8
+    bool _readyToUseObject;            // 0x2FB proto 0x2EB
+    char field_2FC[0x448 - 0x2FC];     // 0x2FC
     bool _whammyReady;                 // 0x448
 };
 
@@ -341,6 +367,7 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
 
     SwampSceneNode* GetNode() { return _node; }
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
 protected:
     SwampScript(SwampSceneNode* node);
@@ -418,6 +445,25 @@ public:
     ResourceHandle<AnimationResource> _animCrash; // 0xCC
 };
 DECOMP_SIZE_ASSERT(VinceLaundryCar, 0xD0);
+
+class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0xCE - 0xA4];        // 0xA4
+    bool _deleteWhenDone;              // 0xCE
+};
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Add(const SwampString&, const SwampString&, unsigned int, bool);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+SwampString StripDigits(const SwampString&);
+SwampString MakeLower(const SwampString&);
+}
+
+extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int); // src proto-pdb:default.pdb _strnicmp
 
 class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
@@ -546,6 +592,7 @@ DECOMP_SIZE_ASSERT(Sprite, 0x4C);
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
 };
 
@@ -553,6 +600,8 @@ class HUDUI { // NAME: proto-pdb:default.pdb
 public:
     static HUDUI& Instance() { return *_self; }
     bool IsLetterboxed() const { return _letterboxEnabled; }
+    void EndLetterbox(float);
+    void SetQuickMessage(const unsigned short*, int);
 
     char field_0[0xE4];                // 0x00
     bool _letterboxEnabled;            // 0xE4
@@ -1187,6 +1236,135 @@ void LaundryCarMain::ResetLaundry()
     for (std::vector<Critter*>::iterator it = lb.begin(); it != lb.end(); ++it)
         (*it)->SetOption(SwampSceneNode::DontDraw, false, false);
     _laundryBits = 100;
+}
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_DAMAGE = 0x0,
+    MESSAGE_GAMESTART = 0x6,
+    MESSAGE_LEVELINTRO_FINISHED = 0xF
+};
+
+class DamageSourceInfo { // NAME: proto-pdb:default.pdb
+public:
+    DamageSourceInfo();
+    ~DamageSourceInfo();
+
+    SwampString sourceType;            // 0x00
+    SwampString attackType;            // 0x1C
+    float _multiplier;                 // 0x38
+    bool _canBlock;                    // 0x3C
+};
+DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
+
+// FUNCTION: USA 0x000A2332
+// PROTOTYPE: PREVIEW 0x0048D42B near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.15, bytes mismatch at +0x19 (8.3 T14.c7, 10 att): code equal, stack slots differ (the
+// GetWorldPosition temp at +0x24 vs retail +0x08, substr/operator+ temps not sharing retail's +0x14/+0x30 slots); without
+// the v2/v3 stand-ins operator+ runs after the pushes (93.22)
+void LaundryCarMain::CollidedWith(CollisionType type, SwampSceneNode* hitter, const Ptr<CollisionResultObject>& cr)
+{
+    if (hitter) {
+        if (_strnicmp(hitter->GetName().c_str(), "laundry", 7) == 0) {
+            Vince* vince = pManager->GetVince();
+            vince->GetScript()->Message(this, 0x1C, 0);
+            hitter->SetOption(SwampSceneNode::DontDraw, true, false);
+            if (_laundryBits > 0)
+                _laundryBits--;
+            SoundManager::PlaySound("intmotepup", 0x20, vince, true, 0.0f, 0.0f); // retail constant
+            // !FAKE: c2 register allocation; stand-in local v1; retail loads g_particleManager before GetZone and spills it
+            SwampParticleManager* v1;
+            FireFlyNode* n = (v1 = g_particleManager)->Add("", "dustClusterPickup", _node->GetZone(), true);
+            n->SetLocation(hitter->GetWorldPosition());
+            n->_deleteWhenDone = true;
+        } else if (_strnicmp(hitter->GetName().c_str(), "basketStopper", 13) == 0) {
+            if (_switchingLines)
+                return;
+            SwampString name = BeepLib::MakeLower(BeepLib::StripDigits(hitter->GetName().substr(13)));
+            if (!name.empty()) {
+                // !FAKE: c2 scheduling; stand-in locals; retail loads _node before operator+ and runs it before the pushes
+                // Stands in for: SoundManager::PlaySound("rbc_" + name, 0x20, GetNode(), true, 0.0f, 0.0f);
+                SwampSceneNode* v2 = GetNode();
+                SwampString v3 = "rbc_" + name;
+                SoundManager::PlaySound(v3, 0x20, v2, true, 0.0f, 0.0f); // retail constant
+            }
+            hitter->GetScript()->Activate();
+            Vince* vince = pManager->GetVince();
+            DamageSourceInfo dsi;
+            dsi.attackType = "bump";
+            dsi.sourceType = "basketcase";
+            vince->GetScript()->Message(this, MESSAGE_DAMAGE, &dsi);
+        }
+    }
+    CritterMain::CollidedWith(type, hitter, cr);
+}
+#endif
+
+// FUNCTION: USA 0x000A2939
+// PROTOTYPE: PREVIEW 0x0048DA26 near-identical
+// NAME: proto-pdb:default.pdb
+void LaundryCarMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_GAMESTART: {
+        CritterMain::Message(source, message, data);
+        ResetLaundry();
+        bool solvedBC = false;
+        LevelLoader::Instance().GetCurLevel()->GetScript()->Message(this, 0x17, &solvedBC);
+        SetState(solvedBC ? STATE_END : STATE_IDLE);
+        break;
+    }
+    case MESSAGE_LEVELINTRO_FINISHED: {
+        HUDUI::Instance().EndLetterbox(0.25f);
+        Vince* vince = pManager->GetVince();
+        vince->SetOption(SwampSceneNode::DontDraw, false, false);
+        vince->SetScript("VinceLaundryCar");
+        vince->_readyToUseObject = false;
+        vince->SetCollidable(false);
+        vince->StayIdle(true);
+        break;
+    }
+    case MESSAGE_START:
+        _rider = (Critter*)data;
+        SetState(STATE_RIDING);
+        RegisterFrameTick();
+        ResetLaundry();
+        if (!_hud) {
+            // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+            _hud = new("BasketCase\\BasketCase.cpp", 302) LaundryBitsHud();
+            g_swamp->GetScene().AddNode(_hud, 0);
+        }
+        if (_firstRide) {
+            _firstRide = false;
+            HUDUI::Instance().SetQuickMessage(LocalizedStrings::Instance().GetGameString("bcinstructions"), 0);
+        }
+        if (_sound)
+            _sound->Invalidate();
+        _sound = SoundManager::CreateSound("rbc_slide", 5, GetNode(), true); // retail constant
+        break;
+    case MESSAGE_DONE:
+        _rider = 0;
+        SetState(STATE_END);
+        if (_hud) {
+            _hud->Invalidate();
+            _hud = 0;
+        }
+        break;
+    case MESSAGE_RESET:
+        _rider = 0;
+        SetState(STATE_IDLE);
+        break;
+    case MESSAGE_DYING:
+        SetState(STATE_DYING);
+        break;
+    case MESSAGE_QUERY_LAUNDRYBITS:
+        *(int*)data = _laundryBits;
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+        break;
+    }
 }
 
 // FUNCTION: USA 0x000A2B6B

@@ -1,4 +1,37 @@
 #include "../../../include/decomp.h"
+#include <math.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (VinceLoadScreen::RenderLoadScene)
+#pragma intrinsic(fmod)
+
+namespace std { // NAME: proto-pdb:default.pdb
+template <class E> struct char_traits;
+template <class T> class allocator;
+template <class E, class T, class A> class basic_string {
+public:
+    basic_string(const E* s);
+    ~basic_string() { _Tidy(true); }
+    const E* c_str() const { return _Myptr(); }
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
+private:
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
+};
+}
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+double GetTime();
+}
+
+template <class T> class ResourceHandle; // NAME: proto-pdb:default.pdb
+class PixelShaderResource;              // NAME: proto-pdb:default.pdb
 
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
@@ -17,6 +50,7 @@ DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
 struct Vector2 { // NAME: proto-pdb:default.pdb
     Vector2() {}
+    void Set(float u_, float v_) { u = u_; v = v_; }
 
     float u;                           // 0x00
     float v;                           // 0x04
@@ -24,6 +58,8 @@ struct Vector2 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -33,6 +69,7 @@ DECOMP_SIZE_ASSERT(Vector4, 0x10);
 
 struct DetailVtx { // NAME: proto-pdb:default.pdb
     DetailVtx();
+    static unsigned long FormatFlags() { return 0x344; } // retail
 
     Vector4 loc;                       // 0x00
     unsigned int color;                // 0x10
@@ -43,6 +80,26 @@ DECOMP_SIZE_ASSERT(DetailVtx, 0x24);
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void ClearScreen(unsigned int, bool, bool, bool) const;
+    long SetVertexShader(unsigned long);
+    long SetPixelShader(const ResourceHandle<PixelShaderResource>&);
+    void SetBasicPixelShader();
+    bool EnableDepthBuffering(bool);
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
+    int GetScreenSafeWidth() const { return _screenSafeWidth; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+    int _screenSafeWidth;              // 0x34
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
+};
+
+class PixelShaderManager : public ResourceManager<PixelShaderResource> { // NAME: proto-pdb:default.pdb
 };
 
 class SwampScene { // NAME: proto-pdb:default.pdb
@@ -58,6 +115,7 @@ public:
     SwampInput& GetInput() const { return *_input; }
     SwampRenderer& GetRenderer() const { return *_renderer; }
     SwampScene& GetScene() const { return *_scene; }
+    PixelShaderManager& GetPixelShaderManager() const { return *_pixelShaderManager; }
     SwampCamera* GetCamera() const { return _currentCamera; }
     SwampCamera* SetCamera(SwampCamera* camera) { _currentCamera = camera; return camera; }
 
@@ -65,7 +123,9 @@ public:
     SwampInput* _input;                // 0x04
     SwampRenderer* _renderer;          // 0x08
     SwampScene* _scene;                // 0x0C
-    char field_10[0x40 - 0x10];        // 0x10
+    char field_10[0x2C - 0x10];        // 0x10
+    PixelShaderManager* _pixelShaderManager; // 0x2C
+    char field_30[0x40 - 0x30];        // 0x30
     SwampCamera* _currentCamera;       // 0x40
     char field_44[0x68 - 0x44];        // 0x44
 };
@@ -117,13 +177,48 @@ public:
     void* GetData(const char* strName) const;
     D3DResource* GetResource(const char* strName) const;
     D3DResource* RegisterResource(D3DResource* pResource) const;
+
+    char field_0[0x18];                // 0x00
+};
+DECOMP_SIZE_ASSERT(CXBPackedResource, 0x18);
+
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
 };
 
+struct D3DBaseTexture; // NAME: proto-pdb:default.pdb
+
+enum _D3DPRIMITIVETYPE { // NAME: proto-pdb:default.pdb
+    D3DPT_QUADLIST = 8
+};
+
+extern "C" void __stdcall D3DDevice_SetTexture(unsigned long, D3DBaseTexture*); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_DrawVerticesUP(_D3DPRIMITIVETYPE, unsigned int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][0x20]; // NAME: proto-pdb:default.pdb
+
 class TextureResource; // NAME: proto-pdb:default.pdb
+
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { _RefCount--; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+
+class PixelShaderResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
 
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ~ResourceHandle()
+    {
+        if (_Resource)
+            _Resource->SubRef();
+    }
     bool IsValid() const { return _Resource != 0; }
     T* _Resource;                      // 0x00
 };
@@ -151,11 +246,21 @@ public:
     void SetToSaving();
     void SetToLoading();
 
-    char field_30[0xC5 - 0x30];        // 0x30
+    CXBFont* _fontBig;                 // 0x30
+    CXBFont* _fontSmall;               // 0x34
+    CXBPackedResource _loadScreenResources; // 0x38
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > _savingMessage;  // 0x50
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > _loadingMessage; // 0x6C
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > _levelName;      // 0x88
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > _areaName;       // 0xA4
+    unsigned int _clearColor;          // 0xC0
+    bool _bInitialLoad;                // 0xC4
     bool _bSaving;                     // 0xC5
     char field_C6[0x2];                // 0xC6
     float _saveMsgTimeStarted;         // 0xC8
-    char field_CC[0xD8 - 0xCC];        // 0xCC
+    float _yTop;                       // 0xCC
+    float _yBot;                       // 0xD0
+    float _yMsg;                       // 0xD4
 };
 DECOMP_SIZE_ASSERT(VinceLoadScreen, 0xD8);
 
@@ -167,8 +272,8 @@ void VinceLoadScreen::SetToLoading()
     _bSaving = false;
 }
 
-// FUNCTION: USA 0x00125540
-// PROTOTYPE: PREVIEW 0x0050E06B identical
+// FUNCTION: USA 0x00125558
+// PROTOTYPE: PREVIEW 0x0050E083 identical
 // NAME: proto-pdb:default.pdb
 void VinceLoadScreen::SetToSaving()
 {
@@ -176,8 +281,8 @@ void VinceLoadScreen::SetToSaving()
     _bSaving = true;
 }
 
-// FUNCTION: USA 0x00125558
-// PROTOTYPE: PREVIEW 0x0050E083 identical
+// FUNCTION: USA 0x00125540
+// PROTOTYPE: PREVIEW 0x0050E06B identical
 // NAME: proto-pdb:default.pdb
 D3DResource* CXBPackedResource::GetResource(const char* strName) const
 {
@@ -214,6 +319,84 @@ void VinceLoadScreen::RenderGameScene()
             g_swamp->GetScene().RenderScene();
             HUDUI::Instance().Render(Matrix());
         }
+    }
+}
+#endif
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 LOADING_STRIP_U_RATE, SAVING_MESSAGE_DISPLAY_TIME; pinned _LOADING_STRIP_U_RATE 0x001F3418,
+// _SAVING_MESSAGE_DISPLAY_TIME 0x001F341C (D162); read only by RenderLoadScene
+static const float LOADING_STRIP_U_RATE = 1.0f;
+static const float SAVING_MESSAGE_DISPLAY_TIME = 3.0f;
+#endif
+
+// FUNCTION: USA 0x00125854
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.26, bytes mismatch +0x1B5 (T14.c2): schedule only, same length; retail pushes the
+// "BasicTwoTexture" string and leas its temp after the v[0].tex[0].v store and the rate load (ours before)
+
+void VinceLoadScreen::RenderLoadScene()
+{
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    renderer.ClearScreen(_clearColor, true, false, false);
+    if (!_bInitialLoad) {
+        DetailVtx v[4];
+        renderer.SetVertexShader(DetailVtx::FormatFlags());
+        renderer.SetBasicPixelShader();
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetTextureStageState(0, 0xC, 4); (XDK inline, retail state index)
+        D3D__DirtyFlags |= 0x800;
+        D3D__TextureState[0][0xC] = 4;
+        bool wasBuffered = renderer.EnableDepthBuffering(false);
+        // !FAKE: c1xx front end; dummy local; the PDB records no loop index
+        for (int v1 = 0; v1 < 2; v1++) {
+            v[0].tex[v1].Set(0.0f, 0.0f);
+            v[1].tex[v1].Set(1.0f, 0.0f);
+            v[2].tex[v1].Set(1.0f, 1.0f);
+            v[3].tex[v1].Set(0.0f, 1.0f);
+        }
+        // !FAKE: c2 register allocation; stand-in locals for the half screen size; no PDB local
+        int v3 = renderer.GetScreenHeight();
+        int v2 = renderer.GetScreenWidth() / 2;
+        v[0].loc.Set(v2 - 128, v3 / 2 - 128, 0.0f, 1.0f);
+        v[1].loc.Set(v2 + 128, v3 / 2 - 128, 0.0f, 1.0f);
+        v[2].loc.Set(v2 + 128, v3 / 2 + 128, 0.0f, 1.0f);
+        v[3].loc.Set(v2 - 128, v3 / 2 + 128, 0.0f, 1.0f);
+        // !FAKE: c1xx front end; dummy local; the PDB records no loop index
+        for (int v6 = 0; v6 < 4; v6++)
+            v[v6].color = 0xFFFFFFFF;
+        D3DDevice_SetTexture(0, (D3DBaseTexture*)_loadScreenResources.GetResource("LoadScreen"));
+        D3DDevice_DrawVerticesUP(D3DPT_QUADLIST, 4, v, sizeof(DetailVtx));
+        if (!(g_swamp->GetInput().GetSessionTime() - _saveMsgTimeStarted < SAVING_MESSAGE_DISPLAY_TIME) && !_bSaving) {
+            // !FAKE: c2 x87 scheduling; stand-in locals for the time and the strip offset; no PDB local
+            float v8 = BeepLib::GetTime();
+            float v7 = fmod((double)v8, 1.0);
+            v[0].tex[0].Set(v7, 0.0f);
+            v[1].tex[0].Set(v7 + LOADING_STRIP_U_RATE, 0.0f);
+            v[2].tex[0].Set(v7 + LOADING_STRIP_U_RATE, 1.0f);
+            v[3].tex[0].Set(v7, 1.0f);
+            v[0].loc.Set(257.0f, 342.0f, 0.0f, 1.0f);
+            v[1].loc.Set(385.0f, 342.0f, 0.0f, 1.0f);
+            v[2].loc.Set(385.0f, 350.0f, 0.0f, 1.0f);
+            v[3].loc.Set(257.0f, 350.0f, 0.0f, 1.0f);
+            renderer.SetPixelShader(g_swamp->GetPixelShaderManager().Load("BasicTwoTexture"));
+            D3DDevice_SetTexture(0, (D3DBaseTexture*)_loadScreenResources.GetResource("LoadStrip"));
+            D3DDevice_SetTexture(1, (D3DBaseTexture*)_loadScreenResources.GetResource("LoadStripDetail"));
+            D3DDevice_DrawVerticesUP(D3DPT_QUADLIST, 4, v, sizeof(DetailVtx));
+            D3DDevice_SetTexture(1, 0);
+            _fontBig->DrawText(renderer.GetScreenWidth() / 2, _yMsg, 0xFFFFFFFF, _loadingMessage.c_str(), 2,
+                               renderer.GetScreenSafeWidth());
+            _fontSmall->DrawText(renderer.GetScreenWidth() / 2, _yTop, 0xFFFFFFFF, _levelName.c_str(), 2, 0.0f);
+            _fontBig->DrawText(renderer.GetScreenWidth() / 2, _yBot, 0xFFFFFFFF, _areaName.c_str(), 2, 0.0f);
+        } else
+            _fontBig->DrawText(renderer.GetScreenWidth() / 2, _yMsg, 0xFFFFFFFF, _savingMessage.c_str(), 2,
+                               renderer.GetScreenSafeWidth());
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice_SetTextureStageState(0, 0xC, 1); (XDK inline, retail state index)
+        D3D__DirtyFlags |= 0x800;
+        D3D__TextureState[0][0xC] = 1;
+        renderer.EnableDepthBuffering(wasBuffered);
     }
 }
 #endif

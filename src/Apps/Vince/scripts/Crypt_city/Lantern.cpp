@@ -83,7 +83,12 @@ public:
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_A4[0x288 - 0xA4];       // 0xA4
+    const Vector3& GetVelocity() const { return _Velocity; }
+    void SetVelocity(const Vector3& v) { _Velocity = v; }
+
+    char field_A4[0x20C - 0xA4];       // 0xA4
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x288 - 0x218];     // 0x218
     ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
 };
 
@@ -145,6 +150,8 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -186,9 +193,14 @@ public:
 };
 extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
 
-class Vince { // NAME: proto-pdb:default.pdb
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void PlayHint(const SwampString&, const SwampString&);
+    void EnableInput() { _inputEnabled = true; }
+    void DisableInput() { _inputEnabled = false; }
+
+    char field_28C[0x2F5 - 0x28C];     // 0x28C
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -232,6 +244,10 @@ public:
     };
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_LIGHTLEVEL = 0x14
+    };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_STARTCUTSCENE = 0,
+        TIMER_CUTSCENE = 1
     };
     LanternMain(SwampSceneNode* node);
     virtual ~LanternMain();
@@ -307,6 +323,41 @@ bool LanternMain::TestActivate() const
         return result;
     }
     return false;
+}
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float);
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+};
+
+// FUNCTION: USA 0x0006A9F4
+// NAME: proto-pdb:default.pdb
+void LanternMain::TimerEvent(unsigned int id)
+{
+    switch (id) {
+    case TIMER_STARTCUTSCENE: {
+        Vector3 newvel = pManager->GetVince()->GetVelocity();
+        newvel.z = 0.0f;
+        newvel.x = 0.0f;
+        pManager->GetVince()->SetVelocity(newvel);
+        _curMirror = 0;
+        RegisterFrameTick();
+        pManager->GetVince()->PlayHint("charmaine_cc_dcc_03", "");
+    }
+    case TIMER_CUTSCENE:
+        if (_curMirror > 0)
+            AnimCam::Return(0.0f);
+        if (_curMirror < 3) {
+            RegisterTimerEvent(TIMER_CUTSCENE, 1.5f, false);
+            AnimCam::SwitchTo(format("camera_mirror%c", _curMirror + '0'), 0.0f, false, 0.0f);
+            _curMirror++;
+            pManager->GetVince()->DisableInput();
+        } else {
+            pManager->GetVince()->EnableInput();
+        }
+        break;
+    }
 }
 
 // FUNCTION: USA 0x0006AB30

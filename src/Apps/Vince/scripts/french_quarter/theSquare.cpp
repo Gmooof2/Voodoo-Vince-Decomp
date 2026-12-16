@@ -238,12 +238,18 @@ public:
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
+class CarriedObject; // NAME: proto-pdb:default.pdb
+
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void EnableInput() { _inputEnabled = true; }
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    void DropObjectNow(bool);
 
     char field_2C8[0x2F5 - 0x2C8];     // 0x2C8 (not reached)
     bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x300 - 0x2F6];     // 0x2F6 (not reached)
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
 };
 
 class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
@@ -1250,6 +1256,26 @@ VinceKickedOut::VinceKickedOut(SwampSceneNode* node) : SwampScript(node)
     }
 }
 
+// FUNCTION: USA 0x00073E4A
+// NAME: proto-pdb:default.pdb
+void VinceKickedOut::AnimationFinished()
+{
+    switch (_state) {
+    case STATE_LEAVING:
+        _state = STATE_TALKING;
+        if (_playSpecialCostumeBall)
+            GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_dialog_kickedOut_costumeBall"), false, false);
+        else
+            GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load(_animNames.Fetch()), false, false);
+        break;
+    case STATE_TALKING:
+        InvalidateScript();
+        GetVince()->EnableInput();
+        AnimCam::Return(0.0f);
+        break;
+    }
+}
+
 // FUNCTION: USA 0x00075042
 // NAME: proto-pdb:default.pdb
 void VinceKickedOut::Message(SwampScript* source, int message, void* data)
@@ -1299,6 +1325,42 @@ VinceLeaveTheater::VinceLeaveTheater(SwampSceneNode* node) : SwampScript(node), 
 {
     GetVince()->_CurSpeed = GetVince()->_MaxSpeed;
     GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_carry2_walkstop.anim"), false, false);
+}
+
+// FUNCTION: USA 0x00071D5A
+// NAME: proto-pdb:default.pdb
+void VinceLeaveTheater::AnimationFinished()
+{
+    switch (_stage) {
+    case 0: {
+        GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_drinksoda.anim"), false, false);
+        // !FAKE: c1xx front end; neutral stand-in local; retail reads the carried object before building the string (match_one 97.45 -> 100.0)
+        CarriedObject* p = GetVince()->GetCarriedObject();
+        p->StartAnimation(g_swamp->GetAnimationManager().Load("popcorn_drinksoda.anim"), false, false);
+        break;
+    }
+    case 1: {
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the carried object (ebx in retail, read before the drop)
+        CarriedObject* p = GetVince()->GetCarriedObject();
+        GetVince()->DropObjectNow(true);
+        p->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+        p->SetOption(SwampSceneNode::DontDraw, true, false);
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the mask (the Find string dies before SetOption in retail)
+        Critter* v0 = pManager->Find("masquerademask");
+        v0->SetOption(SwampSceneNode::DontDraw, false, false);
+        GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_dialog_theater"), false, false);
+        break;
+    }
+    case 2:
+        InvalidateScript();
+        GetVince()->EnableInput();
+        GetVince()->TransitionAnimation(GetVince()->GetDefaultIdleAnim(), 0.1f, false, false);
+        AnimCam::Return(0.0f);
+        return;
+    default:
+        return;
+    }
+    _stage++;
 }
 
 class VinceLeaveStore1 : public SwampScript { // NAME: proto-pdb:default.pdb
@@ -1368,6 +1430,21 @@ VinceLeaveBurlesque::VinceLeaveBurlesque(SwampSceneNode* node) : SwampScript(nod
     GetVince()->OverrideTexture("vinceSkin", "vinceSkinBurlesque");
     GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_burlesque_exit"), false, false);
     _stage = 0;
+}
+
+// FUNCTION: USA 0x00072ACA
+// NAME: proto-pdb:default.pdb
+void VinceLeaveBurlesque::AnimationFinished()
+{
+    if (_stage == 0) {
+        _stage = 1;
+        GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_dialog_burlesque"), false, false);
+    } else {
+        GetVince()->OverrideTexture("vinceSkin", "");
+        GetVince()->EnableInput();
+        AnimCam::Return(0.0f);
+        InvalidateScript();
+    }
 }
 
 class JazzClubRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb

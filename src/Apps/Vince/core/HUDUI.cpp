@@ -1016,7 +1016,9 @@ class FireFlyNode; // NAME: proto-pdb:default.pdb
 
 class Vince { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x404];               // 0x00
+    char field_0[0x2F5];               // 0x00
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x404 - 0x2F6];     // 0x2F6
     int _maxSkulls;                    // 0x404
 };
 
@@ -1751,6 +1753,80 @@ void HealthUI::Render(const Matrix& m) const
         x += width - 1;
     }
     renderer.EnableDepthBuffering(wasDepth);
+}
+
+// FUNCTION: USA 0x000E34AC
+// NAME: proto-pdb:default.pdb
+void HealthUI::Update()
+{
+    if (!HUDUI::Instance().IsVisible())
+        return;
+    UINode::Update();
+    float elapsed = _self->_realElapsed;
+    float olddrawn = _drawnHealth;
+    if (_throbSin >= 0.0f) {
+        _throbSin += elapsed * 10.0f;
+        if (_throbSin > 3.141592653589793)
+            _throbSin = -1.0f;
+    }
+    if (_fade > 0.0f) {
+        _fade -= elapsed;
+        if (_fade < 0.0f)
+            _fade = 0.0f;
+    }
+    if (_alarmTimer > 0.0f) {
+        _alarmTimer -= elapsed;
+        if (_alarmTimer < 0.0f)
+            _alarmTimer = 0.0f;
+    }
+    if (_drawnHealth <= 4.0f) {
+        if (_drawnHealth > 0.0f && _alarmTimer <= 0.0f) {
+            _alarmDelay++;
+            if ((_drawnHealth == 4.0f && _alarmDelay >= 6) || (_drawnHealth == 3.0f && _alarmDelay >= 4)
+                || (_drawnHealth == 2.0f && _alarmDelay >= 3) || (_drawnHealth == 1.0f && _alarmDelay >= 2)) {
+                if (pManager->_vinceCache->_inputEnabled)
+                    SoundManager::PlaySound("intlowheal", 0, 0, false, 0.0f, 0.0f);
+                _alarmDelay = 0;
+                _fade = 1.0f;
+            }
+            _alarmTimer = 1.0f;
+        }
+        ResetOnscreenTimer();
+    }
+    if (_destHealth > _drawnHealth) {
+        _drawnHealth += elapsed * 10.0f;
+        if (_drawnHealth > _destHealth) {
+            _drawnHealth = _destHealth;
+            if (_filling)
+                _filling = false;
+        }
+        if (_filling) {
+            // !FAKE: inliner; hand form of the float-to-int compare (cvttss2si on const-ref temporaries); no conversion helper in the PDB (match_one 93.18 -> 100)
+            // Stands in for: (int)(olddrawn * 0.25f) != (int)(_drawnHealth * 0.25f), no int conversion helper in the PDB
+            if (_mm_cvtt_ss2si(_mm_load_ss(&static_cast<const float&>(olddrawn * 0.25f)))
+                != _mm_cvtt_ss2si(_mm_load_ss(&static_cast<const float&>(_drawnHealth * 0.25f))))
+                SoundManager::PlaySound("intgainheal", 0, 0, false, 0.0f, 0.0f);
+        } else {
+            // !FAKE: inliner; hand form of the float-to-int compare (cvttss2si on const-ref temporaries); no conversion helper in the PDB (match_one 93.18 -> 100)
+            // Stands in for: (int)olddrawn != (int)_drawnHealth, no int conversion helper in the PDB
+            if (_mm_cvtt_ss2si(_mm_load_ss(&static_cast<const float&>(+olddrawn)))
+                != _mm_cvtt_ss2si(_mm_load_ss(&static_cast<const float&>(+_drawnHealth))))
+                SoundManager::PlaySound("intgainheal", 0, 0, false, 0.0f, 0.0f);
+        }
+        ResetOnscreenTimer();
+    } else if (_destHealth < _drawnHealth) {
+        _drawnHealth -= elapsed * 10.0f;
+        if (_drawnHealth < _destHealth)
+            _drawnHealth = _destHealth;
+        ResetOnscreenTimer();
+    }
+    if (_newBagAlpha > 0.0f) {
+        _newBagAlpha -= elapsed * 0.75f;
+        if (_newBagAlpha < 0.0f)
+            _newBagAlpha = 0.0f;
+        else
+            _newBagScale += elapsed * 1.5f;
+    }
 }
 
 class FontManager { // NAME: proto-pdb:default.pdb

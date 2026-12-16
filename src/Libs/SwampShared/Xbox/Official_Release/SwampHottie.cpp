@@ -30,6 +30,7 @@ struct HottieBundle { // NAME: proto-pdb:default.pdb
     unsigned int GetFileInfoSlot(const HottieFile* hf) const;
     const void* GetFileDataPtr(unsigned int slot) const;
     BeepFile* OpenBundledFile(const SwampString& filename) const;
+    const char* GetString(unsigned int loc) const;
 
     unsigned int id;                   // 0x00
     unsigned int version;              // 0x04
@@ -63,7 +64,25 @@ inline const void* HottieBundle::GetFileDataPtr(unsigned int slot) const
     return (const char*)this + ((const HottieFile*)(this + 1))[slot].offsetData;
 }
 
+inline const char* HottieBundle::GetString(unsigned int loc) const
+{
+    return (const char*)this + offsetStrings + loc;
+}
+
+static const HottieBundle* searchMe; // proto-pdb:default.pdb S_LDATA32 record searchMe (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _searchMe
+
 bool operator<(const HottieFile& hf0, const HottieFile& hf1); // NAME: proto-pdb:default.pdb (retail 0x000DF1C5)
+
+// FUNCTION: USA 0x000DF1C5
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused: swamphottie.obj .bss at 0x00238C20 lies in retail .data (_searchMe; `= 0` initializer still .bss)
+// need: relink placement of a zero-initialized D162 static that retail holds in .data (tool/rule decision for _searchMe); cause: rule wall
+bool operator<(const HottieFile& hf0, const HottieFile& hf1)
+{
+    return strcmp(searchMe->GetString(hf0.locName), searchMe->GetString(hf1.locName)) < 0;
+}
+#endif
 
 // FUNCTION: USA 0x000DF25E
 // PROTOTYPE: PREVIEW 0x004CA635 identical

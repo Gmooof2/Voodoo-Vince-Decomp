@@ -12,8 +12,11 @@ Each phase close adds one row, at the close's rev. Commands (PY = the project Py
 |---|---|---|---|---|---|---|---|---|---|
 | 2026-12-15 | 8.1 | 5264cc8f9 | 2320 | 739 | 2641 | 3421 (309 / 8 / 3104) | 4071 of 7939 (51.28%) | 410397 of 1210020 (33.92%) | 2026-12-15T19:40:43+00:00 |
 | 2026-12-15 | 8.2 | bd58c6726 | 2321 | 739 | 2643 | 3425 (309 / 8 / 3108) | 4075 of 7940 (51.32%) | 410557 of 1210174 (33.93%) | 2026-12-16T01:47:02+00:00 |
+| 2026-12-16 | 8.3 | 441cca46c | 2440 | 788 | 2753 | 3743 (317 / 8 / 3418) | 4146 of 7942 (52.20%) | 434664 of 1210992 (35.89%) | 2026-12-16T17:00:18+00:00 |
 
 8.1: census at 5264cc8f9; progress.py run 2026-12-15 during 8.2 T1 (heads 9a8d8a6f4 to 7b6353988, rules/ commits
 only); `git diff --stat 5264cc8f9 HEAD -- src config` empty and src, config clean at both (8.2 T1.c5).
 8.2: census at bd58c6726 (8.2 T14.c1 reports commit); gate and progress.py run at HEAD bd58c6726 itself, src and config
 clean (`git status --porcelain -- src config` empty), so `git diff --stat bd58c6726 HEAD -- src config` empty (8.2 T14.c1).
+8.3: census at 441cca46c (8.3 T15.c1 reports commit); gate and progress.py run at HEAD b9a800be3 (441cca46c plus a
+peer-ledger docs commit), `git diff --stat 441cca46c HEAD -- src config` empty, src and config clean (8.3 T15.c1).

@@ -92,24 +92,50 @@ class AABox;                          // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        Invalid = 0x1,
+        DontDraw = 0x2
+    };
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     Vector3 GetFacing() const;
+    bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
+    bool IsValid() const { return !GetRenderingOption(Invalid); }
+
+    char field_4[0x88 - 0x4];          // 0x04
+    unsigned int _RenderingOptions;    // 0x88
+};
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void OverrideTexture(const SwampString& original, const SwampString& replacement);
+};
+
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_NONE = 0x0,
+    CRITTER_TYPE_ITEM = 0x1,
+    CRITTER_TYPE_ENEMY = 0x2,
+    CRITTER_TYPE_STATIC = 0x4,
+    CRITTER_TYPE_CARRIEDOBJECT = 0x8,
+    CRITTER_TYPE_DUST = 0x10,
+    CRITTER_TYPE_FRIEND = 0x20,
+    CRITTER_TYPE_HEAVY_OBJECT = 0x40
 };
 
 // src proto-pdb:default.pdb Critter : GatorNode : CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0;
 // only CollidableCylinder's _height and Critter modelled
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     float GetHeight() const { return _height; }
     void MakeDead(bool);
 
-    char field_4[0xAC - 0x4];          // 0x04
+    char field_8C[0xAC - 0x8C];        // 0x8C
     float _height;                     // 0xAC
     char field_B0[0x234 - 0xB0];       // 0xB0
     Vector3 _homePosition;             // 0x234
-    char field_240[0x26C - 0x240];     // 0x240
+    char field_240[0x268 - 0x240];     // 0x240
+    CritterType _CritterType;          // 0x268 proto 0x258
     int _health;                       // 0x26C proto 0x25C
     int _maxHealth;                    // 0x270 proto 0x260
     char field_274[0x2C8 - 0x274];     // 0x274
@@ -192,6 +218,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
     void RemoveTimerEvents();
 
@@ -234,6 +261,7 @@ public:
         ATTACKDIR_RIGHT = 0x3
     };
     AttackDirection CheckAttackDir();
+    virtual void Message(SwampScript*, int, void*);
     virtual void DeathFX();                                        // vtable+0x70
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
 
@@ -259,6 +287,7 @@ public:
         STATE_IDLE = 3,
         STATE_IDLE2 = 4,
         STATE_PATROL = 5,
+        STATE_CHASE = 6,
         STATE_WINDUP = 7,
         STATE_ATTACKL = 8,
         STATE_ATTACKR = 9,
@@ -269,8 +298,10 @@ public:
         STATE_ATTACK_ALT = 0xe,
         STATE_DAMAGE = 0xf,
         STATE_DEAD = 0x10,
-        STATE_GOHOME = 0x11
+        STATE_GOHOME = 0x11,
+        STATE_CELEBRATE = 0x12
     };
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void AnimationFinished();
     virtual void DeathFX();
     virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
@@ -283,7 +314,8 @@ public:
     Vector3 _landingFacing;            // 0x33C
     Vector3 _pitPos;                   // 0x348
     bool _haspit;                      // 0x354
-    char field_355[0x358 - 0x355];     // 0x355
+    bool _useAltTexture;               // 0x355
+    char field_356[0x358 - 0x356];     // 0x356
     SwampString _patrolLoc;            // 0x358
     SwampString _pit;                  // 0x374
     char field_390[0x394 - 0x390];     // 0x390
@@ -392,6 +424,111 @@ void PitFrogMain::DeathFX()
     SoundManager::PlaySound("frogdeath", 0, _node, false, 0.0f, 0.0f);
     MonsterMain::DeathFX();
 }
+
+enum {
+    MESSAGE_DAMAGE = 0x0,
+    MESSAGE_VINCEDIED = 0x2,
+    MESSAGE_VINCE_DYING = 0x4,
+    MESSAGE_GAMESTART = 0x6,
+    MESSAGE_WHAMMY_FINISH = 0xa,
+    MESSAGE_CHASE_TARGET_LOST = 0xc,
+    MESSAGE_WANDER_END_OF_LEASH = 0xd
+};
+
+// FUNCTION: USA 0x00115E52
+// NAME: proto-pdb:default.pdb
+void PitFrogMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DAMAGE:
+        MonsterMain::Message(source, message, data);
+        if (GetPitFrog()->_health <= 0) {
+            if (_state != STATE_DEAD)
+                SetState(STATE_DEAD);
+        } else {
+            SetState(STATE_DAMAGE);
+        }
+        break;
+    case MESSAGE_VINCEDIED:
+        if (_state == STATE_CELEBRATE) {
+            SetState(STATE_IDLE);
+            RegisterFrameTick();
+        }
+        break;
+    case MESSAGE_VINCE_DYING:
+        switch (_state) {
+        case STATE_HIDDEN:
+        case STATE_HIDDEN_WAIT:
+        case STATE_HOVERLAND:
+        case STATE_ATTACKL:
+        case STATE_ATTACKR:
+        case STATE_ATTACKS:
+        case STATE_ATTACKU:
+        case STATE_ATTACK_FINISH:
+        case STATE_ATTACK_ALT:
+        case STATE_DAMAGE:
+        case STATE_DEAD:
+            break;
+        default:
+            SetState(STATE_CELEBRATE);
+            RemoveTimerEvents();
+            UnRegisterFrameTick();
+            break;
+        }
+        break;
+    case MESSAGE_GAMESTART:
+        if (_useAltTexture)
+            GetPitFrog()->OverrideTexture("pitfrog", "pitfrog002");
+        break;
+    case MESSAGE_WHAMMY_FINISH:
+        if (_node->IsValid()) {
+            RemoveTimerEvents();
+            switch (_state) {
+            case STATE_HIDDEN:
+            case STATE_HIDDEN_WAIT:
+                SetState(STATE_HIDDEN_WAIT);
+                break;
+            default:
+                GetPitFrog()->_CritterType = CRITTER_TYPE_ENEMY;
+                SetState(STATE_PATROL);
+                break;
+            }
+            if (_useAltTexture)
+                GetPitFrog()->OverrideTexture("pitfrog", "pitfrog002");
+        }
+        break;
+    case MESSAGE_CHASE_TARGET_LOST:
+    case MESSAGE_WANDER_END_OF_LEASH:
+        if (_state == STATE_CHASE)
+            SetState(STATE_PATROL);
+        break;
+    default:
+        MonsterMain::Message(source, message, data);
+        break;
+    }
+}
+
+// FUNCTION: USA 0x00116013
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c8, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame, no and esp,-16) at 0x00116227
+// need: D116 wall (C0324, C0410): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+void PitFrogMain::TimerEvent(unsigned int timerId)
+{
+    // not drafted: wall screened before drafting (8.3 T14.c8); body left to the round that lifts the wall
+}
+#endif
+
+// FUNCTION: USA 0x001162EF
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c8, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame, no and esp,-16) at 0x00116446, 0x00116698
+// need: D116 wall (C0324, C0410): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+void PitFrogMain::FrameTick()
+{
+    // not drafted: wall screened before drafting (8.3 T14.c8); body left to the round that lifts the wall
+}
+#endif
 
 // FUNCTION: USA 0x00116807
 // PROTOTYPE: PREVIEW 0x0050104B identical

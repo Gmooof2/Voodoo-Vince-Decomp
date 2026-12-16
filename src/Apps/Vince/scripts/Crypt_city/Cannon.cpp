@@ -7,6 +7,7 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
+    int compare(const E* _Ptr) const;
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -14,6 +15,14 @@ protected:
 private:
     char _pad00[0x1C];
 };
+template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return _Left.compare(_Right) == 0;
+}
+template <class E, class T, class A> inline bool operator!=(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return !(_Left == _Right);
+}
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -57,8 +66,9 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
 
-    char field_4[0x1C];                // 0x04
+    SwampString _name;                 // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
 };
@@ -172,10 +182,25 @@ public:
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    enum NodeOptions { // NAME: proto-pdb:default.pdb
+        DontDraw = 0x2
+    };
+    void SetOption(unsigned int option, bool value, bool recursive);
+    SwampScript* GetScript() const;
 };
+
+class ModelResource; // NAME: proto-pdb:default.pdb
 
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>& anim, bool a, bool b);
     void SetAnimSpeed(float speed);
     Matrix GetBoneOrientation(const SwampString&) const;
@@ -184,13 +209,38 @@ public:
 // Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+
     char field_4[0x268 - 0x4];         // 0x04
     CritterType _CritterType;          // 0x268
+};
+
+class CarriedObject; // NAME: proto-pdb:default.pdb
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    void DisableInput() { _inputEnabled = false; }
+
+    char field_26C[0x2F5 - 0x26C];     // 0x26C
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x300 - 0x2F6];     // 0x2F6
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -260,6 +310,29 @@ void AimingCam::SetBaseRotation(const Quaternion& q)
 
 class SoundNode; // NAME: proto-pdb:default.pdb
 
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    const T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
+
+class BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int HitTag() const { return _tag; }
+
+    char field_0[0x4];                 // 0x00
+    unsigned int _tag;                 // 0x04
+};
+
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+};
+
 class CannonMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -274,6 +347,11 @@ public:
     };
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_ISTIPPED = 0x14
+    };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_LAUNCH = 0,
+        TIMER_BOOTVINCE = 1,
+        TIMER_REGISTERFRAMETICK = 2
     };
 
     CannonMain(SwampSceneNode* node);
@@ -375,6 +453,39 @@ SwampScript* CannonCartMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\crypt_city\\sarcophagushustle\\Cannon.h", 82) CannonCartMain(node);
+}
+
+// FUNCTION: USA 0x0005E09D
+// NAME: proto-pdb:default.pdb
+void CannonMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr)
+{
+    // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail masks the tag's low byte once (and eax,0xff); an unsigned char cast loads a byte (83.88), the mask matches the prologue
+    unsigned int v0 = cr->HitTag() & 0xFF;
+    if (v0 == 0 || v0 == 0xFF)
+        return;
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the tag's bit 0 in edx (test al,3 without it) (match_one 76.03 -> 98.68)
+    unsigned int v2 = v0 & 1;
+    if ((v0 & 2) || v2) {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Vince pointer in esi, no before/after recorded
+        Vince* v1 = pManager->_vinceCache;
+        if (critterHitBy != v1) {
+            ((Critter*)critterHitBy)->ReturnToHome();
+        } else if (_state == STATE_UPRIGHT && v2) {
+            if (v1->GetScript()->_name != "vincespring") {
+                RegisterTimerEvent(TIMER_BOOTVINCE, 0.001f, false);
+            } else {
+                v1->GetCarriedObject()->Invalidate();
+                v1->GetScript()->InvalidateScript();
+                v1->SetOption(SwampSceneNode::DontDraw, true, false);
+                v1->DisableInput();
+                AnimCam::SwitchTo("camera_cannonTip", 0.0f, false, 0.0f);
+                GetCannon()->StartAnimation(g_swamp->GetAnimationManager()->Load("cannon_aim"), false, false);
+                SetState(STATE_TIPPING);
+            }
+        } else if (_state == STATE_TIPPED) {
+            StartAiming();
+        }
+    }
 }
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb

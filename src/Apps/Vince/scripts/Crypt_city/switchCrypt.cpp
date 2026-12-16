@@ -6,13 +6,26 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
+    basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    const E* c_str() const { return _Myptr(); }
+    static const unsigned int npos = (unsigned int)(-1);
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
@@ -123,6 +136,8 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
     bool CheckActivationRange(const Vector3&, const Vector3&, float) const;
 
+    void RegisterTimerEvent(unsigned int, float, bool);
+
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
@@ -219,6 +234,9 @@ public:
         TurningOn = 0x1,
         On = 0x2
     };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CUTSCENEOVER = 0x0
+    };
     SwitchCryptMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
     virtual void Activate();
@@ -246,6 +264,11 @@ public:
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    SwampString GetInstanceName() const { return _instanceName; }
+
+    char field_B4[0x2A8 - 0xB4];       // 0xB4
+    SwampString _instanceName;         // 0x2A8 proto 0x298
 };
 
 inline Critter* SwitchCryptMain::GetSwitch() { return (Critter*)_node; }
@@ -254,7 +277,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
 
-    char field_B4[0x316 - 0xB4];       // 0xB4
+    char field_2C4[0x316 - 0x2C4];     // 0x2C4
     bool _pause;                       // 0x316 proto 0x306
 };
 
@@ -426,6 +449,29 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(CryptBlock_DbMain, 0xC0);
+
+// FUNCTION: USA 0x0005E77D
+// NAME: proto-pdb:default.pdb
+void SwitchCryptMain::AnimationFinished()
+{
+    SetState(On);
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the first name char in bl, no before/after recorded
+    char v0 = GetSwitch()->GetInstanceName().c_str()[0];
+    SwampString camname = format("camera_cryptBlock%c", v0);
+    // !FAKE: c2 register allocation; neutral stand-in local, reassigned in the else block (no PDB local); retail loads pManager before each format call (match_one 91.89 -> 100.0)
+    CritterManager* v1 = pManager;
+    Critter* door = v1->Find(format("cryptblock_%ca", v0));
+    door->GetScript()->Activate();
+    if (v0 == 'B') {
+        camname = camname + "1";
+        RegisterTimerEvent(TIMER_CUTSCENEOVER, 2.5f, false);
+    } else {
+        v1 = pManager;
+        door = v1->Find(format("cryptblock_%cb", v0));
+        door->GetScript()->Activate();
+    }
+    AnimCam::SwitchTo(camname, 3.0f, false, 0.0f);
+}
 
 // FUNCTION: USA 0x0005E8BF
 // NAME: proto-pdb:default.pdb

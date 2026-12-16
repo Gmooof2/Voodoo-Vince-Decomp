@@ -11,9 +11,15 @@ template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::bas
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >& basic_string<char,std::char_traits<char>,std::allocator<char> >::assign(const basic_string<char,std::char_traits<char>,std::allocator<char> >&,unsigned int,unsigned int);
 }
 #endif
+namespace std { // NAME: proto-pdb:default.pdb
+// <string>'s operator+, declared only (as ScareHouse.cpp); retail calls it out of line (0x00029ABD)
+template <class E, class T, class A>
+basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const E* _Right);
+}
 #include <vector>
 #include <set>
 #include <math.h> // sqrtf for the guarded ConsiderLight draft; sin for SpotBeam::SpotBeam
+#include <stdio.h> // sscanf for LightManager::CreateDefinedLight
 #pragma intrinsic(sin) // !FAKE: c2 intrinsics; file-scope pragma; retail inlines fsin in SpotBeam::SpotBeam 0x000CC73E (C0213)
 #pragma intrinsic(memset) // retail inlines memset as stosd/rep stosd (IlluminationInfo::Initialize, C0153)
 
@@ -21,6 +27,8 @@ struct AABox;      // NAME: proto-pdb:default.pdb
 struct Quaternion; // NAME: proto-pdb:default.pdb
 struct Matrix;     // NAME: proto-pdb:default.pdb
 struct UberIlluminationInfo; // NAME: proto-pdb:default.pdb
+struct SwampDeformation; // NAME: proto-pdb:default.pdb
+class SwampScript; // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
@@ -53,6 +61,7 @@ DECOMP_SIZE_ASSERT(Vector4, 0x10);
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Vector3 Apply(const Vector3& v) const { Vector3 r; Apply(v, r); return r; }
     void Apply(const Vector3&, Vector3&) const;
+    void Set(float, float, float);
 
     Vector3 v;                         // 0x00
     float w;                           // 0x0C
@@ -75,7 +84,8 @@ class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 
-class AnimationResource; // NAME: proto-pdb:default.pdb
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
 class LightNode;
 class SwampSceneNode;
 
@@ -90,6 +100,7 @@ public:
             _Resource->AddRef();
     }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    bool IsValid() const { return _Resource != 0; }
     ResourceHandle& operator=(const ResourceHandle& h)
     {
         if (_Resource)
@@ -106,6 +117,8 @@ public:
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     void SubRef();
+    void SetAnimationSpeed(float);
+    bool Update(SwampScript*, SwampDeformation&, bool);
 
 protected:
     AnimationControl(const ResourceHandle<AnimationResource>&, SwampSceneNode*, bool, bool, bool);
@@ -129,6 +142,7 @@ public:
     virtual void Render(const Matrix&) const;          // vtable+0x20
     void SetName(const std::string& name) { _Name = name; }
     const Vector3& SetLocation(const Vector3&);
+    SwampScript* GetScript() const;
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetRenderingOption(Invalid); }
     bool GetOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
@@ -208,12 +222,29 @@ public:
 class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
 };
 
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
     TextureManager& GetTextureManager() const { return *_textureManager; }
 
-    char field_0[0x38];                // 0x00
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x38 - 0x1C];        // 0x1C
     TextureManager* _textureManager;   // 0x38
+};
+
+class BeepTDF { // NAME: proto-pdb:default.pdb
+public:
+    const std::string GetBlockName() const { return _blockname; }
+    const std::string GetStringRecord(const std::string& id, const std::string& def) const;
+    int GetIntRecord(const std::string& id, int def) const;
+    double GetFloatRecord(const std::string& id, double def) const;
+    bool GetBoolRecord(const std::string& id, bool def) const;
+
+    std::string _blockname;            // 0x00
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -350,6 +381,7 @@ public:
     static void GetAllLights(UberIlluminationInfo& uii, Who who);
     static LightNode* CreateGatorLight(const GatorAnimationFile* anim, const GatorLightInfo* lightinfo);
     static LightNode* CreateDirectionalLight(const Vector3& direction, const Vector3& color);
+    static LightNode* CreateDefinedLight(const BeepTDF* lightdef);
     static void CreateShadowBuffers();
     static void ClearCache();
 
@@ -724,6 +756,17 @@ template std::_Tree_nod<std::_Tset_traits<LightManager::LightLocation,std::less<
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tset_traits<LightManager::LightLocation,std::less<LightManager::LightLocation>,std::allocator<LightManager::LightLocation>,1> >::clear();
 
+// FUNCTION: USA 0x000CBF57
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c3, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss) at 0x000CC101
+// need: D116 wall (C0324, C0410, C0524): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+ResourceHandle<TextureResource> LightNode::GenerateShadowBuffer(const Vector3* focusPos, float radius) const
+{
+    // not drafted: wall screened before drafting (8.3 T14.c3); body left to the round that lifts the wall
+}
+#endif
+
 // FUNCTION: USA 0x000CC2F5
 // PROTOTYPE: PREVIEW 0x004B8EF3 identical
 // NAME: proto-pdb:default.pdb
@@ -791,6 +834,52 @@ template std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::iterat
 // PROTOTYPE: PREVIEW 0x004B91F5 identical
 // NAME: proto-pdb:default.pdb
 template IlluminationInfo * std::vector<IlluminationInfo,std::allocator<IlluminationInfo> >::_Ufill(IlluminationInfo *,unsigned int,IlluminationInfo const &);
+
+// name: proto PDB S_LDATA32 INTENSITY_TO_RANGE (module symbols); pinned _INTENSITY_TO_RANGE 0x001EBE30 (D162, 8.3 T10); read by
+// LightNode::UpdateAnimation and LightManager::CreateDefinedLight
+static const float INTENSITY_TO_RANGE = 0.05f;
+
+// FUNCTION: USA 0x000CC61C
+// NAME: proto-pdb:default.pdb
+// unguarded 8.3 T14.c3: co-referrer CreateDefinedLight 0x000CDEED matched (was: relink refused, _INTENSITY_TO_RANGE)
+void LightNode::UpdateAnimation(unsigned int pass)
+{
+    if (pass && _currentPath._Resource) {
+        _currentPath._Resource->SetAnimationSpeed(_speed);
+        SwampDeformation deformation;
+        // !FAKE: c2 scheduling; stand-in locals; retail calls GetScript before loading the receiver, then pushes the args (probe 6 diff lines -> 0)
+        // Stands in for: _currentPath._Resource->Update(GetScript(), deformation, true)
+        SwampScript* script = GetScript();
+        AnimationControl* ctl = _currentPath._Resource;
+        if (ctl->Update(script, deformation, true)) {
+            SetLocation(deformation.translation);
+            Quaternion quat;
+            quat.Set(deformation.rotation.x, deformation.rotation.y, deformation.rotation.z);
+            // !FAKE: inliner; stand-in local v0 for the down vector (0, 0, -1); not a PDB local of the proc (deformation, quat only)
+            Vector3 v0;
+            v0.Set(0.0f, 0.0f, -1.0f);
+            {
+                // !FAKE: inliner; stand-in local, hand form of the inlined value Apply; C0125: /O1 keeps it out of line
+                // Stands in for: _direction = quat.Apply(v0);
+                Vector3 tmp;
+                quat.Apply(v0, tmp);
+                _direction = tmp;
+            }
+            {
+                // !FAKE: inliner; stand-in local, hand form of the inlined Vector3 * float; no PDB record of a free operator (D78), no before/after recorded
+                // Stands in for: _color = deformation.scaling * deformation.overlayWeight; no operator* in the PDB
+                Vector3 v1;
+                // !FAKE: c2 x87 order; reordered operands; retail loads scaling.x then multiplies by overlayWeight (probe 2 diff lines -> 0)
+                v1.x = deformation.overlayWeight * deformation.scaling.x;
+                v1.y = deformation.scaling.y * deformation.overlayWeight;
+                v1.z = deformation.scaling.z * deformation.overlayWeight;
+                _color = v1;
+            }
+            if (_type == POINT || _type == SPOTLIGHT)
+                _range = deformation.overlayWeight * INTENSITY_TO_RANGE;
+        }
+    }
+}
 
 // FUNCTION: USA 0x000CC713
 // NAME: proto-pdb:default.pdb
@@ -1150,6 +1239,47 @@ void LightManager::GetAllLights(UberIlluminationInfo& uii, Who who)
         }
     }
     uii.GetII(0).ambientColor = ambientColor;
+}
+
+// FUNCTION: USA 0x000CDEED
+// NAME: proto-pdb:default.pdb
+LightNode* LightManager::CreateDefinedLight(const BeepTDF* lightdef)
+{
+    LightDefinition def;
+    bool animated = lightdef->GetBoolRecord("Animated", false);
+    def._type = (LightDefinition::Type)lightdef->GetIntRecord("Type", LightDefinition::DIRECTIONAL);
+    Vector3 loc;
+    sscanf(lightdef->GetStringRecord("Location", "").c_str(), "%f %f %f", &loc.x, &loc.y, &loc.z);
+    sscanf(lightdef->GetStringRecord("Direction", "").c_str(), "%f %f %f", &def._direction.x, &def._direction.y, &def._direction.z);
+    sscanf(lightdef->GetStringRecord("Color", "").c_str(), "%f %f %f", &def._color.x, &def._color.y, &def._color.z);
+    sscanf(lightdef->GetStringRecord("ShadowColor", "0 0 0").c_str(), "%f %f %f", &def._shadowColor.x, &def._shadowColor.y,
+           &def._shadowColor.z);
+    float intensity = lightdef->GetFloatRecord("Intensity", 1.0);
+    def._color.x *= intensity;
+    def._color.y *= intensity;
+    def._color.z *= intensity;
+    def._decay = lightdef->GetFloatRecord("Decay", 1.0);
+    float defaultRange = def.GetIntensity() * INTENSITY_TO_RANGE;
+    def._range = lightdef->GetFloatRecord("Range", defaultRange);
+    def._coneAngle = lightdef->GetFloatRecord("ConeAngle", 0.0);
+    def._penumbraAngle = lightdef->GetFloatRecord("PenumbraAngle", 0.0);
+    def._affectsObjects = lightdef->GetBoolRecord("LightObjects", true);
+    def._affectsWorldGeometry = animated || lightdef->GetBoolRecord("LightWorld", false);
+    def._glowIntensity = lightdef->GetFloatRecord("GlowIntensity", 0.75);
+    def._glowSize = lightdef->GetFloatRecord("GlowSize", 0.0);
+    def._castsShadows = lightdef->GetBoolRecord("CastRTShadows", false);
+    def._castsWorldShadows = lightdef->GetBoolRecord("CastRTWorldShadows", false);
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    LightNode* light = new("SwampLight.cpp", 1154) LightNode(def);
+    light->SetLocation(loc);
+    light->SetName(lightdef->GetBlockName());
+    if (animated) {
+        std::string instanceName = lightdef->GetStringRecord("instanceName", lightdef->GetBlockName()) + ".lightpath";
+        ResourceHandle<AnimationResource> h = g_swamp->GetAnimationManager().Load(instanceName);
+        if (h.IsValid())
+            light->StartPlayback(h, true, false);
+    }
+    return light;
 }
 
 // FUNCTION: USA 0x000CE44F

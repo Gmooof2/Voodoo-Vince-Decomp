@@ -25,10 +25,28 @@ private:
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
+
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(const Vector3& v) { Set(v); }
+    void Set(const Vector3&);
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
@@ -111,13 +129,21 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class RegionManager { // NAME: proto-pdb:default.pdb
+public:
+    void CheckForRegionCrossings(SwampSceneNode* node, const Vector3& start, const Vector3& end, bool testEndOnly) const;
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    RegionManager& GetRegionManager() const { return *_regionManager; }
 
     char field_0[0x18];                // 0x00
     AnimationManager* _animationManager; // 0x18
-    char field_1C[0x68 - 0x1C];        // 0x1C
+    char field_1C[0x30 - 0x1C];        // 0x1C
+    RegionManager* _regionManager;     // 0x30
+    char field_34[0x68 - 0x34];        // 0x34
 };
 DECOMP_SIZE_ASSERT(Swamp, 0x68);
 
@@ -137,7 +163,16 @@ public:
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     const SwampString& GetName() const { return _Name; }
+    SwampScript* GetScript() const;
+    Vector3 GetFacing() const;
+    const Quaternion& SetRotation(const Quaternion&);
+    void SetScript(const SwampString&);
+    void InvalidateAllSubScripts();
 
     char field_4[0x8 - 0x4];           // 0x04
     SwampString _Name;                 // 0x08
@@ -148,9 +183,41 @@ DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    void SetAnimSpeed(float);
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    int GetHealth() const { return _health; }
+
+    char field_A4[0x26C - 0xA4];       // 0xA4
+    int _health;                       // 0x26C proto 0x25C
+    char field_270[0x2C8 - 0x270];     // 0x270
+};
+DECOMP_SIZE_ASSERT(Critter, 0x2C8);
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_2C8[0x2FB - 0x2C8];     // 0x2C8
+    bool _readyToUseObject;            // 0x2FB proto 0x2EB
+    char field_2FC[0x316 - 0x2FC];     // 0x2FC
+    bool _pause;                       // 0x316 proto 0x306
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float delay);
 };
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
@@ -175,6 +242,11 @@ public:
         RegisterMe();
     };
     static RegisterMe registerMe;
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CUTSCENEOVER = 0x0,
+        TIMER_OPEN_TESLA_BOTTOM = 0x1,
+        TIMER_OPEN_TESLA_TOP = 0x2
+    };
     enum State { // NAME: proto-pdb:default.pdb
         Off = 0,
         TurningOn = 1,
@@ -183,6 +255,8 @@ public:
     };
 
     SwitchMuseumMain(SwampSceneNode* node);
+    virtual void Activate();
+    virtual void TimerEvent(unsigned int timerId);
     virtual void Load(const BeepTDF& tdf);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
@@ -206,6 +280,51 @@ SwitchMuseumMain::SwitchMuseumMain(SwampSceneNode* node)
     _state = Off;
 }
 #endif
+
+// FUNCTION: USA 0x0008B523
+// NAME: proto-pdb:default.pdb
+void SwitchMuseumMain::Activate()
+{
+    if (_state == Off) {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Vince cache in esi (match_one 72.26 -> 100.0)
+        Vince* p = pManager->GetVince();
+        Critter* activator = pManager->Find(format("activator_%c", _id).c_str());
+        p->SetRotation(Quaternion(activator->GetFacing()));
+        Vector3 oldpos = p->GetWorldPosition();
+        Vector3 newpos = activator->GetWorldPosition();
+        p->SetWorldPosition(newpos);
+        g_swamp->GetRegionManager().CheckForRegionCrossings(p, oldpos, newpos, false);
+        p->SetScript("VinceSwitch");
+        p->_readyToUseObject = false;
+        GetCritter()->StartAnimation(_turnOn, false, false);
+        SetState(TurningOn);
+    }
+}
+
+// FUNCTION: USA 0x0008B638
+// NAME: proto-pdb:default.pdb
+void SwitchMuseumMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_CUTSCENEOVER: {
+        AnimCam::Return(0.0f);
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Vince cache in esi (match_one 76.82 -> 100.0)
+        Vince* p = pManager->GetVince();
+        p->_pause = false;
+        p->SetAnimSpeed(1.0f);
+        if (p->GetHealth() > 0)
+            p->InvalidateAllSubScripts();
+        p->_readyToUseObject = true;
+        break;
+    }
+    case TIMER_OPEN_TESLA_BOTTOM: {
+        // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail destroys the name temporary before GetScript (match_one 79.45 -> 100.0)
+        Critter* v0 = pManager->Find("TeslaCoilLower");
+        v0->GetScript()->Message(this, 0x14, 0);
+        break;
+    }
+    }
+}
 
 // FUNCTION: USA 0x0008B96D
 // PROTOTYPE: PREVIEW 0x00477461 identical

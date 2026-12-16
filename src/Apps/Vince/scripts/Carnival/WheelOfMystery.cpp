@@ -5,17 +5,29 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
-    basic_string();
+    basic_string() { _Myres = _BUF_SIZE - 1; _Eos(0); }
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
+    basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    basic_string& assign(const E* _Ptr);
+    const E* c_str() const { return _Myptr(); }
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
+    void _Eos(unsigned int _Newsize);
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 template <class T, class A = allocator<T> > class deque {
 public:
@@ -29,8 +41,9 @@ private:
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
-class BeepTDF;               // NAME: proto-pdb:default.pdb
+class BeepTDF;              // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3;              // NAME: proto-pdb:default.pdb
@@ -70,6 +83,8 @@ public:
 
     SwampSceneNode* GetNode() { return _node; }
     void RegisterFrameTick();
+    void UnRegisterFrameTick();
+    void RegisterTimerEvent(unsigned int, float, bool);
 protected:
     void RegisterSaveLoadVar(const SwampString&, bool*, bool);
 public:
@@ -295,7 +310,7 @@ SwampScript* WheelOfMysteryDoorsMain::creationFunc(SwampSceneNode* node)
 }
 
 class AABox;     // NAME: proto-pdb:default.pdb
-class Quaternion; // NAME: proto-pdb:default.pdb
+struct Quaternion; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -330,6 +345,7 @@ class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     void SetSpecies(SwampString);
     void MakeDead(bool);
+    void SetDefaultIdleAnim(ResourceHandle<AnimationResource>);
 
     char field_A4[0x260 - 0xA4];       // 0xA4
     bool field_260;                    // 0x260
@@ -349,6 +365,8 @@ class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
     void Remove(const SwampString&);
+    Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<class ModelResource>, const Vector3&,
+                    const Quaternion&, unsigned int);
     Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
@@ -478,11 +496,16 @@ bool switch_wheelOfMysteryMain::TestActivate() const
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
     void SubRef();
+    void SetAnimationSpeed(float);
     void SetAnimationTime(float time) { _time = time; }
+    float GetAnimationSpeed() const { return _speed; }
+    float GetAnimationTime() const { return _time; }
     float GetAnimationLength() const { return _anim()._length; }
 
     ResourceHandle<AnimationResource> _anim; // 0x24
-    char field_28[0x38 - 0x28];        // 0x28
+    SwampSceneNode* _owner;            // 0x28
+    float _speed;                      // 0x2C
+    char field_30[0x38 - 0x30];        // 0x30
     float _time;                       // 0x38
     char field_3C[0x68 - 0x3C];        // 0x3C
 };
@@ -493,10 +516,103 @@ public:
     void SetAnimSpeed(float speed);
     void OverrideTexture(const SwampString&, const SwampString&);
     ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
     char field_0[0x140];               // 0x00
     ResourceHandle<AnimationControl> _currentAnim; // 0x140
 };
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+    void Set(const Vector3&);
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+    const Vector3& GetBasisVector(int i) const { return _basis[i]; }
+    int GetZone() const { return _zone; }
+
+    Vector3 _pos;                      // 0x00
+    Quaternion _rot;                   // 0x0C
+    Vector3 _basis[3];                 // 0x1C
+    int _zone;                         // 0x40
+    SwampScript* _script;              // 0x44
+};
+DECOMP_SIZE_ASSERT(Locator, 0x48);
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString& s) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetElapsedTime() const { return _elapsed; }
+
+    float _elapsed;                    // 0x00
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    SwampInput& GetInput() const { return *_input; }
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
+
+    void* _hwnd;                       // 0x00
+    SwampInput* _input;                // 0x04
+    char field_8[0x18 - 0x8];          // 0x08
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
+
+enum Prize { // NAME: proto-pdb:default.pdb
+    PRIZE_FROG = 0x0,
+    PRIZE_HEART = 0x1,
+    PRIZE_COIN = 0x2
+};
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 wheelItems (module symbols); pinned _wheelItems 0x001CE8B4 (D162, 8.3 T10); read only by
+// the guarded WheelOfMysteryMain::FrameTick below
+static const Prize wheelItems[12] = {
+    PRIZE_FROG, PRIZE_HEART, PRIZE_FROG, PRIZE_FROG, PRIZE_FROG, PRIZE_HEART,
+    PRIZE_FROG, PRIZE_FROG, PRIZE_FROG, PRIZE_HEART, PRIZE_FROG, PRIZE_FROG
+};
+#endif
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
@@ -577,6 +693,82 @@ void WheelOfMysteryMain::Message(SwampScript* source, int message, void* data)
     }
     CritterMain::Message(source, message, data);
 }
+
+// FUNCTION: USA 0x0003BA7A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 97.5 (T14.c3); differs only at the head: retail loads _speed before scaling elapsed and keeps the
+// scaled elapsed in its slot (fst), ours keeps it on the x87 stack, so the frame slots of elapsed/newspeed/prize rotate;
+// x87 order, ~40 source forms probed (ternary, if/else, *= inside the condition, address-taken elapsed); rest equal
+void WheelOfMysteryMain::FrameTick()
+{
+    float elapsed = g_swamp->GetInput().GetElapsedTime();
+    SwampString modelname;
+    SwampString prizename;
+    ResourceHandle<AnimationControl> ach = ((GatorNode*)GetNode())->GetCurrentAnimation();
+    elapsed *= 0.75f;
+    float newspeed = 0.0f > ach().GetAnimationSpeed() - elapsed ? 0.0f : ach().GetAnimationSpeed() - elapsed;
+    ach().SetAnimationSpeed(newspeed);
+    // !FAKE: c2 x87 order; neutral stand-in locals v1, v2, v3 (the PDB records none); v3 computed first keeps the slice
+    // width on the x87 stack across the wrap test as retail
+    float v3 = _maxWheelTime * (1.0f / 12.0f);
+    float v1 = ach().GetAnimationTime() - 3.93f;
+    if (v1 < 0.0f)
+        v1 += _maxWheelTime;
+    int v2 = (int)(v1 / v3);
+    if (v2 >= 12)
+        v2 -= 12;
+    Prize prize = wheelItems[v2];
+    if (v2 != _spinIndex) {
+        _spinIndex = v2;
+        SoundManager::PlaySound("cjm_wheelclick", 0x20, GetNode(), true, 0.0f, 0.0f);
+    }
+    if (newspeed == 0.0f) {
+        UnRegisterFrameTick();
+        pManager->Find(_switchName)->GetScript()->Message(this, 0x14, 0);
+        AnimCam::Return(0.0f);
+        if (prize == PRIZE_HEART && !_didCoin)
+            prize = PRIZE_COIN;
+        switch (prize) {
+        case PRIZE_FROG:
+            prizename = "frogofmystery";
+            modelname = "pitfrog";
+            break;
+        case PRIZE_HEART:
+            prizename = "extralifeofmystery";
+            modelname = "extralife";
+            break;
+        case PRIZE_COIN:
+            prizename = "mysterycoin";
+            break;
+        }
+        AnimCam::SwitchTo("camera_wheelReward", 0.0f, false, 0.0f);
+        if (prize == PRIZE_COIN) {
+            Critter* coin = pManager->Find("mysterycoin");
+            coin->SetOption(SwampSceneNode::DontDraw, false, false);
+            SoundManager::PlaySound("cjm_wheelprizeapp", 0x20, coin, true, 0.0f, 0.0f);
+            _lastPrizeName = "";
+            _didCoin = true;
+            ((GatorNode*)GetNode())->OverrideTexture("wheelmysterymidway800", "");
+        } else {
+            Locator* loc = g_locatorManager->Find("locator_wheelReward");
+            Quaternion rot;
+            rot.Set(loc->GetBasisVector(2));
+            ResourceHandle<ModelResource> mh = g_swamp->GetModelManager().Load(format("%s_base", modelname.c_str()));
+            Critter* prizecritter = pManager->Create(prizename, prizename, prizename.c_str(), mh, loc->GetLocation(), rot,
+                                                     loc->GetZone());
+            if (prize == PRIZE_HEART) {
+                ResourceHandle<AnimationResource> ah = g_swamp->GetAnimationManager().Load(format("%s_idle", modelname.c_str()));
+                prizecritter->SetDefaultIdleAnim(ah);
+                ((GatorNode*)prizecritter)->StartAnimation(ah, true, false);
+            }
+            _lastPrizeName = prizecritter->GetName();
+            SoundManager::PlaySound("cjm_wheelprizeapp", 0x20, prizecritter, true, 0.0f, 0.0f);
+        }
+        RegisterTimerEvent(0, 1.0f, false);
+    }
+}
+#endif
 
 // FUNCTION: USA 0x0003BF17
 // PROTOTYPE: PREVIEW 0x0042A660 identical

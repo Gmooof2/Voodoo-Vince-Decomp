@@ -5,7 +5,7 @@ Brief for a pa-thinker who reads only this file. It decides nothing and recommen
 The question: seven `__forceinline` uses sit in `src` although CONVENTIONS forbids the attribute, and five rows are held
 under D78 for want of a helper or a body. What does each possible answer cost, in matched functions lost and held rows freed?
 
-Source of the numbers: scratch runs of `tools/match_one.py` in `.run/4.2/t3/a/` (`--ledger` scratch, `src` copies), `objdiff`
+Source of the numbers: scratch runs of `tools/match_one.py` in 4.2 T3 scratch (`--ledger` scratch, `src` copies; not kept), `objdiff`
 and `bytes` from each ledger row. "pass" = objdiff 100.0 and bytes `match`. match_one is not a match claim: the gate
 (`tools/gate.py`) and `matched_set.py check` were not run on any scratch variant. A claim from a log or a source
 annotation is labelled as such.

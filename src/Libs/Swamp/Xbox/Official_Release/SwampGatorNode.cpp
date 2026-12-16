@@ -1433,6 +1433,9 @@ class ProfileBar { // NAME: proto-pdb:default.pdb
 public:
     struct ProfileEntry; // NAME: proto-pdb:default.pdb
 
+    static ProfileBar& Instance();
+    unsigned int Register(const std::string& name, unsigned int color);
+
     char field_0[0x10];                // 0x00
     std::map<unsigned int, ProfileEntry*> _entries; // 0x10
     std::vector<unsigned int> _renderOrder;         // 0x1C
@@ -1448,6 +1451,23 @@ typedef std::_Tree<std::_Tmap_traits<unsigned int, ProfileBar::ProfileEntry*, st
     ProfileTree;
 template <> void ProfileTree::_Tidy();
 #endif
+
+class SwampGatorNodeRegisterProfileBarCategories { // NAME: proto-pdb:default.pdb
+public:
+    SwampGatorNodeRegisterProfileBarCategories();
+
+    unsigned int RenderModel;          // 0x00
+    unsigned int RenderGatorNode;      // 0x04
+};
+DECOMP_SIZE_ASSERT(SwampGatorNodeRegisterProfileBarCategories, 0x8);
+
+// FUNCTION: USA 0x000B0D66
+// NAME: proto-pdb:default.pdb
+SwampGatorNodeRegisterProfileBarCategories::SwampGatorNodeRegisterProfileBarCategories()
+{
+    RenderModel = ProfileBar::Instance().Register("RenderModel", 0xA000A0);
+    RenderGatorNode = ProfileBar::Instance().Register("RenderGatorNode", 0x600060);
+}
 
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1ProfileBar@@QAE@XZ in this unit (no matched
 // function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)

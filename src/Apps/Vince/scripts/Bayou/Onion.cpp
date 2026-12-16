@@ -479,8 +479,11 @@ public:
     void SetTargetLocation(const SwampString& s, bool istrolley);
     void SetVehicleName(const SwampString& name);
     void DoCelebration();
+    void DisableInput() { _inputEnabled = false; }
 
-    char field_2C8[0x317 - 0x2C8];     // 0x2C8
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x317 - 0x2F6];     // 0x2F6
     bool _ridingTrolley;               // 0x317
     char field_318[0x3A4 - 0x318];     // 0x318
     SwampString _targetLocation;       // 0x3A4
@@ -1133,6 +1136,7 @@ extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
     static void Return(float delay);
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
 };
 
 // FUNCTION: USA 0x000183B5
@@ -1191,6 +1195,7 @@ bool Onion::DoesJorgeRepelMe(const SwampSceneNode* jorgeNode, bool bHorizontal) 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
     float GetGravity() const { return Gravity; }
+    float GetOnionTrapRange() const { return _onionTrapRange; }
 
     char field_0[0x8C];                // 0x00
     float Gravity;                     // 0x8C
@@ -1201,7 +1206,7 @@ public:
     float _onionIdleTimeMax;           // 0x6D0
     float _onionPatrolTimeMin;         // 0x6D4
     float _onionPatrolTimeMax;         // 0x6D8
-    char field_6DC[0x6E0 - 0x6DC];     // 0x6DC
+    float _onionTrapRange;             // 0x6DC
     float _onionTrapDownTime;          // 0x6E0
     float _onionWanderSpeed;           // 0x6E4
 };
@@ -1368,6 +1373,42 @@ void OnionMain::SetState(int state)
         RemoveTimerEvents();
         GetCritter()->StartAnimation(_animDamage, false, false);
         break;
+    }
+}
+
+// FUNCTION: USA 0x00018F31
+// NAME: proto-pdb:default.pdb
+void TrapOnionMain::FrameTick()
+{
+    // !FAKE: c1xx front end; single-case switch; temporaries in a case keep their own slots as retail (frame 0x74), the if form packs them (0x4c) (match_one 99.87 -> 100.0)
+    switch (_state) {
+    case STATE_UP: {
+        float trapRange = gSettings.GetOnionTrapRange();
+        std::vector<Critter*, std::allocator<Critter*> > onions;
+        pManager->FindAllMatching(onions, "onion", 0);
+        std::vector<Critter*, std::allocator<Critter*> >::iterator it;
+        for (it = onions.begin(); it != onions.end(); ++it) {
+            // !FAKE: c2 register allocation; dummy local p; retail loads *it once into esi for the body (match_one 84.78 -> 99.87)
+            Critter* p = *it;
+            if (p) {
+                // !FAKE: inliner; pointer locals + hand form of retail's inlined x/z distance; retail inlines it, no before/after recorded (C0191)
+                // Stands in for: (p->GetWorldPosition() - _node->GetWorldPosition()) x/z length squared; no operator- in the PDB
+                const Vector3* v0 = &_node->GetWorldPosition();
+                const Vector3* v1 = &p->GetWorldPosition();
+                float v2 = v1->x - v0->x;
+                float v3 = v1->z - v0->z;
+                if (v2 * v2 + v3 * v3 < trapRange * trapRange) {
+                    p->SetWorldPosition(_node->GetWorldPosition());
+                    pManager->GetVince()->DisableInput();
+                    AnimCam::SwitchTo("camera_oniontrap", 0.0f, false, 0.0f);
+                    p->GetScript()->Message(this, OnionMain::MESSAGE_TRAPSTOP, 0);
+                    SetState(STATE_FALLING);
+                    break;
+                }
+            }
+        }
+        break;
+    }
     }
 }
 

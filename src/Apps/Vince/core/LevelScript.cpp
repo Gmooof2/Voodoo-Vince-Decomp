@@ -49,6 +49,24 @@ public:
     vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
     ~vector() { _Tidy(); }
     unsigned int size() const;
+    class iterator { // NAME: proto-pdb:default.pdb
+    public:
+        iterator(T* _Ptr) : _Myptr(_Ptr) {}
+        T& operator*() const { return (*_Myptr); }
+        iterator& operator+=(int _Off)
+        {
+            _Myptr += _Off;
+            return (*this);
+        }
+        iterator operator+(int _Off) const
+        {
+            iterator _Tmp = *this;
+            return (_Tmp += _Off);
+        }
+        T* _Myptr;                     // const_iterator::_Myptr in the PDB (iterator's base)
+    };
+    iterator begin() { return (iterator(_Myfirst)); }
+    T& operator[](unsigned int _Pos) { return (*(begin() + _Pos)); }
 
 protected:
     void _Tidy();
@@ -166,6 +184,51 @@ struct LevelScript::ProgressHint { // NAME: proto-pdb:default.pdb
     unsigned int _time;                // 0x1C
 };
 DECOMP_SIZE_ASSERT(LevelScript::ProgressHint, 0x20);
+
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+    bool IsLetterboxed() const { return _letterboxEnabled; }
+private:
+    static HUDUI* _self;
+public:
+    char field_0[0xE4];                // 0x00
+    bool _letterboxEnabled;            // 0xE4
+};
+
+static const float TIME_FACTOR = 60.0f; // proto-pdb:default.pdb S_LDATA32 record TIME_FACTOR (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _TIME_FACTOR
+
+// FUNCTION: USA 0x000EC625
+// NAME: proto-pdb:default.pdb
+void LevelScript::TimerEvent(unsigned int timerId)
+{
+    if (timerId == TIMER_PROGRESS_HINT) {
+        if (_progressHintLevel < _progressHints.size()) {
+            if (HUDUI::Instance().IsLetterboxed())
+                RegisterTimerEvent(TIMER_PROGRESS_HINT, 10.0f, false);
+            else {
+                if (DoProgressHint(_progressHintLevel, _progressHints[_progressHintLevel]._name))
+                    _progressHintLevel++;
+                if (_progressHintLevel < _progressHints.size())
+                    RegisterTimerEvent(TIMER_PROGRESS_HINT, _progressHints[_progressHintLevel]._time * TIME_FACTOR, false);
+            }
+        }
+    }
+}
+
+// FUNCTION: USA 0x000EC6B1
+// NAME: proto-pdb:default.pdb
+void LevelScript::EnteringRegion(SwampSceneNode* node)
+{
+    if (!_inRegion) {
+        _inRegion = true;
+        if (_isZone) {
+            UnregisterTimerEvent(TIMER_PROGRESS_HINT);
+            if (_progressHintLevel < _progressHints.size())
+                RegisterTimerEvent(TIMER_PROGRESS_HINT, _progressHints[_progressHintLevel]._time * TIME_FACTOR, false);
+        }
+    }
+}
 
 // FUNCTION: USA 0x000EC5D0
 // PROTOTYPE: PREVIEW 0x004D78EF identical

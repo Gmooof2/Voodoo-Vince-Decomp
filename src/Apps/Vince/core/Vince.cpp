@@ -63,10 +63,13 @@ enum VinceAnimState {
 class FireFlyNode : public SwampSceneNode {
 public:
     void StopSpawning();
+    void SetUseParentBone(int bone) { _useParentBoneIndex = bone; }
 
     char field_A4[0xCE - 0xA4];        // 0xA4 (_spawnTime .. _playing; not reached)
     bool _deleteWhenDone;              // 0xCE
-    char field_CF[0xE8 - 0xCF];        // 0xCF (not reached)
+    char field_CF[0xD4 - 0xCF];        // 0xCF (_live; not reached)
+    int _useParentBoneIndex;           // 0xD4
+    char field_D8[0xE8 - 0xD8];        // 0xD8 (not reached)
 };
 DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
 
@@ -328,6 +331,7 @@ public:
     struct Overlay;
 
     void PopOverlay(const SwampString& name);
+    void PushOverlay(const SwampString& name, bool loop, SwampScript* scriptToNotify);
     void ClearOverlays();
 
     char field_0[0x88];                // 0x00 (_stream1 .. ; not reached)
@@ -335,6 +339,15 @@ public:
     char field_98[0xC0 - 0x98];        // 0x98 (_time ..; not reached)
 };
 DECOMP_SIZE_ASSERT(MusicManager, 0xC0);
+extern MusicManager* g_MusicManager; // NAME: proto-pdb:default.pdb
+
+class HeatShimmer : public SwampSceneNode {
+public:
+    HeatShimmer(const Vector3& ellipsoidRadius);
+
+    char field_A4[0xE0 - 0xA4];        // 0xA4 (not reached)
+};
+DECOMP_SIZE_ASSERT(HeatShimmer, 0xE0);
 
 template <class T> class SwampShuffleQueue {
 public:
@@ -436,6 +449,8 @@ class CarriedObject : public Critter {
 public:
     char field_2C8[0x2E8 - 0x2C8];     // 0x2C8 (not reached)
     bool _attached;                    // 0x2E8 (proto 0x2D8)
+    char field_2E9[0x2F0 - 0x2E9];     // 0x2E9 (_wearable .. _tossDist; not reached)
+    bool _twoHandedCarry;              // 0x2F0 (proto 0x2E0)
 };
 
 // Retail layout: Critter grew by 0x10 and Vince by 4 more above _whammySkills (proto offsets in comments)
@@ -449,6 +464,8 @@ public:
     };
     bool DoQuip(int type);
     bool IsOnFire() const;
+    void SetOnFire(float seconds, bool domusic);
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
     bool IsUsingEyeCam() const;
     void SetWhammyReady(bool b);
     void PickUpObjectNow(CarriedObject* object);
@@ -466,6 +483,7 @@ public:
     };
 
     void DisableInput() { _inputEnabled = false; }
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
 
     char field_2C8[0x2F5 - 0x2C8];     // 0x2C8 (not reached)
     bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
@@ -478,7 +496,11 @@ public:
     CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
     char field_304[0x328 - 0x304];     // 0x304 (not reached)
     FireFlyNode* _flames;              // 0x328 (proto 0x318)
-    char field_32C[0x418 - 0x32C];     // 0x32C (not reached)
+    float _fireTimer;                  // 0x32C (proto 0x31C)
+    SoundNode* _fireSound;             // 0x330 (proto 0x320)
+    HeatShimmer* _fireShimmer;         // 0x334 (proto 0x324)
+    SoundNode* field_338;              // 0x338 (retail only: SetOnFire's "timertik" sound)
+    char field_33C[0x418 - 0x33C];     // 0x33C (not reached)
     SwampShuffleQueue<SwampString> _whammySkills; // 0x418 (proto 0x404)
     char field_42C[0x448 - 0x42C];     // 0x42C (_nextWhammy; not reached)
     bool _whammyReady;                 // 0x448 (proto 0x434)
@@ -492,7 +514,9 @@ public:
     SoundNode* _quipSound;             // 0x49C (proto 0x488)
     SoundNode* _hintSound;             // 0x4A0 (proto 0x48C)
     float _quietTime;                  // 0x4A4 (proto 0x490)
-    char field_4A8[0x5B0 - 0x4A8];     // 0x4A8 (_pendingHints .. ; not reached)
+    char field_4A8[0x5AC - 0x4A8];     // 0x4A8 (_pendingHints .. ; not reached)
+    bool _playedFireHints;             // 0x5AC (proto 0x57C)
+    char field_5AD[0x5B0 - 0x5AD];     // 0x5AD (not reached)
     bool _firstDeathQuip;              // 0x5B0 (proto 0x580)
 };
 
@@ -512,9 +536,10 @@ public:
     void BeginDropObject(bool respawn);
     void BeginPickUpObject(CarriedObject* object);
     virtual void Message(SwampScript* from, int message, void* data);
+    // access: the retail symbol is public (?SetState@VinceShared@@UAEXH@Z)
+    virtual void SetState(int state);
 protected:
     void LoadFootPrints();
-    virtual void SetState(int state);
 
 public:
     char field_BC[0xDC - 0xBC];        // 0xBC (_dropRespawn, _objectToPickUp; not reached)
@@ -941,6 +966,23 @@ void VinceMain::CacheAnims()
     GetVince()->SetDefaultIdleAnim(_animNormalIdle);
 }
 
+// FUNCTION: USA 0x000F6814
+void VinceShared::SetState(int state)
+{
+    switch (state) {
+    case STATE_PICKINGUP:
+        if (GetVince()->GetCarriedObject()->_twoHandedCarry)
+            GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_pickupobject"), false, false);
+        else
+            GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_pickupobject_light"), false, false);
+        break;
+    case STATE_DROPPING:
+        GetVince()->StartAnimation(g_swamp->GetAnimationManager().Load("vince_dropobject"), false, false);
+        break;
+    }
+    _state = state;
+}
+
 // FUNCTION: USA 0x000F6913
 void VinceShared::LoadFootPrints()
 {
@@ -984,6 +1026,39 @@ void Vince::SetupShadows()
     ResourceHandle<ModelResource> shadowModel = g_swamp->GetModelManager().Load("Vince_shadow_base");
     SetProjectedShadow(shadowModel);
     _acceptsShadows = true;
+}
+
+// FUNCTION: USA 0x000FA9AA
+void Vince::SetOnFire(float seconds, bool domusic)
+{
+    if (!IsOnFire()) {
+        _flames = g_particleManager->Create("vincefire", "vinceonfire", true);
+        // !FAKE: inliner; hand form of GetModel()(); GatorNode::_model (0xB4) sits in SwampGatorNode.h's opaque field_B4 span
+        // Stands in for: _flames->SetUseParentBone(GetModel()().GetBoneIndex("head", false));
+        _flames->SetUseParentBone((*(ResourceHandle<ModelResource>*)field_B4)._Resource->GetBoneIndex("head", false));
+        AddChild(_flames);
+        SoundManager::PlaySound("qms_vignite", 0x20, this, true, 0.0f, 0.0f);
+        _fireSound = SoundManager::CreateSound("qms_vburn", 5, 0, false);
+        // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+        _fireShimmer = new("core\\Vince.cpp", 2276) HeatShimmer(Vector3(0.125f, 0.125f, 0.125f));
+        _fireShimmer->SetLocation(Vector3(0.0f, GetHeight() + 0.125f, 0.0f));
+        AddChild(_fireShimmer);
+        if (!_playedFireHints)
+            PlayHint("vince_q_ms_02", "");
+        if (domusic) {
+            g_MusicManager->PopOverlay("");
+            g_MusicManager->PushOverlay("FlamePuzzleSongLOOP", true, 0);
+        }
+    }
+    if (seconds > _fireTimer)
+        _fireTimer = seconds;
+    if (seconds < 3.0f) {
+        if (!field_338)
+            field_338 = SoundManager::CreateSound("timertik", 5, this, true);
+    } else if (field_338) {
+        field_338->Invalidate();
+        field_338 = 0;
+    }
 }
 
 // FUNCTION: USA 0x000F64E9

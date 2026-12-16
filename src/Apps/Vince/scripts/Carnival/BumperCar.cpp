@@ -1,10 +1,12 @@
 #include "../../../../include/decomp.h"
+#include <float.h>
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
 
@@ -116,6 +118,7 @@ class Critter; // NAME: proto-pdb:default.pdb
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode*);
     virtual ~CritterMain();
     Critter* GetCritter();
     virtual void Load(const BeepTDF&);
@@ -134,18 +137,29 @@ class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     char field_A4[0xA8 - 0xA4];        // 0xA4
     bool _collidable;                  // 0xA8 (CollidableNode)
-    char field_A9[0xD4 - 0xA9];        // 0xA9
+    char field_A9[0xAC - 0xA9];        // 0xA9
+    float _height;                     // 0xAC (CollidableCylinder)
+    float _radius;                     // 0xB0 (CollidableCylinder)
+    char field_B4[0xD4 - 0xB4];        // 0xB4
     int _posBone;                      // 0xD4
+};
+
+enum CritterType { // NAME: proto-pdb:default.pdb
+    CRITTER_TYPE_FRIEND = 0x20
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void CheckRegions();
     int GetHealth() const { return _health; }
+    void SetWallThreshold(float t) { _wallThreshold = t; }
+    void SetCritterType(CritterType t) { _CritterType = t; }
 
     char field_D8[0x20C - 0xD8];       // 0xD8
     Vector3 _Velocity;                 // 0x20C
-    char field_218[0x26C - 0x218];     // 0x218
+    char field_218[0x264 - 0x218];     // 0x218
+    float _wallThreshold;              // 0x264 (proto 0x254)
+    CritterType _CritterType;          // 0x268 (proto 0x258)
     int _health;                       // 0x26C (proto 0x25C)
 };
 
@@ -184,7 +198,9 @@ public:
     float _camLookAhead;               // 0x1D8
     float _camElevation;               // 0x1DC
     float _camOrbitRadius;             // 0x1E0
-    char field_1E4[0xA0C - 0x1E4];     // 0x1E4
+    char field_1E4[0x91C - 0x1E4];     // 0x1E4
+    float _bumperCarMaxRampAngle;      // 0x91C (retail ctor reads gSettings+0x91C; PDB layout 3)
+    char field_920[0xA0C - 0x920];     // 0x920
 };
 DECOMP_SIZE_ASSERT(Globals, 0xA0C);
 
@@ -311,17 +327,41 @@ DECOMP_SIZE_ASSERT(TextureResource, 0x30);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ~ResourceHandle()
     {
         if (_Resource)
             _Resource->SubRef();
     }
+    ResourceHandle& operator=(const ResourceHandle& h);
 
     T* _Resource;                      // 0x00
 };
 
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00 (not reached)
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x68 - 0x1C];        // 0x1C (not reached)
+};
+DECOMP_SIZE_ASSERT(Swamp, 0x68);
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class SoundNode;    // NAME: proto-pdb:default.pdb
+class BumperCarHud; // NAME: proto-pdb:default.pdb
 
 // ??_GBumperCarMain: match_one 100 with ~BumperCarMain un-guarded (7.3 T20.c4); waits on the dtor's slot pins
 // FUNCTION: USA 0x0004844D
@@ -356,7 +396,11 @@ private:
     virtual void SetState(int);
 
 public:
-    char field_BC[0xF4 - 0xBC];        // 0xBC
+    float _interp;                     // 0xBC
+    float _interpTotal;                // 0xC0
+    Quaternion _startRot;              // 0xC4
+    Quaternion _destRot;               // 0xD4
+    Quaternion _curRot;                // 0xE4
     ResourceHandle<AnimationResource> _animIdle;              // 0xF4
     ResourceHandle<AnimationResource> _animDriving;           // 0xF8
     ResourceHandle<AnimationResource> _animCrashForward;      // 0xFC
@@ -368,11 +412,24 @@ public:
     ResourceHandle<AnimationResource> _vinceAnimCrashForward; // 0x114
     ResourceHandle<AnimationResource> _vinceAnimCrashReverse; // 0x118
     ResourceHandle<AnimationResource> _vinceAnimFlatten;      // 0x11C
-    char field_120[0x144 - 0x120];     // 0x120
+    float _wallRecoverTimer;           // 0x120
+    float _wallRecoverTimeMax;         // 0x124
+    float _wallRecoverRate;            // 0x128
+    SoundNode* _driveSound;            // 0x12C
+    Quaternion _baseRot;               // 0x130
+    float _curThrottle;                // 0x140
     float _oldCamSpeed;                // 0x144
-    char field_148[0x164 - 0x148];     // 0x148
+    float _parkingDist;                // 0x148
+    Vector3 _startLoc;                 // 0x14C
+    Vector3 _destLoc;                  // 0x158
     SwampString _curPad;               // 0x164
-    char field_180[0x19C - 0x180];     // 0x180
+    bool _okToBump;                    // 0x180
+    float _timeSinceLastBump;          // 0x184
+    bool _onFloor;                     // 0x188
+    float _origRadius;                 // 0x18C
+    float _origHeight;                 // 0x190
+    bool _firstRide;                   // 0x194
+    BumperCarHud* _hud;                // 0x198
 };
 DECOMP_SIZE_ASSERT(BumperCarMain, 0x19C);
 
@@ -455,6 +512,35 @@ void VinceEnterBumperCar::AnimationFinished()
     GetVince()->_posBone = _oldBone;
     ((VinceCam*)g_CameraManager->Find("vincecam"))->ClearPositionFixed();
     tmp->CheckRegions();
+}
+
+// FUNCTION: USA 0x0004708D
+// NAME: proto-pdb:default.pdb
+BumperCarMain::BumperCarMain(SwampSceneNode* node)
+    : CritterMain(node), _interp(0.0f), _wallRecoverTimer(0.0f), _wallRecoverTimeMax(0.0f), _wallRecoverRate(0.0f),
+      _driveSound(0), _curThrottle(0.0f), _oldCamSpeed(1.0f), _okToBump(true), _timeSinceLastBump(FLT_MAX),
+      _onFloor(true), _firstRide(true), _hud(0)
+{
+    _curRot = _node->GetWorldRotation();
+    _animIdle = g_swamp->GetAnimationManager().Load("bumpercar_idle001");
+    _animDriving = g_swamp->GetAnimationManager().Load("bumpercar_idle001");
+    _animCrashForward = g_swamp->GetAnimationManager().Load("bumpercar_crashhard_fwd");
+    _animCrashReverse = g_swamp->GetAnimationManager().Load("bumpercar_crashhard_bkwd");
+    _animFlatten = g_swamp->GetAnimationManager().Load("bumpercar_flat");
+    _vinceAnimIdle = g_swamp->GetAnimationManager().Load("vince_bumperidle001");
+    _vinceAnimForward = g_swamp->GetAnimationManager().Load("vince_bumperforward");
+    _vinceAnimFlatten = g_swamp->GetAnimationManager().Load("vince_bumperflat");
+    _vinceAnimReverse = g_swamp->GetAnimationManager().Load("vince_bumperbackward");
+    _vinceAnimCrashForward = g_swamp->GetAnimationManager().Load("vince_bumpercrashmed_fwd");
+    _vinceAnimCrashReverse = g_swamp->GetAnimationManager().Load("vince_bumpercrashmed_bkwd");
+    // !FAKE: c1xx front end; redundant float cast; without it the node load is scheduled before the fmul (probe, 8.3 T14.c9)
+    // Stands in for: GetCritter()->SetWallThreshold(gSettings._bumperCarMaxRampAngle * 0.017453292f);
+    GetCritter()->_wallThreshold = (float)(gSettings._bumperCarMaxRampAngle * 0.017453292f);
+    GetCritter()->_collidable = true;
+    GetCritter()->SetCritterType(CRITTER_TYPE_FRIEND);
+    RegisterFrameTick();
+    _origRadius = GetCritter()->_radius;
+    _origHeight = GetCritter()->_height;
 }
 
 // FUNCTION: USA 0x00047498

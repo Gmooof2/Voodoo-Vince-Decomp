@@ -260,6 +260,7 @@ public:
     void* Open(unsigned int size);
     bool OpenForWrite(const std::basic_string<char>& filename);
     bool OpenForAsync(const std::basic_string<char>& filename);
+    bool Read(void* data, unsigned int bytes);
     bool Write(const void* buf, unsigned int size);
     bool Write(const std::basic_string<char>& s);
     unsigned int Size();
@@ -273,6 +274,12 @@ private:
     std::basic_string<char> _filename; // 0x04
 };
 DECOMP_SIZE_ASSERT(BeepFile, 0x20);
+
+void defaultReadErrorHandler(const std::basic_string<char>& filename); // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// guarded with ?Read@BeepFile (its only user here): emitted, it occupies 0x00204D4C that the unmatched piece 0x00036F03 reads (C0520)
+static void (*readErrorHandler)(const std::basic_string<char>&) = defaultReadErrorHandler; // proto-pdb:default.pdb S_LDATA32 record readErrorHandler (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _readErrorHandler
+#endif
 
 // FUNCTION: USA 0x00036FAF
 // PROTOTYPE: PREVIEW 0x004256BD identical
@@ -500,6 +507,23 @@ const void* MemoryFileHandler::GetFileData(const std::basic_string<char>& filena
 {
     return _data;
 }
+
+// FUNCTION: USA 0x0003737A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink: the unmatched piece 0x00036F03 reads _readErrorHandler 0x00204D4C inside our .data, no external symbol to retarget to (C0520)
+// need: co-referrer of _readErrorHandler matched; cause: rule wall
+bool BeepFile::Read(void* data, unsigned int bytes)
+{
+    if (_fh) {
+        bool result = _fh->Read(data, bytes);
+        if (!result)
+            readErrorHandler(_filename);
+        return result;
+    }
+    return false;
+}
+#endif
 
 // FUNCTION: USA 0x000373AD
 // PROTOTYPE: PREVIEW 0x00425A9C identical

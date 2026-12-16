@@ -217,6 +217,17 @@ protected:
 };
 DECOMP_SIZE_ASSERT(PipeGasMain, 0xCC);
 
+// FUNCTION: USA 0x00081950
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (T14.c4 screen, 0 attempts); rule wall: reads three unnamed .data floats (file statics, no symbol or pin)
+// need: D162 pins for 0x002390EC, 0x002390F0, 0x002390F4, then the C0520/C0522 static screen
+void PipeGasMain::FrameTick()
+{
+    // not drafted
+}
+#endif
+
 // FUNCTION: USA 0x000815F5
 // PROTOTYPE: PREVIEW 0x0046D4E7 identical
 // NAME: proto-pdb:default.pdb

@@ -14,6 +14,7 @@ template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >
 #include <string>
 #include <vector>
 #include <map>
+#include <stack>
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
@@ -22,6 +23,15 @@ double GetTime();
 
 class ProfileBar { // NAME: proto-pdb:default.pdb
 public:
+    enum { // NAME: proto-pdb:default.pdb
+        RENDER = 0x10000000,
+        RENDERWORLD = 0x10000001,
+        RENDERNODES = 0x10000002,
+        UPDATE = 0x20000000,
+        UPDATESCRIPTS = 0x20000001,
+        UPDATEANIMATIONS = 0x20000002,
+        UPDATENODES = 0x20000003
+    };
     struct ProfileEntry { // NAME: proto-pdb:default.pdb
         SwampString name;              // 0x00
         unsigned int color;            // 0x1C
@@ -33,12 +43,17 @@ public:
     void Register(const SwampString& name, unsigned int id, unsigned int color);
     void StartFrame();
     void EndFrame();
+    static ProfileBar& Instance();
 
+private:
+    ProfileBar();
+
+public:
     double _frameStartTime;            // 0x00
     double _accumStartTime;            // 0x08
     std::map<unsigned int, ProfileEntry*> _entries; // 0x10
     std::vector<unsigned int> _renderOrder; // 0x1C
-    char field_2C[0x40 - 0x2C];        // 0x2C
+    std::stack<unsigned int> _accum;   // 0x2C
 };
 DECOMP_SIZE_ASSERT(ProfileBar::ProfileEntry, 0x30);
 DECOMP_SIZE_ASSERT(ProfileBar, 0x40);
@@ -57,6 +72,13 @@ template <> vector<unsigned int>::iterator vector<unsigned int>::erase(vector<un
 template <> basic_string<char, char_traits<char>, allocator<char> >::basic_string();
 template <> basic_string<char, char_traits<char>, allocator<char> >& basic_string<char, char_traits<char>, allocator<char> >::assign(const basic_string<char, char_traits<char>, allocator<char> >&, size_type, size_type);
 template <> int basic_string<char, char_traits<char>, allocator<char> >::compare(const basic_string<char, char_traits<char>, allocator<char> >&) const;
+// ProfileBar ctor: assign(const char*) and deque<unsigned int>::push_back are other units' rows (0x00011779, fold 0x0005955B)
+template <> basic_string<char, char_traits<char>, allocator<char> >& basic_string<char, char_traits<char>, allocator<char> >::assign(const char*);
+template <> void deque<unsigned int>::push_back(const unsigned int&);
+// the ctor's vector unwind calls _Tidy, the fold-alias pin 0x000AD5F9; our copy would sit unplaced in .text (C0154)
+template <> void vector<unsigned int>::_Tidy();
+// the ctor's map instantiates _Tidy (a cut object's row); keep it out of line here
+template <> void _Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Tidy();
 // _Insert (0x000D7EAE): its 5-arg _Buynode is the pinned 0x000D7D15 (try/catch funclet; as SwampLight.cpp)
 template <> std::_Tree_nod<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Node * _Tree<std::_Tmap_traits<unsigned int,ProfileBar::ProfileEntry *,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,ProfileBar::ProfileEntry *> >,0> >::_Buynode(_Nodeptr, _Nodeptr, _Nodeptr, const value_type&, char);
 }
@@ -127,6 +149,25 @@ unsigned int ProfileBar::Register(const SwampString& name, unsigned int color)
         Register(name, id, color);
         return id;
     }
+}
+
+// FUNCTION: USA 0x000D828B
+// NAME: proto-pdb:default.pdb
+ProfileBar::ProfileBar()
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__, ours differs
+    ProfileEntry* pe = new("ProfileBar.cpp", 14) ProfileEntry;
+    pe->name = "Unaccounted";
+    pe->color = 0;
+    _entries[0] = pe;
+    _accum.push(0);
+    Instance().Register("Render", RENDER, 0xFF0000);
+    Instance().Register("RenderWorld", RENDERWORLD, 0x600000);
+    Instance().Register("RenderNodes", RENDERNODES, 0xA00000);
+    Instance().Register("Update", UPDATE, 0xFF00);
+    Instance().Register("UpdateScripts", UPDATESCRIPTS, 0xA000);
+    Instance().Register("UpdateAnimations", UPDATEANIMATIONS, 0xFF80);
+    Instance().Register("UpdateNodes", UPDATENODES, 0x60FF00);
 }
 
 // !FAKE: linker COMDAT folding; ZoneNode alias declaration; the delinked retail object names this fold VA by the ZoneNode alias, objdiff pairs by name (C0234)

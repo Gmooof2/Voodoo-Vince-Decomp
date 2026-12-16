@@ -33206,3 +33206,571 @@ va = 0x00083FB4
 size = 0xB
 xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "6d6826deaaec320a7697776386e8547df6c92673"
+
+[[function]]
+symbol = "?creationFunc@ActivatorMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z"
+unit = "core\\XBox\\OfficialRelease\\Activator.obj"
+va = 0x00107F98
+size = 0x27
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "63913bad1f626a48c2ef3fdea4edf211adbbe043"
+
+[[function]]
+symbol = "??_GDigitalClockHud@@UAEPAXI@Z"
+unit = "Xbox\\OfficialRelease\\ClockPlatform.obj"
+va = 0x000841A6
+size = 0x1C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8202753b953cb6ea59700f807dccda097a8c133a"
+
+[[function]]
+symbol = "?AdjustForDeadzone@SwampGamePad@@CAXAAUVector2@@@Z"
+unit = "Xbox\\Official_Release\\SwampInput.obj"
+va = 0x000ADDDA
+size = 0x50
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5d64165c74244bc525dd73e3f7a2668beb6c9cf0"
+
+[[function]]
+symbol = "?TimerEvent@LevelScript@@UAEXI@Z"
+unit = "core\\XBox\\OfficialRelease\\LevelScript.obj"
+va = 0x000EC625
+size = 0x8C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "394d9ba429e35bde5a861b8e9c64e7002e014b8a"
+
+[[function]]
+symbol = "?EnteringRegion@LevelScript@@UAEXPAVSwampSceneNode@@@Z"
+unit = "core\\XBox\\OfficialRelease\\LevelScript.obj"
+va = 0x000EC6B1
+size = 0x5B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "a999cd360d0c1419fd8b535e8080cd5e7c2e3345"
+
+[[function]]
+symbol = "??0SwampGatorNodeRegisterProfileBarCategories@@QAE@XZ"
+unit = "Xbox\\Official_Release\\SwampGatorNode.obj"
+va = 0x000B0D66
+size = 0x6F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "d62bce0f3f4b1f2f682e630b3b024186ebfe64f5"
+
+[[function]]
+symbol = "?Update@FFlyEmitter@@QAEXN@Z"
+unit = "Xbox\\Official_Release\\FFlyEmitter.obj"
+va = 0x0006DB7C
+size = 0x81
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "6ce3745c3e49a9b31520d7ef8e3f7ef99a5649c3"
+
+[[function]]
+symbol = "?BeginScene@SwampRenderer@@QAEXXZ"
+unit = "Xbox\\Official_Release\\SwampRenderer.obj"
+va = 0x000CA80A
+size = 0x83
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7a523f011ca7c0726bc6bbce5381c204a0a1a21c"
+
+[[function]]
+symbol = "??0CollidableCylinder@@QAE@H@Z"
+unit = "Xbox\\Official_Release\\SwampCollide.obj"
+va = 0x000B1E39
+size = 0x28
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "c5a98f75baaa33bd8e49199fa384bbefdf8ba3f1"
+
+[[function]]
+symbol = "?RenderCleanup@WaterField@@QBEXXZ"
+unit = "Xbox\\Official_Release\\SwampWater.obj"
+va = 0x001501C2
+size = 0x67
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4aa8f026d0e395c572f163bff6b7dfce0a680d75"
+
+[[function]]
+symbol = "?ChunkRenderCleanup@ZoneNode@@IBEXABUFloodChunk@@ABI@Z"
+unit = "Xbox\\Official_Release\\SwampWorld.obj"
+va = 0x000C121F
+size = 0xBE
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "453de4829d13d31a0319a16662fe127cb6bbf81f"
+
+[[function]]
+symbol = "?Begin@CXBFont@@QAEJXZ"
+unit = "core\\XBox\\OfficialRelease\\xbfont.obj"
+va = 0x000FF924
+size = 0x14A
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "9251089252f959122f87c041fef3319eb69e05fa"
+
+[[function]]
+symbol = "?Render@DebugGeometryNode@@UBEXABUMatrix@@@Z"
+unit = "Xbox\\Official_Release\\SwampDebugGeometry.obj"
+va = 0x000D3B50
+size = 0x154
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "722d3c40827464ee58aea980e0f6e9e42030036e"
+
+[[function]]
+symbol = "??0ProfileBar@@AAE@XZ"
+unit = "Xbox\\Official_Release\\ProfileBar.obj"
+va = 0x000D828B
+size = 0x1ED
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "23eac7811f4d97abab7f849b03fd39289c7506d9"
+
+[[function]]
+symbol = "_unzlocal_CheckCurrentFileCoherencyHeader"
+unit = "Xbox\\Official_Release\\unzip.obj"
+va = 0x00038CC6
+size = 0x1A2
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "e4f05b3f0621f175912d915cf0677ac155fc045a"
+
+[[function]]
+symbol = "_unzOpenCurrentFile"
+unit = "Xbox\\Official_Release\\unzip.obj"
+va = 0x0003906C
+size = 0x118
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5402aebd943800f35bc6a3b24916639b806e404d"
+
+[[function]]
+symbol = "?DestroyRock@RockChunkMain@@AAEXXZ"
+unit = "Xbox\\OfficialRelease\\RatRaceRodeo.obj"
+va = 0x00066C04
+size = 0x157
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "bbbaf4d648399da77968dfe15f5cf8dcd10cae0a"
+
+[[function]]
+symbol = "?FrameTick@MrsGMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\RatRaceRodeo.obj"
+va = 0x000663E4
+size = 0x161
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "0a0af067206a7b256c3809c75b920f757e05f90f"
+
+[[function]]
+symbol = "?FrameTick@TeslaCoilLowerMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\TeslaCoils.obj"
+va = 0x0008BD46
+size = 0x36
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "c80bc1bf071a8edd99b5bc394080d5559b332853"
+
+[[function]]
+symbol = "?AnimationFinished@FlourSackMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\FlourSack.obj"
+va = 0x00079887
+size = 0x67
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "381ee9cd76cc03c9e15482debf9ce3934ab058db"
+
+[[function]]
+symbol = "?TimerEvent@EvilVinceBeginRegionMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\HouseOfMirrors.obj"
+va = 0x00043689
+size = 0x97
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "fe21e49f380d886b9684100666890906dfa3efbc"
+
+[[function]]
+symbol = "?EnteringRegion@EvilVinceBeginRegionMain@@UAEXPAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\HouseOfMirrors.obj"
+va = 0x000433ED
+size = 0x14B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "17e69203a489f193eaf589cfa95f60bf4d434269"
+
+[[function]]
+symbol = "?AnimationFinished@Switch_GeneratorMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\HouseOfMirrors.obj"
+va = 0x00043A68
+size = 0xA7
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8fcf0e93e413b1c2d118c8c65ba91ee72146af76"
+
+[[function]]
+symbol = "?Activate@EyeCam@@UAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\Eyecam.obj"
+va = 0x00136DC1
+size = 0xBB
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "43e7ce9170c69544b5b8cc56f4f4f1caa9a623f9"
+
+[[function]]
+symbol = "?Activate@DollyMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\CaptainsRoom.obj"
+va = 0x0008FCA6
+size = 0xBC
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8745fa97613be5e7bddd6ce2bc5c404ab9714390"
+
+[[function]]
+symbol = "?TimerEvent@CrawdadTrapMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\BogWallow.obj"
+va = 0x0002DD80
+size = 0xDB
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "ace0f5af0d1f99afdccb00fc61a2d572b308fd15"
+
+[[function]]
+symbol = "?Activate@WallSwitchMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\WallSwitch.obj"
+va = 0x0007C27B
+size = 0xDE
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "fd513bb43eead9d5b2f527a63c877f2c9ce8ee0b"
+
+[[function]]
+symbol = "?SetState@VinceShared@@UAEXH@Z"
+unit = "core\\XBox\\OfficialRelease\\Vince.obj"
+va = 0x000F6814
+size = 0xFF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "839a6c89dcbcacc4f78552b1aa6f0f4608d731a2"
+
+[[function]]
+symbol = "?CollidedWith@WrenchMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z"
+unit = "Xbox\\OfficialRelease\\GasPumps.obj"
+va = 0x0008043C
+size = 0xF8
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "978c7ea4a722327d89bf72ece1789911c70b1880"
+
+[[function]]
+symbol = "?DoExplosion@RoachBombMain@@AAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\Roach.obj"
+va = 0x00132B6F
+size = 0x125
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "822a7459908bc537b195a2f9efb26417dd43d6f4"
+
+[[function]]
+symbol = "?FrameTick@TrapOnionMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\Onion.obj"
+va = 0x00018F31
+size = 0x137
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "52870a505b783f8a69f1de4fb61165bd39482424"
+
+[[function]]
+symbol = "?TimerEvent@LanternMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\Lantern.obj"
+va = 0x0006A9F4
+size = 0x13C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "1b0b2059b55e8c1d9d4e17ac4a7a839300b56f7d"
+
+[[function]]
+symbol = "?Activate@GoldenJuneBugMain@@UAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\GoldJuneBug.obj"
+va = 0x001318F9
+size = 0x13C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8266828b3506c56fa0bdb85400bd3924623cc73e"
+
+[[function]]
+symbol = "?AnimationFinished@SwitchCryptMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\switchCrypt.obj"
+va = 0x0005E77D
+size = 0x142
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "b6e672db551527536d72ab4e581e25a4695ec75f"
+
+[[function]]
+symbol = "?AnimationFinished@VinceInWindmill@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\HurricaneHannah.obj"
+va = 0x00028091
+size = 0x150
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "fc287fca5c847b31ccbcb7f6c33fbee84a3c5492"
+
+[[function]]
+symbol = "?HitBy@CannonMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z"
+unit = "Xbox\\OfficialRelease\\Cannon.obj"
+va = 0x0005E09D
+size = 0x158
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "76628bda1e2eb4462896daaab23907322a0cb575"
+
+[[function]]
+symbol = "?EnteringRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\bakeryMain.obj"
+va = 0x0006FEC3
+size = 0xB5
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7d95ace2bbcbdef5266c0b9ee688311f1dc8fa5d"
+
+[[function]]
+symbol = "?LeavingRegion@BakeryRegionMain@@UAEXPAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\bakeryMain.obj"
+va = 0x0006FF78
+size = 0xB7
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "354329d664d1c1776a7b564f24630b2038172103"
+
+[[function]]
+symbol = "?Activate@SwitchMuseumMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\Switch.obj"
+va = 0x0008B523
+size = 0x115
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8f51a9e619018032bbc73d921cb841f5be20baf7"
+
+[[function]]
+symbol = "?TimerEvent@SwitchMuseumMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\Switch.obj"
+va = 0x0008B638
+size = 0x96
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7b6e50c50c65f624b9baf96af15c89f03799738a"
+
+[[function]]
+symbol = "?TestActivate@ScaleMain@@UBE_NXZ"
+unit = "Xbox\\OfficialRelease\\Scale.obj"
+va = 0x0007BAF2
+size = 0x29
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "12dc1fb5c2eff89c525a245ec9aa70070eae5d74"
+
+[[function]]
+symbol = "?TestActivate@ZombieCryptMain@@UBE_NXZ"
+unit = "Xbox\\OfficialRelease\\ZombieGuidanceCounselor.obj"
+va = 0x00057F45
+size = 0x29
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "a247fa544c300a0421d0966ad14e4e083bf20553"
+
+[[function]]
+symbol = "?TimerEvent@GbcmlMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\ZombieGuidanceCounselor.obj"
+va = 0x000586AC
+size = 0x12B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "9f83fbba9e304a1f81872ba800eedc921d10808d"
+
+[[function]]
+symbol = "?Activate@ZombieCryptMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\ZombieGuidanceCounselor.obj"
+va = 0x00058C59
+size = 0x102
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "2eec83404372648d2d57731001b5e041c583d9f8"
+
+[[function]]
+symbol = "?Update@ZombieGuidanceCounselorHud@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\ZombieGuidanceCounselor.obj"
+va = 0x00058E2D
+size = 0x122
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "b9bd24cfa3b8205fcbb8e96d63733b31edd347b6"
+
+[[function]]
+symbol = "?AnimationFinished@VinceLeaveBurlesque@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\theSquare.obj"
+va = 0x00072ACA
+size = 0xBF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "a7889e0c5351c0db7171b8861f0defdc030ea7b9"
+
+[[function]]
+symbol = "?AnimationFinished@VinceKickedOut@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\theSquare.obj"
+va = 0x00073E4A
+size = 0xD1
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "02f9a4bbd7c3c046f207fa0db2dc70522db9d2ca"
+
+[[function]]
+symbol = "_crc32"
+unit = "Xbox\\Official_Release\\crc32.obj"
+va = 0x00039691
+size = 0xEF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "733c0aba38c561cf9cccd49ea3bb26b0e703279e"
+
+[[function]]
+symbol = "_inflate_trees_bits"
+unit = "Xbox\\Official_Release\\inftrees.obj"
+va = 0x0003A975
+size = 0x7F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "c1597a7dc7050494571eaaa978108d1c093fb214"
+
+[[function]]
+symbol = "_inflate_trees_dynamic"
+unit = "Xbox\\Official_Release\\inftrees.obj"
+va = 0x0003A9F4
+size = 0x103
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "78a1f5047531df99620752b76396aaf0a12435a7"
+
+[[function]]
+symbol = "_huft_build"
+unit = "Xbox\\Official_Release\\inftrees.obj"
+va = 0x0003A5F0
+size = 0x385
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "0699431542d1f641ee43d677669439863649f873"
+
+[[function]]
+symbol = "?CreateDefinedLight@LightManager@@SAPAVLightNode@@PBVBeepTDF@@@Z"
+unit = "Xbox\\Official_Release\\SwampLight.obj"
+va = 0x000CDEED
+size = 0x562
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "ef6c2564bb5a0c2602382cc5ef916bad415180b6"
+
+[[function]]
+symbol = "?UpdateAnimation@LightNode@@UAEXI@Z"
+unit = "Xbox\\Official_Release\\SwampLight.obj"
+va = 0x000CC61C
+size = 0xF7
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4d5129569e0c4d26059321f51efd7223ffd3fcda"
+
+[[function]]
+symbol = "?SetState@CrawdadTrapMain@@EAEXH@Z"
+unit = "Xbox\\OfficialRelease\\BogWallow.obj"
+va = 0x0002CDEC
+size = 0x182
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "44e61f1bd6159e10df0a57be8b463d131c7dc2bd"
+
+[[function]]
+symbol = "?SetState@GeneratorMain@@EAEXH@Z"
+unit = "Xbox\\OfficialRelease\\Generator.obj"
+va = 0x0003B301
+size = 0x1B9
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5943b5c3af883d52105448d4cfa792d7aaa60db5"
+
+[[function]]
+symbol = "?AnimationFinished@VinceLeaveTheater@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\theSquare.obj"
+va = 0x00071D5A
+size = 0x1BF
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4a34dc039887258d8db7dd1a82edd279d89340c6"
+
+[[function]]
+symbol = "?Activate@CrawdadJimmyMain@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\CrawdadJimmys.obj"
+va = 0x0001A9C6
+size = 0x218
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "ef470c446e7517fee824d1ce45f8ba1bfddf4767"
+
+[[function]]
+symbol = "?HitBy@ScaleMain@@UAEXW4CollisionType@SwampScript@@PAVSwampSceneNode@@ABV?$Ptr@VCollisionResultObject@@@@@Z"
+unit = "Xbox\\OfficialRelease\\Scale.obj"
+va = 0x0007BDFF
+size = 0x175
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4565cf2fdf10cdd7065f52a9afc88fce8dc78ce9"
+
+[[function]]
+symbol = "?Update@ExtrasMenu@@UAEXXZ"
+unit = "Xbox\\OfficialRelease\\FrontEndUI.obj"
+va = 0x0013E60B
+size = 0x23B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "dd4c80b7888bea3f7c6a9ac5bc2ff922fc5cf635"
+
+[[function]]
+symbol = "?Cleanup@KosmobotPreludeCutscene@@MAEXXZ"
+unit = "Xbox\\OfficialRelease\\BumperCarCutscenes.obj"
+va = 0x0004EF87
+size = 0x24A
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "6c94b05bd270dad302bf37e422d67824b95af9d8"
+
+[[function]]
+symbol = "?Message@OvenMain@@UAEXPAVSwampScript@@HPAX@Z"
+unit = "Xbox\\OfficialRelease\\Oven.obj"
+va = 0x0007B761
+size = 0x27E
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "01fb1433ecca28fe63411c9e08e93098b0cbe367"
+
+[[function]]
+symbol = "?SetOnFire@Vince@@QAEXM_N@Z"
+unit = "core\\XBox\\OfficialRelease\\Vince.obj"
+va = 0x000FA9AA
+size = 0x284
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7c099316daf0d709cd2372810a86f5e2fe8f93a7"
+
+[[function]]
+symbol = "?Message@BlenderMain@@UAEXPAVSwampScript@@HPAX@Z"
+unit = "Xbox\\OfficialRelease\\Blender.obj"
+va = 0x000782F9
+size = 0x17B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "c6066ebaa241b30b1ff4f28910bf01fd3a5282f7"
+
+[[function]]
+symbol = "?TimerEvent@BlenderMain@@UAEXI@Z"
+unit = "Xbox\\OfficialRelease\\Blender.obj"
+va = 0x0007870F
+size = 0x189
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "b998bdb4f4e51688f8a7b367cd585de48c939253"
+
+[[function]]
+symbol = "?Update@HealthUI@@UAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\HUDUI.obj"
+va = 0x000E34AC
+size = 0x38F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "94e02d4e48e95f20dd2143ff1da6c76608f5b68f"
+
+[[function]]
+symbol = "??0FanBoatMain@@QAE@PAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\FanBoat.obj"
+va = 0x00032A6A
+size = 0x3CA
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "b15848420f296afbe28312d0c4e0c3e3da00c28c"
+
+[[function]]
+symbol = "??0BumperCarMain@@QAE@PAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\BumperCar.obj"
+va = 0x0004708D
+size = 0x40B
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4185c91a3d0214fae801e7ac01772e3c1a494abb"
+
+[[function]]
+symbol = "?Message@MrsGMain@@UAEXPAVSwampScript@@HPAX@Z"
+unit = "Xbox\\OfficialRelease\\RatRaceRodeo.obj"
+va = 0x00068370
+size = 0x44A
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4e6bfdbbaf7c5987bce40d7c1b64453beedd8eeb"
+
+[[function]]
+symbol = "?GoBoom@GasCanisterMain@@AAEXXZ"
+unit = "Xbox\\OfficialRelease\\RocketLab.obj"
+va = 0x0009DD47
+size = 0x19F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "7a91aae16077f9d8eb20dd8c46afb15e32093d4c"
+
+[[function]]
+symbol = "?Message@LaundryCarMain@@UAEXPAVSwampScript@@HPAX@Z"
+unit = "Xbox\\OfficialRelease\\BasketCase.obj"
+va = 0x000A2939
+size = 0x232
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5ad444837fb0bec4fd28fbafd7aab4c0aa5c66ef"
+
+[[function]]
+symbol = "?Message@PitFrogMain@@UAEXPAVSwampScript@@HPAX@Z"
+unit = "core\\XBox\\OfficialRelease\\PitFrog.obj"
+va = 0x00115E52
+size = 0x1C1
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "5eced78f3297129bcee1cb9570af48100ad8f161"

@@ -2,6 +2,9 @@
 // !FAKE: c2 intrinsics; file-scope pragma; retail inlines the WaterField ctor's memset as rep stosd/stosb under /O1 /Oy (C0181)
 extern "C" void* __cdecl memset(void*, int, unsigned int);
 #pragma intrinsic(memset)
+#include <math.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (FloatyBits::Render)
+#pragma intrinsic(fmod)
 #include "../../../../include/decomp.h"
 
 namespace std { // NAME: proto-pdb:default.pdb
@@ -53,8 +56,24 @@ void* operator new[](unsigned int size, const char* file, int line); // NAME: pr
 
 extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
 extern "C" unsigned long D3D__RenderState[]; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][0x20]; // NAME: proto-pdb:default.pdb
 extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_DrawVerticesUP(unsigned long, unsigned int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetVertexShaderConstant1(int, const void*); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetVertexShaderConstant4(int, const void*); // NAME: proto-pdb:default.pdb
+
+enum _D3DPRIMITIVETYPE { // NAME: proto-pdb:default.pdb
+    D3DPT_POINTLIST = 1
+};
+
+enum _D3DTRANSFORMSTATETYPE { // NAME: proto-pdb:default.pdb
+    D3DTS_VIEW = 0
+};
+
+struct _D3DMATRIX; // NAME: proto-pdb:default.pdb
+
+extern "C" long __stdcall D3DDevice_GetTransform(_D3DTRANSFORMSTATETYPE, _D3DMATRIX*); // NAME: proto-pdb:default.pdb
+extern "C" void __stdcall D3DDevice_DrawVertices(_D3DPRIMITIVETYPE, unsigned int, unsigned int); // NAME: proto-pdb:default.pdb
 
 struct Vector2 { // NAME: proto-pdb:default.pdb
     Vector2() {}
@@ -68,7 +87,29 @@ DECOMP_SIZE_ASSERT(Vector2, 0x8);
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     void Set(float x_, float y_, float z_) { x = x_; y = y_; z = z_; }
+    Vector3& operator+=(const Vector3& v)
+    {
+        x += v.x;
+        y += v.y;
+        z += v.z;
+        return *this;
+    }
+    Vector3& operator-=(const Vector3& v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
+        return *this;
+    }
+    Vector3& operator*=(float f)
+    {
+        x *= f;
+        y *= f;
+        z *= f;
+        return *this;
+    }
     unsigned int GetRGB() const;
 
     float x;                           // 0x00
@@ -88,7 +129,12 @@ public:
 DECOMP_SIZE_ASSERT(QuickRand, 0x8);
 
 struct Vector4 { // NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+    Vector4() {}                       // guarded FloatyBits::Render draft: Matrix locals need it (it un-inlines Matrix())
+#endif
     Vector4(float x_, float y_, float z_, float w_) : x(x_), y(y_), z(z_), w(w_) {}
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    operator Vector3() const { return *(const Vector3*)this; }
     void Normalize();
 
     float x;                           // 0x00
@@ -102,6 +148,9 @@ struct Matrix { // NAME: proto-pdb:default.pdb
     void AffineInvert();
     Vector3 Apply(const Vector3& v) const { Vector3 r; Apply(v, r); return r; }
     void Apply(const Vector3&, Vector3&) const;
+    void Translation(const Vector3&);
+    void Rotation(float, float, float);
+    void Multiply(const Matrix& m, Matrix& result) const;
 
     Vector4 row[4];                    // 0x00
 };
@@ -170,6 +219,10 @@ enum _D3DFORMAT { // NAME: proto-pdb:default.pdb
 class TextureManager { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<TextureResource> CreateTexture(const void*, int, int, _D3DFORMAT, bool);
+    ResourceHandle<TextureResource> GetCircleTexture() const { return _circleTexture; }
+
+    char field_0[0x5C];                // 0x00
+    ResourceHandle<TextureResource> _circleTexture; // 0x5C
 };
 
 class MaterialResource : public ResourceBase { // NAME: proto-pdb:default.pdb
@@ -204,8 +257,11 @@ DECOMP_SIZE_ASSERT(WaterVertex, 0x30);
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     bool IsGamePaused() const { return _pauseGame; }
+    double GetGameTimeAccurate() const { return _gameTimeInternal; }
 
-    char field_0[0x34];                // 0x00
+    char field_0[0x10];                // 0x00
+    double _gameTimeInternal;          // 0x10
+    char field_18[0x34 - 0x18];        // 0x18
     bool _pauseGame;                   // 0x34
 };
 
@@ -226,6 +282,12 @@ public:
     long SetStreamSource(D3DVertexBuffer* vb, unsigned int stride);
     template <class T> D3DVertexBuffer* CreateVertexBuffer(const T* verts, unsigned int num) const;
     void SetCullMode(unsigned long);
+    void SetTexture(unsigned long, const ResourceHandle<TextureResource>&);
+    void GetProjectionTransform(Matrix&) const;
+    float GetProjectionScaleFactor() const { return _projectionScaleFactor; }
+
+    char field_0[0x74];                // 0x00
+    float _projectionScaleFactor;      // 0x74
 };
 
 class MaterialManager { // NAME: proto-pdb:default.pdb
@@ -324,6 +386,7 @@ public:
     virtual ~FloatyBits();                                         // vtable+0x00
 protected:
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+    static void InitShaders();
 public:
 
     float _waterLevel;                 // 0xA4
@@ -505,6 +568,29 @@ void WaterField::Perturb(const Vector2& loc, float amount)
     float* v5 = _hf[_fieldIndex] + (v4 << _widthLog2);
     v5[v3] += amount;
     _calm = false;
+}
+
+// FUNCTION: USA 0x001501C2
+// NAME: proto-pdb:default.pdb
+void WaterField::RenderCleanup() const
+{
+    // !FAKE: c2 register allocation; dummy local; renderer held in esi across the three calls
+    SwampRenderer& v1 = g_swamp->GetRenderer();
+    v1.SetEmptyTexture(0);
+    v1.SetEmptyTexture(2);
+    v1.SetEmptyTexture(3);
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetTextureStageState/SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: D3DDevice::SetTextureStageState(3, D3DTSS_ADDRESSU, 1); SetTextureStageState(3, D3DTSS_ADDRESSV, 1); SetRenderState(0x4035C, 1); SetRenderState(0x40304, 0); SetRenderState(D3D__RenderState[0x5C], 0); SetRenderState(D3D__RenderState[0x67], 0); (XDK inlines, retail state indices)
+    D3D__DirtyFlags |= 1 << 3;
+    D3D__TextureState[3][0] = 1;
+    D3D__DirtyFlags |= 1 << 3;
+    D3D__TextureState[3][1] = 1;
+    D3DDevice_SetRenderState_Simple(0x4035C, 1);
+    D3DDevice_SetRenderState_Simple(0x40304, 0);
+    D3D__DirtyFlags |= 0x2000;
+    D3D__RenderState[0x5C] = 0;
+    D3D__DirtyFlags |= 0x3000;
+    D3D__RenderState[0x67] = 0;
 }
 
 // FUNCTION: USA 0x00150229
@@ -802,3 +888,78 @@ void SwampWaterNode::Render(const Matrix& m) const
         }
     }
 }
+
+// FUNCTION: USA 0x0015160D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 92.58 (guard flipped), bytes mismatch: 5 out-of-line ??0Matrix calls; the unit's Vector4(x,y,z,w) ctor
+// (WaterField ctor _color) forces a user Vector4() for Matrix locals, which un-inlines Matrix() (T14.c2); rest as WindyBits::Render
+void FloatyBits::Render(const Matrix& m) const
+{
+    Vector3 camPos = g_swamp->GetCamera()->GetWorldPosition();
+    if (!(camPos.y > _waterLevel)) {
+        SwampRenderer& renderer = g_swamp->GetRenderer();
+        InitShaders();
+        renderer.SetStreamSource(_vertexBuffer, sizeof(Floater));
+        Matrix crapola;
+        Matrix view;
+        D3DDevice_GetTransform(D3DTS_VIEW, (_D3DMATRIX*)&view);
+        Matrix proj;
+        renderer.GetProjectionTransform(proj);
+        Vector4 offset;
+        // !FAKE: inliner; hand form of the inline Vector4(float, float, float) ctor; no w store in retail
+        // Stands in for: Vector4 offset(-0.5f, -0.5f, -0.5f);
+        offset.x = offset.y = offset.z = -0.5f;
+        crapola.Translation(offset);
+        // !FAKE: inliner; hand form of the inline Matrix rotation product; stand-in v5 for the rotation temp; no PDB local
+        Matrix v5;
+        v5.Rotation(fmod(g_swamp->GetInput().GetGameTimeAccurate() * 1.24f, 6.283185307179586), 0.0f, 0.0f);
+        crapola.Multiply(v5, crapola);
+        // !FAKE: c1xx front end; stand-in reference v6 for the translation row; no PDB local
+        Vector4& v6 = crapola.row[3];
+        v6.Set(v6.x + 0.5f, v6.y + 0.5f, v6.z + 0.5f, v6.w);
+        // retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+        D3DDevice_SetVertexShaderConstant4(0 + 96, &crapola);
+        // !FAKE: inliner; hand form of the retail-inlined Matrix product by value: stand-in v0 for its result; the PDB records only viewproj
+        Matrix v0;
+        view.Multiply(proj, v0);
+        Matrix viewproj = v0;
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &viewproj);
+        // !FAKE: c2 x87 scheduling; stand-in local for the reciprocal scale; no PDB local
+        float v1 = 1.0f / renderer.GetProjectionScaleFactor();
+        Vector4 params(-0.4f * v1, 1.0f, v1 * -3.2f, 8.0f);
+        D3DDevice_SetVertexShaderConstant1(9 + 96, &params);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 1;
+        D3DDevice_SetRenderState_Simple(0x4035C, 0);
+        renderer.SetTexture(3, g_swamp->GetTextureManager().GetCircleTexture());
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+        camPos *= 0.4f;
+        camPos += Vector3(100.0f, 100.0f, 100.0f);
+        // !FAKE: c2 float conversion; stand-in locals for the cvttss2si operands; no PDB local
+        float v4 = camPos.z, v3 = camPos.y, v2 = camPos.x;
+        Vector3 camPosUnit((float)_mm_cvtt_ss2si(_mm_load_ss(&v2)), (float)_mm_cvtt_ss2si(_mm_load_ss(&v3)),
+                           (float)_mm_cvtt_ss2si(_mm_load_ss(&v4)));
+        camPosUnit -= Vector3(100.0f, 100.0f, 100.0f);
+        camPosUnit *= 2.5f;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    offset.Set(i * 2.5f + camPosUnit.x, j * 2.5f + camPosUnit.y, k * 2.5f + camPosUnit.z, 2.5f);
+                    D3DDevice_SetVertexShaderConstant1(8 + 96, &offset);
+                    D3DDevice_DrawVertices(D3DPT_POINTLIST, 0, _numBits);
+                }
+            }
+        }
+        renderer.SetEmptyTexture(3);
+        D3DDevice_SetRenderState_Simple(0x40304, 0);
+        D3DDevice_SetRenderState_Simple(0x4035C, 1);
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 0;
+        renderer.SetStreamSource(0, 0);
+    }
+}
+#endif

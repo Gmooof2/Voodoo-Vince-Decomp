@@ -39,15 +39,28 @@ public:
 };
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     enum NodeOptions { // NAME: proto-pdb:default.pdb
         DontDraw = 0x2,
+        NoCull = 0x4,
         UseAlpha = 0x8
     };
+    enum NodeRenderingSettings { // NAME: proto-pdb:default.pdb
+        Alpha = 0x0
+    };
 
+    const Vector3& SetLocation(const Vector3&);
+    void SetRenderingSetting(unsigned int, unsigned int, bool);
     void SetOption(unsigned int option, bool value, bool recursive);
     void RemoveNodeFromScene();
     void AddChild(SwampSceneNode*);
@@ -80,8 +93,20 @@ public:
     int GetBoneIndex(const SwampString& name, bool) const;
 };
 
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+};
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+class AnimationControl; // NAME: proto-pdb:default.pdb
+
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     T* operator->() const { return _Resource; }
 
     T* _Resource;                      // 0x00
@@ -91,6 +116,7 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     void DoLazyAnimationUpdating(unsigned char);
     void StopAnim();
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
     ResourceHandle<ModelResource> _model; // 0xB4
     char field_B8[0xD4 - 0xB8];        // 0xB8
@@ -145,6 +171,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
 
     char field_4[0x20 - 0x4];          // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -246,6 +273,29 @@ public:
 
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* Create(const SwampString& s, const SwampString& type, bool autostart);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
 // FUNCTION: USA 0x00131605
 // PROTOTYPE: PREVIEW 0x0051A038 identical
 // NAME: proto-pdb:default.pdb
@@ -309,6 +359,27 @@ GoldenJuneBugMain::GoldenJuneBugMain(SwampSceneNode* node)
     GetCritter()->SetOption(SwampSceneNode::UseAlpha, true, false);
     GetCritter()->_isEyeItem = true;
     SetState(STATE_HIDDEN);
+}
+
+// FUNCTION: USA 0x001318F9
+// NAME: proto-pdb:default.pdb
+void GoldenJuneBugMain::Activate()
+{
+    // !FAKE: c2 register allocation; stand-in local (no PDB local); retail keeps _node in edi for the body, no before/after recorded
+    Critter* critter = GetCritter();
+    critter->StopAnim();
+    critter->SetLocation(Vector3(0.0f, 0.0f, 0.0f));
+    critter->StartAnimation(g_swamp->GetAnimationManager().Load(_animName), false, false);
+    critter->SetRenderingSetting(SwampSceneNode::Alpha, 0x7F, false);
+    _alpha = 0.5f;
+    RegisterFrameTick();
+    critter->SetOption(SwampSceneNode::DontDraw, false, false);
+    _drips = g_particleManager->Create("juneBugDrip", "juneBugDrip", true);
+    critter->AddChild(_drips);
+    _drips->_useParentBoneIndex = critter->_model->GetBoneIndex("root", false);
+    _drips->_deleteWhenDone = false;
+    _drips->SetOption(SwampSceneNode::NoCull, true, false);
+    SetState(STATE_FLYING);
 }
 
 // FUNCTION: USA 0x00131A35

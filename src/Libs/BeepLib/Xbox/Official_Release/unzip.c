@@ -486,6 +486,81 @@ int unzLocateFile(unzFile file, const char *szFileName, int iCaseSensitivity)
     return v1;
 }
 
+#define SIZEZIPLOCALHEADER (0x1e)
+#define Z_DEFLATED      8
+
+// FUNCTION: USA 0x00038CC6
+// NAME: proto-pdb:default.pdb
+static int unzlocal_CheckCurrentFileCoherencyHeader(unz_s *s, uInt *piSizeVar,
+    uLong *poffset_local_extrafield, uInt *psize_local_extrafield)
+{
+    uLong uMagic, uData, uFlags;
+    uLong size_filename;
+    uLong size_extra_field;
+    int err = UNZ_OK;
+
+    *piSizeVar = 0;
+    *poffset_local_extrafield = 0;
+    *psize_local_extrafield = 0;
+
+    if (fseek(s->file, s->cur_file_info_internal.offset_curfile + s->byte_before_the_zipfile, SEEK_SET) != 0)
+        return UNZ_ERRNO;
+
+    if (err == UNZ_OK)
+        if (unzlocal_getLong(s->file, &uMagic) != UNZ_OK)
+            err = UNZ_ERRNO;
+        else if (uMagic != 0x04034b50)
+            err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getShort(s->file, &uData) != UNZ_OK)
+        err = UNZ_ERRNO;
+    if (unzlocal_getShort(s->file, &uFlags) != UNZ_OK)
+        err = UNZ_ERRNO;
+
+    if (unzlocal_getShort(s->file, &uData) != UNZ_OK)
+        err = UNZ_ERRNO;
+    else if ((err == UNZ_OK) && (uData != s->cur_file_info.compression_method))
+        err = UNZ_BADZIPFILE;
+
+    if ((err == UNZ_OK) && (s->cur_file_info.compression_method != 0) &&
+        (s->cur_file_info.compression_method != Z_DEFLATED))
+        err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getLong(s->file, &uData) != UNZ_OK) /* date/time */
+        err = UNZ_ERRNO;
+
+    if (unzlocal_getLong(s->file, &uData) != UNZ_OK) /* crc */
+        err = UNZ_ERRNO;
+    else if ((err == UNZ_OK) && (uData != s->cur_file_info.crc) && ((uFlags & 8) == 0))
+        err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getLong(s->file, &uData) != UNZ_OK) /* size compr */
+        err = UNZ_ERRNO;
+    else if ((err == UNZ_OK) && (uData != s->cur_file_info.compressed_size) && ((uFlags & 8) == 0))
+        err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getLong(s->file, &uData) != UNZ_OK) /* size uncompr */
+        err = UNZ_ERRNO;
+    else if ((err == UNZ_OK) && (uData != s->cur_file_info.uncompressed_size) && ((uFlags & 8) == 0))
+        err = UNZ_BADZIPFILE;
+
+    if (unzlocal_getShort(s->file, &size_filename) != UNZ_OK)
+        err = UNZ_ERRNO;
+    else if ((err == UNZ_OK) && (size_filename != s->cur_file_info.size_filename))
+        err = UNZ_BADZIPFILE;
+
+    *piSizeVar += (uInt)size_filename;
+
+    if (unzlocal_getShort(s->file, &size_extra_field) != UNZ_OK)
+        err = UNZ_ERRNO;
+    *poffset_local_extrafield = s->cur_file_info_internal.offset_curfile + SIZEZIPLOCALHEADER + size_filename;
+    *psize_local_extrafield = (uInt)size_extra_field;
+
+    *piSizeVar += (uInt)size_extra_field;
+
+    return err;
+}
+
 // FUNCTION: USA 0x00038E68
 // PROTOTYPE: PREVIEW 0x0042755F identical
 // NAME: proto-pdb:default.pdb
@@ -612,5 +687,89 @@ int unzClose(unzFile file)
         unzCloseCurrentFile(file);
     fclose(v0->file);
     TRYFREE(v0);
+    return UNZ_OK;
+}
+
+#define UNZ_INTERNALERROR (-104)
+#define MAX_WBITS       15
+void *BeepZLIB_Alloc(int bytes, const char *file, int line); // NAME: proto-pdb:default.pdb
+int inflateInit2_(z_stream *z, int w, const char *version, int stream_size); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0003906C
+// NAME: proto-pdb:default.pdb
+int unzOpenCurrentFile(unzFile file)
+{
+    int err = UNZ_OK;
+    // !FAKE: provenance; neutral stand-ins for minizip's Store, s and pfile_in_zip_read_info; the PDB records no local
+    int v0;
+    uInt iSizeVar;
+    unz_s* v1;
+    file_in_zip_read_info_s* v2;
+    uLong offset_local_extrafield;
+    uInt size_local_extrafield;
+
+    if (file == NULL)
+        return UNZ_PARAMERROR;
+    v1 = (unz_s*)file;
+    if (!v1->current_file_ok)
+        return UNZ_PARAMERROR;
+
+    if (v1->pfile_in_zip_read != NULL)
+        unzCloseCurrentFile(file);
+
+    if (unzlocal_CheckCurrentFileCoherencyHeader(v1, &iSizeVar, &offset_local_extrafield, &size_local_extrafield) != UNZ_OK)
+        return UNZ_BADZIPFILE;
+
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; minizip's ALLOC passes the original build's __FILE__/__LINE__, ours differs
+    v2 = (file_in_zip_read_info_s*)BeepZLIB_Alloc(sizeof(file_in_zip_read_info_s), "zlib\\unzip.c", 920);
+    if (v2 == NULL)
+        return UNZ_INTERNALERROR;
+
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; minizip's ALLOC passes the original build's __FILE__/__LINE__, ours differs
+    v2->read_buffer = (char*)BeepZLIB_Alloc(UNZ_BUFSIZE, "zlib\\unzip.c", 924);
+    v2->offset_local_extrafield = offset_local_extrafield;
+    v2->size_local_extrafield = size_local_extrafield;
+    v2->pos_local_extrafield = 0;
+
+    if (v2->read_buffer == NULL)
+    {
+        TRYFREE(v2);
+        return UNZ_INTERNALERROR;
+    }
+
+    v2->stream_initialised = 0;
+
+    if ((v1->cur_file_info.compression_method != 0) && (v1->cur_file_info.compression_method != Z_DEFLATED))
+        err = UNZ_BADZIPFILE;
+    v0 = v1->cur_file_info.compression_method == 0;
+
+    v2->crc32_wait = v1->cur_file_info.crc;
+    v2->crc32 = 0;
+    v2->compression_method = v1->cur_file_info.compression_method;
+    v2->file = v1->file;
+    v2->byte_before_the_zipfile = v1->byte_before_the_zipfile;
+
+    v2->stream.total_out = 0;
+
+    if (!v0)
+    {
+        v2->stream.zalloc = (alloc_func)0;
+        v2->stream.zfree = (free_func)0;
+        v2->stream.opaque = (voidpf)0;
+
+        // !FAKE: retail string literal; zlib.h version text; inflateInit2's macro passes the original build's ZLIB_VERSION "1.1.3"
+        // Stands in for: err = inflateInit2(&v2->stream, -MAX_WBITS); no inflateInit2 in the PDB (zlib.h macro)
+        err = inflateInit2_(&v2->stream, -MAX_WBITS, "1.1.3", sizeof(z_stream));
+        if (err == Z_OK)
+            v2->stream_initialised = 1;
+    }
+    v2->rest_read_compressed = v1->cur_file_info.compressed_size;
+    v2->rest_read_uncompressed = v1->cur_file_info.uncompressed_size;
+
+    v2->pos_in_zipfile = v1->cur_file_info_internal.offset_curfile + SIZEZIPLOCALHEADER + iSizeVar;
+
+    v2->stream.avail_in = (uInt)0;
+
+    v1->pfile_in_zip_read = v2;
     return UNZ_OK;
 }

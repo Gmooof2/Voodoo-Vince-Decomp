@@ -722,6 +722,88 @@ void GasCanisterMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, co
         Message(this, 0x19, 0); // retail's message value; the prototype PDB's GasCanisterMain::MESSAGE_FIRE is 0x18
 }
 
+float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
+
+class FireFlyNode; // NAME: proto-pdb:default.pdb
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* AddOneShot(const SwampString&, const Vector3&);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+class GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void SetShakeFactor(float, float);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+
+    char field_0[0xC];                 // 0x00
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0009DD47
+// PROTOTYPE: PREVIEW 0x00488E3C near-identical
+// NAME: proto-pdb:default.pdb
+void GasCanisterMain::GoBoom()
+{
+    if (!field_F9) {
+        Critter* v0 = pManager->Find("doorrockblock");
+        if (v0) {
+            // !FAKE: inliner; neutral stand-in locals; hand form of retail's inlined Vector3 difference and length (C0191)
+            // Stands in for: if ((v0->GetWorldPosition() - _node->GetWorldPosition()).ApproxLength() < 2.0f) (no free
+            // operator- in the PDB)
+            const Vector3* p = &_node->GetWorldPosition();
+            const Vector3* v3 = &v0->GetWorldPosition();
+            float v4 = v3->x - p->x;
+            float v5 = v3->y - p->y;
+            float v6 = v3->z - p->z;
+            float v1 = v4 * v4 + v5 * v5 + v6 * v6; // !FAKE: inliner; neutral stand-in local; squared length of the hand-form ApproxLength above
+            if (FastReciprocalSquareRoot(v1) * v1 < 2.0f)
+                v0->GetScript()->Message(this, 0x15, 0);
+        }
+        // !FAKE: c2 register allocation; stand-in local v2; retail loads g_particleManager into edi before GetWorldPosition
+        SwampParticleManager* v2;
+        (v2 = g_particleManager)->AddOneShot("bombExplode", _node->GetWorldPosition());
+        SoundManager::PlaySound("rrl_canexp", 0x20, _node, true, 0.0f, 0.0f); // retail constant
+        // !FAKE: c1xx front end; dummy local; retail calls Find before it pushes the shake factors
+        GameCam* tmp = g_CameraManager->Find(g_CameraManager->_curCamName);
+        tmp->SetShakeFactor(0.45f, 0.5f);
+    }
+    if (_node == pManager->_vinceCache->_carriedObject)
+        pManager->_vinceCache->DropObjectNow(true);
+    _node->SetOption(2, true, false);
+    RegisterTimerEvent(TIMER_REAPPEAR, 1.0f, false);
+    _armed = false;
+    field_F9 = false;
+}
+
+// FUNCTION: USA 0x0009DFC9
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c7, 0 att); wall-d116 (C0219, C0524): retail's distances are inline-asm sqrt (rsqrtss +
+// fcompi/fcmovbe/ffree, ebp frame) at 0x0009E1B5 and 0x0009E2AA; D116 forbids __asm
+void FlamePipesMain::FrameTick()
+{
+    // not drafted
+}
+#endif
+
+// FUNCTION: USA 0x0009E321
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c7, 0 att); wall-d116 (C0219, C0524): retail's two Vince/flame distances are inline-asm
+// sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame) at 0x0009E486 and 0x0009E573; D116 forbids __asm
+void FlameWallMain::FrameTick()
+{
+    // not drafted
+}
+#endif
+
 // FUNCTION: USA 0x0009D8D9
 // PROTOTYPE: PREVIEW 0x00488953 identical
 // NAME: proto-pdb:default.pdb

@@ -23,6 +23,7 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 template<class T>
 class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
 
@@ -40,6 +41,11 @@ public:
     basic_string& assign(const E* _Ptr);
     bool empty() const { return _Mysize == 0; }
     static const unsigned int npos = (unsigned int)(-1);
+    basic_string();
+    ~basic_string() { _Tidy(true, 0); }
+
+protected:
+    void _Tidy(bool _Built, unsigned int _Newsize);
 
 private:
     char _pad00[0x14];                 // 0x00
@@ -50,6 +56,11 @@ template <class T, class A = allocator<T> > class vector {
 public:
     unsigned int size() const; // out of line in retail (fold VA 0x001114D9)
     T& operator[](unsigned int _Pos) { return *(_Myfirst + _Pos); }
+    vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
+    ~vector() { _Tidy(); }
+
+protected:
+    void _Tidy();
 
 private:
     char _pad00[0x4];                  // 0x00
@@ -272,11 +283,14 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)GetNode(); }
     virtual ~CritterMain();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
-    virtual void SetState(int);                                    // vtable+0x6C
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C (PDB: protected)
+public:
     virtual void Message(SwampScript*, int, void*);
 
     int _state;                        // 0x4C
@@ -301,6 +315,7 @@ public:
         MESSAGE_CANCELUSE = 0x18       // proto 0x17
     };
 
+    CarriedObjectMain(SwampSceneNode* node);
     virtual ~CarriedObjectMain();
     virtual void FrameTick();
     virtual void Message(SwampScript*, int, void*);
@@ -317,6 +332,32 @@ public:
     SwampString _dropSoundName;        // 0xDC
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
+
+// FUNCTION: USA 0x0010F00C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink: our ranges overlap at 0x0003C6C8 (??_GCarriedObjectMain, vtable slot 0, fold held by ??_GGasCanisterMain, rocketlab.obj)
+// need: one ??_G per fold VA (C0297): a pin/relink decision for ??_GCarriedObjectMain at 0x0003C6C8 beside GasCanisterMain; cause: rule wall
+CarriedObjectMain::CarriedObjectMain(SwampSceneNode* node)
+    : CritterMain(node), _persistentFrameTick(false)
+{
+    RegisterFrameTick();
+    _state = STATE_IDLE;
+    _oldCollidable = GetCritter()->GetCollidable();
+    ((CarriedObject*)GetCritter())->SetQuestGlow(ResourceHandle<ModelResource>(), 0.025f);
+}
+#endif
+
+// FUNCTION: USA 0x0010F085
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink: our ranges overlap at 0x0003C6C8 (its vptr store emits ??_7/??_GCarriedObjectMain, slot 0 at the fold ??_GGasCanisterMain holds)
+// need: one ??_G per fold VA (C0297): a pin/relink decision for ??_GCarriedObjectMain at 0x0003C6C8 beside GasCanisterMain; cause: rule wall
+CarriedObjectMain::~CarriedObjectMain()
+{
+    UnRegisterFrameTick();
+}
+#endif
 
 // FUNCTION: USA 0x0010E93E
 // PROTOTYPE: PREVIEW 0x004F9284 identical

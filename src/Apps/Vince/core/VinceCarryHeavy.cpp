@@ -139,6 +139,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(VinceCarryHeavy, 0x1AC);
 
+// FUNCTION: USA 0x00127519
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (T14.c4 vtable screen, 0 attempts); rule wall: 4 unnamed slots in ??_7VinceCarryHeavy 0x001F7548
+// need: names for +00 0x001276EA (??_G), +10 0x001270C4 (FrameTick), +2C 0x00127088 (LosingControl), +60 0x001274C8 (InvalidateScript)
+VinceCarryHeavy::VinceCarryHeavy(SwampSceneNode* node)
+{
+    // not drafted
+}
+#endif
+
 // FUNCTION: USA 0x00126FC4
 // PROTOTYPE: PREVIEW 0x0050FB2C identical
 // NAME: proto-pdb:default.pdb

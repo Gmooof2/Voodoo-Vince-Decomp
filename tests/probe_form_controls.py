@@ -114,7 +114,7 @@ def c_live(pf):
         with contextlib.redirect_stdout(out):
             rc = pf.main(["src/Apps/Vince/core/Critter.cpp", "--symbol", sym, "--va", "0x000ED7EA",
                           "--at", "bool Critter::CanJorgeCollideWithMe(",
-                          "--out", str(__import__("byte_compare")._phase_run_dir() / "probe_form_controls")])  # was .run/7.5/t5/c1/live (7.5 T25)
+                          "--out", str(__import__("byte_compare")._phase_run_dir() / "probe_form_controls")])  # was a fixed 7.5 T5.c1 scratch path (7.5 T25)
     except SystemExit as e:
         rc = e.code
     lines = out.getvalue().splitlines()

@@ -118,10 +118,25 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x48];                // 0x04
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
+
+class Level { // NAME: proto-pdb:default.pdb
+public:
+    char field_0[0xC];                 // 0x00
+    SwampScript* _script;              // 0x0C
+};
+
+class LevelLoader { // NAME: proto-pdb:default.pdb
+public:
+    static LevelLoader& Instance();
+
+    char field_0[0x4];                 // 0x00
+    Level* _curLevel;                  // 0x04
+};
 
 class ShimmerRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -154,6 +169,18 @@ public:
         MESSAGE_ISSLOWED = 0x15,
         MESSAGE_ISSTOPPED = 0x16
     };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_SWITCHCAM = 0x0,
+        TIMER_CELEBRATE = 0x1,
+        TIMER_SOLVED = 0x2
+    };
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_ON = 0x0,
+        STATE_STOPPED = 0x1,
+        STATE_FALLING = 0x2,
+        STATE_DROPPED = 0x3
+    };
+    virtual void AnimationFinished();
 
 private:
     void ComputeSpeed();
@@ -170,6 +197,8 @@ public:
     char field_C8[0xD0 - 0xC8];        // 0xC8
 };
 DECOMP_SIZE_ASSERT(PropellerMain, 0xD0);
+
+static const float PROPELLER_SPEED = 2.0f; // proto-pdb:default.pdb S_LDATA32 record PROPELLER_SPEED (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _PROPELLER_SPEED (retail .rdata)
 
 class SwitchMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
@@ -327,6 +356,21 @@ bool Switch_PropellerMain::TestActivate() const
     }
     return BasicWallSwitchMain::TestActivate();
 }
+
+// FUNCTION: USA 0x000A4B4E
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes mismatch +0x20: the bare argument PROPELLER_SPEED (PDB const float) folds to __real@40000000; retail loads _PROPELLER_SPEED (.rdata); non-const `static float` matches bytes but relink refuses (.data at 0x001E8988 lies in retail .rdata) (8.3 T13.c1)
+// need: a use form that reads the record (LevelScript's `time * TIME_FACTOR` does; int/double init, non-static, /Op control fold here); cause: unknown
+void PropellerMain::AnimationFinished()
+{
+    if (_state == STATE_FALLING) {
+        LevelLoader::Instance()._curLevel->_script->Message(this, 0x18, 0);
+        RegisterTimerEvent(TIMER_CELEBRATE, PROPELLER_SPEED, false);
+        SetState(STATE_DROPPED);
+    }
+}
+#endif
 
 // FUNCTION: USA 0x000A40F6
 // PROTOTYPE: PREVIEW 0x0048F125 identical

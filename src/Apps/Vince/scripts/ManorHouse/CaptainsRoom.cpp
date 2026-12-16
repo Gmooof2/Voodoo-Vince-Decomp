@@ -22,7 +22,7 @@ protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    unsigned int _pad00[0x1C / 4]; // was char _pad00[0x1C]: retail aligns string temps to 4 (DollyMain::Activate)
 };
 template <class T, class A = allocator<T> > class deque {
 public:
@@ -368,6 +368,7 @@ public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
+    SwampScript* Create(const SwampString& name, SwampSceneNode* node) const;
 };
 
 template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
@@ -775,6 +776,26 @@ void DollyMain::AnimationFinished()
         field_BC = (int)BeepLib::Random(3, 7);
     } else {
         SetState(STATE_IDLE);
+    }
+}
+
+// FUNCTION: USA 0x0008FCA6
+// NAME: proto-pdb:default.pdb
+void DollyMain::Activate()
+{
+    // !FAKE: provenance; neutral stand-in local; the PDB records no local for the level script (esi in retail)
+    SwampScript* v0 = LevelLoader::Instance().GetCurLevel()->GetScript();
+    bool solvedUG = false;
+    bool solvedTR = false;
+    // 0x1B, 0x19: ManorHouseLevelMain::Messages, two PDB records disagree on their names
+    v0->Message(this, 0x1B, &solvedTR);
+    v0->Message(this, 0x19, &solvedUG);
+    if (solvedUG && solvedTR) {
+        SwampScriptManager::Instance().Create("DollThanksVinceCutscene", 0);
+    } else {
+        pManager->_vinceCache->_inputEnabled = false;
+        AnimCam::SwitchTo("camera_dollyNotHappy", 0.0f, false, 0.0f);
+        SetState(STATE_NOTHAPPY);
     }
 }
 

@@ -24,7 +24,20 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(const Vector3& v) { Set(v); }
+    void Set(const Vector3&);
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+struct AABox;                // NAME: proto-pdb:default.pdb
+struct Matrix;               // NAME: proto-pdb:default.pdb
 class AnimationControl;      // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
 
@@ -76,9 +89,21 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
     SwampScript* GetScript() const;
+    Vector3 GetFacing() const;
+    const Quaternion& SetRotation(const Quaternion&);
+    void SetScript(const SwampString& script);
 
-    char field_0[0x8];                 // 0x00
+    char field_4[0x4];                 // 0x04
     SwampString _Name;                 // 0x08
     char field_24[0xA4 - 0x24];        // 0x24
 };
@@ -94,9 +119,26 @@ DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+
+    char field_200[0x2FB - 0x200];     // 0x200 (not reached)
+    bool _readyToUseObject;            // 0x2FB proto 0x2EB
+    char field_2FC[0x300 - 0x2FC];     // 0x2FC
+    CarriedObject* _carriedObject;     // 0x300 proto 0x2F0
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -229,6 +271,27 @@ WallSwitchMain::WallSwitchMain(SwampSceneNode* node) : CritterMain(node), _pulle
     RegisterSaveLoadVar("pulledonce", &_pulledOnce, 0);
 }
 #endif
+
+// FUNCTION: USA 0x0007C27B
+// NAME: proto-pdb:default.pdb
+void WallSwitchMain::Activate()
+{
+    if (_state == Off) {
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the Vince (edi in retail)
+        Vince* v0 = pManager->GetVince();
+        if (!v0->GetCarriedObject()) {
+            SetState(TurningOn);
+            // !FAKE: provenance; neutral stand-in local; the PDB records no local for the activator (ebx in retail)
+            Critter* v1 = pManager->Find("activator_wallswitch");
+            v0->SetRotation(Quaternion(v1->GetFacing()));
+            v0->SetWorldPosition(v1->GetWorldPosition());
+            v0->SetScript("VinceSwitch");
+            v0->_readyToUseObject = false;
+            GetSwitch()->StartAnimation(_turnOn, false, false);
+            _pulledOnce = 1;
+        }
+    }
+}
 
 // FUNCTION: USA 0x0007C359
 // PROTOTYPE: PREVIEW 0x00468308 identical

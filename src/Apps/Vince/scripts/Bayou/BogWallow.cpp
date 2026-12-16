@@ -81,6 +81,9 @@ public:
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { --_RefCount; }
+
     char field_0[0x1C];                // 0x00
     unsigned int _RefCount;            // 0x1C
     bool _valid;                       // 0x20
@@ -89,22 +92,39 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
-    char field_24[0x10];               // 0x24
+    char field_24[0x2C - 0x24];        // 0x24
+    float _length;                     // 0x2C
+    char field_30[0x34 - 0x30];        // 0x30
 };
 DECOMP_SIZE_ASSERT(AnimationResource, 0x34);
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
-    ~ResourceHandle() { if (_Resource) --_Resource->_RefCount; }
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
 };
+
+class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void SubRef();
+    void SetAnimationSpeed(float);
+    void SetAnimationTime(float time) { _time = time; }
+    float GetAnimationLength() const { return _anim._Resource->_length; }
+
+    ResourceHandle<AnimationResource> _anim; // 0x24
+    char field_28[0x38 - 0x28];        // 0x28
+    float _time;                       // 0x38
+    char field_3C[0x68 - 0x3C];        // 0x3C
+};
+DECOMP_SIZE_ASSERT(AnimationControl, 0x68);
 
 struct Matrix;               // NAME: proto-pdb:default.pdb
 struct Quaternion;           // NAME: proto-pdb:default.pdb
 struct AABox;                // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
-class AnimationControl;      // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -172,6 +192,8 @@ public:
     float _stunTimer;                  // 0x208
     char field_20C[0x26C - 0x20C];     // 0x20C
     int _health;                       // 0x26C proto 0x25C
+    char field_270[0x288 - 0x270];     // 0x270
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
 };
 
 // FUNCTION: USA 0x0002BFC9
@@ -195,7 +217,7 @@ public:
 private:
     static SwampSceneNode* creationFunc();
     // !FAKE: opaque tail; size from the retail push (0x2D8), the PDB says 0x2C8
-    char field_270[0x2D8 - 0x270];     // 0x270
+    char field_28C[0x2D8 - 0x28C];     // 0x28C
 };
 
 class SwampScript { // NAME: proto-pdb:default.pdb
@@ -231,6 +253,7 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
     SwampSceneNode* GetNode() { return _node; }
     void RegisterFrameTick();
+    void UnRegisterFrameTick();
     void RegisterTimerEvent(unsigned int timerId, float time, bool repeat);
 
 protected:
@@ -297,6 +320,10 @@ public:
     virtual void AnimationFinished();
     virtual void Message(SwampScript*, int, void*);
 
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C
+
+public:
     char field_BC[0x110 - 0xBC];       // 0xBC
 };
 DECOMP_SIZE_ASSERT(BasicDoorMain, 0x110);
@@ -315,11 +342,15 @@ public:
     enum TimerEvents { // NAME: proto-pdb:default.pdb
         TIMER_CAPTURED = 0
     };
+    virtual void TimerEvent(unsigned int timerId);
     virtual void AnimationFinished();
     virtual void HitBy(CollisionType type, SwampSceneNode* critterHitBy, const Ptr<CollisionResultObject>& cr);
     virtual void Message(SwampScript* source, int message, void* data);
-    virtual void SetState(int);
 
+private:
+    virtual void SetState(int state);
+
+public:
     ResourceHandle<AnimationResource> _animTrap; // 0x110
 };
 DECOMP_SIZE_ASSERT(CrawdadTrapMain, 0x114);
@@ -355,8 +386,9 @@ public:
     Critter* GetVehicle() const;
     bool CanBeAttacked() const;
     void PlayHint(const SwampString&, const SwampString&);
+    void SetTargetLocation(const SwampString&, bool);
 
-    char field_270[0x2F5 - 0x270];     // 0x270
+    char field_28C[0x2F5 - 0x28C];     // 0x28C
     bool _inputEnabled;                // 0x2F5 proto 0x2E5
     char field_2F6[0x316 - 0x2F6];     // 0x2F6
     bool _pause;                       // 0x316 proto 0x306
@@ -524,11 +556,22 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetGameTime() const { return _gameTimePublic; }
+
+    char field_0[0x8];                 // 0x00
+    float _gameTimePublic;             // 0x08
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    SwampInput& GetInput() const { return *_input; }
 
-    char field_0[0x18];                // 0x00
+    char field_0[0x4];                 // 0x00
+    SwampInput* _input;                // 0x04
+    char field_8[0x18 - 0x8];          // 0x08
     AnimationManager* _animationManager; // 0x18
 };
 
@@ -536,8 +579,48 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
     static void Return(float);
 };
+
+// FUNCTION: USA 0x0002CDEC
+// NAME: proto-pdb:default.pdb
+void CrawdadTrapMain::SetState(int state)
+{
+    BasicDoorMain::SetState(state);
+    switch (_state) {
+    case STATE_CLOSED:
+        // !FAKE: inliner; hand form of the inlined Critter::GetDefaultIdleAnim; CrawdadJimmys.cpp defines it out of line (0x19E39), an in-class body collides at relink (precheck LNK2005)
+        // Stands in for: GetCritter()->StartAnimation(GetCritter()->GetDefaultIdleAnim(), true, false);
+        GetCritter()->StartAnimation(ResourceHandle<AnimationResource>(GetCritter()->_defaultIdleAnim), true, false);
+        break;
+    case STATE_OPENING:
+        _node->InvalidateChildren();
+        AnimCam::SwitchTo("camera_crawdadTrap", 0.0f, false, 0.0f);
+        break;
+    case STATE_TRAP_OPENING:
+        GetCritter()->StartAnimation(_animTrap, false, false);
+        break;
+    case STATE_TRAP_OPEN: {
+        ResourceHandle<AnimationControl> ach = GetCritter()->StartAnimation(_animTrap, false, false);
+        ach().SetAnimationTime(ach().GetAnimationLength());
+        ach().SetAnimationSpeed(0.0f);
+        RegisterFrameTick();
+        break;
+    }
+    case STATE_TRAP_CLOSING:
+        GetCritter()->StartAnimation(_animTrap, false, true);
+        UnRegisterFrameTick();
+        AnimCam::SwitchTo("camera_crawdadcaptured", 0.0f, false, 0.0f);
+        break;
+    case STATE_TRAP_CLOSED: {
+        ResourceHandle<AnimationControl> ach = GetCritter()->StartAnimation(_animTrap, false, false);
+        ach().SetAnimationTime(0.0f);
+        ach().SetAnimationSpeed(0.0f);
+        break;
+    }
+    }
+}
 
 // FUNCTION: USA 0x0002CF6E
 // PROTOTYPE: PREVIEW 0x0041B997 identical
@@ -616,6 +699,7 @@ class LevelLoader { // NAME: proto-pdb:default.pdb
 public:
     static LevelLoader& Instance();
     Level* GetCurLevel() { return _curLevel; }
+    void RequestArea(const SwampString&, const SwampString&, bool, float, bool);
 
     char field_0[0x4];                 // 0x00
     Level* _curLevel;                  // 0x04
@@ -635,6 +719,25 @@ public:
 };
 
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0002DD80
+// NAME: proto-pdb:default.pdb
+void CrawdadTrapMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_CAPTURED:
+        // 0x1A: the level script's message; its class is not fixed here
+        LevelLoader::Instance().GetCurLevel()->GetScript()->Message(this, 0x1A, 0);
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the Vince (edi in retail)
+        Vince* v0 = pManager->GetVince();
+        v0->SetTargetLocation("loadInFrontOfJimmy", false);
+        // !FAKE: inliner; hand form of the inlined Vince::SetVehicleName; its in-class body emits a COMDAT that collides with Onion's out-of-line copy (precheck relink LNK2005)
+        // Stands in for: v0->SetVehicleName("");
+        v0->_vehicleName = "";
+        LevelLoader::Instance().RequestArea("d:\\levels\\bayou", "crawdadjimmys", true, g_swamp->GetInput().GetGameTime(), true);
+        break;
+    }
+}
 
 // FUNCTION: USA 0x0002D9BC
 // NAME: proto-pdb:default.pdb

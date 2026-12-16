@@ -21,6 +21,11 @@ class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3;              // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
+struct Matrix;               // NAME: proto-pdb:default.pdb
+struct Quaternion;           // NAME: proto-pdb:default.pdb
+class ModelResource;         // NAME: proto-pdb:default.pdb
+template <class T> class ResourceHandle; // NAME: proto-pdb:default.pdb
 class SwampSceneNode;        // NAME: proto-pdb:default.pdb
 
 class SwampScript { // NAME: proto-pdb:default.pdb
@@ -54,6 +59,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterTimerEvent(unsigned int, float, bool);
 
 protected:
     SwampScript(SwampSceneNode* node);
@@ -99,16 +105,70 @@ public:
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+    enum NodeOptions { DontDraw = 0x2 }; // NAME: proto-pdb:default.pdb
     SwampScript* GetScript() const;
+    void SetOption(unsigned int option, bool value, bool recursive);
 };
 
-// src proto-pdb:default.pdb Critter base GatorNode : ... : SwampSceneNode, all at 0x0; not modelled
-class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// src proto-pdb:default.pdb Critter base GatorNode : ... : SwampSceneNode, all at 0x0; virtuals modelled, fields not
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+};
+
+class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
+};
+
+class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
+public:
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
+};
+
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
+    virtual void ReturnToHome();                                   // vtable+0x44
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void DisableInput() { _inputEnabled = false; }
+
+    char field_4[0x2F5 - 0x4];         // 0x04 (not reached)
+    bool _inputEnabled;                // 0x2F5 proto 0x2E5
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString& name);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
+};
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -126,13 +186,19 @@ class BasicWallSwitchMain : public SwitchMain { // NAME: proto-pdb:default.pdb
 public:
     BasicWallSwitchMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void AnimationFinished();
 };
 DECOMP_SIZE_ASSERT(BasicWallSwitchMain, 0x13C);
 
 class Switch_GeneratorMain : public BasicWallSwitchMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CS_GENERATOR = 0x1,
+        TIMER_SOLVED = 0x2
+    };
     Switch_GeneratorMain(SwampSceneNode* node);
     virtual void Activate();
+    virtual void AnimationFinished();
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -195,6 +261,9 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 
 class EvilVinceBeginRegionMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_CS_EVILVINCE_APPEAR = 0x0
+    };
     EvilVinceBeginRegionMain(SwampSceneNode* node);
     virtual void TimerEvent(unsigned int timerId);
     virtual void Message(SwampScript* source, int message, void* data);
@@ -332,6 +401,52 @@ void MirrorMonsterRegionMain::Message(SwampScript* source, int message, void* da
     }
 }
 
+// FUNCTION: USA 0x000433ED
+// NAME: proto-pdb:default.pdb
+void EvilVinceBeginRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (!_begun) {
+        CritterManager& mgr = *pManager;
+        Vince* vince = mgr.GetVince();
+        if (node == vince) {
+            _begun = true;
+            // !FAKE: provenance; neutral stand-in local; the PDB records no local for the found evilVince (edi in retail)
+            Critter* p = mgr.Find("evilVince");
+            if (p) {
+                Critter* door = mgr.Find("battleDoors");
+                door->GetScript()->Message(this, 0x15, 0);
+                SoundManager::PlaySound("chm_doorsclose", 0x20, door, true, 0.0f, 0.0f);
+                RegisterTimerEvent(TIMER_CS_EVILVINCE_APPEAR, 1.0f, false);
+                if (_first) {
+                    p->ReturnToHome();
+                    p->SetOption(SwampSceneNode::DontDraw, true, false);
+                    p->GetScript()->Message(this, MESSAGE_WHOSYOURDADDY, this);
+                    vince->DisableInput();
+                    AnimCam::SwitchTo("camera_battle_doors", 0.0f, false, 0.0f);
+                }
+            }
+        }
+    }
+}
+
+// FUNCTION: USA 0x00043689
+// NAME: proto-pdb:default.pdb
+void EvilVinceBeginRegionMain::TimerEvent(unsigned int timerId)
+{
+    // !FAKE: provenance; neutral stand-in local; retail loads pManager once into esi before the test, the PDB records no local
+    CritterManager& p = *pManager;
+    switch (timerId) {
+    case TIMER_CS_EVILVINCE_APPEAR:
+        Critter* evince = p.Find("evilVince");
+        if (_first) {
+            p.GetVince()->DisableInput();
+            AnimCam::SwitchTo("camera_evilvince_appear", 0.0f, false, 0.0f);
+        }
+        evince->GetScript()->Message(this, 0x17, 0);
+        break;
+    }
+}
+
 // FUNCTION: USA 0x00043720
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
@@ -387,6 +502,25 @@ Switch_GeneratorMain::Switch_GeneratorMain(SwampSceneNode* node) : BasicWallSwit
     _oneWayThrow = true;
 }
 #endif
+
+// name: proto PDB file-scope CS_GENERATOR_TIME; pinned _CS_GENERATOR_TIME 0x001D0C38 (symbols_pin.txt)
+static const float CS_GENERATOR_TIME = 5.0f;
+
+// FUNCTION: USA 0x00043A68
+// NAME: proto-pdb:default.pdb
+void Switch_GeneratorMain::AnimationFinished()
+{
+    // 1: SwitchMain States/State, two PDB enums of the class; 0x14: the generator's script class is not fixed here
+    if (_state == 1) {
+        AnimCam::SwitchTo("camera_generator", 0.0f, false, 0.0f);
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the found generator (ebx in retail)
+        Critter* p = pManager->Find("generator");
+        if (p)
+            p->GetScript()->Message(this, 0x14, 0);
+        RegisterTimerEvent(TIMER_CS_GENERATOR, CS_GENERATOR_TIME, false);
+    }
+    BasicWallSwitchMain::AnimationFinished();
+}
 
 // FUNCTION: USA 0x00043F41
 // NAME: proto-pdb:default.pdb

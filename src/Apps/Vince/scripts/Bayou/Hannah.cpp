@@ -3,6 +3,10 @@
 #pragma intrinsic(memcpy) // src proto-pdb:default.pdb memcpy
 #pragma intrinsic(memcmp) // !FAKE: preprocessor; #pragma intrinsic(memcmp) compiler directive; retail basic_string::rfind inlines char_traits<char>::compare as repe cmpsb (match_one 57.93 -> 100.0)
 #pragma intrinsic(strlen) // !FAKE: preprocessor; #pragma intrinsic(strlen) compiler directive; retail basic_string::append(const char*) inlines char_traits<char>::length as the strlen loop, without it a call to strlen (probe rc 1 -> 0)
+#include <math.h>
+#include <xmmintrin.h>
+// !FAKE: preprocessor; #pragma intrinsic(fmod) compiler directive; retail calls __CIfmod (WindyBits::Render)
+#pragma intrinsic(fmod)
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -33,6 +37,7 @@ public:
     basic_string& append(const E* _Ptr) { return append(_Ptr, T::length(_Ptr)); }
     basic_string& operator+=(const E* _Ptr) { return append(_Ptr); }
     unsigned int rfind(const E* _Ptr, unsigned int _Off, unsigned int _Count) const;
+    int compare(const E* _Ptr) const;
     const E* c_str() const { return _Myptr(); }
     E* _Myptr() { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
     const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
@@ -167,6 +172,13 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
         x += v.x;
         y += v.y;
         z += v.z;
+        return *this;
+    }
+    Vector3& operator-=(const Vector3& v)
+    {
+        x -= v.x;
+        y -= v.y;
+        z -= v.z;
         return *this;
     }
     Vector3& operator*=(float f)
@@ -342,8 +354,9 @@ public:
     void UnRegisterFrameTick();
     void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
     SwampSceneNode* GetNode() { return _node; }
+    const SwampString& GetName() { return _name; }
 
-    char field_4[0x20 - 0x4];          // 0x04
+    SwampString _name;                 // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x4C - 0x24];        // 0x24
 
@@ -487,8 +500,11 @@ class AnimationManager : public ResourceManager<AnimationResource> { // NAME: pr
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
     float GetElapsedTime() const { return _elapsed; }
+    double GetGameTimeAccurate() const { return _gameTimeInternal; }
 
     float _elapsed;                    // 0x00
+    char field_4[0x10 - 0x4];          // 0x04
+    double _gameTimeInternal;          // 0x10
 };
 
 class RegionManager { // NAME: proto-pdb:default.pdb
@@ -496,21 +512,32 @@ public:
     void CheckForRegionCrossings(SwampSceneNode* node, const Vector3& start, const Vector3& end, bool testEndOnly) const;
 };
 
+class SwampRenderer;  // NAME: proto-pdb:default.pdb
+class TextureManager; // NAME: proto-pdb:default.pdb
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    SwampCamera* GetCamera() const { return _currentCamera; }
     SwampInput& GetInput() const { return *_input; }
+    SwampRenderer& GetRenderer() const { return *_renderer; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
     RegionManager& GetRegionManager() const { return *_regionManager; }
+    TextureManager& GetTextureManager() const { return *_textureManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x18 - 0x8];          // 0x08
+    SwampRenderer* _renderer;          // 0x08
+    char field_C[0x18 - 0xC];          // 0x0C
     AnimationManager* _animationManager; // 0x18
     char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
     char field_2C[0x30 - 0x2C];        // 0x2C
     RegionManager* _regionManager;     // 0x30
+    char field_34[0x38 - 0x34];        // 0x34
+    TextureManager* _textureManager;   // 0x38
+    char field_3C[0x40 - 0x3C];        // 0x3C
+    SwampCamera* _currentCamera;       // 0x40
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
@@ -532,6 +559,8 @@ public:
 class MultiAnimation { // NAME: proto-pdb:default.pdb
 public:
     void Load(const SwampString& baseName, const char* formatString, int startindex);
+    ResourceHandle<AnimationResource> FetchAnim() { return _animQueue.Fetch(); }
+    operator ResourceHandle<AnimationResource>() { return FetchAnim(); }
     SwampShuffleQueue<ResourceHandle<AnimationResource> > _animQueue; // 0x00
 };
 DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
@@ -717,7 +746,37 @@ extern "C" void __fastcall D3DDevice_SetVertexShaderConstant1(int, const void*);
 extern "C" void __fastcall D3DDevice_SetVertexShaderConstant4(int, const void*); // src proto-pdb:default.pdb D3DDevice_SetVertexShaderConstant4
 extern "C" void __fastcall D3DDevice_SetVertexShaderConstantNotInline(int, const void*, unsigned int); // src proto-pdb:default.pdb D3DDevice_SetVertexShaderConstantNotInline
 
-struct Vector4; // NAME: proto-pdb:default.pdb
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    void Set(float x_, float y_, float z_, float w_) { x = x_; y = y_; z = z_; w = w_; }
+    operator Vector3() const { return *(const Vector3*)this; }
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Matrix { // NAME: proto-pdb:default.pdb
+    void Translation(const Vector3&);
+    void Multiply(const Matrix& m, Matrix& result) const;
+
+    Vector4 row[4];                    // 0x00
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
+enum _D3DPRIMITIVETYPE { // NAME: proto-pdb:default.pdb
+    D3DPT_POINTLIST = 1
+};
+
+enum _D3DTRANSFORMSTATETYPE { // NAME: proto-pdb:default.pdb
+    D3DTS_VIEW = 0
+};
+
+struct _D3DMATRIX; // NAME: proto-pdb:default.pdb
+
+extern "C" long __stdcall D3DDevice_GetTransform(_D3DTRANSFORMSTATETYPE, _D3DMATRIX*); // src proto-pdb:default.pdb D3DDevice_GetTransform
+extern "C" void __stdcall D3DDevice_DrawVertices(_D3DPRIMITIVETYPE, unsigned int, unsigned int); // src proto-pdb:default.pdb D3DDevice_DrawVertices
 
 enum _D3DRENDERSTATETYPE { // NAME: proto-pdb:default.pdb
     D3DRS_SIMPLE_MAX = 0x5C,
@@ -807,6 +866,7 @@ public:
     virtual ~WindyBits();
 protected:
     virtual void Render(const Matrix& m) const;
+    static void InitShaders();
 public:
 
     unsigned int _numBits;             // 0xA4
@@ -820,12 +880,28 @@ public:
     long SetStreamSource(D3DVertexBuffer* vb, unsigned int stride);
     void SetVertexShaderConstant(int regnum, const Vector4* data, int count) const;
     void SetRenderState(_D3DRENDERSTATETYPE state, unsigned long value);
+    void SetTexture(unsigned long, const ResourceHandle<TextureResource>&);
+    void SetEmptyTexture(unsigned long);
+    void GetProjectionTransform(Matrix&) const;
+    float GetProjectionScaleFactor() const { return _projectionScaleFactor; }
 
     char field_0[0x44];                // 0x00
     D3DVertexBuffer* _CurrentVB;       // 0x44
-    char field_48[0x38C - 0x48];       // 0x48
+    char field_48[0x74 - 0x48];        // 0x48
+    float _projectionScaleFactor;      // 0x74
+    char field_78[0x38C - 0x78];       // 0x78
 };
 DECOMP_SIZE_ASSERT(SwampRenderer, 0x38C);
+
+class TextureManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<TextureResource> GetCircleTexture() const { return _circleTexture; }
+
+    char field_0[0x5C];                // 0x00
+    ResourceHandle<TextureResource> _circleTexture; // 0x5C
+    char field_60[0x84 - 0x60];        // 0x60
+};
+DECOMP_SIZE_ASSERT(TextureManager, 0x84);
 
 // FUNCTION: USA 0x00028D96
 // NAME: proto-pdb:default.pdb
@@ -1092,6 +1168,78 @@ WindyBits::~WindyBits()
     RELEASE(_vertexBuffer);
 }
 
+// FUNCTION: USA 0x00029B3D
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.14, bytes mismatch +0x1B (T14.c2): stack layout only, same length and code; crapola/view
+// matrix slots swapped (retail crapola 0x60, view 0xA0) and the compiler-temp pool order (this spill, x/y loop hoists);
+// declaration order, PDB-order top declarations, crapola.row: no change
+void WindyBits::Render(const Matrix& m) const
+{
+    if (GetRenderingSetting(Alpha)) {
+        Vector3 camPos = g_swamp->GetCamera()->GetWorldPosition();
+        SwampRenderer& renderer = g_swamp->GetRenderer();
+        InitShaders();
+        renderer.SetStreamSource(_vertexBuffer, sizeof(Floater));
+        Matrix crapola;
+        Matrix view;
+        D3DDevice_GetTransform(D3DTS_VIEW, (_D3DMATRIX*)&view);
+        Matrix proj;
+        renderer.GetProjectionTransform(proj);
+        Vector4 offset;
+        // !FAKE: inliner; hand form of the inline Vector4(float, float, float) ctor; Matrix keeps no ctor (an empty Vector4() un-inlines it)
+        // Stands in for: Vector4 offset(0.0f, 0.0f, fmod(g_swamp->GetInput().GetGameTimeAccurate() * 1.5, 1.0));
+        offset.x = 0.0f;
+        offset.y = 0.0f;
+        offset.z = fmod(g_swamp->GetInput().GetGameTimeAccurate() * 1.5, 1.0);
+        crapola.Translation(offset);
+        // retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+        D3DDevice_SetVertexShaderConstant4(0 + 96, &crapola);
+        // !FAKE: inliner; hand form of the retail-inlined Matrix product by value: stand-in v0 for its result; the PDB records only viewproj
+        Matrix v0;
+        view.Multiply(proj, v0);
+        Matrix viewproj = v0;
+        D3DDevice_SetVertexShaderConstant4(4 + 96, &viewproj);
+        // !FAKE: c2 x87 scheduling; stand-in local for the reciprocal scale; no PDB local
+        float v1 = 1.0f / renderer.GetProjectionScaleFactor();
+        Vector4 params;
+        params.Set(-0.4f * v1, 1.0f, v1 * -3.2f, 8.0f);
+        D3DDevice_SetVertexShaderConstant1(9 + 96, &params);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 1;
+        D3DDevice_SetRenderState_Simple(0x4035C, 0);
+        renderer.SetTexture(3, g_swamp->GetTextureManager().GetCircleTexture());
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+        camPos *= 0.4f;
+        camPos += Vector3(100.0f, 100.0f, 100.0f);
+        // !FAKE: c2 float conversion; stand-in locals for the cvttss2si operands; no PDB local
+        float v4 = camPos.z, v3 = camPos.y, v2 = camPos.x;
+        Vector3 camPosUnit((float)_mm_cvtt_ss2si(_mm_load_ss(&v2)), (float)_mm_cvtt_ss2si(_mm_load_ss(&v3)),
+                           (float)_mm_cvtt_ss2si(_mm_load_ss(&v4)));
+        camPosUnit -= Vector3(100.0f, 100.0f, 100.0f);
+        camPosUnit *= 2.5f;
+        for (int i = -1; i <= 1; i++) {
+            for (int j = -1; j <= 1; j++) {
+                for (int k = -1; k <= 1; k++) {
+                    offset.Set(i * 2.5f + camPosUnit.x, j * 2.5f + camPosUnit.y, k * 2.5f + camPosUnit.z, 2.5f);
+                    D3DDevice_SetVertexShaderConstant1(8 + 96, &offset);
+                    D3DDevice_DrawVertices(D3DPT_POINTLIST, 0, _numBits);
+                }
+            }
+        }
+        renderer.SetEmptyTexture(3);
+        D3DDevice_SetRenderState_Simple(0x40304, 0);
+        D3DDevice_SetRenderState_Simple(0x4035C, 1);
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 0;
+        renderer.SetStreamSource(0, 0);
+    }
+}
+#endif
+
 // FUNCTION: USA 0x000292A6
 // NAME: proto-pdb:default.pdb
 template ResourceHandle<VertexShaderResource>::~ResourceHandle();
@@ -1257,6 +1405,17 @@ void HannahMain::TossCrap()
     SoundManager::PlaySound("hurrspit", 0x20, GetNode(), true, 0.0f, 0.0f);
 }
 
+// FUNCTION: USA 0x0002A4ED
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c2, 0 att): screened as a wall; reads the D162 statics _IDLE_MIN_TIME 0x001CC70C and _IDLE_MAX_TIME 0x001CC710, also read by unmatched TimerEvent 0x0002A9F6
+// need: C0520 co-referrer wall: relink refuses the statics while TimerEvent 0x0002A9F6 is unmatched; match it first; cause: rule wall
+void HannahMain::SetState(int state)
+{
+    // not drafted: wall screened before drafting (8.3 T14.c2); body left to the round that lifts the wall
+}
+#endif
+
 // FUNCTION: USA 0x0002A7C6
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
@@ -1330,6 +1489,49 @@ void HannahMain::FrameTick()
         break;
     default:
         UnRegisterFrameTick();
+        break;
+    }
+}
+#endif
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 IDLE_MIN_TIME, IDLE_MAX_TIME (module symbols); pinned _IDLE_MIN_TIME 0x001CC70C,
+// _IDLE_MAX_TIME 0x001CC710 (D162, 8.3 T10); read only by the guarded TimerEvent below
+static const float IDLE_MIN_TIME = 4.0f;
+static const float IDLE_MAX_TIME = 10.0f;
+#endif
+
+// FUNCTION: USA 0x0002A9F6
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 97.48, bytes mismatch +0xB: register choice only (zero in ebx, script in edi; retail edi/ebx), probe normdiff 19, all register names
+void HannahMain::TimerEvent(unsigned int id)
+{
+    switch (id) {
+    case TIMER_LAUNCHCRAP:
+        TossCrap();
+        SetCrapTimer();
+        break;
+    case TIMER_TICKSOUND:
+        _tickSound = SoundManager::CreateSound("timertik", 5, GetNode(), true);
+        break;
+    case TIMER_TIMESUP: {
+        SwampScript* script = pManager->GetVince()->GetScript();
+        if (script && script->GetName().compare("vinceswing") == 0) {
+            pManager->GetVince()->PopScript();
+            script = pManager->GetVince()->GetScript();
+        }
+        if (script && script->GetName().compare("vincemain") == 0)
+            SetState(STATE_BLOW);
+        else
+            RegisterTimerEvent(TIMER_TIMESUP, 1.0f, false);
+        break;
+    }
+    case TIMER_IDLEUPDATE:
+        if (_state == STATE_IDLE) {
+            GetCritter()->TransitionAnimation(_multiAnimIdle, 0.1f, false, false);
+            RegisterTimerEvent(TIMER_IDLEUPDATE, BeepLib::RandomFloat(IDLE_MIN_TIME, IDLE_MAX_TIME), false);
+        }
         break;
     }
 }

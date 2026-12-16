@@ -34,7 +34,10 @@ struct AABox { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(AABox, 0x18);
 
-struct Matrix; // NAME: proto-pdb:default.pdb
+struct Matrix { // NAME: proto-pdb:default.pdb
+    Vector4 row[4];                    // 0x00
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
 
 class FireFlyNode;
 
@@ -389,6 +392,10 @@ public:
 
 protected:
     void FollowParentBone();
+    static void SelectShaders(unsigned int type);
+#ifdef NON_MATCHING
+    friend class ParticleRenderer; // only the guarded ParticleRenderer::Render draft (0x000C7BC4) calls SelectShaders
+#endif
 
 public:
     FFlyEffect _effect;                // 0xA4
@@ -464,11 +471,17 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 enum _D3DPRIMITIVETYPE { D3DPT_POINTLIST = 1, D3DPT_TRIANGLELIST = 5, D3DPT_MAX = 11 }; // NAME: proto-pdb:default.pdb
 extern "C" const unsigned int D3DPRIMITIVETOVERTEXCOUNT[11][2]; // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_DrawVerticesUP(_D3DPRIMITIVETYPE, unsigned int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetVertexShaderConstant4(int, const void*); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetVertexShaderConstantNotInline(int, const void*, unsigned int); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__RenderState[]; // NAME: proto-pdb:default.pdb
 
 class SwampRenderer { // NAME: proto-pdb:default.pdb
 public:
     void DrawPrimitiveUP(_D3DPRIMITIVETYPE PrimitiveType, unsigned int PrimitiveCount, const void* pVertexStreamZeroData, unsigned int VertexStreamZeroStride) const;
     void SetTexture(unsigned long stage, const ResourceHandle<TextureResource>& texture);
+    void SetEmptyTexture(unsigned long);
     float GetProjectionScaleFactor() const { return _projectionScaleFactor; }
 
     char field_0[0x74];                // 0x00
@@ -970,6 +983,81 @@ template void std::_Destroy_range<ResourceHandle<TextureResource>,std::allocator
 // FUNCTION: USA 0x000C7B97
 // NAME: proto-pdb:default.pdb
 template void std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Tidy();
+
+// FUNCTION: USA 0x000C7BC4
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 95.79, bytes mismatch +0x3: register choice and stack layout; retail keeps this in edi and
+// renderer in ebx spilled to emitter's home [ebp+8] (PDB: renderer bprel 0x8), ours this in ebx, renderer in edi spilled to
+// a new [ebp-4] (push ecx frame); tried: no data local, if (count) wrapper, renderer before the count test, inline SetVertexShaderConstant
+void ParticleRenderer::Render(const FFlyEmitter& emitter, const FFlyParticle* startp, unsigned int count)
+{
+    if (count == 0)
+        return;
+    SwampRenderer& renderer = g_swamp->GetRenderer();
+    // !FAKE: inliner; hand forms of the XDK inline D3DDevice_SetRenderState bodies; retail encodings, constant-folded
+    // Stands in for: D3DDevice::SetRenderState(D3DRS_ZWRITEENABLE, ...); SetRenderState(D3DRS_SRCBLEND, ...); SetRenderState(D3DRS_DESTBLEND, ...);
+    D3DDevice_SetRenderState_Simple(0x4035C, (emitter.GetData()._renderEffects & FFlyData::EFFECT_Z_WRITES) != 0);
+    if (emitter.GetData()._renderEffects & FFlyData::EFFECT_ADDITIVE) {
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 1);
+    } else if (emitter.GetData()._renderEffects & FFlyData::EFFECT_SUBTRACTIVE) {
+        D3DDevice_SetRenderState_Simple(0x40344, 0);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+    } else {
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+    }
+    if (emitter.GetData()._renderEffects & FFlyData::EFFECT_BILLBOARDS) {
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice::SetRenderState(D3DRS_POINTSPRITEENABLE, FALSE); (XDK inline, retail state index)
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 0;
+        renderer.SetEmptyTexture(3);
+        if (emitter.GetData()._renderEffects & FFlyData::EFFECT_FIXED_NORMAL) {
+            FireFlyNode::SelectShaders(2);
+            // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+            // defines that member out of line, so ours stays decl-only (LNK2005)
+            // Stands in for: renderer.SetVertexShaderConstant(0, _mats[4].row, 4); / renderer.SetVertexShaderConstant(0, _mats[2].row, 4);
+            if (emitter.GetData()._renderEffects & FFlyData::EFFECT_WORLD_EMITTER)
+                D3DDevice_SetVertexShaderConstant4(0 + 96, _mats[4].row);
+            else
+                D3DDevice_SetVertexShaderConstant4(0 + 96, _mats[2].row);
+            RenderFixedNormalBB(emitter, startp, count);
+        } else {
+            FireFlyNode::SelectShaders(1);
+            if (emitter.GetData()._renderEffects & FFlyData::EFFECT_WORLD_EMITTER) {
+                // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+                // defines that member out of line, so ours stays decl-only (LNK2005)
+                // Stands in for: renderer.SetVertexShaderConstant(0, _mats[3].row, 4); renderer.SetVertexShaderConstant(4, _mats[1].row, 4);
+                D3DDevice_SetVertexShaderConstant4(0 + 96, _mats[3].row);
+                D3DDevice_SetVertexShaderConstant4(4 + 96, _mats[1].row);
+            } else {
+                // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+                // defines that member out of line, so ours stays decl-only (LNK2005)
+                // Stands in for: renderer.SetVertexShaderConstant(0, _mats[0].row, 8);
+                D3DDevice_SetVertexShaderConstantNotInline(0 + 96, _mats[0].row, 8 * 4);
+            }
+            RenderBillboards(emitter, startp, count);
+        }
+        renderer.SetEmptyTexture(0);
+    } else {
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice_SetRenderState body; retail encoding, constant-folded
+        // Stands in for: D3DDevice::SetRenderState(D3DRS_POINTSPRITEENABLE, TRUE); (XDK inline, retail state index)
+        D3D__DirtyFlags |= 0x900;
+        D3D__RenderState[0x76] = 1;
+        // !FAKE: inliner; hand form of the retail-inlined SwampRenderer::SetVertexShaderConstant (register + 96); Hannah.obj
+        // defines that member out of line, so ours stays decl-only (LNK2005)
+        // Stands in for: renderer.SetVertexShaderConstant(0, _mats[4].row, 4); / renderer.SetVertexShaderConstant(0, _mats[2].row, 4);
+        if (emitter.GetData()._renderEffects & FFlyData::EFFECT_WORLD_EMITTER)
+            D3DDevice_SetVertexShaderConstant4(0 + 96, _mats[4].row);
+        else
+            D3DDevice_SetVertexShaderConstant4(0 + 96, _mats[2].row);
+        FireFlyNode::SelectShaders(0);
+        RenderPointSprites(emitter, startp, count);
+    }
+}
+#endif
 
 // FUNCTION: USA 0x000C8161
 // NAME: proto-pdb:default.pdb

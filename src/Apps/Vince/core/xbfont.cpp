@@ -41,6 +41,10 @@ extern "C" void __stdcall D3DDevice_SetRenderState_ZEnable(unsigned long); // sr
 extern "C" void __stdcall D3DDevice_SetRenderState_StencilEnable(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_StencilEnable
 extern "C" void __stdcall D3DDevice_SetRenderState_EdgeAntiAlias(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetRenderState_EdgeAntiAlias
 extern "C" void __stdcall D3DDevice_SetPixelShader(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetPixelShader
+extern "C" unsigned long D3D__RenderState[]; // src proto-pdb:default.pdb D3D__RenderState
+extern "C" void __stdcall D3DDevice_GetPixelShader(unsigned long*); // src proto-pdb:default.pdb D3DDevice_GetPixelShader
+extern "C" void __stdcall D3DDevice_SetVertexShader(unsigned long); // src proto-pdb:default.pdb D3DDevice_SetVertexShader
+extern "C" void __stdcall D3DDevice_Begin(unsigned long); // src proto-pdb:default.pdb D3DDevice_Begin
 struct D3DTexture;  // NAME: proto-pdb:default.pdb
 struct D3DResource;
 
@@ -80,10 +84,12 @@ public:
     long Destroy();
     long Create(D3DTexture* pFontTexture, void* pFontData);
     long CreateShaders();
+    long Begin();
     long End();
     void SetScaleFactors(float fXScaleFactor, float fYScaleFactor);
     void SetBaseScaleFactors(float fXScaleFactor, float fYScaleFactor);
     float GetScalingCode(const unsigned short* str) const;
+    float GetTextWidth(const unsigned short* strText) const;
 
     float m_fFontHeight;                // 0x00
     float m_fFontTopPadding;            // 0x04
@@ -106,9 +112,18 @@ public:
     CXBPackedResource m_xprResource;    // 0x84
     D3DTexture* m_pFontTexture;         // 0x9C
     unsigned long m_dwNestedBeginCount; // 0xA0
+
+    static unsigned long m_dwFontVertexShader;
+    static unsigned long m_dwFontPixelShader;
 };
 
 DECOMP_SIZE_ASSERT(CXBFont, 0xA4);
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 g_CurrentFont (module symbols, type const CXBFont*); pinned _g_CurrentFont 0x00239964
+// (D162, docs/evidence/compiler_pin.md:919); helper of the guarded WordWrapCallback below
+static const CXBFont* g_CurrentFont;
+#endif
 
 // FUNCTION: USA 0x000FF5F3
 // PROTOTYPE: PREVIEW 0x004EA1A0 identical
@@ -256,6 +271,57 @@ void CXBFont::SetBaseScaleFactors(float fXScaleFactor, float fYScaleFactor)
     m_fYBaseScaleFactor = fYScaleFactor;
 }
 
+// FUNCTION: USA 0x000FF924
+// NAME: proto-pdb:default.pdb
+long CXBFont::Begin()
+{
+    if (m_dwNestedBeginCount == 0) {
+        if (m_bSaveState) {
+            // !FAKE: inliner; hand forms of the XDK inline D3DDevice::GetRenderState/GetTextureStageState bodies (D3D__RenderState reads); retail expands them here, no before/after recorded
+            // Stands in for: D3DDevice::GetRenderState(D3DRS_ALPHABLENDENABLE, &m_dwSavedState[0]); ... (SRCBLEND, DESTBLEND, ALPHATESTENABLE, ALPHAREF, ALPHAFUNC, FILLMODE, CULLMODE, ZENABLE, STENCILENABLE, EDGEANTIALIAS: [1]..[10]); GetTextureStageState(0, D3DTSS_MINFILTER, &[11]), (0, D3DTSS_MAGFILTER, &[12])
+            m_dwSavedState[0] = D3D__RenderState[0x3B];
+            m_dwSavedState[1] = D3D__RenderState[0x3E];
+            m_dwSavedState[2] = D3D__RenderState[0x3F];
+            m_dwSavedState[3] = D3D__RenderState[0x3C];
+            m_dwSavedState[4] = D3D__RenderState[0x3D];
+            m_dwSavedState[5] = D3D__RenderState[0x3A];
+            m_dwSavedState[6] = D3D__RenderState[0x8B];
+            m_dwSavedState[7] = D3D__RenderState[0x93];
+            m_dwSavedState[8] = D3D__RenderState[0x8F];
+            m_dwSavedState[9] = D3D__RenderState[0x90];
+            m_dwSavedState[10] = D3D__RenderState[0x97];
+            m_dwSavedState[11] = D3D__TextureState[0][D3DTSS_MINFILTER];
+            m_dwSavedState[12] = D3D__TextureState[0][D3DTSS_MAGFILTER];
+            D3DDevice_GetPixelShader(&m_dwSavedState[13]);
+        }
+        D3DDevice_SetTexture(0, (D3DBaseTexture*)m_pFontTexture);
+        D3DDevice_SetVertexShader(m_dwFontVertexShader);
+        D3DDevice_SetPixelShader(m_dwFontPixelShader);
+        // !FAKE: inliner; hand forms of the XDK inline D3DDevice::SetRenderState bodies (encoded simple-state methods); retail expands them here, no before/after recorded
+        // Stands in for: D3DDevice::SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE); ... (SRCBLEND, DESTBLEND, ALPHATESTENABLE, ALPHAREF, ALPHAFUNC, FILLMODE, CULLMODE, ZENABLE, STENCILENABLE, EDGEANTIALIAS)
+        D3DDevice_SetRenderState_Simple(0x40304, 1);
+        D3DDevice_SetRenderState_Simple(0x40344, 0x302);
+        D3DDevice_SetRenderState_Simple(0x40348, 0x303);
+        D3DDevice_SetRenderState_Simple(0x40300, 1);
+        D3DDevice_SetRenderState_Simple(0x40340, 8);
+        D3DDevice_SetRenderState_Simple(0x4033C, 0x206);
+        D3DDevice_SetRenderState_FillMode(0x1B02);
+        D3DDevice_SetRenderState_CullMode(0x901);
+        D3DDevice_SetRenderState_ZEnable(0);
+        D3DDevice_SetRenderState_StencilEnable(0);
+        D3DDevice_SetRenderState_EdgeAntiAlias(0);
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice::SetTextureStageState bodies; retail expands them here, no before/after recorded
+        // Stands in for: D3DDevice::SetTextureStageState(0, D3DTSS_MINFILTER, D3DTEXF_LINEAR); SetTextureStageState(0, D3DTSS_MAGFILTER, D3DTEXF_LINEAR);
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][D3DTSS_MINFILTER] = 2;
+        D3D__DirtyFlags |= 1 << 0;
+        D3D__TextureState[0][D3DTSS_MAGFILTER] = 2;
+        D3DDevice_Begin(8);
+    }
+    m_dwNestedBeginCount++;
+    return 0;
+}
+
 // FUNCTION: USA 0x000FFA6E
 // PROTOTYPE: PREVIEW 0x004EA61B identical
 // NAME: proto-pdb:default.pdb
@@ -314,3 +380,18 @@ CXBFont::~CXBFont()
 {
     Destroy();
 }
+
+// FUNCTION: USA 0x000FFE20
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match; wall: relink refuses `xbfont.obj: .bss at 0x00239964 lies in retail .data`:
+// the D162 static g_CurrentFont emits to .bss (also with `= 0`), retail holds it in .data; an extern "C" form relinks but
+// fails provenance src-pdb (`g_CurrentFont` not in default.pdb names). Lift: a relink/D162 rule for zero statics in .data
+float WordWrapCallback(unsigned short c)
+{
+    unsigned short myString[2];
+    myString[0] = c;
+    myString[1] = 0;
+    return g_CurrentFont->GetTextWidth(myString);
+}
+#endif

@@ -11,8 +11,6 @@ public:
 };
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-class SwampSceneNode;        // NAME: proto-pdb:default.pdb
-class SoundNode;             // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
     float x;                           // 0x00
@@ -80,11 +78,76 @@ enum CritterType { // NAME: proto-pdb:default.pdb
     CRITTER_TYPE_STATIC = 0x4
 };
 
-// Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
-class Critter { // NAME: proto-pdb:default.pdb
+struct AABox;                // NAME: proto-pdb:default.pdb
+struct Quaternion;           // NAME: proto-pdb:default.pdb
+
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x268];               // 0x00
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+};
+
+class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetAnimSpeed(float);
+    void SetMovingPlatform(bool b) { _movingPlatform = b; }
+    void StartUVScroll();
+    void StopUVScroll() { _uvScrolling = false; }
+
+    char field_4[0xC0 - 0x4];          // 0x04
+    bool _movingPlatform;              // 0xC0
+    char field_C1[0xC3 - 0xC1];        // 0xC1
+    bool _uvScrolling;                 // 0xC3
+    char field_C4[0x200 - 0xC4];       // 0xC4
+};
+
+// Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
+class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_200[0x234 - 0x200];     // 0x200
+    Vector3 _homePosition;             // 0x234
+    char field_240[0x268 - 0x240];     // 0x240
     CritterType _CritterType;          // 0x268
+    char field_26C[0x2D8 - 0x26C];     // 0x26C
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString&);
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+};
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString& s) const;
+};
+
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static SoundNode* CreateSound(const SwampString&, unsigned int, SwampSceneNode*, bool);
+};
+
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_GAMESTART = 0x6,
+    MESSAGE_WHAMMY_START = 0x9,
+    MESSAGE_WHAMMY_FINISH = 0xA
 };
 
 class SwampScript { // NAME: proto-pdb:default.pdb
@@ -121,10 +184,13 @@ public:
 
     void RegisterTimerEvent(unsigned int, float, bool);
     void RemoveTimerEvents();
+    void SetSleeping(bool b) { _sleeping = b; }
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
-    char field_24[0x28];               // 0x24
+    char field_24[0x2D - 0x24];        // 0x24
+    bool _sleeping;                    // 0x2D
+    char field_2E[0x4C - 0x2E];        // 0x2E
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
@@ -132,9 +198,11 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
+    Critter* GetCritter() { return static_cast<Critter*>(_node); }
 protected:
     virtual void SetState(int);                                    // vtable+0x6C
 public:
@@ -150,6 +218,13 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 // NAME: proto-pdb:default.pdb
 class OvenMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_DISABLEOVEN = 0x14,
+        MESSAGE_COOKIE_WALKING = 0x15,
+        MESSAGE_STOP_BELT = 0x16,
+        MESSAGE_START_BELT = 0x17,
+        MESSAGE_COOKIE_KILLED = 0x18
+    };
     OvenMain(SwampSceneNode* node);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -303,14 +378,18 @@ OvenMain::RegisterMe::RegisterMe()
     SwampScriptManager::Instance().Add("OvenMain", creationFunc);
 }
 
-class Conveyor { // NAME: proto-pdb:default.pdb
+// Retail layout: Conveyor _speed 0x2C8 -> 0x2D8 (+0x10).
+class Conveyor : public Critter { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
     static RegisterMe registerMe;
+    void SetSpeed(float speed) { _speed = speed; }
 private:
     static SwampSceneNode* creationFunc();
+public:
+    float _speed;                      // 0x2D8 (proto 0x2C8)
 };
 
 class SwampNodeManager { // NAME: proto-pdb:default.pdb
@@ -324,4 +403,61 @@ public:
 Conveyor::RegisterMe::RegisterMe()
 {
     SwampNodeManager::Instance().Add("Conveyor", creationFunc);
+}
+
+// FUNCTION: USA 0x0007B761
+// NAME: proto-pdb:default.pdb
+void OvenMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_GAMESTART: {
+        Locator* loc = g_locatorManager->Find("locator_monsterA");
+        _gingerDMLocs.push_back(loc->GetLocation());
+        loc = g_locatorManager->Find("locator_monsterB");
+        _gingerDMLocs.push_back(loc->GetLocation());
+        loc = g_locatorManager->Find("locator_monsterC");
+        _gingerDMLocs.push_back(loc->GetLocation());
+        Conveyor* conveyor = (Conveyor*)pManager->Find("conveyor");
+        conveyor->SetMovingPlatform(true);
+        Message(this, MESSAGE_STOP_BELT, 0);
+        CritterMain::Message(source, message, data);
+        break;
+    }
+    case MESSAGE_WHAMMY_START:
+        GetCritter()->SetAnimSpeed(0.0f);
+        SetSleeping(true);
+        break;
+    case MESSAGE_WHAMMY_FINISH:
+        GetCritter()->SetAnimSpeed(1.0f);
+        SetSleeping(false);
+        break;
+    case MESSAGE_DISABLEOVEN:
+        Message(this, MESSAGE_STOP_BELT, 0);
+        _noMoreCookies = true;
+        break;
+    case MESSAGE_COOKIE_WALKING:
+        if (--_bakeCount == 0)
+            Message(this, MESSAGE_STOP_BELT, 0);
+        break;
+    case MESSAGE_STOP_BELT: {
+        GetCritter()->StopUVScroll();
+        Conveyor* conveyor = (Conveyor*)pManager->Find("conveyor");
+        conveyor->SetSpeed(0.0f);
+        if (_beltSound) {
+            _beltSound->Invalidate();
+            _beltSound = 0;
+        }
+        break;
+    }
+    case MESSAGE_START_BELT: {
+        GetCritter()->StartUVScroll();
+        Conveyor* conveyor = (Conveyor*)pManager->Find("conveyor");
+        conveyor->SetSpeed(-1.0f);
+        _beltSound = SoundManager::CreateSound("qb_conveyor", 0xD, 0, false);
+        break;
+    }
+    case MESSAGE_COOKIE_KILLED:
+        _gingerDMLocs.push_back(((Critter*)data)->_homePosition);
+        break;
+    }
 }

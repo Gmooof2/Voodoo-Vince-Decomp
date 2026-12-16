@@ -93,6 +93,16 @@ extern "C" D3DSurface* __stdcall D3DCubeTexture_GetCubeMapSurface2(D3DCubeTextur
 extern "C" unsigned long __stdcall D3DDevice_Release(); // NAME: proto-pdb:default.pdb
 extern "C" long __stdcall D3DDevice_GetTransform(_D3DTRANSFORMSTATETYPE, _D3DMATRIX*); // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_SetRenderState_CullMode(unsigned long); // NAME: proto-pdb:default.pdb
+extern "C" void __fastcall D3DDevice_SetRenderState_Simple(unsigned long, unsigned long); // NAME: proto-pdb:default.pdb
+enum _D3DTEXTURESTAGESTATETYPE { // NAME: proto-pdb:default.pdb
+    D3DTSS_MAGFILTER = 0x3,
+    D3DTSS_MINFILTER = 0x4,
+    D3DTSS_MIPFILTER = 0x5,
+    D3DTSS_MAX = 0x20
+};
+extern "C" unsigned long D3D__DirtyFlags; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__TextureState[4][D3DTSS_MAX]; // NAME: proto-pdb:default.pdb
+extern "C" unsigned long D3D__RenderState[]; // NAME: proto-pdb:default.pdb
 extern "C" void __stdcall D3DDevice_SetPixelShaderProgram(const unsigned long*); // NAME: proto-pdb:default.pdb
 extern "C" long __stdcall D3DDevice_EndVisibilityTest(unsigned long); // NAME: proto-pdb:default.pdb
 extern "C" long __stdcall D3DDevice_GetVisibilityTestResult(unsigned long, unsigned int*, unsigned __int64*); // NAME: proto-pdb:default.pdb
@@ -227,6 +237,7 @@ public:
     bool EnableDepthBuffering(bool enable);
     bool UseWBuffering(bool useW);
     void SetEmptyTexture(unsigned long stage);
+    void BeginScene();
     void EndScene();
 protected:
     void ClearStateCache();
@@ -570,6 +581,36 @@ long SwampRenderer::SetVertexShader(const ResourceHandle<VertexShaderResource>& 
         return 0;
     }
     return SetVertexShader(handle, handle().GetDeclaration());
+}
+
+// FUNCTION: USA 0x000CA80A
+// NAME: proto-pdb:default.pdb
+void SwampRenderer::BeginScene()
+{
+    D3DDevice_SetRenderState_Simple(0x40310, 1);
+    // !FAKE: inliner; hand form of the XDK inline D3DDevice::SetRenderState deferred body; retail expands it here, no before/after recorded
+    // Stands in for: D3DDevice::SetRenderState(D3DRS_LIGHTING, FALSE);
+    D3D__DirtyFlags |= 0x1200;
+    D3D__RenderState[0x66] = 0;
+    UseWBuffering(true);
+    EnableDepthBuffering(true);
+    _cullingReversed = false;
+    SetCullMode(0x901);
+    // !FAKE: provenance; neutral stand-in loop index; the PDB records no local
+    for (int i = 0; i < 4; i++) {
+        // !FAKE: inliner; hand form of the XDK inline D3DDevice::SetTextureStageState bodies; retail expands them here, no before/after recorded
+        // Stands in for: D3DDevice::SetTextureStageState(i, D3DTSS_MAGFILTER, D3DTEXF_LINEAR); ... (MINFILTER, MIPFILTER)
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][D3DTSS_MAGFILTER] = 2;
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][D3DTSS_MINFILTER] = 2;
+        D3D__DirtyFlags |= 1 << i;
+        D3D__TextureState[i][D3DTSS_MIPFILTER] = 2;
+    }
+    ClearStateCache();
+    _primitivesDrawn = 0;
+    _textureSetCount = 0;
+    _textureChangeCount = 0;
 }
 
 // FUNCTION: USA 0x000CA88D

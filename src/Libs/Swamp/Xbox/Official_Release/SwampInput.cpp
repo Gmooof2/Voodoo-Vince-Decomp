@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "../../../../include/decomp.h"
+#include <math.h>
 
 typedef struct _LAUNCH_DATA { // NAME: proto-pdb:default.pdb
     unsigned char Data[0xC00]; // 0x000
@@ -111,6 +112,14 @@ typedef struct _XINPUT_FEEDBACK { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(XINPUT_FEEDBACK, 0x46);
 extern "C" unsigned long __stdcall XInputSetState(void* hDevice, _XINPUT_FEEDBACK* pFeedback); // NAME: proto-pdb:default.pdb
 
+struct Vector2 { // NAME: proto-pdb:default.pdb
+    float& operator[](int i) { return (&u)[i]; }
+
+    float u;                           // 0x00
+    float v;                           // 0x04
+};
+DECOMP_SIZE_ASSERT(Vector2, 0x8);
+
 class SwampGamePad { // NAME: proto-pdb:default.pdb
 public:
     SwampGamePad(int slot);
@@ -123,6 +132,9 @@ public:
 protected:
     friend class SwampInput;
     void Update();
+
+private:
+    static void AdjustForDeadzone(Vector2& result);
 
 public:
     void* _handle;                     // 0x00
@@ -145,6 +157,8 @@ public:
     _XINPUT_FEEDBACK _feedback;        // 0x50
 };
 DECOMP_SIZE_ASSERT(SwampGamePad, 0x98);
+
+static const float XBINPUT_DEADZONE = 0.25f; // proto-pdb:default.pdb S_LDATA32 record XBINPUT_DEADZONE (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _XBINPUT_DEADZONE
 
 class SwampInput { // NAME: proto-pdb:default.pdb
 public:
@@ -556,6 +570,23 @@ void SwampGamePad::Update()
         XInputClose(_handle);
         _handle = 0;
         _rumblePlaying = false;
+    }
+}
+
+// FUNCTION: USA 0x000ADDDA
+// NAME: proto-pdb:default.pdb
+void SwampGamePad::AdjustForDeadzone(Vector2& result)
+{
+    for (unsigned int i = 0; i < 2; i++) {
+        if (fabs(result[i]) < XBINPUT_DEADZONE)
+            result[i] = 0.0f;
+        else {
+            if (result[i] > 0.0f)
+                result[i] -= XBINPUT_DEADZONE;
+            else
+                result[i] += XBINPUT_DEADZONE;
+            result[i] *= 1.3333334f;
+        }
     }
 }
 

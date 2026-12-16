@@ -181,6 +181,17 @@ void BubbaGatorMain::AnimationTrigger(const SwampString& name, float value, floa
     }
 }
 
+// FUNCTION: USA 0x0010FE2A
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: not drafted (8.3 T14.c8, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame, no and esp,-16) at 0x0010FFFC, 0x00110045, 0x00110131, 0x00110271, 0x00110373
+// need: D116 wall (C0324, C0410): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+void BubbaGatorMain::FrameTick()
+{
+    // not drafted: wall screened before drafting (8.3 T14.c8); body left to the round that lifts the wall
+}
+#endif
+
 // FUNCTION: USA 0x00111413
 // PROTOTYPE: PREVIEW 0x004FBC7A identical
 // NAME: proto-pdb:default.pdb

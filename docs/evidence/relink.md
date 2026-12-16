@@ -169,7 +169,7 @@ digests equal retail: .text `5c465eefb6f78533f9a27d89f9fa3d087412517f` (va 0x110
   `__rl_<va8>` sort in VA order, a name sort would explain it).
 ## Substitution on one unit (T4.c2)
 Tools `tools/relink.py cut` (RenameDuplicates pre-export) and `check --section .text --units Globals,Main
-[--control no-order|noref]` (usage `docs/ops/tools.md` "relink"). Our objects `.run/2.3/build/{Globals,Main}.obj`
+[--control no-order|noref]` (usage `docs/ops/tools.md` "relink"). Our objects `{Globals,Main}.obj` (2.3 scratch build)
 (`tools/build.py --src src --out .run/2.3/build`, /O1 /Oy), never edited.
 - Real cut green: `tools/ghidra_scripts/RenameDuplicates.java` runs before DelinkProgram in each analyzeHeadless call
   (read-only project, in memory): `groups 1 renamed 1`, `xboxkrnl.exe::thunk_XcSHAUpdate at 0001786c ->
@@ -355,7 +355,7 @@ BeepLib "/\:." 0x1CDBF8 + "/\:" 0x1CDC00; next piece +4, .rdata vsize +8/+0x10, 
   0x10C80 != pin entry 0x0001215F`; `--control literal` (synthetic `__real@0000000000000000` 0x001CDBA8 pair, byte 0
   flipped): exit 2 `our ranges overlap at 0x001CDBA8`. Gate self-test relink-entry, relink-literal: rc 2 REFUSED, only
   relink fails; 35/35.
-- Probes (C0095, scratch list + src under .run/3.4/probe/, gate._core, scratch bdir): ??1VinceSwing (pin_emit scaffold +
+- Probes (C0095, scratch list + src in 3.4 probe scratch (not kept), gate._core, scratch bdir): ??1VinceSwing (pin_emit scaffold +
   emitter row) rc 0, placed VinceSwing.obj .text 0x000120C1 and 0x000292A6 OK; SetEmptyTexture rc 0 (SwampRenderer.obj
   .text 0x0001819A OK, weak ModelResource -> TextureResource operator=); Onion RandomFloat rc 0 (2 identical holes
   ride HurricaneHannah.obj's); ~ResourceHandle row as `<AnimationResource>` (pin alias): rc 2 `not a COMDAT .text

@@ -162,7 +162,7 @@ equal retail bytes there. Status note: names/VAs only (D46).
 ## Target before and after on the matched set (3.2 T5)
 - Stages, each a delink `--fresh` hashes.txt: S0 = T2 before (after T1) `bfaa2e93816c...`; S1 = T2 after `8740b130ddf1...`
   (= T4 before, T3 changed no target); S2 = T4.c1 `eddb8aa3f445...`; S3 = T4.c3 = now `2f01a28343f2...`.
-- S0 and S1 re-made from `git archive 5b442887` / `b9005459` trees in `.run/3.2/T5/s0|s1` (own Ghidra project dir):
+- S0 and S1 re-made from `git archive 5b442887` / `b9005459` trees in 3.2 T5 scratch s0|s1, not kept (own Ghidra project dir):
   hashes digests equal the recorded ones; objects diffed per unit (section sizes, external/static symbols, relocs).
 - T1: S0 minus the two new units (`Xbox\OfficialRelease\Init.obj`, `...\Switch.obj#331`) hashes to `b9e646d5...`, the
   3.1 close: T1 changed no existing target; neither new unit holds a matched function.
@@ -170,7 +170,7 @@ equal retail bytes there. Status note: names/VAs only (D46).
 - T4.c1 added relocs per unit: Blender 8, BeepState 8, EvilVince 6, CrawdadJimmys 4, FrontEndUI 3, SwampLoader 3, the
   other 8 one each; targets existing symbols (19 `__except_list`, string literals, globals).
 - objdiff: gate pass means fuzzy_match_percent == 100.0 (`tools/gate.py:235`); bytes = the gate's XBE byte compare.
-  Before = `.run/3.2/logs/T2-before-gate.log` (S0, 115/115); after = `.run/3.2/logs/t5-gate.log` (S3, 115/115,
+  Before = 3.2 log `T2-before-gate.log` (S0, 115/115); after = 3.2 log `t5-gate.log` (scratch, gone; S3, 115/115,
   `PASS relink: pass`). No file in `config/verifier.sha256` changed 3bfac8cd~1..HEAD; `verifier_lock.py check` pass.
 - Rows: `symbol` | unit | S0 sha256[:12] -> S3 sha256[:12] | objdiff before/after | bytes before/after | cause.
 - `?BackupState@GameOptions@@QAEXXZ` | core\XBox\OfficialRelease\Globals.obj | 8fc625df6009 -> 8fc625df6009 | objdiff 100.0/100.0 | bytes pass/pass | same

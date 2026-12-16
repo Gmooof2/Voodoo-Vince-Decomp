@@ -3,7 +3,7 @@
 Deploy, launch and readback of our relinked XBE on the developer's box, then restore. Labels only: `boot folder`
 (the developer's test copy under `F:\Games`), `original install` (never a target). Values live in gitignored
 `config/local_paths.json`. Sources: tasks/T4.md, T5.md, T5.1.md, T5.1.1.md, T6.md; R2.4-006; run.sh logs under
-`.run/2.4/logs/` (gitignored; PASS/FAIL lines only, exit codes from the task logs).
+the 2.4 scratch folder (gitignored, gone; PASS/FAIL lines only, exit codes from the task logs).
 
 ## What the loop proves
 The relinked XBE (`relink.py check`, `link/all=ours/relinked.xbe`) is byte-identical to retail, so the deployed file
@@ -50,7 +50,7 @@ The `boot` verb and `magicboot` were removed from the client in T7 (D83); it has
 
 ## Repeat run (phase 2.5 T15, 2026-10-27)
 Same loop on the 2.5 relinked build (45 substituted objects). Sources: tasks/T15.md, the T15 review
-(discussions/review-20261027-145508.md), run.sh logs under `.run/2.5/logs/` (gitignored; recorded here at 2.5 T16).
+(discussions/review-20261027-145508.md), run.sh logs under the 2.5 scratch folder (gitignored, gone; recorded here at 2.5 T16).
 1. `relink.py check` -> exit 0 (t15-relink-check): 16/16 section digests OK; relinked.xbe 2453504 B, sha1 vs pin: equal.
 2. Preflight at the dashboard -> exit 0 (t15-preflight): boot folder sha1 vs pin: equal.
 3. Deploy of `<relink root>/link/all=ours/relinked.xbe` -> exit 0 (t15-deploy): delete, sendfile 204/payload/final,
@@ -66,7 +66,7 @@ Same loop on the 2.5 relinked build (45 substituted objects). Sources: tasks/T15
 ## Repeat run (phase 2.6)
 Same loop, run from the clean clone (clone-2.6b) by setup.md step 9 and runtime.md only; the clone's `xbox_ip`, boot
 folder and original install keys equal the working copy's (compared by label, values never printed). Every command
-through the C0099 redacting wrapper; run.sh logs under `.run/2.6/logs/` (gitignored). validation.md M2.6-4.
+through the C0099 redacting wrapper; run.sh logs under the 2.6 scratch folder (gitignored, gone). validation.md M2.6-4.
 1. `relink.py check` -> exit 0 (t8-relink-check): 16/16 section digests OK; relinked.xbe 2453504 B, sha1 vs pin: equal.
 2. `xbdm_probe.py --identify` -> exit 0 (t8-identify): candidate 1 of 1 answered 201.
 3. Preflight at the dashboard -> exit 0 (t8-preflight): drive F listed, boot folder sha1 vs pin: equal.
@@ -78,7 +78,7 @@ through the C0099 redacting wrapper; run.sh logs under `.run/2.6/logs/` (gitigno
 ## Repeat run (phase 3.5)
 Same loop by setup.md step 9 and runtime.md "Deploy" only, run from the clean clone `<game_dir>/clone-3.5` (HEAD
 55b3e35a); the clone's `xbox_ip`, boot folder and original install keys equal the working copy's (labels only). Every
-command through the C0099 redacting wrapper (`.run/3.5/t10/inclone.py`); run.sh logs under `.run/3.5/logs/` (gitignored).
+command through the C0099 redacting wrapper (3.5 T10 scratch `inclone.py`); run.sh logs under the 3.5 scratch folder (gitignored, gone).
 Symbol chosen beforehand: `DoorStorageRoomMain::Load` (`?Load@DoorStorageRoomMain@@UAEXABVBeepTDF@@@Z`, VA 0x00079539,
 0x73 B; matched in 3.4 T12, 1a5491e3); wrong address = row VA + 0x10 = 0x00079549.
 1. `relink.py check` -> exit 0 (t10-relink-check): `check all: digests 16/16 OK`; relinked.xbe 2453504 B, sha1 vs pin: equal.

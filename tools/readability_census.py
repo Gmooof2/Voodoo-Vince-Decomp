@@ -43,7 +43,7 @@ import vv_inputs  # noqa: E402
 REPO = Path(__file__).resolve().parent.parent
 DOC = REPO / "docs" / "evidence" / "readability.md"
 CAST_CENSUS = REPO / "docs" / "matching" / "cast_census.md"
-RUN = REPO / ".run" / (build.phase_id() or "nophase")  # 6.2 T5: was .run/3.6
+RUN = REPO / ".run" / (build.phase_id() or "nophase")  # 6.2 T5: was the fixed 3.6 scratch folder
 SCRATCH = RUN / "readability_selftest"
 REV_SCRATCH = RUN / "readability_rev"
 pl.LOCALS_SCRATCH = RUN / "readability_locals"  # the lint's compile scratch, under this phase
@@ -395,7 +395,7 @@ def form_counts(src):
     return out
 
 
-# 6.5 T18 (V6.5-F3, F4, K1): the fake-lever kind test, ported from 6.5 T4's scratch census (.run/6.5/fakes/census.py);
+# 6.5 T18 (V6.5-F3, F4, K1): the fake-lever kind test, ported from 6.5 T4's scratch census (fakes/census.py, not kept);
 # first match wins, on field 2 (else the whole label text), field 1 and the code line the label heads.
 NOT_LEVER_KINDS = ("retail-string-literal", "scaffold")
 FUNC_VA = re.compile(r"^\s*//\s*FUNCTION:\s+\w+\s+(0x[0-9A-Fa-f]+)")

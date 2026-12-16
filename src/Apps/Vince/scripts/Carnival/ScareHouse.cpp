@@ -7,6 +7,8 @@ public:
     basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
+    basic_string& assign(const E* _Ptr);
     const E* c_str() const { return _Myptr(); }
     const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
@@ -202,6 +204,8 @@ public:
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
 class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void Play();
 };
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
@@ -390,7 +394,30 @@ public:
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+    static SoundNode* CreateSound(const SwampString& name, unsigned int flags, SwampSceneNode* parent, bool bAttach);
 };
+
+class HUDUI { // NAME: proto-pdb:default.pdb
+public:
+    static HUDUI& Instance() { return *_self; }
+    void BloodHaze(float fadetime);
+    void SetQuickMessage(const unsigned short* ptr, int fontsize);
+
+private:
+    static HUDUI* _self;
+};
+
+class DamageSourceInfo { // NAME: proto-pdb:default.pdb
+public:
+    DamageSourceInfo();
+    ~DamageSourceInfo();
+
+    SwampString sourceType;            // 0x00
+    SwampString attackType;            // 0x1C
+    float _multiplier;                 // 0x38
+    bool _canBlock;                    // 0x3C
+};
+DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
 
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
@@ -499,7 +526,25 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 
 class BasicDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum State { // NAME: proto-pdb:default.pdb
+        STATE_CLOSED = 0,
+        STATE_OPEN = 1,
+        STATE_OPENING = 2,
+        STATE_CLOSING = 3,
+        STATE_LOCKEDOPEN = 4,
+        STATE_BASICDOOR_USER = 5
+    };
+    enum Message { // NAME: proto-pdb:default.pdb
+        MESSAGE_OPEN = 0x14,
+        MESSAGE_CLOSE = 0x15,
+        MESSAGE_OPEN_INSTANT = 0x16,
+        MESSAGE_CLOSE_INSTANT = 0x17,
+        MESSAGE_QUERYSTATE = 0x18,
+        MESSAGE_STAYOPEN = 0x19,
+        MESSAGE_BASICDOOR_USERDEFINED = 0x1A
+    };
     virtual ~BasicDoorMain();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual int GetDefaultState() const;                           // vtable+0x70
 
     char field_BC[0x110 - 0xBC];       // 0xBC (not reached)
@@ -511,6 +556,7 @@ public:
     enum Timers { // NAME: proto-pdb:default.pdb
         TIMER_AUTO_CLOSE = 0
     };
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void TimerEvent(unsigned int id);
 };
 DECOMP_SIZE_ASSERT(ScareHouseDoor, 0x110);
@@ -944,6 +990,39 @@ void TargetSwitchMain::HitBy(CollisionType type, SwampSceneNode* critterHitBy, c
         Message(this, MESSAGE_HIT, 0);
 }
 
+enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_DAMAGE = 0x0,
+    MESSAGE_GAMESTART = 0x6
+};
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 DOOR_CLOSE_TIME (module symbols); pinned _DOOR_CLOSE_TIME 0x001CFFEC (D162, 8.3 T10); read only by the guarded ScareHouseDoor::Message below
+static const float DOOR_CLOSE_TIME = 5.0f;
+#endif
+
+// FUNCTION: USA 0x0003FD45
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes equal (T13.c3), relink refused: _DOOR_CLOSE_TIME 0x001CFFEC is a static in our .rdata also read by the unmatched ScareHouse piece at boundary_00042749 (no external symbol to retarget; tools/relink.py); rule wall, lifts when that co-referrer is matched
+void ScareHouseDoor::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_GAMESTART:
+        BasicDoorMain::Message(source, message, data);
+        BasicDoorMain::Message(this, MESSAGE_CLOSE_INSTANT, 0);
+        break;
+    case MESSAGE_OPEN:
+        if (_state != STATE_OPEN && _state != STATE_OPENING)
+            RegisterTimerEvent(TIMER_AUTO_CLOSE, DOOR_CLOSE_TIME, false);
+        BasicDoorMain::Message(source, message, data);
+        break;
+    default:
+        BasicDoorMain::Message(source, message, data);
+        break;
+    }
+}
+#endif
+
 // FUNCTION: USA 0x0003FDAB
 // PROTOTYPE: PREVIEW 0x0042E256 identical
 // NAME: proto-pdb:default.pdb
@@ -1103,6 +1182,63 @@ CarRideMain::CarRideMain(SwampSceneNode* node)
     _bone = p->GetModel()().GetBoneIndex("locator_vince", false);
     SetState(STATE_IDLE);
 }
+
+#ifdef NON_MATCHING
+// name: proto PDB S_LDATA32 BLOOD_HAZE_TIME (module symbols); pinned _BLOOD_HAZE_TIME 0x001D0008 (D162, 8.3 T10); read only by the guarded CarRideMain::Message below
+static const float BLOOD_HAZE_TIME = 0.05f;
+#endif
+
+// FUNCTION: USA 0x000406CC
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 91.65, bytes mismatch +0x18: register choice: retail holds the constant 1 in edi (xor/inc) and spills vince and HUDUI::_self to the message slot (PDB vince regrel 0x78); ours pushes immediates and keeps them in edi
+void CarRideMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_START:
+        _rider = (Critter*)data;
+        _switch1 = false;
+        _switch2 = false;
+        SetState(STATE_PATH_SHORT_A);
+        RegisterFrameTick();
+        if (_firstRide) {
+            _firstRide = false;
+            HUDUI::Instance().SetQuickMessage(LocalizedStrings::Instance().GetGameString("shinstructions"), 0);
+        }
+        if (_sound)
+            _sound->Invalidate();
+        _sound = SoundManager::CreateSound("css_trackmotor", 1, _node, true);
+        _sound->Play();
+        break;
+    case MESSAGE_SWITCH_A_HIT:
+        _switch1 = true;
+        break;
+    case MESSAGE_SWITCH_B_HIT:
+        _switch2 = true;
+        break;
+    case MESSAGE_HIT: {
+        Vince* vince = pManager->GetVince();
+        HUDUI::Instance().BloodHaze(BLOOD_HAZE_TIME);
+        DamageSourceInfo dsi;
+        dsi.attackType = "bump";
+        dsi.sourceType = "scarehouse";
+        vince->GetScript()->Message(this, MESSAGE_DAMAGE, &dsi);
+        SoundManager::PlaySound("css_vincehit", 0x20, vince, true, 0.0f, 0.0f);
+        break;
+    }
+    case MESSAGE_DEAD:
+        if (_sound) {
+            _sound->Invalidate();
+            _sound = 0;
+        }
+        SetState(STATE_DEAD);
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+        break;
+    }
+}
+#endif
 
 // ??_GVinceCarRide 0x0004271B: no draft; companion wall (C0320): ctor 0x0004261B fails, 3 unresolved reloc targets
 // (7.2 T7.c4) un-guarded: boundary pin 0x00042749 landed (was objdiff 1.30, bytes match: cut ran to FUN_00042bfd)

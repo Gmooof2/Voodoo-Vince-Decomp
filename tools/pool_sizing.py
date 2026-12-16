@@ -213,7 +213,7 @@ def lane_sizing(fx, entries, why, sums, fail, matched, irows, res, keep=None):
     if sum(nx[k] for k in NX) != len(nn):
         fail.append(sums[-1])
 
-    # yield bound 5.2 T17 (was .run/5.2/t15/delinked.py): rows of the ruled classes, their settled bodies, delinked
+    # yield bound 5.2 T17 (was 5.2 T15 scratch delinked.py): rows of the ruled classes, their settled bodies, delinked
     # game units. 5.3 T3: every ruled class (was k1 + D115 only): RULED, then the 5.3 T1 rulings D128-D130 in YC order
     pin = coff_info.pinned_sha() or ""
     gsize = {int(f["entry"], 16): f["size"] for f in candidates.load_jsonl(

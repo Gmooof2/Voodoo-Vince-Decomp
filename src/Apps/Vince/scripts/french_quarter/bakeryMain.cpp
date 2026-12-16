@@ -58,6 +58,14 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    SwampScript* GetScript() const;
+};
+
+class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     bool _isZone;                      // 0x4C
@@ -94,9 +102,40 @@ private:
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
+    Critter* Find(const SwampString&);
+    void ActivateMatching(const SwampString& s, unsigned int zone);
+    void SetSleepMatching(const SwampString& s, bool sleep, unsigned int zone);
     void RemoveMatching(const SwampString& s);
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0006FEC3
+// NAME: proto-pdb:default.pdb
+void BakeryRegionMain::EnteringRegion(SwampSceneNode* node)
+{
+    if (!_inRegion) {
+        LevelScript::EnteringRegion(node);
+        Critter* p = pManager->Find("floursack");
+        if (p)
+            p->GetScript()->Message(this, 0x1E, 0);
+        pManager->SetSleepMatching("Ginger", false, 0);
+        pManager->ActivateMatching("Oven", 0);
+    }
+}
+
+// FUNCTION: USA 0x0006FF78
+// NAME: proto-pdb:default.pdb
+void BakeryRegionMain::LeavingRegion(SwampSceneNode* node)
+{
+    if (_inRegion) {
+        LevelScript::LeavingRegion(node);
+        Critter* p = pManager->Find("floursack");
+        if (p)
+            p->GetScript()->Message(this, 0x1D, 0);
+        pManager->SetSleepMatching("Ginger", true, 0);
+        pManager->SetSleepMatching("Oven", true, 0);
+    }
+}
 
 // FUNCTION: USA 0x0007021B
 // PROTOTYPE: PREVIEW 0x0045C3F6 identical

@@ -12,6 +12,7 @@ public:
     basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& assign(const E* _Ptr);
+    int compare(const E* _Ptr) const;
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
@@ -134,6 +135,17 @@ DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+
+    char field_200[0x300 - 0x200];     // 0x200
+    CarriedObject* _carriedObject;     // 0x300
+};
+
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
     static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
@@ -203,8 +215,10 @@ class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     void Remove(const SwampString&);
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
 
-    char field_0[0x2C];                // 0x00
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -293,6 +307,17 @@ void TeslaCoilUpperMain::Load(const BeepTDF& tdf)
 {
     BasicDoorMain::Load(tdf);
     GetBasicDoor()->SetModel(g_swamp->GetModelManager().Load(_model));
+}
+
+// FUNCTION: USA 0x0008BD46
+// NAME: proto-pdb:default.pdb
+void TeslaCoilLowerMain::FrameTick()
+{
+    if (pManager->Find(_activatorName)) {
+        CarriedObject* obj = pManager->GetVince()->GetCarriedObject();
+        if (obj && obj->GetName().compare("zaphat") == 0) {
+        }
+    }
 }
 
 // FUNCTION: USA 0x0008BD7C

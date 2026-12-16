@@ -84,6 +84,8 @@ public:
     void SetScript(SwampScript* script);
     const Quaternion& SetRotation(const Quaternion&);
     const Quaternion& SetFacing(const Vector3&);
+    SwampScript* GetScript() const;
+    bool PopScript();
 };
 
 class RootNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
@@ -107,15 +109,26 @@ public:
     RootNode* _root;                   // 0x00
 };
 
+class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class RegionManager { // NAME: proto-pdb:default.pdb
+public:
+    RegionTrigger* Find(const std::basic_string<char>&);
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampScene& GetScene() const { return *_scene; }
     ModelManager& GetModelManager() const { return *_modelManager; }
+    RegionManager& GetRegionManager() const { return *_regionManager; }
 
     char field_0[0xC];                 // 0x00
     SwampScene* _scene;                // 0x0C
     char field_10[0x28 - 0x10];        // 0x10
     ModelManager* _modelManager;       // 0x28
+    char field_2C[0x30 - 0x2C];        // 0x2C
+    RegionManager* _regionManager;     // 0x30
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -133,6 +146,7 @@ class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pd
 class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
+    void SetAnimSpeed(float);
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
@@ -143,7 +157,12 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void SetWhammyReady(bool);
 
-    char field_4[0x448 - 0x4];         // 0x04
+    char field_4[0x2F5 - 0x4];         // 0x04
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    bool _canUseEyeCam;                // 0x2F6 (proto 0x2E6)
+    char field_2F7[0x316 - 0x2F7];     // 0x2F7
+    bool _pause;                       // 0x316 (proto 0x306)
+    char field_317[0x448 - 0x317];     // 0x317
     bool _whammyReady;                 // 0x448 (proto 0x434)
 };
 
@@ -179,6 +198,36 @@ public:
 extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
 
 void* operator new(unsigned int size, const char* file, int line);
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static AnimCam* SwitchTo(const std::basic_string<char>&, float, bool, float);
+    static void Return(float);
+};
+
+class GameCam { // NAME: proto-pdb:default.pdb
+};
+
+class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
+public:
+    void CopyCamera(GameCam*);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const std::basic_string<char>& s) const;
+    GameCam* GetCurCam() const { return Find(_curCamName); }
+
+    char field_0[0xC];                 // 0x00
+    std::basic_string<char> _curCamName; // 0x0C
+};
+
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+class AreaLoadLocatorMain { // NAME: proto-pdb:default.pdb
+public:
+    static void FinishedLevelIntro(SwampScript*);
+};
 
 class SwampScript { // NAME: proto-pdb:default.pdb
 public:
@@ -240,7 +289,9 @@ protected:
     CutsceneAnimationScript* NewScript(SwampSceneNode* node, unsigned int id);
 
 public:
-    char field_4C[0x78 - 0x4C];        // 0x4C
+    char field_4C[0x50 - 0x4C];        // 0x4C
+    bool _cancelled;                   // 0x50
+    char field_51[0x78 - 0x51];        // 0x51
 };
 DECOMP_SIZE_ASSERT(CutsceneDriver, 0x78);
 
@@ -351,6 +402,57 @@ void KosmobotPreludeCutscene::Init()
     p->SetFogDensity(_fogDensity * 0.25f);
     SetState(STATE_V_FLYSIN);
     BeginPlayback();
+}
+
+// FUNCTION: USA 0x0004EF87
+// NAME: proto-pdb:default.pdb
+void KosmobotPreludeCutscene::Cleanup()
+{
+    CutsceneDriver::Cleanup();
+    if (!_cancelled) {
+        AnimCam::SwitchTo("camera_BP_017", 0.0f, false, 0.0f);
+        // !FAKE: c2 register allocation; neutral stand-in local; retail keeps the found camera in edi across the string cleanup
+        VinceCam* v0 = (VinceCam*)g_CameraManager->Find("vincecam");
+        v0->CopyCamera(g_CameraManager->GetCurCam());
+        AnimCam::Return(1.0f);
+    } else {
+        AnimCam::Return(0.0f);
+    }
+    // !FAKE: c2 register allocation; neutral stand-in local; retail keeps the locator in edi across the string cleanup
+    Locator* v1 = g_locatorManager->Find("locator_vincestartshere");
+    _vince->PopScript();
+    _vince->SetOption(2, false, false);
+    _vince->SetWorldPosition(v1->GetLocation());
+    _vince->SetFacing(v1->GetBasisVector(2));
+    _vince->_canUseEyeCam = true;
+    _vince->_inputEnabled = true;
+    // !FAKE: c2 register allocation; neutral stand-in local; retail stores _pause through the ecx it then passes to SetAnimSpeed (va_dis first diff +0x100 -> bytes equal)
+    Vince* v2 = _vince;
+    v2->_pause = false;
+    v2->SetAnimSpeed(1.0f);
+    _vince->SetWhammyReady(_wasWhammyReady);
+    _legs->PopScript();
+    _legs->GetScript()->Message(this, 0x16, 0);
+    _midriff->PopScript();
+    _midriff->GetScript()->Message(this, 0x16, 0);
+    _head->PopScript();
+    _head->GetScript()->Message(this, 0x16, 0);
+    _chopper->Invalidate();
+    _kosmo->Invalidate();
+    _jeb->Invalidate();
+    _fingers->Invalidate();
+    _egg->Invalidate();
+    if (_light1)
+        _light1->Invalidate();
+    if (_light2)
+        _light2->Invalidate();
+    RootNode* p = g_swamp->GetScene().GetRootNode();
+    p->SetFogDistance(_fogDist);
+    p->SetFogDensity(_fogDensity);
+    AreaLoadLocatorMain::FinishedLevelIntro(this);
+    InvalidateScript();
+    RegionTrigger* region = g_swamp->GetRegionManager().Find("BcboStartBattleA");
+    region->GetScript()->LeavingRegion(_vince);
 }
 
 // FUNCTION: USA 0x0004FA56

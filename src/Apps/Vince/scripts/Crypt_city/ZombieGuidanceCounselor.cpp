@@ -16,6 +16,7 @@ typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > S
 namespace std {
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> >::basic_string(const char *);
 template <> void basic_string<char,std::char_traits<char>,std::allocator<char> >::_Tidy(bool,unsigned int);
+template <> int basic_string<char,std::char_traits<char>,std::allocator<char> >::compare(const char *) const;
 // retail calls operator+(string, string) out of line from ZombieCryptMain's ctor (fold 0x0002C2AF, another unit's row)
 template <> basic_string<char,std::char_traits<char>,std::allocator<char> > operator+(
     const basic_string<char,std::char_traits<char>,std::allocator<char> >&, const basic_string<char,std::char_traits<char>,std::allocator<char> >&);
@@ -31,8 +32,12 @@ class SoundResource;         // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
 class ModelResource;         // NAME: proto-pdb:default.pdb
 class AnimationControl;      // NAME: proto-pdb:default.pdb
+class SwampScript;           // NAME: proto-pdb:default.pdb
 
 struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
     float x;                           // 0x00
     float y;                           // 0x04
     float z;                           // 0x08
@@ -83,9 +88,20 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetElapsedTime() const { return _elapsed; }
+
+    float _elapsed;                    // 0x00
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x18];                // 0x00
+    SwampInput& GetInput() const { return *_input; }
+
+    char field_0[0x4];                 // 0x00
+    SwampInput* _input;                // 0x04
+    char field_8[0x18 - 0x8];          // 0x08
     AnimationManager* GetAnimationManager() { return _animationManager; }
     AnimationManager* _animationManager; // 0x18
 };
@@ -104,6 +120,7 @@ public:
     };
     SwampSceneNode(int);
     const SwampString& GetName() const { return _Name; }
+    SwampScript* GetScript() const;
     virtual ~SwampSceneNode();                         // vtable+0x00
     virtual const AABox& GetBounds() const;            // vtable+0x04
     virtual Vector3 GetWorldPosition() const;          // vtable+0x08
@@ -169,7 +186,9 @@ public:
     void PlaySound(const SwampString&, unsigned int, bool, float, float);
     const Vector3& GetHomePosition() const { return _homePosition; }
 
-    char field_200[0x234 - 0x200];     // 0x200
+    char field_200[0x20C - 0x200];     // 0x200
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x234 - 0x218];     // 0x218
     Vector3 _homePosition;             // 0x234
     char field_240[0x2C5 - 0x240];     // 0x240
     bool _pauseDuringWhammy;           // 0x2C5 proto 0x2B5
@@ -462,6 +481,56 @@ public:
 };
 DECOMP_SIZE_ASSERT(CarriedObject, 0x2F4);
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    void DisableInput() { _inputEnabled = false; }
+    void EnableInput() { _inputEnabled = true; }
+
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x300 - 0x2F6];     // 0x2F6
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class Locator { // NAME: proto-pdb:default.pdb
+public:
+    const Vector3& GetLocation() const { return _pos; }
+
+    Vector3 _pos;                      // 0x00
+};
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString&) const;
+};
+
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* AddOneShot(const SwampString&, const Vector3&);
+};
+
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float);
+    static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+};
+
 class Gbcml : public CarriedObject { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -476,6 +545,11 @@ DECOMP_SIZE_ASSERT(Gbcml, 0x2F8);
 
 class GbcmlMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_INCREMENT_ATTRACT_COUNTER = 0x0,
+        TIMER_DISAPPEAR = 0x1,
+        TIMER_APPEAR = 0x2
+    };
     GbcmlMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
@@ -922,6 +996,16 @@ ZGCImpMain::RegisterMe::RegisterMe()
 // NAME: proto-pdb:default.pdb
 template void std::deque<SwampScript*,std::allocator<SwampScript*> >::pop_front();
 
+// FUNCTION: USA 0x00057F45
+// NAME: proto-pdb:default.pdb
+bool ZombieCryptMain::TestActivate() const
+{
+    CarriedObject* p = pManager->GetVince()->GetCarriedObject();
+    if (p && p->GetName() == "gbcml")
+        return true;
+    return false;
+}
+
 // FUNCTION: USA 0x00058571
 // PROTOTYPE: PREVIEW 0x00444D5A identical
 // NAME: proto-pdb:default.pdb
@@ -942,6 +1026,31 @@ GbcmlMain::GbcmlMain(SwampSceneNode* node)
     _animImpCarry = g_swamp->GetAnimationManager()->Load("gbcml_imp");
     GetGbcml()->_ffnode->_useParentBoneIndex = GetGbcml()->_model().GetBoneIndex("root", false);
     GetCritter()->_pauseDuringWhammy = true;
+}
+
+// FUNCTION: USA 0x000586AC
+// NAME: proto-pdb:default.pdb
+void GbcmlMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_DISAPPEAR:
+        AnimCam::Return(0.0f);
+        AnimCam::SwitchTo("camera_gbcmlAppear", 0.0f, false, 0.0f);
+        RegisterTimerEvent(TIMER_APPEAR, 2.0f, false);
+        // !FAKE: c2 register allocation; stand-in local v0; retail loads g_particleManager into edi before GetWorldPosition (match_one 95.24 -> 100.0)
+        SwampParticleManager* v0;
+        (v0 = g_particleManager)->AddOneShot("gbcmlAppear", _node->GetWorldPosition());
+        _node->SetOption(SwampSceneNode::DontDraw, false, true);
+        SoundManager::PlaySound("gbcmlappear", 0, 0, false, 0.0f, 0.0f);
+        pManager->GetVince()->DisableInput();
+        GetGbcml()->_canPickUp = false;
+        break;
+    case TIMER_APPEAR:
+        AnimCam::Return(0.0f);
+        pManager->GetVince()->EnableInput();
+        GetGbcml()->_canPickUp = true;
+        break;
+    }
 }
 
 // FUNCTION: USA 0x00058A18
@@ -999,6 +1108,22 @@ void ZombieCryptMain::Message(SwampScript* source, int message, void* data)
     }
 }
 
+// FUNCTION: USA 0x00058C59
+// NAME: proto-pdb:default.pdb
+void ZombieCryptMain::Activate()
+{
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the carried object in ebx (match_one 75.76 -> 100.0)
+    CarriedObject* p = pManager->GetVince()->GetCarriedObject();
+    pManager->GetVince()->GetScript()->Message(this, 0x17, 0);
+    SoundManager::PlaySound("cczg_gbout", 0, p, false, 0.0f, 0.0f);
+    // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail destroys the locator name temporary before SetWorldPosition (match_one 90.59 -> 100.0)
+    Locator* v0 = g_locatorManager->Find(GetPedestalLocatorName());
+    p->SetWorldPosition(v0->GetLocation());
+    p->_Velocity = Vector3(0.0f, 0.0f, 0.0f);
+    p->GetScript()->Message(this, 0x1D, _node);
+    p->PlaySound("cczg_gbout", 0x28, true, 0.0f, 0.0f);
+}
+
 // FUNCTION: USA 0x00058D5B
 // PROTOTYPE: PREVIEW 0x00445560 identical
 // NAME: proto-pdb:default.pdb
@@ -1010,6 +1135,36 @@ ZombieGuidanceCounselorHud::ZombieGuidanceCounselorHud()
     _impHeadIcon.SetLocation(512, 368);
     _vinceHeadIcon.SetTexture("ZGCVinceHeadIcon");
     _vinceHeadIcon.SetLocation(64, 368);
+}
+
+// FUNCTION: USA 0x00058E2D
+// NAME: proto-pdb:default.pdb
+void ZombieGuidanceCounselorHud::Update()
+{
+    Critter* p = pManager->Find("gbcml");
+    unsigned int score;
+    p->GetScript()->Message(0, 0x1C, &score);
+    if (score != _impScore)
+        _throbSinImp = 0.0f;
+    _impScore = score;
+    p->GetScript()->Message(0, 0x1B, &score);
+    if (score != _vinceScore)
+        _throbSinVince = 0.0f;
+    _vinceScore = score;
+    // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail loads the elapsed time once and keeps it on the x87 stack (match_one 86.57 -> 100.0)
+    float v0 = g_swamp->GetInput().GetElapsedTime();
+    if (_throbSinImp >= 0.0f) {
+        _throbSinImp += v0 * 16.0f;
+        if (_throbSinImp > 3.14159265f)
+            _throbSinImp = -1.0f;
+    }
+    if (_throbSinVince >= 0.0f) {
+        _throbSinVince += v0 * 16.0f;
+        if (_throbSinVince > 3.14159265f)
+            _throbSinVince = -1.0f;
+    }
+    // retail stores _vinceScore a second time here (0x00058F46)
+    _vinceScore = score;
 }
 
 // FUNCTION: USA 0x00058F4F

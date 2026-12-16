@@ -10,13 +10,31 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     float y;                           // 0x04
     float z;                           // 0x08
 };
-struct Quaternion; // NAME: proto-pdb:default.pdb
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion() {}
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 struct AABox; // NAME: proto-pdb:default.pdb
 class SwampSceneNode; // NAME: proto-pdb:default.pdb
 class Critter; // NAME: proto-pdb:default.pdb
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class _Ty> class allocator {
+};
+template <class E> struct char_traits;
+template <class E, class T, class A> class basic_string {
+public:
+    basic_string(const E* _Ptr);
+    ~basic_string() { _Tidy(true); }
+
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+
+private:
+    unsigned int _pad00[0x1C / 4];
 };
 template <class _Ty, class _Ax = allocator<_Ty> > class vector {
 public:
@@ -108,8 +126,15 @@ public:
     bool GetOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     void SetVisible(bool visible, bool recursive);
     bool IsVisible() const { return !GetOption(DontDraw); }
+    const Vector3& GetLocation() const { return _Location; }
+    const Vector3& SetLocation(const Vector3& loc);
+    const Quaternion& GetRotation() const { return _Rotation; }
+    const Quaternion& SetRotation(const Quaternion&);
 
-    char field_4[0x88 - 0x4];          // 0x04
+    char field_4[0x34 - 0x4];          // 0x04
+    Vector3 _Location;                 // 0x34
+    Quaternion _Rotation;              // 0x40
+    char field_50[0x88 - 0x50];        // 0x50
     unsigned int _RenderingOptions;    // 0x88
     char field_8C[0xA4 - 0x8C];        // 0x8C
 };
@@ -146,6 +171,7 @@ public:
     virtual Vector3 GetViewPosition() const;                       // vtable+0x24
     virtual Matrix GetViewMatrix() const;                          // vtable+0x28
     virtual const Matrix& GetProjectionMatrix() const;             // vtable+0x2C
+    void SetFOV(float fov);
 
     char field_A4[0x10C - 0xA4];       // 0xA4
 };
@@ -308,8 +334,12 @@ class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     void SetEdgeGlowParams(const ResourceHandle<ModelResource>& mh, const Vector3& color, float sizeMin, float sizeMax, float pulseFactor);
+    void GetBoneOrientation(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&, Quaternion&, Vector3&) const;
+    float GetHeight() const { return _height; } // CollidableCylinder (base not modelled)
 
-    char field_A4[0xC5 - 0xA4];        // 0xA4
+    char field_A4[0xAC - 0xA4];        // 0xA4
+    float _height;                     // 0xAC CollidableCylinder
+    char field_B0[0xC5 - 0xB0];        // 0xB0
     bool _edgeGlow;                    // 0xC5
 };
 
@@ -317,6 +347,9 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
 class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_C8[0x2E9 - 0xC8];       // 0xC8 (not reached)
+    bool _wearable;                    // 0x2E9 proto 0x2D9
 };
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
@@ -336,6 +369,16 @@ public:
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+class Globals { // NAME: proto-pdb:default.pdb
+public:
+    float GetFOV() const { return FOV; }
+
+    char field_0[0x38];                // 0x00
+    float FOV;                         // 0x38
+};
+
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x00136A17
 // PROTOTYPE: PREVIEW 0x00520C00 near-identical
@@ -385,6 +428,28 @@ EyeUI::~EyeUI()
                 (*hit)->SetOption(SwampSceneNode::DontDraw, false, false);
         }
     }
+}
+
+// FUNCTION: USA 0x00136DC1
+// NAME: proto-pdb:default.pdb
+void EyeCam::Activate()
+{
+    SetFOV(gSettings.GetFOV());
+    // !FAKE: provenance; neutral stand-in local; the PDB records no local for the Vince (esi in retail)
+    Vince* v0 = pManager->GetVince();
+    SetLocation(Vector3(v0->GetLocation().x, v0->GetLocation().y + v0->GetHeight(), v0->GetLocation().z));
+    SetRotation(v0->GetRotation());
+    Quaternion rot;
+    Vector3 pos;
+    v0->GetBoneOrientation("pupil", rot, pos);
+    // !FAKE: provenance; neutral stand-in local; the PDB records no local for the carried object (ecx in retail)
+    CarriedObject* v1 = v0->GetCarriedObject();
+    if (v1) {
+        _oldVisible = v1->IsVisible();
+        if (v1->_wearable)
+            v1->SetOption(SwampSceneNode::DontDraw, true, false);
+    }
+    _offset = pos;
 }
 
 // FUNCTION: USA 0x00137308

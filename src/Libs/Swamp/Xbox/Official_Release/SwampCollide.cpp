@@ -198,8 +198,21 @@ struct Sphere { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Sphere, 0x10);
 
-struct AABox;                          // NAME: proto-pdb:default.pdb
-struct Quaternion;                     // NAME: proto-pdb:default.pdb
+struct AABox { // NAME: proto-pdb:default.pdb
+    bool Empty() const;
+
+    Vector3 low;                       // 0x00
+    Vector3 high;                      // 0x0C
+};
+DECOMP_SIZE_ASSERT(AABox, 0x18);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    void Apply(const Vector3&, Vector3&) const;
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 struct Matrix;                         // NAME: proto-pdb:default.pdb
 class BSP;                             // NAME: proto-pdb:default.pdb
 class GatorNode;                       // NAME: proto-pdb:default.pdb
@@ -282,7 +295,9 @@ protected:
 public:
     void SetOption(unsigned int option, bool on, bool recurse);
 
-    char field_4[0xA0];                // 0x04
+    char field_4[0x6C - 0x4];          // 0x04
+    AABox _BoundingBox;                // 0x6C
+    char field_84[0xA4 - 0x84];        // 0x84
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -306,6 +321,8 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
+    CollidableCylinder(int nodeType);
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3& start, const Vector3& end, float radius) const; // vtable+0x24
     void SetHeight(float h);
     void SetRadius(float r);
 
@@ -338,6 +355,43 @@ public:
 CollidableNode::CollidableNode(int nodeType) : SwampSceneNode(nodeType), _sphereRadius(0.0f), _collidable(true)
 {
     SetOption(IsACollidableType, true, false);
+}
+
+// FUNCTION: USA 0x000B1D39
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 0.0, bytes mismatch +0x3 (frame 0x28 vs 0x30); wall: retail's square root is inline asm
+// (rsqrtss + fcompi/fcmovbe/ffree, no `and esp,-16`), D116 bars __asm (C0324, SwampLight ConsiderLight)
+// retail multiplies by the D162 static pinned at 0x001EAFA4 (1.2f; docs/evidence/compiler_pin.md:895); the draft uses the
+// literal: the static's name is not in the lint's name set and the row is guarded anyway
+const Sphere& GetBoundingSphere(const CollidableInfo& info)
+{
+    if (info.sphere.center.x == 3.4028235e38f) {
+        // !FAKE: c1xx front end; stand-in local; retail writes the cached sphere through a const reference
+        Sphere& p = const_cast<Sphere&>(info.sphere);
+        const AABox& bounds = info.node->_BoundingBox;
+        if (bounds.Empty()) {
+            p.center.x = p.center.y = p.center.z = 0.0f;
+        } else {
+            Vector3 center((bounds.low.x + bounds.high.x) * 0.5f, (bounds.low.y + bounds.high.y) * 0.5f,
+                           (bounds.low.z + bounds.high.z) * 0.5f);
+            Vector3 v0(center.x - bounds.high.x, center.y - bounds.high.y, center.z - bounds.high.z);
+            float v1 = v0.LengthSquared();
+            p.radius = v1 * FastReciprocalSquareRoot(v1) * 1.2f;
+            Quaternion q = info.node->GetWorldRotation();
+            Vector3 v2;
+            q.Apply(center, v2);
+            p.center = v2;
+        }
+    }
+    return info.sphere;
+}
+#endif
+
+// FUNCTION: USA 0x000B1E39
+// NAME: proto-pdb:default.pdb
+CollidableCylinder::CollidableCylinder(int nodeType) : CollidableNode(nodeType), _height(0.0f), _radius(0.0f)
+{
 }
 
 // FUNCTION: USA 0x000B1E83

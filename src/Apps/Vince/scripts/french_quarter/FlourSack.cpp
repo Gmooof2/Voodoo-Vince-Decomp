@@ -220,6 +220,8 @@ class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
 public:
     char field_2C8[0x2F0 - 0x2C8];     // 0x2C8
     bool _twoHandedCarry;              // 0x2F0 proto 0x2E0
+    bool _canDrop;                     // 0x2F1 proto 0x2E1
+    bool _canPickUp;                   // 0x2F2 proto 0x2E2
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -304,6 +306,12 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 class CarriedObjectMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_IDLE = 0,
+        STATE_CARRIED = 1,
+        STATE_USE = 2,
+        STATE_OBJECTSPECIFIC = 3
+    };
     virtual ~CarriedObjectMain();
     CarriedObject* GetCarriedObject() { return (CarriedObject*)GetNode(); }
 
@@ -400,12 +408,28 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class RegionTrigger { // NAME: proto-pdb:default.pdb
+public:
+    void Enable(bool enable) { _enabled = enable; }
+
+    char field_0[0x120];               // 0x00
+    bool _enabled;                     // 0x120
+};
+
+class RegionManager { // NAME: proto-pdb:default.pdb
+public:
+    RegionTrigger* Find(const SwampString&);
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    RegionManager& GetRegionManager() const { return *_regionManager; }
 
     char field_0[0x18];                // 0x00
     AnimationManager* _animationManager; // 0x18
+    char field_1C[0x30 - 0x1C];        // 0x1C
+    RegionManager* _regionManager;     // 0x30
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
@@ -503,6 +527,22 @@ void FlourSackMain::Activate()
     if (_state == STATE_STUCK) {
         GetCritter()->StartAnimation(_animFall, false, false);
         SetState(STATE_FALLING);
+    }
+}
+
+// FUNCTION: USA 0x00079887
+// NAME: proto-pdb:default.pdb
+void FlourSackMain::AnimationFinished()
+{
+    if (_state == STATE_FALLING) {
+        SetState(STATE_IDLE);
+        GetCarriedObject()->_canPickUp = true;
+        GetCritter()->_edgeGlow = true;
+        RegisterFrameTick();
+        // !FAKE: c1xx front end; stand-in local; ends the Find full-expression so the name temporary dies before the store, as retail (match_one 95.15 -> 100.0); the PDB records no local
+        // Stands in for: g_swamp->GetRegionManager().Find("DialogueVinceCarry")->Enable(true);
+        RegionTrigger* p = g_swamp->GetRegionManager().Find("DialogueVinceCarry");
+        p->Enable(true);
     }
 }
 

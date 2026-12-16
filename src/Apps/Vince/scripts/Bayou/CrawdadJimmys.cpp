@@ -166,6 +166,7 @@ DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
 class AABox;  // NAME: proto-pdb:default.pdb
 class Matrix; // NAME: proto-pdb:default.pdb
+class SwampScript; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -185,6 +186,7 @@ public:
     const Quaternion& SetRotation(const Quaternion& q);
     void SetVisible(bool b, bool r);
     void SetOption(unsigned int, bool, bool);
+    SwampScript* GetScript() const;
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetRenderingOption(Invalid); }
 protected:
@@ -276,6 +278,8 @@ public:
     virtual void InvalidateScript();                               // vtable+0x60
 
     SwampSceneNode* GetNode() { return _node; }
+    void RegisterTimerEvent(unsigned int, float, bool);
+    void UnregisterTimerEvent(unsigned int);
 
     char field_4[0x20 - 0x4];          // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -304,6 +308,16 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 class CrawdadJimmyMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_BURP = 0,
+        TIMER_CHECKTIME = 1,
+        TIMER_AUTOACTIVATE = 2
+    };
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_FINISHED_INTRO = 0x14,
+        MESSAGE_FINISHED_CHALLENGE = 0x15,
+        MESSAGE_FINISHED_EVILPLAN = 0x16
+    };
     enum States { // NAME: proto-pdb:default.pdb
         STATE_IDLE = 0,
         STATE_CHECKTIME = 1,
@@ -438,6 +452,7 @@ public:
 
     ResourceHandle<AnimationResource> GetDefaultIdleAnim() const;
     void SetDefaultIdleAnim(ResourceHandle<AnimationResource> ah);
+    void PlaySound(const SwampString&, unsigned int, bool, float, float);
 
     char field_A4[0x288 - 0xA4];       // 0xA4
     ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288
@@ -463,7 +478,43 @@ class RegionTrigger; // NAME: proto-pdb:default.pdb
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 SwampString MakeLower(const SwampString& s); // src proto-pdb:default.pdb MakeLower
+unsigned int Random(); // src proto-pdb:default.pdb Random
+double RandomFloat(float, float);
 }
+
+const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
+
+// name: proto PDB file-scope JIMMY_BURP_MIN/MAX; pinned _JIMMY_BURP_MIN 0x001C8324, _JIMMY_BURP_MAX 0x001C8328 (symbols_pin.txt)
+static const float JIMMY_BURP_MIN = 3.0f;
+static const float JIMMY_BURP_MAX = 10.0f;
+
+// FUNCTION: USA 0x00019F27
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 97.58, bytes mismatch +0x17 (T13.c4, 6 att): retail runs format before PlaySound's other
+// pushes and passes format's eax; the plain call pushes them first (77.86), a named string local reloads it by lea
+// cause: schedule/block layout (argument evaluation order); need: a source form that evaluates the format temporary first
+void CrawdadJimmyMain::TimerEvent(unsigned int id)
+{
+    switch (id) {
+    case TIMER_BURP: {
+        // !FAKE: c2 scheduling; stand-in locals; retail loads _node before Random and runs format before the pushes (match_one 77.86 -> 97.58)
+        // Stands in for: GetCritter()->PlaySound(format("bcj_jim%02d", BeepLib::Random() % 3 + 1), 0x28, true, 0.0f, 0.0f);
+        Critter* v1 = GetCritter();
+        SwampString v0 = format("bcj_jim%02d", BeepLib::Random() % 3 + 1);
+        v1->PlaySound(v0, 0x28, true, 0.0f, 0.0f);
+    }
+        RegisterTimerEvent(TIMER_BURP, BeepLib::RandomFloat(JIMMY_BURP_MIN, JIMMY_BURP_MAX), false);
+        break;
+    case TIMER_CHECKTIME:
+        SetState(STATE_CHECKTIME);
+        break;
+    case TIMER_AUTOACTIVATE:
+        Activate();
+        break;
+    }
+}
+#endif
 
 class RegionManager { // NAME: proto-pdb:default.pdb
 public:
@@ -758,6 +809,8 @@ public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
+    bool CanCreate(const SwampString&) const;
+    SwampScript* Create(const SwampString&, SwampSceneNode*) const;
 };
 
 // FUNCTION: USA 0x0001A7D1
@@ -841,4 +894,77 @@ bool CrawdadJimmyMain::TestActivate() const
     bool pending = false;
     v0->Message(0, 0x1D, &pending);
     return !onion || !sausage || !crawdad || pending || racewon;
+}
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_28C[0x2F5 - 0x28C];     // 0x28C
+    bool _inputEnabled;                // 0x2F5 proto 0x2E5
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x0001A9C6
+// NAME: proto-pdb:default.pdb
+void CrawdadJimmyMain::Activate()
+{
+    // !FAKE: c2 register allocation; pointer local; retail calls Instance() once and keeps the script in esi
+    SwampScript* v0 = LevelLoader::Instance().GetCurLevel()->GetScript();
+    bool racewon = false;
+    v0->Message(this, 0x1F, &racewon);
+    if (_didchallenge && racewon) {
+        Critter* activator = pManager->Find("activator_crawdadJimmy");
+        if (activator)
+            activator->GetScript()->Message(this, 0x14, 0);
+        if (SwampScriptManager::Instance().CanCreate("JimmyEvilPlanCutscene"))
+            SwampScriptManager::Instance().Create("JimmyEvilPlanCutscene", 0);
+        else
+            Message(this, MESSAGE_FINISHED_EVILPLAN, 0);
+        return;
+    }
+    bool onion = false;
+    v0->Message(this, 0x17, &onion);
+    bool sausage = false;
+    v0->Message(this, 0x19, &sausage);
+    bool crawdad = false;
+    v0->Message(this, 0x1B, &crawdad);
+    bool pending = false;
+    v0->Message(this, 0x1D, &pending);
+    pManager->GetVince()->_inputEnabled = false;
+    AnimCam::SwitchTo("camera_crawdadJimmy", 0.0f, false, 0.0f);
+    UnregisterTimerEvent(TIMER_BURP);
+    UnregisterTimerEvent(TIMER_CHECKTIME);
+    if (onion && sausage && crawdad) {
+        v0->Message(this, 0x1C, 0);
+        SetState(STATE_GOTALL);
+    } else if (pending) {
+        v0->Message(this, 0x1C, 0);
+        if (!crawdad) {
+            if (!onion)
+                SetState(BeepLib::Random() & 1 ? STATE_ASK_CRAWDAD : STATE_ASK_ONION);
+            else if (!sausage)
+                SetState(BeepLib::Random() & 1 ? STATE_ASK_CRAWDAD : STATE_ASK_SAUSAGE);
+            else
+                SetState(STATE_ASK_CRAWDAD);
+        } else if (!onion) {
+            if (!sausage)
+                SetState(BeepLib::Random() & 1 ? STATE_ASK_ONION : STATE_ASK_SAUSAGE);
+            else
+                SetState(STATE_ASK_ONION);
+        } else {
+            SetState(STATE_ASK_SAUSAGE);
+        }
+    } else {
+        SetState(STATE_V_NOTHING);
+    }
 }

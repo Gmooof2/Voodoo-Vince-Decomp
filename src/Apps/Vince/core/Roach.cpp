@@ -46,7 +46,8 @@ DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 class SwampSceneNode {
 public:
     enum NodeOptions {
-        Invalid = 0x1
+        Invalid = 0x1,
+        DontDraw = 0x2
     };
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
@@ -55,6 +56,7 @@ public:
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
     unsigned int GetZone() const;
+    void SetOption(unsigned int, bool, bool);
     const Quaternion& GetRotation() const { return _Rotation; }
     bool GetOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetOption(Invalid); }
@@ -120,6 +122,7 @@ public:
     virtual float GetGravity();                                    // vtable+0x40
     virtual void ReturnToHome();                                   // vtable+0x44
     void MakeDead(bool);
+    void PlaySound(const SwampString&, unsigned int, bool, float, float);
     void SetVelocity(const Vector3& v) { _Velocity = v; }
 
     char field_200[0x20C - 0x200];     // 0x200 (not reached)
@@ -354,7 +357,22 @@ public:
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 class SoundNode;
-class FireFlyNode;
+
+class FireFlyNode : public SwampSceneNode {
+public:
+    void Play();
+
+    char field_A4[0xCE - 0xA4];        // 0xA4 (not reached)
+    bool _deleteWhenDone;              // 0xCE
+    char field_CF[0xE8 - 0xCF];        // 0xCF (not reached)
+};
+DECOMP_SIZE_ASSERT(FireFlyNode, 0xE8);
+
+class SwampParticleManager {
+public:
+    FireFlyNode* Add(const SwampString&, const SwampString&, unsigned int, bool);
+};
+extern SwampParticleManager* g_particleManager;
 
 class RoachMain : public MonsterMain {
 public:
@@ -687,6 +705,26 @@ void RoachBombMain::SetState(int state)
         break;
     }
     }
+}
+
+// FUNCTION: USA 0x00132B6F
+void RoachBombMain::DoExplosion()
+{
+    if (_state == STATE_BOOM || _state == STATE_BOOM_FINISH)
+        return;
+    SetState(STATE_BOOM);
+    _node->SetOption(SwampSceneNode::DontDraw, true, false);
+    GetCritter()->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+    _effect = g_particleManager->Add("", "areaeffect_roachBomb", 0, false);
+    _effect->SetWorldPosition(_node->GetWorldPosition());
+    _effect->_deleteWhenDone = false;
+    _effect->Play();
+    _killRadius = 0.0f;
+    if (_loopSound) {
+        _loopSound->Invalidate();
+        _loopSound = 0;
+    }
+    GetCritter()->PlaySound("beetbombexp", 0x28, false, 0.0f, 0.0f);
 }
 
 // FUNCTION: USA 0x00132E05

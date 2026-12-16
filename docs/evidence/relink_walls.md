@@ -3,7 +3,7 @@
 Names, VAs, sizes and counts only (D46). Rows: the 10 walled rows of 3.4 T10 (`phase-ends/phase-3.4/tasks/T10.md`
 Findings) = today's `relink-refused` (2) + `pin-only-alias` (8) rows (`tools/pool_buckets.py` `NOTES_VA` :53-58,
 `docs/matching/pool_buckets.md` :266-267). Rank, size, lane from `derived/candidates/candidates.jsonl`.
-Prototypes ran in scratch clones of 03950fb7 (C0177): `.run/4.3/t2/c1/repo` (fold VA), `.run/4.3/t2/c2/repo` (cut name);
+Prototypes ran in scratch clones of 03950fb7 (C0177): 4.3 T2.c1 (fold VA), T2.c2 (cut name), scratch not kept;
 coder logs `phase-ends/current/logs/T2.c1.md`, `T2.c2.md`. Real tree: only this file changed.
 
 ## Rows
@@ -32,7 +32,7 @@ coder logs `phase-ends/current/logs/T2.c1.md`, `T2.c2.md`. Real tree: only this 
   seen) feeds only `_add_rel32` (va, size) and does not name anything.
 
 ## Wall 1: fold VA, several template copies at one folded address
-Smallest change (scratch `.run/4.3/t2/c1/relink_fold.patch`, `tools/relink.py` +64 -14):
+Smallest change (4.3 T2.c1 scratch `relink_fold.patch`, not kept, `tools/relink.py` +64 -14):
 - holes sorted by (lo, has num): a matched row comes first at a tied VA and is the kept copy.
 - `same()` also accepts two different names when both are `func` pins at that VA in `symbols_pin.txt` (same object
   allowed), the duplicate is a code hole, and size, bytes, Selection (not NODUPLICATES or associative) and relocs
@@ -43,7 +43,7 @@ Smallest change (scratch `.run/4.3/t2/c1/relink_fold.patch`, `tools/relink.py` +
 - new `--control fold`: flips byte 0 of one copy of the first fold pair in memory, so `same()` returns false and :1034 refuses.
 - Everything else is still refused (other overlaps, names that are not pins, data holes, different bytes or relocs).
 
-Scratch row edits (`.run/4.3/t2/c1/rows.patch`): guards lifted on the 3 rows; `src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:223`
+Scratch row edits (4.3 T2.c1 `rows.patch`, not kept): guards lifted on the 3 rows; `src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:223`
 decl-only `template<> ResourceHandle<VertexShaderResource>::operator=` removed (kept: ClearStateCache objdiff 77.54);
 HUDUI row tags restored from 7c554e91; matched_set +3 functions, +1 emitter (`pin_emit_HealthUI_dtor`), 615 -> 618.
 

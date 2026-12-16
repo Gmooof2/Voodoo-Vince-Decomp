@@ -7,6 +7,7 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
+    int compare(const E* _Ptr) const;
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -26,10 +27,45 @@ public:
     int GetIntRecord(const SwampString& id, int def) const;
     bool GetBoolRecord(const SwampString& id, bool def) const;
 };
-class CollisionResultObject; // NAME: proto-pdb:default.pdb
-template <class T> class Ptr; // NAME: proto-pdb:default.pdb
-struct Vector3;              // NAME: proto-pdb:default.pdb
+class BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+public:
+    unsigned int HitTag() const { return _tag; }
+
+    char field_0[0x4];                 // 0x00
+    unsigned int _tag;                 // 0x04
+};
+class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
+};
+template <class T> class Ptr { // NAME: proto-pdb:default.pdb
+public:
+    T* operator->() const { return _Object; }
+
+    T* _Object;                        // 0x00
+};
+struct AABox;                // NAME: proto-pdb:default.pdb
 class SwampScript;           // NAME: proto-pdb:default.pdb
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    Vector3() {}
+    Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+DECOMP_SIZE_ASSERT(Vector3, 0xC);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
+#ifdef NON_MATCHING
+// helper of the guarded ScaleMain::Activate 0x0007BCC4 (D157 allows it only beside a row at 100)
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); ScaleMain::Activate 0x0007BCC4 retail inlines the sums (90.59, guarded)
+inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
+#endif
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
@@ -89,9 +125,20 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual ~SwampSceneNode();                                     // vtable+0x00
+    virtual const AABox& GetBounds() const;                        // vtable+0x04
+    virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     SwampScript* GetScript() const;
+    const SwampString& GetName() const { return _Name; }
+    void InvalidateAllSubScripts();
+    Vector3 GetFacing() const;
+    const Quaternion& SetFacing(const Vector3&);
 
-    char field_0[0xA4];                // 0x00
+    char field_4[0x8 - 0x4];           // 0x04
+    SwampString _Name;                 // 0x08
+    char field_24[0xA4 - 0x24];        // 0x24
 };
 DECOMP_SIZE_ASSERT(SwampSceneNode, 0xA4);
 
@@ -103,7 +150,10 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_AC[0x8];                // 0xAC
+    float GetHeight() const { return _height; }
+
+    float _height;                     // 0xAC
+    char field_B0[0x4];                // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
 
@@ -116,13 +166,39 @@ DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
-    char field_200[0xC8];              // 0x200
+    void SetVelocity(const Vector3& v) { _Velocity = v; }
+
+    char field_200[0xC];               // 0x200
+    Vector3 _Velocity;                 // 0x20C
+    char field_218[0x288 - 0x218];     // 0x218
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 (proto 0x278)
+    char field_28C[0x2C8 - 0x28C];     // 0x28C
 };
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
+
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    CarriedObject* GetCarriedObject() const { return _carriedObject; }
+    void DisableInput() { _inputEnabled = false; }
+    void DropObjectNow(bool respawn);
+    void PlayHint(const SwampString&, const SwampString&);
+
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x300 - 0x2F6];     // 0x2F6
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+};
 
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -184,6 +260,11 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 void* operator new(unsigned int size, const char* file, int line);
 
+class SoundManager { // NAME: proto-pdb:default.pdb
+public:
+    static void PlaySound(const SwampString&, unsigned int, SwampSceneNode*, bool, float, float);
+};
+
 class DoorStorageRoomMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum Messages { // NAME: proto-pdb:default.pdb
@@ -206,6 +287,7 @@ public:
     };
 
     ScaleMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
     virtual void Activate();
     virtual void TimerEvent(unsigned int timerID);
     virtual void AnimationFinished();
@@ -259,6 +341,16 @@ void ScaleMain::TimerEvent(unsigned int timerID)
     }
 }
 
+// FUNCTION: USA 0x0007BAF2
+// NAME: proto-pdb:default.pdb
+bool ScaleMain::TestActivate() const
+{
+    CarriedObject* p = pManager->GetVince()->GetCarriedObject();
+    if (p && p->GetName().compare("floursack") == 0)
+        return true;
+    return false;
+}
+
 // FUNCTION: USA 0x0007BB1B
 // PROTOTYPE: PREVIEW 0x00467B22 identical
 // NAME: proto-pdb:default.pdb
@@ -275,6 +367,58 @@ ScaleMain::ScaleMain(SwampSceneNode* node) : CritterMain(node), _bVince(false), 
     _state = 0;
 }
 #endif
+
+// FUNCTION: USA 0x0007BCC4
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 90.59, bytes mismatch +0xF1: retail copies the GetFacing result through x87 (x, z on the stack, y
+// spilled at [ebp-0x20]) before adding 3.0f; no tried form (local, ref, block, by-value operator+) reproduces it
+void ScaleMain::Activate()
+{
+    Critter* activator = pManager->Find("activator_scale");
+    Vince* vince = pManager->GetVince();
+    CarriedObject* p = vince->GetCarriedObject();
+    vince->InvalidateAllSubScripts();
+    // !FAKE: inliner; hand-inlined call; retail inlines GetDefaultIdleAnim, which CrawdadJimmys.cpp defines out of line (0x19E39)
+    // Stands in for: vince->StartAnimation(vince->GetDefaultIdleAnim(), true, false);
+    vince->StartAnimation(ResourceHandle<AnimationResource>(vince->_defaultIdleAnim), true, false);
+    vince->DisableInput();
+    vince->SetFacing(activator->GetFacing());
+    vince->SetWorldPosition(activator->GetWorldPosition());
+    vince->DropObjectNow(false);
+    p->SetWorldPosition(Vector3(0.0f, vince->GetHeight(), 0.0f) + vince->GetWorldPosition());
+    p->SetVelocity(vince->GetFacing() + Vector3(0.0f, 3.0f, 0.0f));
+    activator->GetScript()->Message(this, 0x14, 0);
+}
+#endif
+
+// FUNCTION: USA 0x0007BDFF
+// NAME: proto-pdb:default.pdb
+void ScaleMain::HitBy(CollisionType type, SwampSceneNode* nodeHitBy, const Ptr<CollisionResultObject>& cr)
+{
+    if (type == VerticalCollision && cr->HitTag() == 1) {
+        RestartTimer();
+        if (_state == Up) {
+            Vince* vince = pManager->GetVince();
+            if (nodeHitBy == vince) {
+                _bVince = true;
+                GetScale()->StartAnimation(_vinceOn, false, false);
+                SoundManager::PlaySound("qb_vscale", 0x20, _node, true, 0.0f, 0.0f);
+                SetState(GoingDown);
+                if (!_vinceLanded) {
+                    vince->PlayHint("vince_q_b_02", "");
+                    _vinceLanded = true;
+                }
+            } else if (nodeHitBy->GetName().compare("floursack") == 0) {
+                _bVince = false;
+                GetScale()->StartAnimation(_flourOn, false, false);
+                SoundManager::PlaySound("qb_sacscale", 0x20, _node, true, 0.0f, 0.0f);
+                SetState(StayingDown);
+                nodeHitBy->GetScript()->Message(this, 0x19, 0);
+            }
+        }
+    }
+}
 
 // FUNCTION: USA 0x0007BF74
 // PROTOTYPE: PREVIEW 0x00467F4A identical

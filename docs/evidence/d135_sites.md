@@ -2,13 +2,13 @@
 Evidence for rules/D135.md (R5.5-003 S9): the 5.4 T11.1 abs-site non-entry push-start bodies and every retail
 `push imm32` of each body VA. Addresses and symbol names only (D46: no bytes).
 
-- Source: `.run/5.5/t2/census_bc.py` (scratch) over the retail XBE via `tools/name_sites.py` load() and
+- Source: 5.5 T2 `census_bc.py` (scratch, not kept) over the retail XBE via `tools/name_sites.py` load() and
   amb_state(); body set = the `# 5.4 T11.1 name_sites --ambiguous abs-site` block of
   `git show ee4712477:config/retail/symbols_pin.txt` (74 lines, 63 bodies) whose every accepted-caller abs site of
   the row is a `push imm32` of the body VA and whose body is masked-equal to the row (name_sites amb_push_site /
   amb_push_start minus the Ghidra-entry test, which the post-ingest functions.jsonl no longer answers).
   Re-derived because `name_sites --ambiguous abs-site` now refuses all 94 bodies `already-named` and
-  `.run/5.4/t3/` is gone. Sites: raw `68 imm32` scan of the retail exec sections, each decoded (iced) from its
+  the 5.4 T3 scratch is gone. Sites: raw `68 imm32` scan of the retail exec sections, each decoded (iced) from its
   Ghidra container entry. Caller = containing Ghidra function; name from symbols.txt + symbols_pin.txt.
 - Counts: bodies 61 (validation.md V5.4-NP1/NP5: 61); with a push site 61; push sites 65; distinct callers 64; sites decoded as `push imm32` 65; sites whose caller is a named masked-equal (accepted) caller 61; callers in matched_set.toml 28.
 - The 2 other bodies of the block (0x000164B3, 0x0011C7BC) are entry pairs with non-push abs sites (site-corr).

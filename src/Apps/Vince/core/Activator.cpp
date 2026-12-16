@@ -88,7 +88,9 @@ public:
     virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
-    virtual void SetState(int);                                    // vtable+0x6C
+protected:
+    virtual void SetState(int);                                    // vtable+0x6C (PDB: protected)
+public:
 
     int _state;                        // 0x4C
     char field_50[0x6C];               // 0x50
@@ -98,8 +100,8 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 // FUNCTION: USA 0x00107FBF
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one bytes match; objdiff None (cut labels 0x00107FBF ??_GCrossBowMain, last pin line) (8.2 T12.c1)
-// need: ??0ActivatorMain claimable (its need below); ??_GActivatorMain last pin line at 0x00107FBF (C0199); cause: rule wall
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused .rdata digest: ??_7ActivatorMain slots +0x04 +0x10 +0x34 +0x4C +0x60 differ (C0509)
+// need: pin ?InvalidateScript@ActivatorMain@@UAEXXZ at 0x00108002 (vtable slot +0x60, unnamed) and ?TestActivate@ActivatorMain@@UBE_NXZ fold alias at 0x00051F8C (slot +0x04, C0297), then declare overrides TestActivate/FrameTick/Message/InvalidateScript + CritterMain::CollidedWith (C0509); cause: rule wall
 // ??_GActivatorMain: compiler-generated with the vtable ActivatorMain's ctor emits
 #endif
 class ActivatorMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -127,8 +129,8 @@ void* operator new(unsigned int size, const char* file, int line); // NAME: prot
 // FUNCTION: USA 0x00107F5C
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1: ??_7ActivatorMain has no retail VA; retail stores 0x001EF888) (8.2 T12.c1)
-// need: ??0ActivatorMain pin site-corr -> disasm-verified/near-corr (hand pin, 8.3); pin ??_7ActivatorMain@@6B@ at 0x001EF888; cause: rule wall
+// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused .rdata digest: ??_7ActivatorMain slots +0x04 +0x10 +0x34 +0x4C +0x60 differ (C0509)
+// need: pin ?InvalidateScript@ActivatorMain@@UAEXXZ at 0x00108002 (vtable slot +0x60, unnamed) and ?TestActivate@ActivatorMain@@UBE_NXZ fold alias at 0x00051F8C (slot +0x04, C0297), then declare overrides TestActivate/FrameTick/Message/InvalidateScript + CritterMain::CollidedWith (C0509); cause: rule wall
 ActivatorMain::ActivatorMain(SwampSceneNode* node)
     : CritterMain(node), _useable(true), field_BD(0)
 {
@@ -139,15 +141,11 @@ ActivatorMain::ActivatorMain(SwampSceneNode* node)
 
 // FUNCTION: USA 0x00107F98
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.2 T12.c1); precheck pin_rows I10: relocates through ??0ActivatorMain (site-corr)
-// need: ??0ActivatorMain pin site-corr -> disasm-verified/near-corr (hand pin, 8.3); cause: rule wall
 SwampScript* ActivatorMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\core\\Activator.h", 11) ActivatorMain(node);
 }
-#endif
 
 
 // FUNCTION: USA 0x00108056

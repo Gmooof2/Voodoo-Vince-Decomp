@@ -203,6 +203,7 @@ public:
 
     void Reset();
     void Step();
+    void Update(double t);
 
 private:
     void initialize();
@@ -826,6 +827,32 @@ void FFlyEmitter::Step()
     }
 }
 #endif
+
+static const float MAX_TIME_DELTA = 0.05f; // proto-pdb:default.pdb S_LDATA32 record MAX_TIME_DELTA (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _MAX_TIME_DELTA
+
+// FUNCTION: USA 0x0006DB7C
+// NAME: proto-pdb:default.pdb
+void FFlyEmitter::Update(double t)
+{
+    if (!_pool) {
+        initialize();
+        if (_pool) {
+            _lastTime = t;
+            _stepAcc = 0.0f;
+        }
+    } else if (!(t < _lastTime)) {
+        // !FAKE: c1xx front end; neutral local; the PDB records no local, retail compares the delta at float precision (fcom dword)
+        float v0 = t - _lastTime;
+        if (v0 > MAX_TIME_DELTA)
+            v0 = MAX_TIME_DELTA;
+        _stepAcc += v0;
+        _lastTime = t;
+        while (_stepAcc >= _timeStep) {
+            _stepAcc -= _timeStep;
+            Step();
+        }
+    }
+}
 
 // FUNCTION: USA 0x0006DBFD
 // NAME: proto-pdb:default.pdb

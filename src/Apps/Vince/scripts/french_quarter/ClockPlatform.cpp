@@ -261,11 +261,7 @@ class CXBFont;
 
 // FUNCTION: USA 0x000841A6
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one bytes match; objdiff None (cut labels 0x000841A6 ??_EDigitalClockHud, last pin line :9142) (8.2 T12.c1)
-// need: ??_GDigitalClockHud@@UAEPAXI@Z last pin line at 0x000841A6 (C0199); cause: rule wall
 // ??_GDigitalClockHud: compiler-generated with the vtable DigitalClockHud's ctor emits
-#endif
 class DigitalClockHud : public SwampSceneNode {
 public:
     DigitalClockHud();

@@ -1389,7 +1389,7 @@ language = "c"
 machine = "pentium pro"
 security_checks = false
 fltcg = 0
-opt = "unknown"
+opt = "/O1 /Oy"  # was "unknown"; 8.3 T14: crc32 control "/O1 /Oy" PASS 100 + bytes; /O2 fails 47.7, /O1 /Oy- fails 95.5
 
 [[unit]]
 name = "Xbox\\Official_Release\\infblock.obj"
@@ -1452,7 +1452,7 @@ language = "c"
 machine = "pentium pro"
 security_checks = false
 fltcg = 0
-opt = "unknown"
+opt = "/O1 /Oy"  # was "unknown"; 8.3 T14: inflate_trees_fixed/bits/dynamic control "/O1 /Oy" PASS; /O2 fails all three (74.9, 21.4, 0.0), /O1 /Oy- fails fixed (73.0)
 
 [[unit]]
 name = "Xbox\\Official_Release\\infutil.obj"
@@ -5497,7 +5497,7 @@ language = "c++"
 machine = "pentium pro"
 security_checks = false
 fltcg = 0
-opt = "/O1 /Oy"  # was "unknown"; 6.4 T10.c3: ?IsOnFire@Vince@@QBE_NXZ control "/O1 /Oy" PASS 100.0 bytes match; /O2 control fails (60.0)
+opt = "/O1 /Oy /Ob1"  # was "/O1 /Oy"; 8.3 T14.c5: ?SetOnFire@Vince@@QAEXM_N@Z calls IsOnFire out of line (/O1 /Oy inlines it, /Ob1 100 bytes match); control "/O1 /Oy /Ob1" over all 38 matched Vince.obj rows PASS 100 bytes match; was "unknown"; 6.4 T10.c3: ?IsOnFire@Vince@@QBE_NXZ control "/O1 /Oy" PASS 100.0 bytes match; /O2 control fails (60.0)
 
 [[unit]]
 name = "core\\XBox\\OfficialRelease\\AnimCam.obj"

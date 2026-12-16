@@ -111,12 +111,14 @@ class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 class SoundNode { // NAME: proto-pdb:default.pdb
 public:
     void SetPitch(float);
+    void Play();
 };
 
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl> GetCurrentAnimation() const { return _currentAnim; }
     void SetUVScrollSpeed(float u, float v) { _uvScrollingSpeed.Set(u, v); }
+    ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
 
     char field_0[0x140];               // 0x00
     ResourceHandle<AnimationControl> _currentAnim; // 0x140
@@ -176,6 +178,7 @@ public:
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
 
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
 
     char field_4[0x20 - 0x4];          // 0x04
@@ -333,6 +336,45 @@ void GeneratorMain::Message(SwampScript* source, int message, void* data)
         _delay = *(float*)data;
         break;
     }
+}
+
+// FUNCTION: USA 0x0003B301
+// NAME: proto-pdb:default.pdb
+void GeneratorMain::SetState(int state)
+{
+    switch (state) {
+    case STATE_IDLE:
+        ((GatorNode*)_node)->StartAnimation(ResourceHandle<AnimationResource>(), false, false);
+        ((GatorNode*)_node)->SetUVScrollSpeed(0.0f, 0.0f);
+        break;
+    case STATE_SPEEDING_UP: {
+        ResourceHandle<SoundResource> sh = g_swamp->GetSoundManager().Load("chm_genrun");
+        if (!sh.Ptr())
+            sh = g_swamp->GetSoundManager().Load("css_genrun");
+        _sound = ((Critter*)_node)->CreateSound(sh, 1, true);
+        _sound->SetPitch(-1.25f);
+        _sound->Play();
+    }
+    case STATE_RUNNING:
+    case STATE_SLOWING_DOWN: {
+        // !FAKE: provenance; neutral stand-in local; the PDB records no local for the node (esi in retail)
+        GatorNode* p = (GatorNode*)_node;
+        ResourceHandle<AnimationControl> control = p->GetCurrentAnimation();
+        if (!control.Ptr()) {
+            control = p->StartAnimation(_animActive, true, false);
+            float speed = state != STATE_SPEEDING_UP;
+            control().SetAnimationSpeed(speed);
+            p->SetUVScrollSpeed(speed, speed);
+        } else if (state == STATE_RUNNING) {
+            control().SetAnimationSpeed(1.0f);
+            p->SetUVScrollSpeed(1.0f, 1.0f);
+        }
+        if (state != STATE_RUNNING)
+            RegisterFrameTick();
+        break;
+    }
+    }
+    _state = state;
 }
 
 // FUNCTION: USA 0x0003B4BA

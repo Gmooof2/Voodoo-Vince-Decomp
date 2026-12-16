@@ -543,6 +543,9 @@ class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     void SetVolume(float);
     void SetPitch(float);
+    void SetMinDistance(float);
+    void SetMaxDistance(float);
+    void Play();
     float GetVolume() const { return _volume; }
     float GetPitch() const { return _pitch; }
 
@@ -642,7 +645,9 @@ public:
     CarriedObject* GetCarriedObject() const { return _carriedObject; }
     void DropObjectNow(bool respawn);
 
-    char field_200[0x300 - 0x200];     // 0x200 (not reached)
+    char field_200[0x2F5 - 0x200];     // 0x200 (not reached)
+    bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
+    char field_2F6[0x300 - 0x2F6];     // 0x2F6
     CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
 };
 
@@ -906,6 +911,7 @@ public:
 
     SwampSceneNode* GetNode() { return _node; }
     void RegisterTimerEvent(unsigned int, float, bool);
+    void RegisterFrameTick();
     void UnRegisterFrameTick();
 
     char field_4[0x1C];                // 0x04
@@ -1009,6 +1015,11 @@ public:
         STATE_STARTING = 0x1,
         STATE_ON = 0x2,
         STATE_BLENDING = 0x3
+    };
+
+    enum Messages { // NAME: proto-pdb:default.pdb
+        TURN_ON = 0x14,
+        QUERY_BLENDING = 0x15
     };
 
     enum Timers { // NAME: proto-pdb:default.pdb
@@ -1247,13 +1258,28 @@ void BlenderMain::AnimationFinished()
     }
 }
 
-class AnimCam { // NAME: proto-pdb:default.pdb
+class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_A4[0xC4 - 0xA4];        // 0xA4
+    float _speed;                      // 0xC4
+    char field_C8[0x10C - 0xC8];       // 0xC8
+};
+DECOMP_SIZE_ASSERT(SwampCamera, 0x10C);
+
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
+public:
+    char field_10C[0x11C - 0x10C];     // 0x10C
+};
+DECOMP_SIZE_ASSERT(GameCam, 0x11C);
+
+class AnimCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
     static AnimCam* SwitchTo(const SwampString&, float, bool, float);
-};
+    static void Return(float);
 
-class GameCam { // NAME: proto-pdb:default.pdb
+    char field_11C[0x128 - 0x11C];     // 0x11C
 };
+DECOMP_SIZE_ASSERT(AnimCam, 0x128);
 
 class VinceCam : public GameCam { // NAME: proto-pdb:default.pdb
 public:
@@ -1302,6 +1328,69 @@ void BlenderMain::HitBy(CollisionType type, SwampSceneNode* hitter, const Ptr<Co
         } else {
             ((Critter*)hitter)->ReturnToHome();
         }
+    }
+}
+
+// FUNCTION: USA 0x000782F9
+// NAME: proto-pdb:default.pdb
+void BlenderMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case TURN_ON: {
+        SoundManager::PlaySound("qb_blendstr", 0x20, _node, true, 0.0f, 0.0f);
+        GetCritter()->StartAnimation(_start, false, false);
+        SetState(STATE_STARTING);
+        _soundCycle = SoundManager::CreateSound("qb_blendrun", 9, GetNode(), true);
+        _soundCycle->SetMinDistance(3.0f);
+        _soundCycle->SetMaxDistance(15.0f);
+        _soundCycle->SetPitch(-2.0f);
+        _soundCycle->SetVolume(0.25f);
+        _soundCycle->Play();
+        AnimCam* cam = AnimCam::SwitchTo("camera_blender", 0.0f, false, 0.0f);
+        cam->_speed = 0.0f;
+        pManager->GetVince()->_inputEnabled = false;
+        RegisterTimerEvent(TIMER_BLENDER_CSEND, 3.0f, false);
+        RegisterFrameTick();
+        break;
+    }
+    case QUERY_BLENDING:
+        *(bool*)data = _state == STATE_BLENDING;
+        break;
+    }
+}
+
+// FUNCTION: USA 0x0007870F
+// NAME: proto-pdb:default.pdb
+void BlenderMain::TimerEvent(unsigned int timerId)
+{
+    // !FAKE: provenance; neutral stand-in local; the PDB records no local for the register-held critter
+    Critter* p;
+    switch (timerId) {
+    case TIMER_EVENT_POPOUT:
+        if (pManager->GetVince())
+            pManager->GetVince()->GetScript()->Message(this, _vinceBlended ? VinceInBlender::MESSAGE_POP_OUT_BLENDED : VinceInBlender::MESSAGE_POP_OUT, 0);
+        _vinceBlended = false;
+        AnimCam::Return(0.0f);
+        _giblets->SetOption(SwampSceneNode::DontDraw, true, false);
+        break;
+    case TIMER_BLENDER_CSEND:
+        AnimCam::Return(0.0f);
+        pManager->GetVince()->_inputEnabled = true;
+        break;
+    case TIMER_AREA_EFFECT:
+        _weapon->GetScript()->Message(this, 0x17, 0);
+        SoundManager::PlaySound("monsterpoof", 0, 0, false, 0.0f, 0.0f);
+        p = pManager->Find("oven");
+        p->GetScript()->Message(this, 0x14, 0);
+        break;
+    case TIMER_EVENT_FLOURSACK:
+        p = pManager->Find("floursack");
+        if (p)
+            p->GetScript()->Activate();
+        p = pManager->Find("activator_wallswitch");
+        if (p)
+            p->GetScript()->Message(this, 0x14, 0);
+        break;
     }
 }
 

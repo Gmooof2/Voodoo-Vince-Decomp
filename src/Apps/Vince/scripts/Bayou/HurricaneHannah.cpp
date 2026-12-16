@@ -53,6 +53,7 @@ class AnimationControl;      // NAME: proto-pdb:default.pdb
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { ++_RefCount; }
     void SubRef() { --_RefCount; }
 
     char field_0[0x1C];                // 0x00
@@ -64,9 +65,13 @@ DECOMP_SIZE_ASSERT(ResourceBase, 0x24);
 class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
 };
 
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle() : _Resource(0) {}
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ResourceHandle& operator=(const ResourceHandle& h);
     ~ResourceHandle()
     {
@@ -85,6 +90,9 @@ public:
 class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
 };
 
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
 struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
@@ -96,6 +104,8 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
 struct Quaternion { // NAME: proto-pdb:default.pdb
+    Quaternion(float x, float y, float z, float w_) : v(x, y, z), w(w_) {}
+
     Vector3 v;                         // 0x00
     float w;                           // 0x0C
 };
@@ -204,6 +214,8 @@ public:
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     void SetScript(const SwampString& name);
     const Quaternion& SetFacing(const Vector3&);
+    unsigned int GetZone() const;
+    class SwampScript* GetScript() const;
 
     char field_4[0x4];                 // 0x04
     SwampString _Name;                 // 0x08
@@ -256,6 +268,8 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString& s);
+    Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
+                    const Quaternion&, unsigned int);
     void Remove(const SwampString& s);
 
     char field_0[0x28];                // 0x00
@@ -278,16 +292,28 @@ class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
     char field_8[0x10];                // 0x08
     AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
 };
 
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+class FireFlyNode; // NAME: proto-pdb:default.pdb
+
+class SwampParticleManager { // NAME: proto-pdb:default.pdb
+public:
+    FireFlyNode* AddOneShot(const SwampString&, const Vector3&);
+};
+extern SwampParticleManager* g_particleManager; // NAME: proto-pdb:default.pdb
+
 enum { // NAME: proto-pdb:default.pdb
+    MESSAGE_DAMAGE = 0x0,
     MESSAGE_GAMESTART = 0x6,
     MESSAGE_WHOSYOURDADDY = 0x7
 };
@@ -532,6 +558,26 @@ VinceInWindmill::VinceInWindmill(SwampSceneNode* node) : SwampScript(node)
     _node->SetFacing(Vector3(0.0f, 0.0f, 1.0f));
     ((GatorNode*)GetNode())->StartAnimation(g_swamp->GetAnimationManager().Load("vince_HH_windmillDeath"), false, false);
     SoundManager::PlaySound("bhh_windmillchopnblow", 0x20, _node, true, 0.0f, 0.0f);
+}
+
+// FUNCTION: USA 0x00028091
+// NAME: proto-pdb:default.pdb
+void VinceInWindmill::AnimationFinished()
+{
+    Vector3 loc(0.0f, 0.0f, 0.0f);
+    Quaternion rot(0.0f, 0.0f, 0.0f, 1.0f);
+    // !FAKE: c2 register allocation; neutral stand-in locals v0, v1 assigned inside the call (no PDB local, C0344); retail loads pManager after the model manager and spills it (match_one 89.19 -> 100.0)
+    CritterManager* v0;
+    ModelManager* v1;
+    (v0 = pManager)->Create("VinceWindmillGiblets", "VinceWindmillGiblets", "VinceWindmillGiblets",
+                            (v1 = &g_swamp->GetModelManager())->Load("vince_giblets_base"), loc, rot, _node->GetZone());
+    _node->SetWorldPosition(_oldpos);
+    _node->SetOption(SwampSceneNode::DontDraw, true, false);
+    Vector3 particleloc(0.21f, -1.29f, -10.32f);
+    g_particleManager->AddOneShot("boxonailsexplode", particleloc);
+    // !FAKE: c1xx front end; neutral stand-in local (no PDB local); retail destroys the "hannah" temporary before GetScript (match_one 92.13 -> 100.0)
+    Critter* v2 = pManager->Find("hannah");
+    v2->GetScript()->Message(this, MESSAGE_DAMAGE, 0);
 }
 
 // FUNCTION: USA 0x000281E1
