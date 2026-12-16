@@ -1078,7 +1078,7 @@ def main(argv):
         import gate_controls
         return gate_controls.worker(sys.modules[__name__], a.config, a.ctl_worker)
     # 5.1 T2 (O21): one gate at a time: the OS byte lock on RUN_LOCK, one try, held until main returns (the OS drops it
-    # at process death, so never stale; C0178); was: no lock (two gates shared .run/<phase>/gate/ scratch)
+    # at process death, so never stale; cookbook/gen4/C0178); was: no lock (two gates shared .run/<phase>/gate/ scratch)
     RUN_LOCK.parent.mkdir(parents=True, exist_ok=True)
     RUN_LOCK.open("a").close()
     with RUN_LOCK.open("r+b") as fh:

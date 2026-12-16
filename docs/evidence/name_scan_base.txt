@@ -1,4 +1,4 @@
-# name_scan base, phase 7.5 T17: `PY tools/name_scan.py --rows` over the working allowlist tree, path column dropped (D46: names and counts only).
+# name_scan base, phase 8.2 T14: `PY tools/name_scan.py --rows` over the working allowlist tree, path column dropped (D46: names and counts only).
 # columns: token kind class count files; sorted; the next matching phase diffs its own rows (cut -f1-5 | sort) against this file, then replaces it.
 AABox	exact	tagged-src	329	117
 AACylinder	exact	tagged-src	14	4
@@ -25,7 +25,8 @@ Activate	exact	tagged-src	290	152
 ActivateMatching	exact	tagged-src	26	11
 ActivateStop	exact	tagged-src	4	1
 ActivateTarget	exact	tagged-src	2	1
-ActivatorMain	exact	tagged-src	14	3
+Activator	variant	untagged-src	1	1
+ActivatorMain	exact	tagged-src	19	3
 Activator_FanBoatAMain	exact	tagged-src	7	1
 Activator_FanBoatBMain	exact	tagged-src	7	1
 Activator_FanBoatCMain	exact	tagged-src	7	1
@@ -85,12 +86,12 @@ AmbientSound	exact	tagged-src	10	2
 AnimCam	exact	tagged-src	171	48
 AnimatedTexture	exact	tagged-src	8	3
 AnimationControl	exact	tagged-src	307	83
-AnimationFinished	exact	tagged-src	419	152
+AnimationFinished	exact	tagged-src	420	152
 AnimationFinished	mangled	tagged-src	6	4
 AnimationInterrupted	exact	tagged-src	146	144
 AnimationManager	exact	tagged-src	207	67
 AnimationResource	exact	tagged-src	747	102
-AnimationTrigger	exact	tagged-src	207	149
+AnimationTrigger	exact	tagged-src	208	149
 Apple	exact	tagged-src	3	1
 AppleMain	exact	tagged-src	9	1
 Apply	exact	tagged-src	237	45
@@ -189,7 +190,7 @@ BeepLib	exact	tagged-src	284	77
 BeepMalloc	exact	tagged-src	10	4
 BeepSetMemoryCheckpoint	exact	tagged-src	1	1
 BeepState	exact	tagged-src	24	6
-BeepTDF	exact	tagged-src	730	166
+BeepTDF	exact	tagged-src	731	166
 BeepZLIB_Alloc	exact	tagged-src	1	1
 BeepZLIB_Free	exact	tagged-src	3	2
 Before	variant	untagged-src	3	2
@@ -403,9 +404,9 @@ CollectGarbage	exact	tagged-src	24	3
 CollidableCylinder	exact	tagged-src	179	72
 CollidableInfo	exact	tagged-src	12	2
 CollidableNode	exact	tagged-src	188	70
-CollidedWith	exact	tagged-src	241	145
-CollisionResultObject	exact	tagged-src	703	149
-CollisionType	exact	tagged-src	563	145
+CollidedWith	exact	tagged-src	242	145
+CollisionResultObject	exact	tagged-src	705	149
+CollisionType	exact	tagged-src	565	145
 Color	exact	untagged-src	1	1
 ColorKey	exact	untagged-src	1	1
 Common	exact	tagged-src	14	11
@@ -458,7 +459,7 @@ Credits	variant	untagged-src	1	1
 CreditsScroll	exact	tagged-src	4	1
 Critter	exact	tagged-src	852	129
 CritterCollision	exact	tagged-src	52	15
-CritterMain	exact	tagged-src	824	128
+CritterMain	exact	tagged-src	826	128
 CritterManager	exact	tagged-src	280	101
 CritterType	exact	tagged-src	35	18
 CrossBowMain	exact	tagged-src	10	1
@@ -707,7 +708,7 @@ DamageSourceInfo	exact	tagged-src	45	10
 DamageVince	exact	tagged-src	4	2
 Data	exact	tagged-src	16	12
 DeActivate	exact	tagged-src	4	1
-Deactivate	exact	tagged-src	147	145
+Deactivate	exact	tagged-src	148	145
 DeactivateCaption	exact	tagged-src	2	1
 Dead	variant	untagged-src	1	1
 DeathFX	exact	tagged-src	28	11
@@ -745,7 +746,7 @@ Diary	exact	tagged-src	15	3
 DiaryEntry	exact	tagged-src	29	1
 DiaryFile	exact	tagged-src	11	1
 DidCoin	variant	untagged-src	1	1
-DigitalClockHud	exact	tagged-src	9	1
+DigitalClockHud	exact	tagged-src	12	1
 DinoBossMain	exact	tagged-src	21	1
 Direct3D	exact	tagged-src	8	1
 Direct3DCreate8	exact	tagged-src	2	1
@@ -926,7 +927,7 @@ FLAME_A	exact	tagged-src	2	1
 FLAME_B	exact	tagged-src	2	1
 FLAME_C	exact	tagged-src	2	1
 FLOOR	exact	tagged-src	3	1
-FUNCTION	variant	untagged-src	4371	251
+FUNCTION	variant	untagged-src	4377	251
 FadeIn	exact	tagged-src	3	1
 FadeOut	exact	tagged-src	4	1
 FadeToBlack	exact	tagged-src	11	2
@@ -1001,7 +1002,7 @@ FontMap	exact	tagged-src	4	1
 Format	exact	tagged-src	56	10
 FormatFlags	exact	tagged-src	6	2
 FoundWhammy	exact	tagged-src	3	1
-FrameTick	exact	tagged-src	351	151
+FrameTick	exact	tagged-src	352	151
 FrameTick	mangled	tagged-src	1	1
 FramesPerSecond	exact	tagged-src	1	1
 Free	exact	tagged-src	5	2
@@ -1031,7 +1032,7 @@ GasCanisterMain	exact	tagged-src	14	1
 GasPumpMain	exact	tagged-src	24	1
 GateFrogMain	exact	tagged-src	9	1
 GateHarpMain	exact	tagged-src	10	1
-GateMoleMain	exact	tagged-src	14	1
+GateMoleMain	exact	tagged-src	12	1
 GatePipeMain	exact	tagged-src	7	1
 GateTrapMain	exact	tagged-src	16	1
 GatekeeperIntroDinoBossCutscene	exact	tagged-src	8	1
@@ -1530,7 +1531,7 @@ HannaPreludeCutscene	exact	tagged-src	7	1
 Hannah	variant	untagged-src	13	5
 HannahDebris	exact	tagged-src	4	2
 HannahDebrisMain	exact	tagged-src	8	1
-HannahMain	exact	tagged-src	19	1
+HannahMain	exact	tagged-src	20	1
 HannahStartBattleRegionMain	exact	tagged-src	11	1
 HasBackNode	exact	tagged-src	6	1
 HasCollisionBSP	exact	tagged-src	8	4
@@ -1550,7 +1551,7 @@ Height	exact	tagged-src	7	4
 HeightSample	exact	tagged-src	7	2
 HelpUI	exact	tagged-src	5	1
 Hint	exact	tagged-src	9	1
-HitBy	exact	tagged-src	200	142
+HitBy	exact	tagged-src	201	142
 HitBy	mangled	tagged-src	1	1
 HitDistance	exact	tagged-src	6	3
 HitMe	exact	tagged-src	4	1
@@ -1640,7 +1641,7 @@ InvalidateAllSubScripts	exact	tagged-src	14	7
 InvalidateCachedWorldPos	exact	tagged-src	16	5
 InvalidateChildren	exact	tagged-src	4	2
 InvalidateMatching	exact	tagged-src	6	4
-InvalidateScript	exact	tagged-src	248	145
+InvalidateScript	exact	tagged-src	249	145
 InvalidateScript	mangled	tagged-src	2	2
 Inverse	exact	tagged-src	1	1
 IrisCityMain	exact	tagged-src	3	1
@@ -1747,7 +1748,7 @@ LevelLoader	exact	tagged-src	127	22
 LevelScript	exact	tagged-src	161	32
 LevelStats	exact	tagged-src	57	5
 LeverTNTMain	exact	tagged-src	12	1
-Lift	variant	untagged-src	19	12
+Lift	variant	untagged-src	18	12
 LiftMain	exact	tagged-src	12	1
 LightBeam	exact	tagged-src	20	3
 LightBeamMain	exact	tagged-src	9	1
@@ -1762,7 +1763,7 @@ LightingTypeTotal	exact	tagged-src	1	1
 Lights	variant	untagged-src	1	1
 LivesUI	exact	tagged-src	7	1
 LivesUIMain	exact	tagged-src	3	1
-Load	exact	tagged-src	970	176
+Load	exact	tagged-src	971	176
 Load	mangled	tagged-src	1	1
 LoadAmbientSounds	exact	tagged-src	2	1
 LoadData	exact	tagged-src	4	2
@@ -2060,7 +2061,7 @@ Materials	variant	untagged-src	1	1
 Matrix	exact	tagged-src	592	94
 MemoryFileHandler	exact	tagged-src	8	1
 Message	exact	tagged-src	956	155
-Message	mangled	tagged-src	4	2
+Message	mangled	tagged-src	2	1
 Messages	exact	tagged-src	119	71
 MidwayRegionMain	exact	tagged-src	8	1
 Mirror	exact	tagged-src	4	2
@@ -2125,7 +2126,7 @@ Music	variant	untagged-src	2	2
 MusicManager	exact	tagged-src	51	9
 MusicRegion	exact	tagged-src	15	1
 MusicRegionMain	exact	tagged-src	11	2
-NAME	variant	untagged-src	11112	258
+NAME	variant	untagged-src	11119	258
 NAMES	variant	untagged-src	41	41
 NLocString	exact	tagged-src	4	1
 NOAUTOPAUSE	exact	tagged-src	2	2
@@ -2152,7 +2153,7 @@ NocymbaldropRegionMain	exact	tagged-src	8	1
 NodeOptions	exact	tagged-src	53	53
 NodeRenderingSettings	exact	tagged-src	8	8
 NonRandomIdle	variant	untagged-src	2	2
-None	exact	tagged-src	10	10
+None	exact	tagged-src	12	12
 Norm	exact	tagged-src	1	1
 Normalize	exact	tagged-src	82	26
 NotifyAllCritters	exact	tagged-src	7	4
@@ -2376,7 +2377,7 @@ RegionTrigger	exact	tagged-src	104	17
 Regions	variant	untagged-src	2	1
 Register	exact	tagged-src	12	3
 RegisterChunkBuffers	exact	tagged-src	6	1
-RegisterFrameTick	exact	tagged-src	105	48
+RegisterFrameTick	exact	tagged-src	107	49
 RegisterMe	exact	tagged-src	2172	136
 RegisterResource	exact	tagged-src	4	2
 RegisterSaveLoadVar	exact	tagged-src	71	19
@@ -2398,8 +2399,7 @@ RemoveRecord	exact	tagged-src	3	1
 RemoveScriptTimerEvents	exact	tagged-src	3	1
 RemoveTimerEvents	exact	tagged-src	41	15
 RemoveTreeFromScene	exact	tagged-src	16	9
-Render	exact	tagged-src	219	79
-Render	mangled	tagged-src	1	1
+Render	exact	tagged-src	217	79
 RenderBeam	exact	tagged-src	2	1
 RenderBillboards	exact	tagged-src	2	1
 RenderBog	exact	tagged-src	2	1
@@ -2824,7 +2824,7 @@ Sample	exact	tagged-src	19	1
 SampleRate	exact	tagged-src	3	2
 SamplesRequired	exact	tagged-src	5	2
 SarcophagusHustleRegionMain	exact	tagged-src	8	1
-Save	exact	tagged-src	374	147
+Save	exact	tagged-src	375	147
 Save	mangled	tagged-src	3	3
 SaveData	exact	tagged-src	2	1
 SaveGlobalData	exact	tagged-src	2	1
@@ -3198,10 +3198,10 @@ SwampParticleManager	exact	tagged-src	62	22
 SwampPuddle	exact	tagged-src	17	2
 SwampRenderer	exact	tagged-src	178	31
 SwampScene	exact	tagged-src	60	23
-SwampSceneNode	exact	tagged-src	4447	197
+SwampSceneNode	exact	tagged-src	4451	197
 SwampSceneNodeStack	exact	tagged-src	7	2
 SwampSceneNodeTypes	exact	tagged-src	12	12
-SwampScript	exact	tagged-src	2995	174
+SwampScript	exact	tagged-src	2996	174
 SwampScriptManager	exact	tagged-src	831	138
 SwampShadow	exact	tagged-src	11	2
 SwampShuffleQueue	exact	tagged-src	53	19
@@ -3383,7 +3383,7 @@ ThrottleUpTryAgainMenu	exact	tagged-src	3	1
 ThrowBoomerang	exact	tagged-src	2	1
 TimberGateMain	exact	tagged-src	7	1
 Timer	exact	tagged-src	4	3
-TimerEvent	exact	tagged-src	326	149
+TimerEvent	exact	tagged-src	327	149
 TimerEvents	exact	tagged-src	1	1
 Timers	exact	tagged-src	60	41
 TinToyTerrorRegionMain	exact	tagged-src	7	1
@@ -3456,7 +3456,7 @@ UnpackJob	exact	tagged-src	17	1
 UnregisterScriptTimerEvent	exact	tagged-src	3	1
 UnregisterTimerEvent	exact	tagged-src	19	8
 UntrackedAllocationHeader	exact	tagged-src	5	1
-Update	exact	tagged-src	266	84
+Update	exact	tagged-src	264	84
 Update	mangled	tagged-src	2	2
 UpdateAnimLight	exact	tagged-src	5	1
 UpdateAnimation	exact	tagged-src	94	73
@@ -3968,8 +3968,8 @@ _ZipFiles	exact	tagged-src	3	1
 __CIacos	variant	untagged-src	3	3
 __CIfmod	variant	untagged-src	3	3
 __EH_prolog	variant	untagged-src	1	1
-__FILE__	variant	untagged-src	545	146
-__LINE__	variant	untagged-src	544	146
+__FILE__	variant	untagged-src	546	147
+__LINE__	variant	untagged-src	545	147
 __except	variant	untagged-src	1	1
 __m128	exact	untagged-src	18	2
 __real	variant	untagged-src	7	7
@@ -5634,7 +5634,7 @@ _startTime	exact	tagged-src	14	2
 _started	exact	tagged-src	16	4
 _startl	exact	tagged-src	2	1
 _starty	exact	tagged-src	4	2
-_state	exact	tagged-src	460	128
+_state	exact	tagged-src	461	128
 _staticLights	exact	tagged-src	3	1
 _stats	exact	tagged-src	19	3
 _statusRead	exact	tagged-src	6	1
@@ -5799,7 +5799,7 @@ _useAlpha	exact	tagged-src	2	1
 _useAnimDone	exact	tagged-src	6	2
 _useParentBoneIndex	exact	tagged-src	17	7
 _useWBuffering	exact	tagged-src	5	1
-_useable	exact	tagged-src	2	2
+_useable	exact	tagged-src	3	2
 _usesAlpha	exact	tagged-src	9	2
 _uvRate1	exact	tagged-src	6	3
 _uvRate2	exact	tagged-src	6	3
@@ -6040,7 +6040,7 @@ baseRotation	variant	untagged-src	3	2
 baseTex	variant	untagged-src	2	1
 basename	variant	untagged-src	8	2
 basepath	exact	untagged-src	4	1
-basic_string	exact	tagged-src	1610	180
+basic_string	exact	tagged-src	1611	180
 bead	variant	untagged-src	1	1
 bead2	variant	untagged-src	1	1
 bead3	variant	untagged-src	1	1
@@ -6068,7 +6068,7 @@ blockSize	variant	untagged-src	3	1
 blockname	variant	untagged-src	14	5
 blocks	exact	tagged-src	25	16
 blue	exact	tagged-src	1	1
-body	variant	untagged-src	327	89
+body	variant	untagged-src	326	89
 bogs	variant	untagged-src	1	1
 bone	exact	tagged-src	81	32
 boneIndices	exact	tagged-src	1	1
@@ -6084,18 +6084,18 @@ boxIndices	exact	tagged-src	2	1
 buffer	exact	untagged-src	59	16
 bufferHeight	variant	untagged-src	15	3
 bufferWidth	variant	untagged-src	15	3
-build	variant	untagged-src	551	148
+build	variant	untagged-src	552	149
 bumpcoord	exact	tagged-src	7	1
 bumpmap	exact	tagged-src	3	1
 bundle	exact	untagged-src	27	4
 byte	variant	untagged-src	79	49
 byte_before_the_zipfile	exact	tagged-src	4	1
-bytes	exact	tagged-src	399	130
+bytes	exact	tagged-src	401	131
 cAlternateFileName	exact	tagged-src	1	1
 cFileName	exact	tagged-src	1	1
 c_str	exact	tagged-src	186	45
 cached	variant	untagged-src	3	3
-calls	variant	untagged-src	257	93
+calls	variant	untagged-src	256	93
 camNext	exact	tagged-src	1	1
 camPath	variant	untagged-src	4	1
 camPos	variant	untagged-src	34	5
@@ -6113,6 +6113,7 @@ carry	exact	untagged-src	3	3
 catch	variant	untagged-src	32	14
 category	exact	untagged-src	2	1
 caughtflies	variant	untagged-src	1	1
+cause	variant	untagged-src	4	2
 cbSize	exact	tagged-src	2	2
 ceil	exact	tagged-src	2	1
 center	exact	tagged-src	39	10
@@ -6130,7 +6131,7 @@ child	variant	untagged-src	21	5
 chomp	variant	untagged-src	1	1
 chunk	exact	tagged-src	71	3
 cinematic	variant	untagged-src	4	1
-class	variant	untagged-src	6699	259
+class	variant	untagged-src	6698	259
 cleanup	variant	untagged-src	2	1
 clear	exact	tagged-src	107	31
 clearColor	variant	untagged-src	3	1
@@ -6176,14 +6177,14 @@ crawdad	variant	untagged-src	3	1
 crc32	exact	tagged-src	5	1
 crc32_wait	exact	tagged-src	2	1
 create	variant	untagged-src	1	1
-creationFunc	exact	tagged-src	1623	138
+creationFunc	exact	tagged-src	1624	138
 creationFunc	mangled	tagged-src	1	1
 creator	variant	untagged-src	1	1
 credits	variant	untagged-src	4	2
 critter	variant	untagged-src	90	23
 critterType	variant	untagged-src	6	1
 critters	variant	untagged-src	4	1
-ctor	variant	untagged-src	254	92
+ctor	variant	untagged-src	257	93
 ctype	exact	untagged-src	2	2
 curArea	variant	untagged-src	1	1
 cur_file_info	exact	tagged-src	5	1
@@ -6329,7 +6330,7 @@ ffnode	variant	untagged-src	4	1
 field	exact	untagged-src	3	2
 field_	variant	untagged-src	1	1
 fields	exact	untagged-src	1	1
-file	exact	tagged-src	363	217
+file	exact	tagged-src	364	218
 fileInfo	variant	untagged-src	5	1
 fileLoc	variant	untagged-src	2	1
 file_in_zip_read_info_s	exact	tagged-src	6	1
@@ -6356,7 +6357,7 @@ flags	exact	tagged-src	142	47
 flameTime	variant	untagged-src	1	1
 flatten	variant	untagged-src	1	1
 flies	variant	untagged-src	1	1
-float	variant	untagged-src	4063	228
+float	variant	untagged-src	4064	228
 floatParam0	exact	tagged-src	2	1
 floatParam1	exact	tagged-src	2	1
 floatdata	exact	tagged-src	15	6
@@ -6424,12 +6425,12 @@ hFocusWindow	exact	tagged-src	1	1
 hThread	exact	tagged-src	7	1
 half	variant	untagged-src	7	4
 half_height	exact	tagged-src	8	3
-hand	variant	untagged-src	525	101
+hand	variant	untagged-src	527	102
 handle	variant	untagged-src	56	29
 handledMain	exact	tagged-src	2	1
 hannah	variant	untagged-src	9	4
 head	exact	tagged-src	6	4
-header	exact	tagged-src	418	117
+header	exact	tagged-src	419	118
 health	variant	untagged-src	7	2
 heap	exact	tagged-src	9	3
 height	exact	tagged-src	59	10
@@ -6530,7 +6531,7 @@ kosmobothead	variant	untagged-src	2	2
 lSeek	variant	untagged-src	13	1
 landDust	variant	untagged-src	1	1
 lantern	variant	untagged-src	3	2
-last	exact	tagged-src	38	17
+last	exact	tagged-src	42	19
 lastPos	exact	tagged-src	2	1
 lastUpdateTime	exact	tagged-src	5	2
 laundryBits	variant	untagged-src	4	1
@@ -6554,7 +6555,7 @@ lightavg	exact	tagged-src	1	1
 lightinfo	variant	untagged-src	20	1
 lightmap	exact	tagged-src	3	1
 lights	variant	untagged-src	5	2
-line	exact	tagged-src	489	192
+line	exact	tagged-src	494	193
 lineDir	variant	untagged-src	7	1
 link	variant	untagged-src	2	1
 links	variant	untagged-src	2	2
@@ -6691,7 +6692,7 @@ nSamplesPerSec	exact	tagged-src	2	2
 name	exact	tagged-src	1024	194
 nameString	exact	tagged-src	3	1
 names	variant	untagged-src	60	44
-need	exact	tagged-src	56	40
+need	exact	tagged-src	57	41
 needlehat	variant	untagged-src	2	1
 negate	variant	untagged-src	1	1
 negation	variant	untagged-src	3	3
@@ -6703,7 +6704,7 @@ nextArea	variant	untagged-src	1	1
 nextLevel	variant	untagged-src	1	1
 next_in	exact	tagged-src	18	7
 next_out	exact	tagged-src	20	7
-node	exact	tagged-src	2829	172
+node	exact	tagged-src	2835	172
 nodes	variant	untagged-src	8	1
 noisescale	variant	untagged-src	1	1
 noisespeed	variant	untagged-src	1	1
@@ -6790,14 +6791,14 @@ onscreentext	variant	untagged-src	7	6
 opaque	exact	tagged-src	80	32
 open	variant	untagged-src	6	4
 operation	variant	untagged-src	5	4
-operator	exact	tagged-src	1406	218
+operator	exact	tagged-src	1407	218
 option	variant	untagged-src	68	57
 orbitRadius	variant	untagged-src	3	1
 order	exact	untagged-src	97	49
 orient	variant	untagged-src	5	5
 origEnd	exact	tagged-src	3	2
 origStart	exact	tagged-src	3	2
-original	exact	tagged-src	554	145
+original	exact	tagged-src	555	146
 other	exact	tagged-src	78	40
 others	variant	untagged-src	1	1
 outTan	exact	tagged-src	2	1
@@ -6839,8 +6840,8 @@ partial	exact	tagged-src	6	4
 particle	variant	untagged-src	2	2
 partition	variant	untagged-src	4	2
 pass	exact	untagged-src	38	22
-passes	variant	untagged-src	545	148
-path	variant	untagged-src	532	139
+passes	variant	untagged-src	546	149
+path	variant	untagged-src	533	140
 patrolLoc	variant	untagged-src	1	1
 pattern	variant	untagged-src	9	2
 pending	exact	tagged-src	3	1
@@ -6955,7 +6956,7 @@ reserved2	exact	tagged-src	4	2
 reset	exact	tagged-src	1	1
 resetcamera	variant	untagged-src	3	1
 resize	exact	tagged-src	62	9
-resolve	variant	untagged-src	14	13
+resolve	variant	untagged-src	13	12
 resource	variant	untagged-src	1	1
 respawnAt	variant	untagged-src	1	1
 rest_read_compressed	exact	tagged-src	5	1
@@ -6963,7 +6964,7 @@ rest_read_uncompressed	exact	tagged-src	6	1
 restore	variant	untagged-src	1	1
 result	exact	untagged-src	250	53
 resultLoc	exact	tagged-src	14	4
-return	variant	untagged-src	4484	252
+return	variant	untagged-src	4485	252
 retval	exact	untagged-src	4	1
 reverse	exact	tagged-src	33	9
 reverseCamera	exact	tagged-src	1	1
@@ -6999,7 +7000,7 @@ scale	variant	untagged-src	71	25
 scaling	exact	tagged-src	25	7
 scene	variant	untagged-src	1	1
 schedule	variant	untagged-src	8	7
-screen	variant	untagged-src	14	12
+screen	variant	untagged-src	12	11
 script	exact	tagged-src	73	20
 scriptToNotify	variant	untagged-src	4	1
 scriptname	variant	untagged-src	10	7
@@ -7029,7 +7030,7 @@ side	variant	untagged-src	2	2
 sign	exact	untagged-src	1	1
 signature	exact	untagged-src	3	1
 sinRot	exact	tagged-src	7	1
-size	exact	tagged-src	742	198
+size	exact	tagged-src	743	199
 sizeDataCompressed	exact	tagged-src	8	3
 sizeDataUncompressed	exact	tagged-src	14	3
 sizeHeader	exact	tagged-src	4	3
@@ -7047,8 +7048,8 @@ skip	variant	untagged-src	8	2
 skyEffect	variant	untagged-src	4	1
 skyName	variant	untagged-src	3	1
 sleep	variant	untagged-src	5	2
-slot	variant	untagged-src	307	85
-slots	variant	untagged-src	47	27
+slot	variant	untagged-src	306	84
+slots	variant	untagged-src	44	27
 small	variant	untagged-src	2	2
 solved	variant	untagged-src	5	3
 solvedBC	variant	untagged-src	3	1
@@ -7104,7 +7105,7 @@ strcmpcasenosensitive_internal	exact	tagged-src	2	1
 stream	exact	tagged-src	33	7
 stream_initialised	exact	tagged-src	3	1
 stride	exact	untagged-src	8	6
-string	variant	untagged-src	857	170
+string	variant	untagged-src	858	171
 stringParam	exact	tagged-src	5	1
 stringdata	exact	tagged-src	18	7
 strip	exact	tagged-src	7	3
@@ -7137,7 +7138,7 @@ texU	exact	tagged-src	7	1
 texV	exact	tagged-src	7	1
 texcoord	exact	tagged-src	23	2
 texid	variant	untagged-src	3	1
-text	exact	tagged-src	579	150
+text	exact	tagged-src	580	151
 texture	variant	untagged-src	2	2
 textures	exact	tagged-src	3	2
 textures_	variant	untagged-src	1	1
@@ -7190,7 +7191,7 @@ uncompressed_size	exact	tagged-src	5	3
 uninitialized	variant	untagged-src	3	2
 union	variant	untagged-src	65	61
 unknown	exact	untagged-src	12	8
-unnamed	variant	untagged-src	63	31
+unnamed	variant	untagged-src	60	29
 unused	exact	tagged-src	3	2
 unzClose	exact	tagged-src	3	2
 unzCloseCurrentFile	exact	tagged-src	4	2
@@ -7243,7 +7244,7 @@ vertices	variant	untagged-src	2	1
 verts	exact	tagged-src	35	7
 view	variant	untagged-src	19	4
 viewFrustum	variant	untagged-src	10	1
-vince	variant	untagged-src	432	96
+vince	variant	untagged-src	433	97
 vinceBeatsDinoCutscene	variant	untagged-src	2	2
 vinceLanded	variant	untagged-src	1	1
 vinceMeetsDinoCutscene	variant	untagged-src	1	1
@@ -7258,7 +7259,7 @@ vincewalkin	variant	untagged-src	1	1
 visibilityDistance	variant	untagged-src	4	2
 visible	variant	untagged-src	56	34
 volume	exact	untagged-src	7	4
-vtable	variant	untagged-src	5634	196
+vtable	variant	untagged-src	5645	196
 wAdvance	exact	tagged-src	1	1
 wBitsPerSample	exact	tagged-src	2	2
 wButtons	exact	tagged-src	15	5
@@ -7278,7 +7279,7 @@ wYear	exact	tagged-src	2	1
 waiting	variant	untagged-src	7	2
 walk	variant	untagged-src	3	2
 walksounds	variant	untagged-src	1	1
-wall	variant	untagged-src	135	76
+wall	variant	untagged-src	138	77
 wasmoved	variant	untagged-src	1	1
 wbits	exact	tagged-src	2	1
 wcscpy	exact	untagged-src	1	1

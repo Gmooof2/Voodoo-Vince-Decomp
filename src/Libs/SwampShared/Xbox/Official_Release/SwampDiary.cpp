@@ -5,7 +5,7 @@ extern "C" char* __cdecl strcpy(char*, const char*);
 
 void BeepFree(void* p); // NAME: proto-pdb:default.pdb
 
-// global scope: retail RTTI is ?AVexception@@ (C0255); NAME: proto-pdb:default.pdb
+// global scope: retail RTTI is ?AVexception@@ (cookbook/gen4/C0255); NAME: proto-pdb:default.pdb
 class exception {
 public:
     exception(const exception& v1); // out of line in retail (logic_error copy ctor calls it)

@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string();
     basic_string(const E* _Ptr);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
@@ -72,6 +73,7 @@ public:
     virtual SwampString Save();                                    // vtable+0x58
     virtual void SetNode(SwampSceneNode*);                         // vtable+0x5C
     virtual void InvalidateScript();                               // vtable+0x60
+    void RegisterFrameTick();
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -81,6 +83,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
     virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
@@ -92,8 +95,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
+// FUNCTION: USA 0x00107FBF
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one bytes match; objdiff None (cut labels 0x00107FBF ??_GCrossBowMain, last pin line) (8.2 T12.c1)
+// need: ??0ActivatorMain claimable (its need below); ??_GActivatorMain last pin line at 0x00107FBF (C0199); cause: rule wall
+// ??_GActivatorMain: compiler-generated with the vtable ActivatorMain's ctor emits
+#endif
 class ActivatorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    ActivatorMain(SwampSceneNode* node);
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -105,10 +116,39 @@ private:
 public:
 
     bool _useable;                    // 0xBC
+    char field_BD;                     // 0xBD retail-only (ctor stores 0, retail 0x00107F7B); no proto PDB member
     float _alpha;                      // 0xC0
     SwampString _target;               // 0xC4
 };
 DECOMP_SIZE_ASSERT(ActivatorMain, 0xE0);
+
+void* operator new(unsigned int size, const char* file, int line); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00107F5C
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1: ??_7ActivatorMain has no retail VA; retail stores 0x001EF888) (8.2 T12.c1)
+// need: ??0ActivatorMain pin site-corr -> disasm-verified/near-corr (hand pin, 8.3); pin ??_7ActivatorMain@@6B@ at 0x001EF888; cause: rule wall
+ActivatorMain::ActivatorMain(SwampSceneNode* node)
+    : CritterMain(node), _useable(true), field_BD(0)
+{
+    _state = 0;
+    RegisterFrameTick();
+}
+#endif
+
+// FUNCTION: USA 0x00107F98
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.2 T12.c1); precheck pin_rows I10: relocates through ??0ActivatorMain (site-corr)
+// need: ??0ActivatorMain pin site-corr -> disasm-verified/near-corr (hand pin, 8.3); cause: rule wall
+SwampScript* ActivatorMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
+    return new("d:\\beep\\apps\\vince\\core\\Activator.h", 11) ActivatorMain(node);
+}
+#endif
+
 
 // FUNCTION: USA 0x00108056
 // PROTOTYPE: PREVIEW 0x004F29B5 identical

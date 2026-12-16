@@ -1064,7 +1064,7 @@ void ScareHouseTryAgainMenu::Update()
     const SwampGamePad* pad = g_swamp->GetInput().GetPad(0);
     if (!_ready) {
         // !FAKE: inliner; hand form of the inlined SwampGamePad::GetButtonState (analog branch, b >= 8); an in-class
-        // body leaves a COMDAT that collides with the cut object's out-of-line copy at relink (C0256)
+        // body leaves a COMDAT that collides with the cut object's out-of-line copy at relink (cookbook/gen4/C0256)
         _ready = pad->_current.bAnalogButtons[BUTTON_A - 8] < 0x20 && pad->_current.bAnalogButtons[BUTTON_B - 8] < 0x20;
     } else if (pad->WasButtonPressed(BUTTON_A)) {
         SoundManager::PlaySound("frontbutton", 0, 0, false, 0.0f, 0.0f);

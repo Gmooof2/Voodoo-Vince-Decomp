@@ -284,6 +284,8 @@ public:
     CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
+    virtual SwampString Save();                                    // vtable+0x58
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
 protected:
@@ -524,6 +526,9 @@ MoleGateMain::MoleGateMain(SwampSceneNode* node)
 class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     virtual ~MonsterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
+    virtual void HitBy(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x50
+    virtual void InvalidateScript();                               // vtable+0x60
 
     char field_BC[0x240 - 0xBC];       // 0xBC (not reached)
 };
@@ -547,6 +552,11 @@ public:
         TIMER_BORED = 1
     };
     virtual void Activate();
+    virtual void Deactivate();                                     // vtable+0x0C
+    virtual void FrameTick();                                      // vtable+0x10
+    virtual void TimerEvent(unsigned int);                         // vtable+0x14
+    virtual void AnimationFinished();                              // vtable+0x18
+    virtual void AnimationTrigger(const SwampString&, float, float, unsigned int); // vtable+0x28
     virtual void SetState(int state);
 
     bool _active;                      // 0x240
@@ -589,16 +599,12 @@ private:
 
 // FUNCTION: USA 0x0005FEED
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pins ??_GGateMoleMain 0x001212EE and ?Message@GateMoleMain 0x0005FD88 (vtable slots 0, +0x34 unnamed)
-// need (7.4 T19.c5 screen, ??_G pin landed): pin ?Message@GateMoleMain@@UAEXPAVSwampScript@@HPAX@Z at 0x0005FD88 (slot +0x34 still unnamed)
 GateMoleMain::GateMoleMain(SwampSceneNode* node)
     : MondoMoleMain(node), _tomb(0), _holeRow(0), _holeCol(0)
 {
     MondoMolePuzzleRegionMain::GetPuzzleScript()->IncrementMoleCount();
     GetCritter()->field_260 = 0;
 }
-#endif
 DECOMP_SIZE_ASSERT(GateMoleMain, 0x34C);
 
 // FUNCTION: USA 0x0005EDC6

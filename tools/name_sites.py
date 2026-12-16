@@ -28,7 +28,7 @@ Second pass (T6, always, all rows): each unnamed non-constant residue target blo
   the pin (3.2 T4); every other unresolved site's target is in residue.jsonl or the site is in ACCEPTED_SITES (4.4 T18,
   counted by reason); a listed site that no longer fails prints STALE; exit 0 all hold, 1 FAIL/STALE lines.
 Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; addresses, names, counts only (D46).
-  residue.jsonl always holds every pool row's residue, --unit included (3.4 T1, C0139); names/pins follow --unit.
+  residue.jsonl always holds every pool row's residue, --unit included (3.4 T1, cookbook/gen3/C0139); names/pins follow --unit.
 --apply appends pins.txt to config/retail/symbols_pin.txt. 5.5 T5 (C7): --pins FILE (a path under .run/ only, else
   refused 2) reads and writes FILE instead, for scratch runs; config/ is never written then. The env NAME_SITES_SYMS_PIN
   is no longer read: set, every run is refused (2).
@@ -765,7 +765,7 @@ ACCEPTED_REASONS = {
     # "sethealth" (commit 22237cf8f) removed at 6.5 T6.c4: its 5 sites STALE after re-cut t65a2, 0x00018110
     # ?SetHealth@Critter pinned by the 6.5 T6.c2 pass
     "indexdata": ("_D3D__IndexData caller-xref second-pass pin not applied (4.4 T7.1 B3)", "53ba2d16a",
-                  "docs/ops/validation.md", "`_D3D__IndexData`, caller-xref second-pass pin not applied"),
+                  "docs/ops/validation/gen4.md", "`_D3D__IndexData`, caller-xref second-pass pin not applied"),
     "bbl": ("??1BundleBackgroundLoader pin disabled (5.3 T4)", "63ce24c26", "config/retail/symbols_pin.txt",
             "# DISABLED: ??1BundleBackgroundLoader pin"),
     # 5.3 T13.2.c5: _Init@_Tree<ZoneNode> 0x000C2038+0x4 calls the DISABLED _Buynode fold pair 0x000C1C27 (T4 R8)
@@ -773,7 +773,7 @@ ACCEPTED_REASONS = {
                 "# DISABLED: _Buynode fold pair 0x000C1C27"),
     # 5.3 T13.2: vector<ResourceHandle<TextureResource>> copy ctor 0x000C7FA1 is pinned at the Ghidra size 0x6A (true
     # length 0x7C, candidates bodymax); its call at +0x6E to the pinned _Tidy fold 0x000C7B97 lies past the pin, so the
-    # delinker emits no REL32 there (C0131). Accepted only while the cut has no relocation at the site (check_cut).
+    # delinker emits no REL32 there (cookbook/gen3/C0131). Accepted only while the cut has no relocation at the site (check_cut).
     "vecsize": ("site past the 0x6A pin of 0x000C7FA1 (Ghidra size; true length 0x7C), no relocation (5.3 T13.2)",
                 "e1f8466f5", "config/retail/symbols_pin.txt", "0x000C7FA1 func 0x6A"),
     # 5.5 T26.c1: the T7.c7 pinpending targets pinned (re-cut t26). Sites still open after it: a pinned target defined
@@ -799,9 +799,12 @@ ACCEPTED_REASONS = {
     # 6.5 T16.c2: sites opened by re-cut t65b in the bodies the T16.c1 pins sized or named (C0428 cascade); each target
     # has a proposal in derived/name_sites/pins.txt, left for the next pin pass (T16 runs one re-cut).
     # 7.4 T21: the 7 check-cut FAILs re-cut t74r opened (accepted as a cascade at the T17 waiver, R1226), left for the next pin pass
+    "t82rpending": ("new site opened by re-cut t82r in a body the 8.2 T8 pins sized or named (C0478 cascade); accepted"
+                    " at the T9 review (D2), to be pinned at the next pin pass and re-cut",
+                    "59382696e", "docs/ops/validation/gen8.md", "## 8.2 Cut (T8"),
     "t74rpending": ("new site opened by re-cut t74r (7.4 T16, landed T18 c85fee808); accepted as a cascade at the T17 waiver"
                     " (R1226), to be pinned at the next pin pass and re-cut",
-                    "c85fee808", "docs/ops/validation.md", "## 7.4 Cut (7.4 T16"),
+                    "c85fee808", "docs/ops/validation/gen7.md", "## 7.4 Cut (7.4 T16"),
     "t65bpending": ("new site opened by re-cut t65b in a body sized or named by the 6.5 T16.c1 pins (C0428 cascade);"
                     " pin proposal in derived/name_sites/pins.txt, needs a further pin pass and re-cut (6.5 T16)",
                     "ffca237e9", "config/retail/symbols_pin.txt", "# 6.5 T16.c1 pin pass"),
@@ -859,40 +862,27 @@ ACCEPTED_SITES = {
     # each with a proposal in derived/name_sites/pins.txt; listed for a later pin pass (T14 runs one re-cut).
     # 6.5 T6.c5: 10 t65pending keys (check-cut FAIL 10 after re-cut t65a2); was 262 accepted sites, now 272
     # 6.5 T16.c2: 26 t65bpending keys (check-cut FAIL 26 after re-cut t65b); was 9 accepted sites, now 35
-    (0x00138628, 0xE, 0x001F9FA8): "t65bpending",
-    (0x0013E846, 0x14, 0x0013E52F): "t65bpending",
-    (0x000620E2, 0x36, 0x00062064): "t65bpending",
-    (0x000F0C4C, 0x36, 0x000F0823): "t65bpending",
-    (0x0007DBC4, 0x12, 0x001DF074): "t65bpending",
-    (0x0007DBC4, 0x1B, 0x001DF000): "t65bpending",
-    (0x0008A550, 0x12, 0x001E1CC4): "t65bpending",
-    (0x0008A550, 0x1B, 0x001E1C50): "t65bpending",
-    (0x0006E92E, 0xA7, 0x0006E8B8): "t65bpending",
-    (0x0006E92E, 0xC8, 0x0006E8B8): "t65bpending",
-    (0x0006E92E, 0x14A, 0x0006E814): "t65bpending",
-    (0x0006E92E, 0x18A, 0x0006DEF9): "t65bpending",
-    (0x0006E92E, 0x1A1, 0x0006E814): "t65bpending",
-    (0x0006E92E, 0x1B1, 0x0006E053): "t65bpending",
-    (0x0006E92E, 0x1BE, 0x0006DEF9): "t65bpending",
-    (0x000CD3B0, 0xA7, 0x000CC55F): "t65bpending",
-    (0x000CD3B0, 0xC8, 0x000CC55F): "t65bpending",
-    (0x000CD3B0, 0x14A, 0x000CC443): "t65bpending",
-    (0x000CD3B0, 0x1A1, 0x000CC443): "t65bpending",
-    (0x000C7D8D, 0xB5, 0x000C78B3): "t65bpending",
-    (0x000C7D8D, 0xD6, 0x000C78B3): "t65bpending",
-    (0x001058BD, 0xAF, 0x0010561A): "t65bpending",
-    (0x001058BD, 0xD0, 0x0010561A): "t65bpending",
-    (0x001058BD, 0x15D, 0x00104F3B): "t65bpending",
-    (0x001058BD, 0x1E0, 0x00104F3B): "t65bpending",
-    (0x001058BD, 0x1EF, 0x00104AF2): "t65bpending",
     # 7.4 T21: 7 t74rpending keys (check-cut FAIL 7 after re-cut t74r, R1226); was 31 accepted sites, now 38
-    (0x0002DD80, 0x8F, 0x001C82F0): "t74rpending",
+    # 8.2 T8: 30 keys STALE after re-cut t82r dropped (all 26 t65bpending, 4 t74rpending; C0305); was 38, now 8
     (0x0007002F, 0x40, 0x001DB384): "t74rpending",
     (0x0007002F, 0x4E, 0x00238E50): "t74rpending",
     (0x0007002F, 0x57, 0x000EF1B7): "t74rpending",
-    (0x00019BCD, 0xB4, 0x001C82F0): "t74rpending",
-    (0x0001ABDE, 0xC5, 0x001C82F0): "t74rpending",
-    (0x000841A6, 0x4, 0x00083FB4): "t74rpending",
+    # 8.2 T10: 14 t82rpending keys (check-cut FAIL 14 after re-cut t82r, cascade sites C0478; T9 review D2,
+    # docs/ops/validation/gen8.md:84); was 8 accepted sites, now 22
+    (0x000AA70E, 0xE, 0x001EAA10): "t82rpending",
+    (0x0006E053, 0x11, 0x000D2F17): "t82rpending",
+    (0x0006E814, 0x14, 0x0006E0DB): "t82rpending",
+    (0x000CC443, 0x14, 0x000CBF05): "t82rpending",
+    (0x000EC96B, 0x14, 0x000EC85C): "t82rpending",
+    (0x000194D0, 0x13, 0x000192BA): "t82rpending",
+    (0x000F8403, 0x8, 0x000F8258): "t82rpending",
+    # 8.2 T14.c2: 2 t82rpending keys STALE at the cut 12 walk (0x0013E52F +0x1 -> 0x001534BA, 0x0013E4C1 +0x1 -> 0x001534B0:
+    # targets now no-public residue after the T14 re-delink; C0305) dropped; was 22 accepted sites, now 20
+    (0x00060A56, 0x1A, 0x001D8AB4): "t82rpending",
+    (0x00060B93, 0xA, 0x001D8AD8): "t82rpending",
+    (0x0002BB08, 0x1E, 0x001CCD78): "t82rpending",
+    (0x0002BB08, 0x3B, 0x001CCD6C): "t82rpending",
+    (0x0002BB08, 0x5E, 0x001CCD58): "t82rpending",
 }
 
 
@@ -1280,7 +1270,7 @@ def corr_replant(st, lines, texts, tag, strict=True):
 
 
 def apply_replant(pins, lines):
-    """4.2 T10 (C0193, C0194): the new pin lines appended to a copy of the pin file, replanted through pin_rows (the
+    """4.2 T10 (cookbook/gen4/C0193, cookbook/gen4/C0194): the new pin lines appended to a copy of the pin file, replanted through pin_rows (the
     locked checker decides). A line is kept when its row has no fails and, for a caller-xref pin, its byte check passed
     (site-only: no byte route, T10 brief); repeated until the kept set is stable. Refuse when any existing row's fails
     change. -> (kept lines, {line: why})."""
@@ -2130,7 +2120,7 @@ def main(argv):
     except Refuse as e:
         print(f"name_sites: REFUSED {e}")
         return 2
-    residue_all = list(residue)  # 3.4 T1: residue.jsonl always holds every row's residue (--check-cut reads it, C0139)
+    residue_all = list(residue)  # 3.4 T1: residue.jsonl always holds every row's residue (--check-cut reads it, cookbook/gen3/C0139)
     if unit:
         residue = [x for x in residue if x["unit"] == unit]
         named = {t: e for t, e in named.items() if unit in e["units"]}
@@ -2189,7 +2179,7 @@ def apply_write(pins, lines, unit, replant=True):
         print(f"name_sites: REFUSED --apply: {len(dup)} VA(s) already named, e.g. {', '.join(dup[:4])}")
         return 2
     if replant:
-        try:  # 4.2 T10: pin_rows replant decides every new line (C0193)
+        try:  # 4.2 T10: pin_rows replant decides every new line (cookbook/gen4/C0193)
             kept, dropped = apply_replant(pins, lines)
         except Refuse as e:
             print(f"name_sites: REFUSED {e}")

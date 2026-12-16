@@ -32,7 +32,7 @@
 // site-corr, boundary and size `-` never qualify.
 // Every createFn clip prints "ApplySymbols: clipped <name> at <va> body <min>..<max> kept ..<end>".
 // Also disambiguates duplicate function names and turns the delinker's thunk redirect off (see run()).
-// First (T11, phase 1.8, C0053): Function ID names vary between fresh runs, so at every FID bookmark (ANALYSIS type,
+// First (T11, phase 1.8, cookbook/gen1/C0053): Function ID names vary between fresh runs, so at every FID bookmark (ANALYSIS type,
 // category "Function ID Analyzer"/"Function ID Conflict") global ANALYSIS-source labels are deleted and a global
 // ANALYSIS-source function name is reset to DEFAULT (no FID candidate chosen, D78). Prints
 // "ApplySymbols: FID canonicalised addresses A labels L functions F".

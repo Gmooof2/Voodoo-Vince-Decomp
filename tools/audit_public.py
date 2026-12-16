@@ -935,7 +935,7 @@ def _fixtures():
         "named.pdb": (b"plain text with a toolchain suffix\n", {"toolchain"}),
         "big.dat": (big, {"oversize"}),
         ".claude-state/journal/big.md": (big + b"journal", set()),  # distinct blob for history
-        ".claude-state/ledger/big.gz": (big + b"ledger", set()),  # distinct blob for history (C0047)
+        ".claude-state/ledger/big.gz": (big + b"ledger", set()),  # distinct blob for history (cookbook/gen1/C0047)
         ".claude-state/ledger-held/big.gz": (big + b"held", {"oversize"}),  # near prefix still flags
         "x/.claude-state/ledger/big.gz": (big + b"nested", {"oversize"}),  # prefix anchored at repo root
         ".claude-state/ledger/xbeh.gz": (b"XBEH" + b"ledger" + b"\0" * 60, {"magic", "toolchain"}),
@@ -1125,7 +1125,7 @@ def self_test():
         for c, value, n in (("boot-folder", "F:\\Games\\SelfTestBoot\\", b"SelfTestBoot"),
                             ("original-install", "Games/SelfTestOrig", b"SelfTestOrig")):
             key, pd, pacc = VALUE_KEYS[c], mkrepo(f"priv-{c}"), SELFTEST_DIR / f"accept-{c}.txt"
-            tag = c.encode()  # distinct bytes per class's history fixtures (C0047)
+            tag = c.encode()  # distinct bytes per class's history fixtures (cookbook/gen1/C0047)
 
             def pput(name, data, stage=True, pd=pd):
                 (pd / name).write_bytes(data)
@@ -1218,7 +1218,7 @@ def self_test():
         u, bs, fs = b"Users", b"\\", b"/"
         spell = {"backslash": b"C:" + bs + u + bs + b"x", "slash": b"C:" + fs + u + fs + b"x",
                  "double": b"C:" + bs * 2 + u + bs * 2 + b"x", "msys": fs + b"c" + fs + u + fs + b"x"}
-        plants = {f"plant-{n}-{case}.txt": (f"{n} {case} at ".encode() + fn(v) + b"\n")  # distinct bytes (C0047)
+        plants = {f"plant-{n}-{case}.txt": (f"{n} {case} at ".encode() + fn(v) + b"\n")  # distinct bytes (cookbook/gen1/C0047)
                   for n, v in spell.items()
                   for case, fn in (("asis", bytes), ("upper", bytes.upper), ("lower", bytes.lower))}
         ucfg = {"xbox_ip": "192.0.2.1", "boot_folder": "F:\\Games\\SelfTestBoot", "original_install": "Games/SelfTestOrig"}

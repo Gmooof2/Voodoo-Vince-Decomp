@@ -1116,7 +1116,7 @@ def _c_relink_literal(d):
     return _relink_refused("literal", "our ranges overlap", "a synthetic duplicate literal COMDAT, one byte flipped")
 
 
-def _c_relink_fold(d):  # 4.3 T3: the fold-VA accept (C0198) must not swallow a differing copy
+def _c_relink_fold(d):  # 4.3 T3: the fold-VA accept (cookbook/gen4/C0198) must not swallow a differing copy
     return _relink_refused("fold", "our ranges overlap", "two synthetic fold-alias .text COMDAT copies, one byte flipped")
 
 
@@ -1130,12 +1130,12 @@ def _c_relink_samename(d):  # 4.4 T3 (C0215): the same-name row merge must not s
                            "a synthetic same-name copy of a matched row's COMDAT, one byte flipped")
 
 
-def _c_relink_samevt(d):  # 5.1 T4 (C0255 limit 1): a weak reloc followed in same() must not merge two names
+def _c_relink_samevt(d):  # 5.1 T4 (cookbook/gen4/C0255 limit 1): a weak reloc followed in same() must not merge two names
     return _relink_refused("samevt", "our ranges overlap",
                            "two byte-identical synthetic vtable COMDATs under two names at one VA, slot 0 a weak ??_E")
 
 
-def _c_relink_xdata_order(d):  # 5.1 T4 (C0255 limit 2): `.xdata$x` sorted by VA as `.rdata$<va8>`, checked there
+def _c_relink_xdata_order(d):  # 5.1 T4 (cookbook/gen4/C0255 limit 2): `.xdata$x` sorted by VA as `.rdata$<va8>`, checked there
     print("control relink-xdata-order: relink layer with control xdata-order (two synthetic .xdata$x sections, "
           "retail bytes between them, each holding the other's retail bytes)")
     return {"relink_control": "xdata-order"}, lambda r, v, g, i: (
@@ -1145,7 +1145,7 @@ def _c_relink_xdata_order(d):  # 5.1 T4 (C0255 limit 2): `.xdata$x` sorted by VA
         "relink (rc 1, .rdata digest FAIL; every fn row and other global pass)")
 
 
-def _c_relink_data_order(d):  # 5.1 T13 (C0302 wall 2): one object's `.data` sorted by VA as `.data$<va8>`
+def _c_relink_data_order(d):  # 5.1 T13 (cookbook/gen5/C0302 wall 2): one object's `.data` sorted by VA as `.data$<va8>`
     print("control relink-data-order: relink layer with control data-order (one synthetic object, two .data sections, "
           "retail bytes between them, each holding the other's retail bytes)")
     return {"relink_control": "data-order"}, lambda r, v, g, i: (
@@ -1155,7 +1155,7 @@ def _c_relink_data_order(d):  # 5.1 T13 (C0302 wall 2): one object's `.data` sor
         "relink (rc 1, .data digest FAIL; every fn row and other global pass)")
 
 
-def _c_relink_label_unref(d):  # 5.1 T14 (C0305): an unreferenced type-0 STATIC `$L` label of a code hole is not wanted
+def _c_relink_label_unref(d):  # 5.1 T14 (cookbook/gen5/C0305): an unreferenced type-0 STATIC `$L` label of a code hole is not wanted
     print("control relink-label-unref: relink layer with control label-unref (a synthetic code hole of retail .text "
           "bytes, type-0 STATIC labels $Lctl_unref (no reloc) and $Lctl_ref (DIR32 target from a COMDAT LINK drops))")
     return {"relink_control": "label-unref"}, lambda r, v, g, i: (
@@ -1167,10 +1167,10 @@ def _c_relink_label_unref(d):  # 5.1 T14 (C0305): an unreferenced type-0 STATIC 
         "global pass)")
 
 
-def _c_relink_unit_key(d):  # 5.1 T14 (C0304): two matched-set units of one basename stem, keyed by full unit name
+def _c_relink_unit_key(d):  # 5.1 T14 (cookbook/gen5/C0304): two matched-set units of one basename stem, keyed by full unit name
     print("control relink-unit-key: relink layer with control unit-key (a list copy moves a row to a second unit of "
           "the same basename stem; its object a copy with one byte of that row flipped; both objects carry a data "
-          "section _link stages under ours/, else relink refuses, 5.1 T14.c3 C0309)")
+          "section _link stages under ours/, else relink refuses, 5.1 T14.c3 cookbook/gen5/C0309)")
     # was: "...the same basename stem; its object a copy with one byte of that row flipped)"
     return {"relink_control": "unit-key"}, lambda r, v, g, i: (
         r == 1 and g.get("relink", "pass").startswith("fail: .text digest ") and bool(v)
@@ -4243,6 +4243,61 @@ _c_pin_hand_wrong_va_slot = _pin_hand_va("pin-hand-wrong-va-slot",
                                          "?LeavingRegion@WaterRegionMain@@UAEXPAVSwampSceneNode@@@Z", "hand-va-not-slot")
 _c_pin_hand_wrong_va_bullet = _pin_hand_va("pin-hand-wrong-va-bullet", "__EH_prolog", "hand-va-not-in-evidence")
 
+# 8.2 T6 (D140 (iv)): pin_hand:186, a line that holds (inherited) (slot_pins_8.2.md:65-66): its bullet cites
+# ??_7VinceInWind 0x001CC658 slot 10; its base table ??_7VinceMain 0x001EEA70 holds the VA at the same slot.
+HAND_IV_NAME = "?AnimationTrigger@VinceMain@@UAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@MMI@Z"
+HAND_IV_VA, HAND_IV_BASE, HAND_IV_CITED, HAND_IV_SLOT = 0x000F77EC, 0x001EEA70, 0x001CC658, 10
+HAND_IV_UNC = (0x001080C6, "?FrameTick@ActivatorMain@@UAEXXZ")  # pin_rows.IV_UNCOMPUTABLE (slot_pins_8.2.md:91-96)
+
+
+def _img_dword(base, s, va, old, new):
+    """State s gets an image copy (base untouched) whose retail dword at va, asserted == old, reads new."""
+    img = s.img = copy.copy(base.img)
+    xb, o = bytearray(img.xb), pin_rows.xbe_info.va_to_off(img.x, va)
+    assert struct.unpack_from("<I", xb, o)[0] == old, f"retail dword at 0x{va:08X} is not 0x{old:08X}"
+    struct.pack_into("<I", xb, o, new)
+    img.xb = bytes(xb)
+
+
+def _pin_hand_iv(pid, why, plant):
+    """kw `direct` (8.2 T6, D140 (iv)): a State copy planted by plant(base, s) -> (VA, note) (an image dword or the
+    IV_UNCOMPUTABLE copy), rows re-run over the unchanged pin file (State.replant) -> `why` at that VA."""
+    def make(d, config=None):
+        base = pin_rows.state(config)
+        r0 = next(r for r in base.rows if (r.get("va"), r.get("name")) == (HAND_IV_VA, HAND_IV_NAME))
+        assert not r0["fails"], f"control {pid}: base row 0x{HAND_IV_VA:08X} fails {r0['fails']}"
+        s = copy.copy(base)
+        va, note = plant(base, s)
+        at = f"0x{va:08X}"
+        print(f"control {pid}: {note}")
+
+        def expect(r_, v, g, i):
+            new = _pin_new(pid, base, s.replant(pin_rows.PIN))
+            return _pin_has(new, why, at), f"pin-row {why} {at}"
+        return {"direct": True}, expect
+    return make
+
+
+def _iv_base(base, s):
+    _img_dword(base, s, HAND_IV_BASE + 4 * HAND_IV_SLOT, HAND_IV_VA, HAND_VA_TO)
+    return HAND_IV_VA, f"??_7VinceMain 0x{HAND_IV_BASE:08X} +0x{4 * HAND_IV_SLOT:X} -> 0x{HAND_VA_TO:08X} (image copy)"
+
+
+def _iv_cited(base, s):
+    _img_dword(base, s, HAND_IV_CITED + 4 * HAND_IV_SLOT, HAND_IV_VA, HAND_VA_TO)
+    return HAND_IV_VA, f"??_7VinceInWind 0x{HAND_IV_CITED:08X} +0x{4 * HAND_IV_SLOT:X} -> 0x{HAND_VA_TO:08X} (image copy)"
+
+
+def _iv_unc(base, s):
+    s.iv_uncomputable = {k: w for k, w in getattr(base, "iv_uncomputable", {}).items() if k != HAND_IV_UNC}
+    return HAND_IV_UNC[0], f"0x{HAND_IV_UNC[0]:08X} {pin_rows.mask(HAND_IV_UNC[1])} dropped from iv_uncomputable"
+
+
+_c_pin_hand_iv_base_slot = _pin_hand_iv("pin-hand-iv-base-slot", "hand-va-base-slot", _iv_base)
+_c_pin_hand_iv_cited_slot = _pin_hand_iv("pin-hand-iv-cited-slot", "hand-va-cited-slot", _iv_cited)
+_c_pin_hand_iv_uncomputable = _pin_hand_iv("pin-hand-iv-uncomputable",
+                                           "hand-va-base-uncomputable:no-accepted-retail-vt", _iv_unc)
+
 
 def _c_pin_two_names_stale(d, config=None):
     """kw `direct` (5.5 T13, T28 leftover): pin_rows.TWO_NAMES_LISTED + one key no data row uses (a fixed live data-row
@@ -4511,7 +4566,7 @@ def _lane_site(d, body):  # 6.3 T10: a scratch sitecustomize.py on PYTHONPATH wh
     return lambda: os.environ.pop("PYTHONPATH", None) if old is None else os.environ.__setitem__("PYTHONPATH", old)
 
 
-def _c_lane_proc_unlisted(d):  # 6.3 T10 (C0037): the annotations lane child imports an unlisted tools/ module ->
+def _c_lane_proc_unlisted(d):  # 6.3 T10 (cookbook/gen1/C0037): the annotations lane child imports an unlisted tools/ module ->
     # lock-imports fails on the child's own modules (scratch lock root)
     r, fp = _lock_repo(d)
     (r / "tools" / "zz_lane_unlisted.py").write_text("", encoding="utf-8")
@@ -4524,7 +4579,7 @@ def _c_lane_proc_unlisted(d):  # 6.3 T10 (C0037): the annotations lane child imp
                              and g.get("annotations") == "pass", f"lock-imports ({want}, the lane child's)")
 
 
-def _c_lane_proc_marker(d, config=None):  # kw `direct` (6.3 T10, C0398): the lane children take no timing.step: no
+def _c_lane_proc_marker(d, config=None):  # kw `direct` (6.3 T10, cookbook/gen5/C0398): the lane children take no timing.step: no
     # gate marker (scratch TIMING_MARKERS, watched every 10 ms while the gate runs: a step removes its marker in finally)
     # and no timing record (scratch TIMING_DIR); the inherited holder note popped, so a marked step there would write one
     import threading
@@ -5092,6 +5147,9 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-hand-retag", _c_pin_hand_retag), ("pin-hand-unused", _c_pin_hand_unused),  # 5.5 T28.c4 (G15)
             ("pin-hand-wrong-va-slot", _c_pin_hand_wrong_va_slot),  # 7.5 T7 (K26)
             ("pin-hand-wrong-va-bullet", _c_pin_hand_wrong_va_bullet),
+            ("pin-hand-iv-base-slot", _c_pin_hand_iv_base_slot),  # 8.2 T6 (D140 (iv))
+            ("pin-hand-iv-cited-slot", _c_pin_hand_iv_cited_slot),
+            ("pin-hand-iv-uncomputable", _c_pin_hand_iv_uncomputable),
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
             ("pin-data-two-names", _c_pin_data_two_names),  # 5.5 T28.c5 (G12)
             ("pin-symbols-second-label", _c_pin_symbols_second_label),  # 6.3 T13 (I92)

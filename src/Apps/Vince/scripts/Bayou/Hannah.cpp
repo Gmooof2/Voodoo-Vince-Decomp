@@ -571,6 +571,9 @@ double RandomFloat(float, float);
 class WindyBits; // NAME: proto-pdb:default.pdb
 class FireFlyNode; // NAME: proto-pdb:default.pdb
 
+// FUNCTION: USA 0x0002A085
+// NAME: proto-pdb:default.pdb
+// ??_GHannahMain: compiler-generated with the vtable HannahMain's ctor emits (C0193)
 class HannahMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum Timers { // NAME: proto-pdb:default.pdb
@@ -1180,8 +1183,6 @@ void pin_emit_HannahMain_dtor(HannahMain* p)
     p->HannahMain::~HannahMain();
 }
 
-// ??_GHannahMain 0x0002A085 unmatched, no draft (5.3 T6.c13): companion wall: a virtual ??_G is emitted only with its
-// class vtable; ??0HannahMain 0x00029E9F is not a passing row. Lift: match the ctor.
 // ?EnteringRegion@FireRegionMain 0x00029271 unmatched, no draft; fold-name wall: FireRegionMain is FireRegion.obj's;
 // this unit's copy is HannahStartBattleRegionMain::EnteringRegion (not pinned); match_one `not defined in Hannah.obj`.
 // Lift: pin/rename the row to ?EnteringRegion@HannahStartBattleRegionMain@@UAEXPAVSwampSceneNode@@@Z.

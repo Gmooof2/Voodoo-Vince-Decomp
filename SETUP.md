@@ -107,7 +107,7 @@ Each step refuses without the previous one's output. If a run stops with no outp
 2. `PY tools/dup_report.py`, about 3 s. Last line `classes: ... sum 19683/19683 ok`.
 3. `PY tools/delink.py ingest --fresh`, about 90 seconds. Exit 0.
 4. `PY tools/delink.py --fresh`, about 3 minutes. Last line `marker <path> objects 253`.
-5. `PY tools/xdk_report.py`, about 2 s. Prints `functions (applied): 9520 ...`, last line `sum checks: ok`.
+5. `PY tools/xdk_report.py`, about 2 s. Prints `functions (applied): 9521 ...`, last line `sum checks: ok`.
 6. `PY tools/relink.py cut`, about 2 minutes. Last line `cut derived/relink/retail-<sha8>/cut: 10 sections, 525 objects, ...`.
    Without it the gate prints `FAIL relink: fail: REFUSED ...`.
 
@@ -120,10 +120,10 @@ Steps 1, 3, 4 and 6 are what the gate reads. Step 5 and the next two feed the ot
 ## 8. The gate
 
 - `bash tools/run.sh gate -- PY tools/gate.py`, up to about 2 minutes. Green is exit 0, every global line `PASS`, and the bare
-  line `4071 passed, 0 failed of 4071` (N is the `[[function]]` rows of `config/matched_set.toml`). A failed global adds
+  line `4075 passed, 0 failed of 4075` (N is the `[[function]]` rows of `config/matched_set.toml`). A failed global adds
   `; FAIL globals: <names>` and exits 1; a refusal exits 2. The exit code and that line are the only claim of a match.
 - `bash tools/run.sh selftest -- PY tools/gate.py --self-test`, up to about 3 minutes: plants known errors and proves the gate
-  catches each one. Last line `controls: 286 failed as expected of 286`, exit 0. The public tree skips `hook-commitmsg-audit`
+  catches each one. Last line `controls: 289 failed as expected of 289`, exit 0. The public tree skips `hook-commitmsg-audit`
   (`githooks/commit-msg` is not shipped); the private tree runs it as one more control.
 - When it fails: `FAIL lock` first (a file's bytes changed), `FAIL check_env` (step 6), `target missing` or
   `gate: REFUSED cut` (step 7), `FAIL relink: fail: REFUSED` (`relink.py cut`), `FAIL provenance: fail: REFUSED` (step 2's

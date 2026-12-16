@@ -125,6 +125,29 @@ VT_CAP, STR_CAP, EXT_CAP = 64, 0x10000, 0x1000
 HAND_MEMBER = re.compile(r"\?[A-Za-z_]\w*@([A-Za-z_][\w@]*?)@@")  # 7.5 T7 (K26): `?M@X@@...` -> class X
 HAND_HEX8 = re.compile(r"(?<![0-9A-Za-z])0x([0-9A-Fa-f]{8})(?![0-9A-Fa-f])")  # 7.5 T7 (K26): a `0x<VA8>` token
 HAND_NAMECH = re.compile(r"[\w@?$]")  # 7.5 T7 (K26): a name character (a name matches as a whole token)
+# 8.2 T6 (D140 (iv)): a bullet's vtable-slot citation `??_7Y@@6B@ [(]0x<T>[)] slot k`, `proto ??_7` ones skipped
+# (docs/evidence/gen8/slot_pins_8.2.py CITE, the T4 record's reading) -> (Y, T or None, k)
+HAND_IV_CITE = re.compile(r"(?<!proto )\?\?_7([A-Za-z_][\w@]*?)@@6B@`?\s*(?:\(?0x([0-9A-Fa-f]{8})\)?)?\s*(?:\(ctor VA\))?:?"
+                          r"\s*slot (\d+)")
+# 8.2 T6 (D140 (iv)): hand lines whose (iv) is uncomputable, allowed by (va, name) -> why (slot_pins_8.2.md:76-96).
+# A later accepted pin of the base ??_7 makes a line computable; State.iv_uncomputable is the copy a control patches.
+IV_UNCOMPUTABLE = {
+    (0x000946F7, "?Render@SwampSceneNode@@MBEXABUMatrix@@@Z"):
+        "fold (28 publics); SwampSceneNode has no accepted retail ??_7 (no-accepted-retail-vt)",
+    (0x000946F7, "?UpdateAnimation@SwampSceneNode@@MAEXI@Z"):
+        "fold (28 publics); SwampSceneNode has no accepted retail ??_7 (no-accepted-retail-vt)",
+    (0x0011C7BC, "?Update@SwampSceneNode@@MAEXXZ"):
+        "fold (22 publics); SwampSceneNode has no accepted retail ??_7 (no-accepted-retail-vt)",
+    (0x00037178, "?Write@ZipFileHandler@@UAE_NPBXI@Z"):
+        "fold (3 publics) at MemoryFileHandler slot 0; ZipFileHandler's proto slot 0 holds another public "
+        "(base-proto-slot-other-public); matched (D123)",
+    (0x00138E4E, "?GetDefaultState@BasicDoorMain@@UBEHXZ"):
+        "fold (4 publics); BasicDoorMain has no accepted retail ??_7 (no-accepted-retail-vt)",
+    (0x001080C6, "?FrameTick@ActivatorMain@@UAEXXZ"):
+        "single; ActivatorMain has no accepted retail ??_7 (no-accepted-retail-vt), cited Activator_FanBoat* not accepted",
+    (0x001083E6, "?Message@ActivatorMain@@UAEXPAVSwampScript@@HPAX@Z"):
+        "single; ActivatorMain has no accepted retail ??_7 (no-accepted-retail-vt), cited Activator_FanBoat* not accepted",
+}
 PP = "proto-pdb-public+"
 # (kind, tag) -> (status, route, public claimed). From name_sites pin_line, the near apply, the pin file's hand sections
 # (4.2 T3) and D113. route None: the tag claims no byte route (site test only).
@@ -161,7 +184,7 @@ TAGS = {
     ("data", PP + "retail-disasm"): ("disasm-verified", "hand", True),
     ("data", PP + "retail-data"): ("disasm-verified", "hand", True),
 }
-# 4.5 T16.1 (G2, D115): near rows with no agreeing site, allowed by (va, name). The list only shrinks (C0286).
+# 4.5 T16.1 (G2, D115): near rows with no agreeing site, allowed by (va, name). The list only shrinks (cookbook/gen4/C0286).
 # 5.1 T3.1 (ruled no slot route, T3 review): kept with their evidence, docs/ops/validation.md "5.1 Near re-check";
 #   control pin-near-listed: a fourth unlisted no-site near row fails route-near:no-agreeing-site.
 _NNS = "virtual Init, no rel32 caller in pin_rows' site index; D115 evidence is name_sites near_check; re-check gen 5"
@@ -500,6 +523,7 @@ class State:
                 if f[2] != "-":
                     self.sy_size[(v, n)] = int(f[2], 16)
         self.site_index()
+        self.iv_uncomputable = dict(IV_UNCOMPUTABLE)  # 8.2 T6 (D140 (iv)): a control drops one key in a State copy
         self.rows, self.header = self.parse_rows()
         self.accepted = self.load_accepted()
         self.run_rows()
@@ -574,17 +598,19 @@ class State:
 
     @staticmethod
     def load_hand_ptr(path=HAND):
-        """7.5 T7 (K26): pin_hand.txt -> {(VA, name): (evidence class, cited compiler_pin.md line)}; rows as
-        load_hand_tags (run first, it validates them), the pointer field `compiler_pin.md:<L> ...`."""
+        """7.5 T7 (K26): pin_hand.txt -> {(VA, name): (evidence class, cited compiler_pin.md line, last line)}; rows as
+        load_hand_tags (run first, it validates them), the pointer field `compiler_pin.md:<L> ...` (last line L) or,
+        8.2 T6, `compiler_pin.md:<a>-<b> ...` (lines a..b, a <= b)."""
         out = {}
         for i, ln in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
             if not ln.strip() or ln.startswith("#"):
                 continue
             f = ln.split("\t")
-            m = re.match(r"compiler_pin\.md:(\d+)\b", f[5])
-            if not m:
-                raise Refuse(f"{path.name}:{i}: pointer wants compiler_pin.md:<line>")
-            out[(int(f[0], 16), f[1])] = (f[4].strip(), int(m.group(1)))
+            m = re.match(r"compiler_pin\.md:(\d+)(?:-(\d+))?\b", f[5])
+            if not m or (m.group(2) and int(m.group(2)) < int(m.group(1))):
+                raise Refuse(f"{path.name}:{i}: pointer wants compiler_pin.md:<line> or compiler_pin.md:<a>-<b>")
+            a = int(m.group(1))
+            out[(int(f[0], 16), f[1])] = (f[4].strip(), a, int(m.group(2) or a))
         return out
 
     @staticmethod
@@ -1076,6 +1102,75 @@ class State:
             return None, "slots-differ:" + ",".join(f"0x{v:08X}" for v in vs)
         return vs[0], None
 
+    def hand_iv_acc(self):
+        """8.2 T6 (D140 (iv)): {??_7 name: accepted retail VAs} (symbols.txt, or a fail-free pin row of an accepted
+        status; slot_pins_8.2.py acc_vas). Reads rows' fails: hand_va takes it before it appends any."""
+        ns = {n for n in self.sy_name if n.startswith("??_7")} | {n for n in self.by_row_name if n.startswith("??_7")}
+        return {n: set(self.sy_name.get(n, ())) | {r["va"] for r in self.by_row_name.get(n, ()) if r.get("va") is not None
+                                                  and r.get("status") in ACCEPTED_STATUS and not r["fails"]} for n in ns}
+
+    def hand_iv(self, va, n, text):
+        """8.2 T6 (D140 (iv); slot_pins_8.2.py pair :132-182, roll-up :251-262): hand line (va, n), its evidence text ->
+        (verdict, why), verdict `-` (text cites no `??_7Y@@6B@ ... slot k`, HAND_IV_CITE), `holds`, `fails` (why
+        `hand-va-cited-slot` / `hand-va-base-slot`, the first failing pair's) or `uncomputable` (why, the first
+        uncomputable pair's). Per cited (Y, T, k): the retail dword at T+4k (T the bullet's VA, else Y's one accepted
+        retail table) must be va (`cited-slot`); Y's one proto table's slot k publics must hold n; n's class X (first
+        scope) == Y holds (own); else X's one proto and one accepted retail table (hand_iv_acc, self.iv_acc), X's proto
+        slot k holding n, and X's retail dword at +4k must be va (`base-slot`). Line: fails > uncomputable > holds."""
+        acc, vs = self.iv_acc, []
+
+        def tab(c):
+            n7 = f"??_7{c}@@6B@"
+            pvs, tvas = sorted(self.byname.get(n7, ())), sorted(acc.get(n7, ()))
+            why = "no-proto-vt" if not pvs else f"proto-vt-ambiguous:{len(pvs)}" if len(pvs) > 1 else None
+            if not tvas:
+                why = why or "no-accepted-retail-vt"
+            elif len(tvas) > 1:
+                why = why or "retail-vt-ambiguous:" + ",".join(f"0x{v:08X}" for v in tvas)
+            return pvs, (tvas[0] if len(tvas) == 1 else None), why
+
+        def u32(a):
+            b = self.img.rbytes(a, 4)
+            return struct.unpack("<I", b)[0] if b else None
+
+        def pair(y, t, k):
+            pvs, tva, ywhy = tab(y)
+            t = t if t is not None else tva
+            if t is None:
+                return "uncomputable", ywhy or "no-accepted-retail-vt"
+            if u32(t + 4 * k) != va:
+                return "fails", "hand-va-cited-slot"
+            if len(pvs) != 1:
+                return "uncomputable", "no-proto-vt" if not pvs else f"proto-vt-ambiguous:{len(pvs)}"
+            ps = self.vt_slots(pvs[0], t)
+            if k >= len(ps):
+                return "uncomputable", f"proto-slot-out-of-range:{len(ps)}-slots"
+            if n not in self.pubs.get(ps[k][0], ()):
+                return "uncomputable", "row-name-not-in-proto-slot"
+            m = re.match(r"\?\?(?:_[GE]|[01])([^@?]+)@", n) or re.match(r"\?[^?@][^@]*@([^@?]+)@", n)
+            if not m:
+                return "uncomputable", "no-class-in-name"
+            x = m.group(1)
+            if x == y:
+                return "holds", None
+            xpvs, xtva, xwhy = tab(x)
+            if xwhy:
+                return "uncomputable", xwhy
+            xs = self.vt_slots(xpvs[0], xtva)
+            if k >= len(xs):
+                return "uncomputable", f"base-slot-out-of-range:{len(xs)}-slots"
+            if n not in self.pubs.get(xs[k][0], ()):
+                return "uncomputable", "base-proto-slot-other-public"
+            return ("holds", None) if u32(xtva + 4 * k) == va else ("fails", "hand-va-base-slot")
+
+        for c in HAND_IV_CITE.finditer(text):
+            vs.append(pair(c.group(1), int(c.group(2), 16) if c.group(2) else None, int(c.group(3))))
+        for want in ("fails", "uncomputable", "holds"):
+            hit = next((v for v in vs if v[0] == want), None)
+            if hit:
+                return hit
+        return "-", None
+
     def hand_va(self, live):
         """7.5 T7 (K26, R7.5-013 option A): each hand/xref row listed in pin_hand.txt gets its VA proved, else one fail.
         Slot class (name `?M@X@@...`, its cited bullet `retail ??_7X@@6B@ (0x..) slot k`): VA == hand_slot_va, else
@@ -1083,15 +1178,31 @@ class State:
         every such slot's retail dword is the one VA). Any other line: its evidence text names the name and `0x<VA8>`,
         else `hand-va-not-in-evidence`. Evidence text, three readings: the cited `- ` bullet (ev_bullet); a
         `va-on-adjacent-line` line (pin_hand.txt header) adds the cited line's previous and next lines; a pointer at a
-        `### ` heading takes that heading's section, to the next heading of level 1-3. vptr_evid is read before any fail
-        is added (accepted_of reads fails)."""
+        `### ` heading takes that heading's section, to the next heading of level 1-3; 8.2 T6: a pointer `<a>-<b>` takes
+        the bullets of lines a..b (ev_bullet of each, in order, once each) as the cited bullet. vptr_evid is read before
+        any fail is added (accepted_of reads fails).
+        8.2 T6 (D140 (iv)): every line whose cited bullet carries `??_7Y@@6B@ ... slot k` citations (`proto ??_7` ones
+        skipped), slot class or not, is first judged by hand_iv: `fails` -> its why (`hand-va-cited-slot`, the cited
+        table's dword at slot k is not the VA; `hand-va-base-slot`, the name's class X's accepted retail table's is
+        not); `uncomputable` -> `hand-va-base-uncomputable:<why>` unless (VA, name) is in iv_uncomputable
+        (IV_UNCOMPUTABLE). Base-table acceptance (hand_iv_acc) reads rows' fails, so it is taken here first too."""
         ev, evid, own = self.evid.splitlines(), self.vptr_evid(), self.vindex()[3]
+        self.iv_acc = self.hand_iv_acc()  # 8.2 T6: before any fail below
         for r in live:
             key = (r.get("va"), r.get("name"))
             if not (r.get("cls") and r["cls"][1] in ("hand", "xref") and key in self.hand_ptr):
                 continue
-            (va, n), (ecls, ln) = key, self.hand_ptr[key]
+            (va, n), (ecls, ln, ln2) = key, self.hand_ptr[key]
             bul, m = self.ev_bullet(ev, ln), HAND_MEMBER.match(n)
+            if ln2 != ln:  # 8.2 T6: a range pointer, the bullets covering lines ln..ln2
+                bul = "\n".join(dict.fromkeys(self.ev_bullet(ev, k) for k in range(ln, ln2 + 1)))
+            # 8.2 T6 (D140 (iv)): every slot citation of the bullet, groups A (the slot form below) and B alike; a
+            # base or cited table whose slot k is not the VA fails, an uncomputable line not listed fails
+            iv, ivwhy = self.hand_iv(va, n, bul)
+            if iv == "fails":
+                r["fails"].append(ivwhy)
+            elif iv == "uncomputable" and key not in self.iv_uncomputable:
+                r["fails"].append(f"hand-va-base-uncomputable:{ivwhy}")
             if m and re.search(r"retail " + re.escape(f"??_7{m.group(1)}@@6B@") + r" \(?0x[0-9A-Fa-f]{8}\)? slot \d+", bul):
                 got, why = self.hand_slot_va(n, m.group(1), evid, own)
                 if why:

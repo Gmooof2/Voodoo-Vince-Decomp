@@ -33174,3 +33174,35 @@ va = 0x0012A10D
 size = 0x2D
 xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "f67cb360e314c6199605350eeffd967bd5e129ce"
+
+[[function]]
+symbol = "??_GHannahMain@@UAEPAXI@Z"
+unit = "Xbox\\OfficialRelease\\Hannah.obj"
+va = 0x0002A085
+size = 0x1C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "2cbba58285503478eb7bb35337e056b40e77d9a3"
+
+[[function]]
+symbol = "??0GateMoleMain@@QAE@PAVSwampSceneNode@@@Z"
+unit = "Xbox\\OfficialRelease\\MoleGatePuzzle.obj"
+va = 0x0005FEED
+size = 0x3F
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "be005320577be09dbdeab87e8326e56cb6994ddc"
+
+[[function]]
+symbol = "??0DigitalClockHud@@QAE@XZ"
+unit = "Xbox\\OfficialRelease\\ClockPlatform.obj"
+va = 0x00083F7A
+size = 0x3A
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "9ff0e5d6265ee6b7a5087a88f3bdbd0c015cfcba"
+
+[[function]]
+symbol = "??1DigitalClockHud@@UAE@XZ"
+unit = "Xbox\\OfficialRelease\\ClockPlatform.obj"
+va = 0x00083FB4
+size = 0xB
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "6d6826deaaec320a7697776386e8547df6c92673"

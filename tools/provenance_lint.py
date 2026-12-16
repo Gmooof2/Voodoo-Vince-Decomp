@@ -91,7 +91,7 @@ src-pdb, src-retail, d66 bodies and locals on scoped files.
   neutral     (5.5 T13, S5) a neutral obj local that is not a local of its PDB proc, where that proc has locals, has
                `// !FAKE:` on or above its first use line (was: any neutral name passed)
 --casts writes docs/matching/cast_census.md (C-style casts to a pointer to a PDB-named type or to an S_UDT typedef of
-a class/struct/union, C0112; never fails).
+a class/struct/union, cookbook/gen3/C0112; never fails).
 --self-test copies DIR to .run/3.2/provenance_selftest/, plants one violation per check (fake-diff on a synthetic
 pair; accepted: a scratch accepted file with a real line + " probably"; body plants in the first matched body whose `{`
 is at its FUNCTION line's depth and whose PROTOTYPE proc has PDB locals, 5.5 T13.c3; was: the first `{` of scoped[0]'s
@@ -825,7 +825,7 @@ class Pdb:
                 if 1 <= pr["seg"] <= len(pe["sections"]):
                     va = pe["imageBase"] + pe["sections"][pr["seg"] - 1]["va"] + pr["off"]
                     self.proc_at.setdefault(va, set()).add((pr["name"], pr["seg"], pr["off"]))
-        self.typedefs = set()  # S_UDT names whose type is a class/struct/union record (C0112)
+        self.typedefs = set()  # S_UDT names whose type is a class/struct/union record (cookbook/gen3/C0112)
         symrec = (p["dbi"] or {}).get("symRecordStream")
         if symrec is not None and symrec < len(self.streams) and self.streams[symrec]:
             for kind, rec in pdb_info.iter_records(self.streams[symrec]):
@@ -1696,7 +1696,7 @@ def check_locals(src, scoped, pdb, matched, fails, config=None, cache=True):
     unit_procs = {}  # unit source rel -> obj_procs of its /Z7 obj (memoized within the run)
     LOCALS_SCRATCH.parent.mkdir(parents=True, exist_ok=True)  # 5.5 T13 G5: a fresh dir per run, only it removed
     scratch = Path(tempfile.mkdtemp(prefix=LOCALS_SCRATCH.name + ".", dir=LOCALS_SCRATCH.parent))
-    jobs = {}  # 6.3 T11.c2: unit source rel -> (path, future of one()), submitted before the loop (C0393, C0298)
+    jobs = {}  # 6.3 T11.c2: unit source rel -> (path, future of one()), submitted before the loop (cookbook/gen5/C0393, cookbook/gen5/C0298)
 
     def one(k, path, flags):  # 6.3 T11.c2: one /Z7 compile and its procs in its own scratch (cwd, TMP/TEMP), removed after
         js = scratch / f"j{k}"

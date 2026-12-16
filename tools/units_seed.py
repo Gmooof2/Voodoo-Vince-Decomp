@@ -259,7 +259,7 @@ def build_units(d, st, resolve=True):
     xsecs = [s for s in d["x"]["sections"] if s["flags"] & XBE_EXEC]
     units, split_mods, stray = [], Counter(), [0, 0]
     tail_mods, d24 = Counter(), []
-    # main run per module first; tail of a section = runs starting at/after every main run's end there (C0020)
+    # main run per module first; tail of a section = runs starting at/after every main run's end there (cookbook/gen1/C0020)
     mains = {}
     for m in pdb["modules"]:
         mr, own = modruns.get(m["index"], []), modown[m["index"]]
@@ -1338,7 +1338,7 @@ class Route:
         rng = (s, e)
         if not kept:
             s0, e0 = u["_range"]
-            for a, b in ((s, s0), (e0, e)):  # C0020: newly covered bytes hold only own procs
+            for a, b in ((s, s0), (e0, e)):  # cookbook/gen1/C0020: newly covered bytes hold only own procs
                 for t, p in self.ident_t.items():
                     if a <= t < b and self.owner.get(p) != u["index"]:
                         o = self.owner.get(p)

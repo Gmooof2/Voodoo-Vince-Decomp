@@ -279,7 +279,7 @@ def _markers_live(own):
 
 def _append(recs):
     """Append whole lines under the OS byte lock at LOCK_AT (5.5 T12 S7, match_one._append_row's pattern; released by
-    the OS if this process dies). Was: plain open("a"), which tears rows under concurrent writers (C0178)."""
+    the OS if this process dies). Was: plain open("a"), which tears rows under concurrent writers (cookbook/gen4/C0178)."""
     d = record_dir()
     d.mkdir(parents=True, exist_ok=True)
     p = d / "records.jsonl"

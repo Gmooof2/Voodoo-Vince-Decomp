@@ -224,6 +224,8 @@ def check(last_path, rev=None):
             have = r.stdout if r.returncode == 0 else None
         else:
             have = p.read_bytes() if p.is_file() else None
+        if have is not None:
+            have = have.replace(b"\r\n", b"\n")  # 7.5 T22: an autocrlf checkout of an unchanged doc is not stale
         if have != text.encode("utf-8"):
             stale.append(f"stale {rel}" + (f" at {rev}" if rev else "") + (" (absent)" if have is None else ""))
     return (1 if stale else 0), stale or [f"current {progress._rel(p)}" for p in docs]

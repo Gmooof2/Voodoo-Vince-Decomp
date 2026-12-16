@@ -1,7 +1,7 @@
 """pdb_types: read VC 7.1 PDB types and locals directly (TPI 19990903, which llvm-pdbutil refuses).
 
 Promoted in 2.2 T12 from the scratch readers rebuilt in six tasks (.run/2.2/T9/tpi.py, T6/tpi_enum.py, T6/locals.py).
-Techniques: C0023 (TPI reader), C0044 (class fieldlist, vbaseoff, method lists), C0066, C0068 (S_BPREL32 locals).
+Techniques: C0023 (TPI reader), cookbook/gen1/C0044 (class fieldlist, vbaseoff, method lists), C0066, C0068 (S_BPREL32 locals).
 
   class <Name> [--methods]  fieldlist of the full (non-forward-ref) LF_CLASS/LF_STRUCTURE named Name:
                             members, methods + signatures (INTRO/PUREINTRO vtable offset), bases, vfptr, nested,

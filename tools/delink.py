@@ -34,9 +34,10 @@ CLI: delink.py --fresh [--config P]   (T11)
 CLI: delink.py --repro [--config P]   (T11)
   6.3 T18: run 1 --fresh on the one-call full route, run 2 --fresh on the snapshot route (a snapshot hit; built
   first if needed); exit 0 only if both hashes.txt are byte-equal (else lists the differing objects) and, when
-  config/retail/{symbols.txt,symbols_pin.txt,units.toml} equal their blobs at the last commit touching
-  config/delink_cut.sha256, both digests equal its digest (else `repro: pin check skipped: ...`). Unlinks
-  <snapshot dir>/scripts.stamp first (C0057) and writes it last on a pass (sha256 of ApplySymbols, DelinkRanges,
+  config/retail/{symbols.txt,symbols_pin.txt,units.toml ignoring opt} equal their blobs at the last commit touching
+  config/delink_cut.sha256, both digests equal its digest (else `repro: pin check skipped: ...`; 8.2 T14: with
+  changed inputs, digests equal to it print `pin check: both runs equal ... (inputs changed since ...)`). Unlinks
+  <snapshot dir>/scripts.stamp first (cookbook/gen2/C0057) and writes it last on a pass (sha256 of ApplySymbols, DelinkRanges,
   ExportProgram); recut.py refuses without a matching stamp. Was (T11-T7): two full-route runs.
 CLI: delink.py --snapshot-control [--config P]   (6.3 T7, stamp cases 6.3 T18)
   No Ghidra: planted-stale snapshot keys refused by input name, a matching key accepted; no scripts stamp refused, a
@@ -162,7 +163,7 @@ def load_jsonl(p):
 # 6.3 T7: --fresh reuses the project state after import + TrimAnalyzers (preScript) + auto-analysis, saved before any
 # postScript. ApplySymbols is a postScript, so symbols land after analysis: symbols.txt, symbols_pin.txt and
 # pin_hand.txt shape nothing saved and are not keyed. Home <ghidra_project_dir>/snapshot-<sha8>/ beside retail-<sha8>/;
-# snapshot.key is written last and removed first (C0057) and records a digest of the snapshot's own files.
+# snapshot.key is written last and removed first (cookbook/gen2/C0057) and records a digest of the snapshot's own files.
 SNAPSHOT_FORMAT = "1"
 SNAPSHOT_KEY = "snapshot.key"
 SNAPSHOT_FIELDS = (("format", "format"), ("xbe_sha1", "XBE sha1"), ("ghidra", "Ghidra"), ("xbeloader", "XbeLoader"),
@@ -170,7 +171,7 @@ SNAPSHOT_FIELDS = (("format", "format"), ("xbe_sha1", "XBE sha1"), ("ghidra", "G
                    ("import_argv", "import argv"))
 _SNAPSHOT_SEEN = {}  # verdict of the last _snapshot_ready call (6.3 T18)
 # 6.3 T18: <snapshot dir>/scripts.stamp, `<sha256>  <name>` per script that shapes the cut, written last by a passing
-# --repro (which unlinks it first, C0057); recut.py refuses unless it matches the scripts on disk.
+# --repro (which unlinks it first, cookbook/gen2/C0057); recut.py refuses unless it matches the scripts on disk.
 STAMP = "scripts.stamp"
 STAMP_SCRIPTS = ("ApplySymbols.java", "DelinkRanges.java", "ExportProgram.java")
 
@@ -266,7 +267,7 @@ def _snapshot_ready(cfg, root, tag, xbe, sha1):
     print(f"snapshot: {verdict} ({what}): {'building' if verdict == 'miss' else 'rebuilding'}")
     if ghidra_mem_guard("snapshot"):  # before the old snapshot is removed
         return 2, None
-    (snap / SNAPSHOT_KEY).unlink(missing_ok=True)  # C0057: the key goes first
+    (snap / SNAPSHOT_KEY).unlink(missing_ok=True)  # cookbook/gen2/C0057: the key goes first
     if snap.exists():
         if snap.parent != root or not snap.name.startswith("snapshot-"):
             return refuse(f"refusing to delete {snap}: not a snapshot-* child of {root}"), None
@@ -874,7 +875,7 @@ def fresh(args, snapshot=True):
         return rc
     t1 = time.monotonic()
     slog = (LOGS / "delink_fresh_ingest.script.log").read_text(encoding="utf-8", errors="replace")
-    # T11 (1.8, C0053): Function ID names vary between fresh runs; ApplySymbols resets them to DEFAULT first.
+    # T11 (1.8, cookbook/gen1/C0053): Function ID names vary between fresh runs; ApplySymbols resets them to DEFAULT first.
     fid = FID_RE.findall(slog)
     if not fid:
         return fail(f"no ApplySymbols FID line in {LOGS / 'delink_fresh_ingest.script.log'}")
@@ -995,9 +996,19 @@ def _git(*a):
     return r.stdout if r.returncode == 0 else None
 
 
+def _units_sans_opt(b):
+    """7.5 T22: units.toml content as delink reads it: parsed, each [[unit]]'s build-only `opt` dropped."""
+    import tomllib
+    d = tomllib.loads(b.decode("utf-8"))
+    for u in d.get("unit", []):
+        u.pop("opt", None)
+    return d
+
+
 def _pin_check(digests):
-    """6.3 T18: if the PIN_SET files (CRLF read as LF) equal their blobs at the last commit touching DC, every run's
-    hashes.txt digest must equal DC's digest; else the check is skipped, named."""
+    """6.3 T18: if the PIN_SET files equal their blobs at the last commit touching DC (symbols files CRLF read as LF;
+    units.toml ignoring opt, 7.5 T22), every run's hashes.txt digest must equal DC's digest; else the check is skipped,
+    named."""
     last = (_git("log", "-1", "--format=%H", "--", DC) or b"").decode().strip()
     if not last:
         return fail(f"repro: no commit touches {DC}")
@@ -1005,14 +1016,28 @@ def _pin_check(digests):
     for f in PIN_SET:
         blob = _git("show", f"{last}:{f}")
         p = REPO / f
-        if blob is None or not p.is_file() or p.read_bytes().replace(b"\r\n", b"\n") != blob.replace(b"\r\n", b"\n"):
+        if blob is None or not p.is_file():
             changed.append(f)
-    if changed:
-        print(f"repro: pin check skipped: {' '.join(changed)} changed since {last[:12]}")
-        return 0
+        elif f.endswith("units.toml"):
+            # 7.5 T22: was a byte compare like the symbols files; a build-only `opt` edit then skipped the check
+            # (V7.5-K14). delink reads name/text_start/text_end/delink only.
+            if _units_sans_opt(p.read_bytes()) != _units_sans_opt(blob):
+                changed.append(f)
+        elif p.read_bytes().replace(b"\r\n", b"\n") != blob.replace(b"\r\n", b"\n"):
+            changed.append(f)
     t = (REPO / DC).read_bytes().split()
     want = t[0].decode("ascii", "replace") if t else None
     off = [d for d in digests if d != want]
+    if changed:
+        # 8.2 T14: an input change that moves no cut byte (T10's alias pin) left DC uncommitted, so the check was
+        # skipped though both runs equal DC. Equal digests are now reported as equal, the changed files named; a
+        # differing digest stays a skip (a pending re-cut), never a pass.
+        if want and not off:
+            print(f"repro: pin check: both runs equal {DC} {want[:12]} (inputs changed since {last[:12]}: "
+                  f"{' '.join(changed)})")
+        else:
+            print(f"repro: pin check skipped: {' '.join(changed)} changed since {last[:12]}")
+        return 0
     if off:
         return fail(f"repro: pin check: hashes.txt {off[0][:12]} != {DC} {str(want)[:12]} "
                     f"(symbols/pins/units equal {last[:12]}'s)")
@@ -1022,7 +1047,7 @@ def _pin_check(digests):
 
 def repro(args):
     """6.3 T18: run 1 --fresh on the full route, run 2 --fresh on the snapshot route (a hit, built first if needed);
-    exit 0 only if both hashes.txt are byte-equal and _pin_check holds. scripts.stamp is unlinked first (C0057) and
+    exit 0 only if both hashes.txt are byte-equal and _pin_check holds. scripts.stamp is unlinked first (cookbook/gen2/C0057) and
     written last on a pass. Was (T7): two full-route runs."""
     cfg = vv_inputs.load_config(args.config)
     got = _pinned_inputs(cfg)
@@ -1031,7 +1056,7 @@ def repro(args):
     sha1, _data, xbe, _t5 = got
     root = Path(cfg["ghidra_project_dir"]).resolve()
     snap = root / f"snapshot-{sha1[:8]}"
-    (snap / STAMP).unlink(missing_ok=True)  # C0057: first
+    (snap / STAMP).unlink(missing_ok=True)  # cookbook/gen2/C0057: first
     t0 = time.monotonic()
     runs = []
     for k, snapshot in ((1, False), (2, True)):
@@ -1219,7 +1244,7 @@ def main(argv):
                     "objdiff report")
     ap.add_argument("--repro", action="store_true", help="(no subcommand) --fresh on the full route, then on the snapshot "
                     "route (a hit); exit 0 iff hashes equal (and equal config/delink_cut.sha256 when symbols/pins/units "
-                    "are as at its commit); writes the scripts stamp on a pass (6.3 T18)")
+                    "(units.toml ignoring opt) are as at its commit); writes the scripts stamp on a pass (6.3 T18)")
     ap.add_argument("--snapshot-control", action="store_true", help="(no subcommand) control of the --fresh snapshot "
                     "key, no Ghidra: planted-stale inputs refused by name, a matching key accepted (6.3 T7)")
     ap.add_argument("--config", help="config path (default config/local_paths.json)")

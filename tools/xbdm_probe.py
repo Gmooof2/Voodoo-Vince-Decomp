@@ -7,7 +7,7 @@ CLI: xbdm_probe.py --identify
 --known-true: getmem baseAddr len 4 == XBEH; getmem baseAddr+0x124 len 4 == file initFlags; then build identity
   (T2, phase 1.8): header TimeDate (baseAddr+0x114), certificate titleId (certificateAddr+0x08) and version
   (certificateAddr+0xAC), each == the pinned file's (xbe_info.parse_xbe); a difference FAILs as a wrong build
-  (prototype/preview pass magic + initFlags, C0050).
+  (prototype/preview pass magic + initFlags, cookbook/gen1/C0050).
 --sections: game module listed once in `modules` (base/size printed, not compared); `modsections` == XBE sections 1:1.
 --verify SYM: known-true + sections, then box sha1(va..va+size) == file sha1 == body_sha1 of the config/matched_set.toml
   row (SYM mangled or `Scope::Name`); a control read at the first va+k*size in the same section whose file bytes

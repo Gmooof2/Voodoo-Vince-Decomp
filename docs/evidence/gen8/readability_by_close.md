@@ -1,0 +1,19 @@
+# Readability by phase close (8.2 T1; one row per close, gates nothing)
+
+Each phase close adds one row, at the close's rev. Commands (PY = the project Python, HOW_WE_WORK.md):
+- `PY tools/readability_census.py --rev <rev> --label <phase> --out .run/<phase>/<file>`: copy the totals of its
+  `labels`, `casts`, `placeholders` lines and its `comments` line (total, cited, unresolved, uncited).
+- `PY tools/progress.py`: copy its `functions` and `bytes` figures and its `last.json date`. It reads the tree as it is
+  now and derived/gate/last.json (stale: run `PY tools/gate.py` first; it also rewrites docs/progress.md); so run it at
+  a head whose src and config equal the close rev's (`git diff --stat <rev> HEAD -- src config` empty) and say so below.
+- Date: the close rev's commit date (`git log -1 --format=%cd --date=short <rev>`).
+
+| date | phase | rev | labels | casts | placeholders | comments (cited / unresolved / uncited) | functions | bytes | last.json date |
+|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-15 | 8.1 | 5264cc8f9 | 2320 | 739 | 2641 | 3421 (309 / 8 / 3104) | 4071 of 7939 (51.28%) | 410397 of 1210020 (33.92%) | 2026-12-15T19:40:43+00:00 |
+| 2026-12-15 | 8.2 | bd58c6726 | 2321 | 739 | 2643 | 3425 (309 / 8 / 3108) | 4075 of 7940 (51.32%) | 410557 of 1210174 (33.93%) | 2026-12-16T01:47:02+00:00 |
+
+8.1: census at 5264cc8f9; progress.py run 2026-12-15 during 8.2 T1 (heads 9a8d8a6f4 to 7b6353988, rules/ commits
+only); `git diff --stat 5264cc8f9 HEAD -- src config` empty and src, config clean at both (8.2 T1.c5).
+8.2: census at bd58c6726 (8.2 T14.c1 reports commit); gate and progress.py run at HEAD bd58c6726 itself, src and config
+clean (`git status --porcelain -- src config` empty), so `git diff --stat bd58c6726 HEAD -- src config` empty (8.2 T14.c1).

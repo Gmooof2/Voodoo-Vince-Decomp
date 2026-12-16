@@ -9101,6 +9101,8 @@
 0x0007823D func 0x1C ??_GVinceInBlender@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000841A6 func 0x1C ??_GDigitalClockHud@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000F51F5 func 0x1C ??_GMonsterMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 8.2 T10 hand row (T9 review D3): fold alias at the K18 VA, no route proposes it (compiler_pin.md ### Hand pins (8.2 T10))
+0x00107FBF func 0x2D ??_GActivatorMain@@UAEPAXI@Z proto-pdb-public+retail-disasm disasm-verified
 0x00107FBF func 0x2D ??_GCrossBowMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001212EE func 0x1C ??_GGateMoleMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001228D0 func 0x1C ??_GGbcmlMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -9110,3 +9112,67 @@
 0x00136462 func 0x2A ??_GWalkWayIntactMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00136462 func 0x2A ??_EVinceWalkOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00136462 func 0x2A ??_GVinceWalkOut@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 3.1 T6 name_sites: 22 lines; evidence docs/evidence/correspondence.md "## Site-correspondence naming (3.1 T5)"; 4.2 T10: pin_rows replant kept, --min-rows 3
+0x00062064 func - ?insert@?$vector@MV?$allocator@M@std@@@std@@QAE?AViterator@12@V312@ABM@Z proto-pdb-public+site-corr site-corr
+0x0006E814 func 0x1D ??$_Uninitialized_copy@PAUFFlyCubicKey@@PAU1@V?$allocator@UFFlyCubicKey@@@std@@@std@@YAPAUFFlyCubicKey@@PAU1@00AAV?$allocator@UFFlyCubicKey@@@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x0006E8B8 func 0x18 ??$_Ucopy@PAUFFlyCubicKey@@@?$vector@UFFlyCubicKey@@V?$allocator@UFFlyCubicKey@@@std@@@std@@IAEPAUFFlyCubicKey@@PAU2@00@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x00083FB4 func 0xB ??1DigitalClockHud@@UAE@XZ proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000C78B3 func 0x18 ??$_Ucopy@PAV?$ResourceHandle@VTextureResource@@@@@?$vector@V?$ResourceHandle@VTextureResource@@@@V?$allocator@V?$ResourceHandle@VTextureResource@@@@@std@@@std@@IAEPAV?$ResourceHandle@VTextureResource@@@@PAV2@00@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000CC443 func 0x1D ??$_Uninitialized_copy@PAUCachedII@LightManager@@PAU12@V?$allocator@UCachedII@LightManager@@@std@@@std@@YAPAUCachedII@LightManager@@PAU12@00AAV?$allocator@UCachedII@LightManager@@@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000CC55F func 0x18 ??$_Ucopy@PAUCachedII@LightManager@@@?$vector@UCachedII@LightManager@@V?$allocator@UCachedII@LightManager@@@std@@@std@@IAEPAUCachedII@LightManager@@PAU23@00@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000F0823 func - ?insert@?$vector@PAVCritter@@V?$allocator@PAVCritter@@@std@@@std@@QAE?AViterator@12@V312@ABQAVCritter@@@Z proto-pdb-public+site-corr site-corr
+0x00104AF2 func 0x1A ??$copy_backward@PAVLevelStats@@PAV1@@std@@YAPAVLevelStats@@PAV1@00@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x00104F3B func 0x1D ??$_Uninitialized_copy@PAVLevelStats@@PAV1@V?$allocator@VLevelStats@@@std@@@std@@YAPAVLevelStats@@PAV1@00AAV?$allocator@VLevelStats@@@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x0010561A func 0x18 ??$_Ucopy@PAVLevelStats@@@?$vector@VLevelStats@@V?$allocator@VLevelStats@@@std@@@std@@IAEPAVLevelStats@@PAV2@00@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x0013E52F func 0x6A ??$_Uninit_fill_n@PAVLevelEntry@ChaptersMenu@@IV12@V?$allocator@VLevelEntry@ChaptersMenu@@@std@@@std@@YAXPAVLevelEntry@ChaptersMenu@@IABV12@AAV?$allocator@VLevelEntry@ChaptersMenu@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x001C82F0 data - ??_C@_0BA@MHOEKFPA@d?3?2levels?2bayou?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001DF000 data - ??_7bigPigExitDoorsMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001DF074 data - ??_C@_0BF@MNAMEFCB@bigPigExitDoors_open?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001E1C50 data - ??_7DoorEntranceMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001E1CC4 data - ??_C@_0BD@NONGJHCM@doorEntrance_close?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001F9FA8 data - ??_7VoodooShopCameraMain@@6B@ proto-pdb-public+site-corr site-corr
+0x0006DEF9 func 0x23 ??$fill@PAUFFlyCubicKey@@U1@@std@@YAXPAUFFlyCubicKey@@0ABU1@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0006DEF9 func 0x23 ??$fill@PAURequest@DiskQueue@@U12@@std@@YAXPAURequest@DiskQueue@@0ABU12@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0006E053 func 0x1A ??$copy_backward@PAUFFlyCubicKey@@PAU1@@std@@YAPAUFFlyCubicKey@@PAU1@00@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x0006E053 func 0x1A ??$copy_backward@PAURequest@DiskQueue@@PAU12@@std@@YAPAURequest@DiskQueue@@PAU12@00@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 5.3 T3 name_sites --ambiguous bracket: 26 lines; pin_rows replant kept (D128-D130)
+0x0007DB14 func 0x1C ??_EBigPigMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0007DB14 func 0x1C ??_GBigPigMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0007823D func 0x1C ??_EVinceInBlender@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000841A6 func 0x1C ??_EDigitalClockHud@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_EClockFigureDayMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_EClockFigureMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_EClockFigureNightMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_GClockFigureDayMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_GClockFigureMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000857EE func 0x1C ??_GClockFigureNightMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E28B func 0x25 ??4LevelEntry@ChaptersMenu@@QAEAAV01@ABV01@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E2B0 func 0x27 ??$_Copy_backward_opt@PAVLevelEntry@ChaptersMenu@@PAV12@@std@@YAPAVLevelEntry@ChaptersMenu@@PAV12@00U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E2D7 func 0x14 ?construct@?$allocator@VLevelEntry@ChaptersMenu@@@std@@QAEXPAVLevelEntry@ChaptersMenu@@ABV34@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E48A func 0x1D ??$fill@PAVLevelEntry@ChaptersMenu@@V12@@std@@YAXPAVLevelEntry@ChaptersMenu@@0ABV12@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E4C1 func 0x6E ??$_Uninit_copy@PAVLevelEntry@ChaptersMenu@@PAV12@V?$allocator@VLevelEntry@ChaptersMenu@@@std@@@std@@YAPAVLevelEntry@ChaptersMenu@@PAV12@00AAV?$allocator@VLevelEntry@ChaptersMenu@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0013E87D func 0x18 ??$_Ucopy@PAVLevelEntry@ChaptersMenu@@@?$vector@VLevelEntry@ChaptersMenu@@V?$allocator@VLevelEntry@ChaptersMenu@@@std@@@std@@IAEPAVLevelEntry@ChaptersMenu@@PAV23@00@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x00060A56 func 0x75 ??0GatekeeperTryAgainMenu@@QAE@PAVSwampScript@@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x00060B93 func 0x91 ?Render@GatekeeperTryAgainMenu@@UBEXABUMatrix@@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x0002BB08 func 0xA9 ?SetState@HannaPreludeCutscene@@EAEXH@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000516A5 func 0x75 ?AnimationFinished@VinceListeningToKosmoLOR@@UAEXXZ proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000AA70E func 0x18 ??0IrisCityMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000EC8E7 func 0x1A ??$copy_backward@PAUProgressHint@LevelScript@@PAU12@@std@@YAPAUProgressHint@LevelScript@@PAU12@00@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000EC9A5 func 0x18 ??$_Ucopy@PAUProgressHint@LevelScript@@@?$vector@UProgressHint@LevelScript@@V?$allocator@UProgressHint@LevelScript@@@std@@@std@@IAEPAUProgressHint@LevelScript@@PAU23@00@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x001337F7 func 0x1C ??_ERoachMain@@UAEPAXI@Z proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000F57AE func 0x18 ?front@?$deque@UHint@Vince@@V?$allocator@UHint@Vince@@@std@@@std@@QAEAAUHint@Vince@@XZ proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+0x000F8403 func 0x44 ?_Tidy@?$deque@UHint@Vince@@V?$allocator@UHint@Vince@@@std@@@std@@IAEXXZ proto-pdb-public+unit-bracket+callee-bytes disasm-verified
+# 5.3 T3 name_sites --ambiguous fold-alias: 1 lines; pin_rows replant kept (D128-D130)
+0x000B39CE func 0x1A ??$copy_backward@PAUDelayedDraw@@PAU1@@std@@YAPAUDelayedDraw@@PAU1@00@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 5.3 T13.2 name_sites --ambiguous k1: 1 lines; pin_rows replant kept
+0x00132407 func 0x8 ?AnimationFinished@RoachBombMain@@UAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
+# 5.3 T13.2 name_sites --ambiguous caller-xref: 5 lines; pin_rows replant kept
+0x0013E5B2 func 0x1D ??$_Uninitialized_copy@PAVLevelEntry@ChaptersMenu@@PAV12@V?$allocator@VLevelEntry@ChaptersMenu@@@std@@@std@@YAPAVLevelEntry@ChaptersMenu@@PAV12@00AAV?$allocator@VLevelEntry@ChaptersMenu@@@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x00023145 func 0x18 ??0RightWayRegionMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x00023850 func 0x54 ??0SwitchGateRaceRegionMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000194D0 func 0x2B ?_Tidy@?$_Tree@V?$_Tmap_traits@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@P6APAVSwampSceneNode@@XZU?$less@V?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@2@V?$allocator@U?$pair@$$CBV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@P6APAVSwampSceneNode@@XZ@std@@@2@$0A@@std@@@std@@IAEXXZ proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x000EC96B func 0x1D ??$_Uninitialized_copy@PAUProgressHint@LevelScript@@PAU12@V?$allocator@UProgressHint@LevelScript@@@std@@@std@@YAPAUProgressHint@LevelScript@@PAU12@00AAV?$allocator@UProgressHint@LevelScript@@@0@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+# 8.2 T8.c1 K13 (D140): better-fit holds released by hand at 8.2 T4 (pin_hand.txt; compiler_pin.md ### Hand pins (8.2 T8))
+0x0005FD88 func 0x5E ?Message@GateMoleMain@@UAEXPAVSwampScript@@HPAX@Z proto-pdb-public+retail-disasm disasm-verified
+0x0007DF60 func 0x70 ?TestActivate@CymbalsMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00094DD2 func 0xA7 ?AnimationFinished@TrainMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified

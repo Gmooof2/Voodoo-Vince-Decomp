@@ -259,9 +259,17 @@ public:
 
 class CXBFont;
 
+// FUNCTION: USA 0x000841A6
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one bytes match; objdiff None (cut labels 0x000841A6 ??_EDigitalClockHud, last pin line :9142) (8.2 T12.c1)
+// need: ??_GDigitalClockHud@@UAEPAXI@Z last pin line at 0x000841A6 (C0199); cause: rule wall
+// ??_GDigitalClockHud: compiler-generated with the vtable DigitalClockHud's ctor emits
+#endif
 class DigitalClockHud : public SwampSceneNode {
 public:
     DigitalClockHud();
+    virtual ~DigitalClockHud();
     void FadeIn();
     void FadeOut();
     virtual void Update();                                         // vtable+0x1C
@@ -688,16 +696,18 @@ public:
 FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x00083F7A
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (T20.c6); relink: ?Render@SwampSceneNode does not resolve (slots: ??_G 0x000841A6, ??1 0x00083FB4, Update 0x000841C2, Render 0x00084DF8 unnamed)
-// need (7.4 T19.c5 screen; SwampSceneNode slots +18..+20 now protected, Update drafted, ??_G/Render pinned): pin ??1DigitalClockHud@@UAE@XZ at 0x00083FB4 (the ??_G body calls it)
 DigitalClockHud::DigitalClockHud() : SwampSceneNode(UI)
 {
     _fade = 0.0f;
     _on = false;
     _font = GetFontManager().Load("menus");
 }
-#endif
+
+// FUNCTION: USA 0x00083FB4
+// NAME: proto-pdb:default.pdb
+DigitalClockHud::~DigitalClockHud()
+{
+}
 
 // FUNCTION: USA 0x00083FBF
 void DigitalClockHud::FadeIn()

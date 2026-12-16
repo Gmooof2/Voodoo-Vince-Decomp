@@ -86,8 +86,8 @@ C++ EH substitution (T7): a section of ours the matched functions reach (kept cl
   5.1 T4: `.xdata$x` is renamed `.rdata$<va8>` and sorts with T12 (was: the `.xdata$x~` group path above); a slot
   reloc to a weak external compares in same() by its default's name. --control samevt / xdata-order: their checks.
   5.1 T13: `.data` too: our .data data holes and plain .data cut pieces -> `.data$<va8>` (--control data-order).
-  5.1 T14: a type-0 STATIC `$L` label of a code hole no reloc of its object targets is not looked up (C0305;
-  --control label-unref); units keyed by full name (C0304; --control unit-key).
+  5.1 T14: a type-0 STATIC `$L` label of a code hole no reloc of its object targets is not looked up (cookbook/gen5/C0305;
+  --control label-unref); units keyed by full name (cookbook/gen5/C0304; --control unit-key).
 Folded members and shared literals (3.4 T6.1, C0136/C0135): a kept plain `.text` COMDAT code section of ours (our
   out-of-line copy of a folded member, `??_I`) takes its hole's /ORDER slot by its COMDAT symbol; our external naming
   another public at offset 0 of such a hole (C0130 alias pins) -> a weak external to that symbol (weak.obj, SEARCH_ALIAS),
@@ -911,7 +911,7 @@ def _ours(units, cfg_path, layout, bdir=None, list_path=None, control=None):
     objs, rx, planted = [], None, False  # rx: (x, retail bytes), read on the first section only a reloc site places (T7)
     full = {r["unit"] for r in rows}
     for u in units.split(","):
-        s = {u} if u in full else stems.get(u, set())  # 5.1 T14 (C0304): a full unit name first, else a unique stem
+        s = {u} if u in full else stems.get(u, set())  # 5.1 T14 (cookbook/gen5/C0304): a full unit name first, else a unique stem
         if len(s) != 1:  # (CLI --units); was: s = stems.get(u, set())
             refuse(f"unit {u!r}: {len(s)} matched-set units with that basename stem {sorted(s)}")
         unit = next(iter(s))
@@ -1202,7 +1202,7 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
             s = o["secs"][num[id(x)] - 1]
             sk = next((e for e in o["syms"] if e[2] == num[id(x)] and e[4] == 3 and e[1] == 0
                        and _obj_name(o, e[0]) == x.get("grp", ".text")), None)
-            tg = [_weak_tag(o, o["syms"][k]) for _off, k, _t in s["relocs"]]  # 5.1 T4 (C0255 limit 1): a weak
+            tg = [_weak_tag(o, o["syms"][k]) for _off, k, _t in s["relocs"]]  # 5.1 T4 (cookbook/gen4/C0255 limit 1): a weak
             if not s["chars"] & 0x1000 or sk is None or len(sk[5]) < 18 or sk[5][14] in (1, 5) \
                     or any(e[4] != 2 for e in tg):  # external (`??_E` vtable slot) -> its default, by its name
                 return False  # not a COMDAT, NODUPLICATES/associative, or a reloc to a static (or a weak's default)
@@ -1262,8 +1262,8 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
         t["name8"] = h8 if h8[:4] != b"\0\0\0\0" else f"/{struct.unpack_from('<I', h8, 4)[0]}".encode().ljust(8, b"\0")
     # T12: .rdata in VA order: every plain .rdata cut piece and .rdata data section of ours -> `.rdata$<va8>`, which
     # LINK sorts by name, so each lands at its retail VA (ours no longer placed whole at its first hole, C0126/C0133)
-    # 5.1 T4 (C0255 limit 2): our `.xdata$x` (EH FuncInfo/throw info, a .rdata hole) joins: `.rdata$<va8>` by its VA
-    # 5.1 T13 (C0302 wall 2): `.data` joins: our .data data holes (`??_R0` type descriptors, one object's at
+    # 5.1 T4 (cookbook/gen4/C0255 limit 2): our `.xdata$x` (EH FuncInfo/throw info, a .rdata hole) joins: `.rdata$<va8>` by its VA
+    # 5.1 T13 (cookbook/gen5/C0302 wall 2): `.data` joins: our .data data holes (`??_R0` type descriptors, one object's at
     # non-adjacent VAs) and plain .data cut pieces -> `.data$<va8>`; was: .data on the T7 path (object whole at its
     # first hole: retail bytes between two of its sections shifted, the .data vsize wall)
     sortg = {".rdata": (".rdata", ".xdata$x"), ".data": (".data",)}  # section -> its groups sorted by VA
@@ -1550,14 +1550,14 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
     for h in [d for h in rsort for d in [h, *h.get("dups", [])]]:  # 3.4 T6.1: a duplicate copy too (LINK may keep it)
         p = h["ob"]["path"]
         if p not in ocopy:
-            # was: od / "ours" / p.name (5.1 T14.c3, C0309: core/ and french_quarter/Switch.obj overwrote each other)
+            # was: od / "ours" / p.name (5.1 T14.c3, cookbook/gen5/C0309: core/ and french_quarter/Switch.obj overwrote each other)
             ocopy[p] = (_obj_load(p.read_bytes()), od / "ours" / f"{len(ocopy):03d}_{p.name}")
         rename(ocopy[p][0], h["num"], f"{h['sec']}${h['lo']:08X}")  # was: f".rdata${h['lo']:08X}" (5.1 T13: .data)
     for nm, lo in sorted({(h["sym"], h["lo"]) for h, _g in folds}):  # 4.3 T2: every COMDAT copy of ours of an extra
         for ob in [ob for ob in sub["objs"] if nm in ob["defs"]]:  # name -> `<name>@fold_<va8>` (unreferenced:
             p = ob["path"]  # /OPT:REF drops it); its object's references -> a new undefined `<name>`, weak to the kept
             if p not in ocopy:
-                # was: od / "ours" / p.name (5.1 T14.c3: staged name unique per object path, C0309)
+                # was: od / "ours" / p.name (5.1 T14.c3: staged name unique per object path, cookbook/gen5/C0309)
                 ocopy[p] = (_obj_load(p.read_bytes()), od / "ours" / f"{len(ocopy):03d}_{p.name}")
             o = ocopy[p][0]
             k = next(i for i, e in enumerate(o["syms"]) if e[4] == 2 and e[2] > 0 and _obj_name(o, e[0]) == nm)
@@ -1793,7 +1793,7 @@ def _our_vas(sub, st, peb, x):
     want += [nm for ob in sub["objs"] for tg in [{k for t in ob["o"]["secs"] for _f, k, _t in t["relocs"]}]
              for d in ob.get("code", []) for i, e in enumerate(ob["o"]["syms"])
              if e[2] == d["num"] and (nm := _obj_name(ob["o"], e[0])) != d["sec"]
-             and not (nm.startswith("$L") and e[4] == 3 and e[3] == 0 and i not in tg)]  # 5.1 T14 (C0305): a
+             and not (nm.startswith("$L") and e[4] == 3 and e[3] == 0 and i not in tg)]  # 5.1 T14 (cookbook/gen5/C0305): a
     # type-0 STATIC `$L` label no reloc of its object (any section, .debug too) targets: no map line, no referrer;
     # its section is checked by `placed` (check_whole)
     got = _map_vas(st["map"], set(want), delta)
@@ -1843,14 +1843,14 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
         except build.BuildFailed as e:
             refuse(f"build: {len(e.failures)} unit(s) failed: {', '.join(sorted(f['unit'] for f in e.failures))}")
     lp = list_path or MATCHED
-    if control == "unit-key":  # 5.1 T14 (C0304): a list copy (relink/control/) moving the row of a one-row unit (the
+    if control == "unit-key":  # 5.1 T14 (cookbook/gen5/C0304): a list copy (relink/control/) moving the row of a one-row unit (the
         lrows = tomllib.loads(Path(lp).read_text(encoding="utf-8")).get("function", [])  # donor) to a second unit
         byu = {}  # of the first unit's basename in another dir; its object (where _ours looks for a unit not in
         for r in lrows:  # units.toml: the basename in bdir) a copy of the donor's with one byte (no reloc field) of
             byu.setdefault(r["unit"], []).append(r)  # that row flipped. (Splitting a two-row unit: the half without
         rels = build.obj_rels()  # the EH row refuses its associative `.xdata$x`, 0 VAs.)
 
-        def staged(n):  # 5.1 T14.c3 (C0309): the unit's object has a data section _link stages (rsort `.rdata$`/
+        def staged(n):  # 5.1 T14.c3 (cookbook/gen5/C0309): the unit's object has a data section _link stages (rsort `.rdata$`/
             p = bdir / rels.get(n.lower(), PureWindowsPath(n).name)  # `.data$`), as the real Switch pair: both
             if not p.is_file():  # same-basename objects staged under ours/
                 return False
@@ -1895,7 +1895,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
     # was: rows = tomllib.loads(Path(list_path or MATCHED)...) (5.1 T14: lp, the unit-key list copy under control)
     rows = tomllib.loads(Path(lp).read_text(encoding="utf-8")).get("function", [])
     # was: stems = sorted({PureWindowsPath(r["unit"]).stem for r in rows}); _ours(",".join(stems), ...)
-    units = sorted({r["unit"] for r in rows})  # 5.1 T14 (C0304): full unit names (two Switch.obj units)
+    units = sorted({r["unit"] for r in rows})  # 5.1 T14 (cookbook/gen5/C0304): full unit names (two Switch.obj units)
     sub = _ours(",".join(units), cfg_path, layout, bdir, lp, control)
     if control == "weak" and not any("relink/control/" in ob["path"].as_posix() for ob in sub["objs"]):
         refuse("control weak: no matched row with a DIR32/REL32 reloc to an external beside a non-row COMDAT .text "
@@ -2011,7 +2011,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
         if cd.exists() and control != "unit-key":  # was: if cd.exists(): (5.1 T14.c3: unit-key's list copy is there)
             shutil.rmtree(cd)
         cd.mkdir(parents=True, exist_ok=True)  # was: cd.mkdir(parents=True)
-    if control == "unit-key":  # 5.1 T14.c3 (C0309): the u2 copy (q) gets one plain 8 B `.data` section of the retail
+    if control == "unit-key":  # 5.1 T14.c3 (cookbook/gen5/C0309): the u2 copy (q) gets one plain 8 B `.data` section of the retail
         ob = next(ob for ob in sub["objs"] if ob["unit"] == u2)  # bytes at a free .data VA (digest unchanged), so
         ds = next(s for s in layout if s["name"] == ".data")  # _link stages it beside u's object: same basename
         top = min([h["va"] for o2 in sub["objs"] for h in o2["data"] if h["rsec"] == ".data" and h["sec"] != ".data"]
@@ -2031,7 +2031,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
         ob["data"].append(_placed(ob["path"], layout, ".data", va, o["secs"][-1], num))
         print(f"control unit-key: .data 0x{va:08X} (8 retail bytes, {nm}) in {ob['path'].name}, staged by _link "
               f"beside {next(x['path'] for x in sub['objs'] if x['unit'] == u).relative_to(REPO).as_posix()}")
-    if control == "samevt":  # 5.1 T4 (C0255 limit 1): two byte-identical vtable COMDATs under two names at one free
+    if control == "samevt":  # 5.1 T4 (cookbook/gen4/C0255 limit 1): two byte-identical vtable COMDATs under two names at one free
         va = next((v for v in range(rs["va"], rs["va"] + rs["vsize"] - 4, 4) if free(v, 4)), None)  # .rdata VA,
         if va is None:  # slot 0 a DIR32 to a weak `??_E` (class 105) -> `??_G`: never merged (two names, data)
             refuse("control samevt: no free .rdata VA")
@@ -2051,7 +2051,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                                 "kept": {1}})
         print(f"control samevt: 0x{va:08X} two vtable names in samevt_a.obj and samevt_b.obj (slot 0 weak ??_E), "
               f"{cd.relative_to(REPO).as_posix()}")
-    if control == "xdata-order":  # 5.1 T4 (C0255 limit 2): two synthetic `.xdata$x` (8 B each, retail bytes between)
+    if control == "xdata-order":  # 5.1 T4 (cookbook/gen4/C0255 limit 2): two synthetic `.xdata$x` (8 B each, retail bytes between)
         xs = sorted(h["va"] for ob in sub["objs"] for h in ob["data"] if h["sec"] == ".xdata$x")  # past our first
         if not xs:  # `.xdata$x`; each holds the other's retail bytes (VAs swapped): a .rdata digest FAIL
             refuse("control xdata-order: no .xdata$x section of ours")
@@ -2074,7 +2074,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                                 "kept": {1}})
         print(f"control xdata-order: .xdata$x 0x{pv:08X} and 0x{pv + 0x10:08X} in xdata_a.obj and xdata_b.obj, "
               f"retail bytes swapped, {cd.relative_to(REPO).as_posix()}")
-    if control == "data-order":  # 5.1 T13 (C0302 wall 2): ONE synthetic object, two 8 B `.data` sections at free .data
+    if control == "data-order":  # 5.1 T13 (cookbook/gen5/C0302 wall 2): ONE synthetic object, two 8 B `.data` sections at free .data
         ds = next(s for s in layout if s["name"] == ".data")  # VAs pv and pv+0x10 (retail bytes between), each holding
         grp = [h["va"] for ob in sub["objs"] for h in ob["data"] if h["rsec"] == ".data" and h["sec"] != ".data"]
         top = min(grp + [ds["va"] + ds["vsize"]])  # the other's retail bytes: one object's .data at non-adjacent VAs
@@ -2099,7 +2099,7 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                             "code": [], "unref": 0, "kept": {1, 2}})
         print(f"control data-order: .data 0x{pv:08X} and 0x{pv + 0x10:08X} in one object data_order.obj, "
               f"retail bytes swapped, {cd.relative_to(REPO).as_posix()}")
-    if control == "label-unref":  # 5.1 T14 (C0305): a synthetic code hole (COMDAT .text, ALIGN_1, symbol at 0, 8 free
+    if control == "label-unref":  # 5.1 T14 (cookbook/gen5/C0305): a synthetic code hole (COMDAT .text, ALIGN_1, symbol at 0, 8 free
         ts = next(s for s in layout if s["name"] == ".text")  # retail .text bytes copied: digests equal) with two
         va = next((v for v in range(ts["va"], ts["va"] + ts["vsize"] - 8) if free(v, 8, ts)), None)  # type-0 STATIC
         if va is None:  # labels: $Lctl_unref (no reloc) and $Lctl_ref (DIR32 target of an unreferenced COMDAT

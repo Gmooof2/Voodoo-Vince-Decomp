@@ -356,7 +356,7 @@ inline bool operator==(const basic_string<_Elem, _Traits, _Alloc>& _Left, const 
 
 #ifdef NON_MATCHING
 // best: match_one objdiff 96.3, bytes mismatch (masked 1); wall: codegen, length_error(const string&) called out
-// of line (retail inlines it: call logic_error ctor 0x0001179C, then stores ??_7length_error; C0255 residual).
+// of line (retail inlines it: call logic_error ctor 0x0001179C, then stores ??_7length_error; cookbook/gen4/C0255 residual).
 // Throw-info data now pinned (4.4 T4); throw() on the dtors/what as in VC 7.1 <stdexcept> changes nothing (96.3,
 // 4.4 T4.c5). ~basic_string omitted: declared, it adds an EH frame for the temp that retail lacks (objdiff 77.4)
 class logic_error : public ::exception { // src proto-pdb:default.pdb logic_error

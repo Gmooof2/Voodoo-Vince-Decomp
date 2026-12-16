@@ -7,7 +7,9 @@ Each case runs the precheck under test, copied to <wt>/tools/precheck.py, in a g
 (head = 1d0ba1b6a, pre = 9eb282e34: the 7.4 T19 finish's parent, src with its 53 rows unguarded, list without them),
 with config/local_paths.json copied in and derived/ as a junction. Plants are uncommitted edits in the worktree, passed
 as FILE args and restored after the case. A bad case fails as expected when rc == its rc and its named line is
-printed; a good case passes when rc == 0. Prints per case `failed as expected` / `DID NOT FAIL as expected` /
+printed; a good case passes when rc == 0. 8.1 T6.c1: link-cleanup (good) runs the baseline twice, PRECHECK_KEEP=1
+first, and passes only when derived/relink/retail-*/link/all=pre_<TAG>/ is there after that run and gone after the
+plain one (the precheck removes its link folder; was: left for the next wipe). Prints per case `failed as expected` / `DID NOT FAIL as expected` /
 `known-good ok` / `known-good FAILED`, then `controls: K failed as expected of N`. Exit 0 iff every bad case failed as
 expected and every good case passed. Logs: <.run/phase>/precheck_controls/<label>/<case>.log. Worktrees, the junction
 and the relink link folder of the TAG are removed at the end. Never commits; never touches the main tree's src/config.
@@ -95,7 +97,14 @@ def cases():
         ("R4-rdata-digest", "bad", "head", BASE, None, {SHOOTCAM: plant_r4}, 1, FAILED_LAYER),
         ("good-batch", "good", "pre", batch, None, {WALKOUT: FINISH}, 0, None),
         ("baseline", "good", "head", BASE, None, {}, 0, None),
+        # 8.1 T6.c1: 9th field: run with PRECHECK_KEEP=1 then without; the link folder present after, then gone
+        ("link-cleanup", "good", "head", BASE, None, {}, 0, None, "link"),
     ]
+
+
+def link_dirs():
+    """The TAG's relink link folders (relink creates them in gate_check; the main tree's derived/)."""
+    return sorted((REPO / "derived/relink").glob(f"retail-*/link/all=pre_{TAG}"))
 
 
 def _is_link(p):
@@ -127,7 +136,8 @@ def setup(root, key):
 
 
 def run_case(c, wt, pc_text, logdir, i, n):
-    name, kind, _key, req, control, plants, want_rc, named = c
+    name, kind, _key, req, control, plants, want_rc, named = c[:8]
+    link = len(c) > 8  # 8.1 T6.c1: the link-cleanup check
     saved = {f: (wt / f).read_bytes() for f in ["tools/precheck.py", *plants]}
     syms = logdir / f"{name}.syms"
     syms.write_text("".join(s + "\n" for s in (req or [])), encoding="utf-8")
@@ -138,23 +148,30 @@ def run_case(c, wt, pc_text, logdir, i, n):
         args += [str(syms), TAG]
     args += list(plants)  # FILE args: the plants
     env = {k: v for k, v in os.environ.items() if k != "PRECHECK_KEEP"}
+    # 8.1 T6.c1: link-cleanup runs twice, PRECHECK_KEEP=1 first, so the plain (last) run proves the removal
+    runs = [("keep", {**env, "PRECHECK_KEEP": "1"}), ("", env)] if link else [("", env)]
+    seen = []  # link-cleanup: the TAG's link folders after each run
     try:
         (wt / "tools/precheck.py").write_text(pc_text, encoding="utf-8")
         for f, how in plants.items():
             p = wt / f
             new = git("show", f"{how}:{f}") if isinstance(how, str) else how(p.read_text(encoding="utf-8"))
             p.write_text(new, encoding="utf-8", newline="")
-        log = logdir / f"{name}.log"
-        with open(log, "w", encoding="utf-8") as fh:
-            p = subprocess.Popen([PY, str(wt / "tools/precheck.py"), *args], cwd=wt, stdout=subprocess.PIPE,
-                                 stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=env)
-            out = []
-            for ln in p.stdout:
-                fh.write(ln)
-                out.append(ln)
-                if ln.startswith("PROGRESS: "):
-                    print(ln.rstrip(), flush=True)
-            rc = p.wait()
+        rcs = []
+        for sfx, e in runs:
+            log = logdir / f"{name}{'.' + sfx if sfx else ''}.log"
+            with open(log, "w", encoding="utf-8") as fh:
+                p = subprocess.Popen([PY, str(wt / "tools/precheck.py"), *args], cwd=wt, stdout=subprocess.PIPE,
+                                     stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", env=e)
+                out = []
+                for ln in p.stdout:
+                    fh.write(ln)
+                    out.append(ln)
+                    if ln.startswith("PROGRESS: "):
+                        print(ln.rstrip(), flush=True)
+                rcs.append(p.wait())
+            seen.append(len(link_dirs()))
+        rc = max(rcs)
         text = "".join(out)
     finally:
         for f, b in saved.items():
@@ -167,9 +184,12 @@ def run_case(c, wt, pc_text, logdir, i, n):
         ok = rc == want_rc and hit
         verdict = "failed as expected" if ok else "DID NOT FAIL as expected"
     else:
-        ok = rc == 0
+        ok = rc == 0 and (not link or (seen[0] > 0 and seen[1] == 0))
         verdict = "known-good ok" if ok else "known-good FAILED"
     last = [ln for ln in text.splitlines() if ln.strip()][-1:] or [""]
+    if link:
+        print(f"case {i}/{n} {name}: link folder(s) all=pre_{TAG}: {seen[0]} after PRECHECK_KEEP=1 (want >0), "
+              f"{seen[1]} after the plain run (want 0); rcs {rcs}", flush=True)
     print(f"case {i}/{n} {name} ({kind}): rc {rc} (want {want_rc}), named line "
           f"{'printed' if hit else 'absent' if named else '-'}: {verdict}; log {log.name}; last: {last[0][:160]}",
           flush=True)
