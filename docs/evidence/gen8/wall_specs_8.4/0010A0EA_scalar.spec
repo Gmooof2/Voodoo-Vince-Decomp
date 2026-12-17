@@ -1,0 +1,26 @@
+# 8.4 T11.c3, 0x0010A0EA CameraManager::GetBlendedCamera, lever scalar (free sibling probe): the += operand's three products as scalars
+# T11.c5: s3-s7 build on s2, aimed at the +0x106 movsd (temp = *v1) vs call #2's vtable load order
+{
+    "base": [],
+    "s2": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);")],
+    "s3": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);"),
+           ("Vector3 temp = *v1;\n            // !FAKE: inliner; pointer local to the call; the old camera position retail scales into temp\n            const Vector3* p = &_oldCamCopy->GetWorldPosition();",
+            "const Vector3* p = &_oldCamCopy->GetWorldPosition();\n            Vector3 temp = *v1;")],
+    "s4": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);"),
+           ("Vector3 temp = *v1;", "Vector3 temp;\n            temp = *v1;")],
+    "s5": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);"),
+           ("const Vector3* p = &_oldCamCopy->GetWorldPosition();\n            float v2",
+            "const Vector3& q = _oldCamCopy->GetWorldPosition(); const Vector3* p = &q;\n            float v2")],
+    "s6": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);"),
+           ("Vector3 temp = *v1;\n            // !FAKE: inliner; pointer local to the call; the old camera position retail scales into temp\n            const Vector3* p = &_oldCamCopy->GetWorldPosition();",
+            "Vector3 temp = *v1;\n            const Vector3* p = &_oldCamCopy->GetWorldPosition();")],
+    "s7": [("temp += Vector3(oldpct * p->x, oldpct * p->y, oldpct * p->z);",
+            "float v2 = oldpct * p->x; float v3 = oldpct * p->y; float v4 = oldpct * p->z; temp += Vector3(v2, v3, v4);"),
+           ("Vector3 temp = *v1;", "const GameCam* oc = _oldCamCopy;\n            Vector3 temp = *v1;"),
+           ("const Vector3* p = &_oldCamCopy->GetWorldPosition();\n            float v2", "const Vector3* p = &oc->GetWorldPosition();\n            float v2")],
+}

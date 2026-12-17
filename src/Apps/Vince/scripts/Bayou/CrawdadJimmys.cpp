@@ -31,6 +31,7 @@ public:
     unsigned int size() const { return _Mysize; }
     int compare(const basic_string& _Right) const { return compare(0, _Mysize, _Right._Myptr(), _Right.size()); }
     int compare(unsigned int _Off, unsigned int _N0, const E* _Ptr, unsigned int _Count) const;
+    int compare(const E* _Ptr) const;
     const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
@@ -49,6 +50,10 @@ private:
 template <class E, class T, class A> inline bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right)
 {
     return (_Left.compare(_Right) < 0);
+}
+template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return (_Left.compare(_Right) == 0);
 }
 template <class T> struct less; // src proto-pdb:default.pdb less
 template <class T1, class T2> struct pair { // src proto-pdb:default.pdb pair
@@ -491,9 +496,10 @@ static const float JIMMY_BURP_MAX = 10.0f;
 // FUNCTION: USA 0x00019F27
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 97.58, bytes mismatch +0x17 (T13.c4, 6 att): retail runs format before PlaySound's other
-// pushes and passes format's eax; the plain call pushes them first (77.86), a named string local reloads it by lea
-// cause: schedule/block layout (argument evaluation order); need: a source form that evaluates the format temporary first
+// best: match_one objdiff 100, bytes match (8.4 T7.c2, 8 att): relink refused at precheck gate_check: reference to
+// _JIMMY_BURP_MAX 0x001C8328 inside our .rdata with no external symbol to retarget to; co-referrer
+// ResetAmbients 0x00019DB8 is unmatched (unresolved reloc 0x1C8330) (C0520)
+// cause: rule wall (D162 co-referrer); need: ResetAmbients 0x00019DB8 matched in the same batch
 void CrawdadJimmyMain::TimerEvent(unsigned int id)
 {
     switch (id) {
@@ -501,8 +507,9 @@ void CrawdadJimmyMain::TimerEvent(unsigned int id)
         // !FAKE: c2 scheduling; stand-in locals; retail loads _node before Random and runs format before the pushes (match_one 77.86 -> 97.58)
         // Stands in for: GetCritter()->PlaySound(format("bcj_jim%02d", BeepLib::Random() % 3 + 1), 0x28, true, 0.0f, 0.0f);
         Critter* v1 = GetCritter();
-        SwampString v0 = format("bcj_jim%02d", BeepLib::Random() % 3 + 1);
-        v1->PlaySound(v0, 0x28, true, 0.0f, 0.0f);
+        // !FAKE: c2 scheduling; pointer to the unnamed format temporary passes its eax as retail (C0481; 8.4 T7.c2, 97.58 -> 100)
+        const SwampString* v0;
+        v1->PlaySound(*(v0 = &(const SwampString&)format("bcj_jim%02d", BeepLib::Random() % 3 + 1)), 0x28, true, 0.0f, 0.0f);
     }
         RegisterTimerEvent(TIMER_BURP, BeepLib::RandomFloat(JIMMY_BURP_MIN, JIMMY_BURP_MAX), false);
         break;
@@ -637,6 +644,7 @@ private:
 class AnimCam { // NAME: proto-pdb:default.pdb
 public:
     static AnimCam* SwitchTo(const SwampString&, float, bool, float);
+    static void Return(float);
 };
 
 // FUNCTION: USA 0x0001A386
@@ -913,6 +921,16 @@ public:
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00019ED3
+// NAME: proto-pdb:default.pdb
+void CrawdadJimmyMain::SoundFinished(const SwampString& name)
+{
+    if (name == "jimmy_b_cj_06" || name == "jimmy_b_cj_07" || name == "jimmy_b_cj_08") {
+        pManager->GetVince()->_inputEnabled = true;
+        AnimCam::Return(0.0f);
+    }
+}
 
 // FUNCTION: USA 0x0001A9C6
 // NAME: proto-pdb:default.pdb

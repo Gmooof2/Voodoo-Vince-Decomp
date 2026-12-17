@@ -60,6 +60,40 @@ struct D3DResource { // NAME: proto-pdb:default.pdb
     unsigned long Lock;                // 0x08
 };
 
+namespace std {
+
+template<class _Elem>
+struct char_traits {};
+
+template<class _Ty>
+class allocator {};
+
+template<class _Elem, class _Traits = char_traits<_Elem>, class _Ax = allocator<_Elem> >
+class basic_string {
+public:
+    const _Elem* c_str() const { return _Myptr(); }
+    unsigned int size() const { return _Mysize; }
+
+    enum { _BUF_SIZE = 16 / sizeof(_Elem) < 1 ? 1 : 16 / sizeof(_Elem) };
+
+protected:
+    _Ax _Alval;         // 0x00
+    union _Bxty { // src proto-pdb:default.pdb _Bxty
+        _Elem _Buf[_BUF_SIZE];
+        _Elem* _Ptr;
+    } _Bx;              // 0x04
+
+public:
+    const _Elem* _Myptr() const { return (_BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf); }
+
+    unsigned int _Mysize; // 0x14
+    unsigned int _Myres;  // 0x18
+};
+
+}
+
+extern "C" unsigned int __cdecl mbstowcs(unsigned short*, const char*, unsigned int); // src proto-pdb:default.pdb mbstowcs
+
 class CXBPackedResource { // NAME: proto-pdb:default.pdb
 public:
     CXBPackedResource();
@@ -90,6 +124,8 @@ public:
     void SetBaseScaleFactors(float fXScaleFactor, float fYScaleFactor);
     float GetScalingCode(const unsigned short* str) const;
     float GetTextWidth(const unsigned short* strText) const;
+    long DrawText(float fOriginX, float fOriginY, unsigned long dwColor, const unsigned short* strText, unsigned long dwFlags, float fMaxPixelWidth);
+    long DrawText(float sx, float sy, unsigned long dwColor, const std::basic_string<char>& str, unsigned long dwFlags, float fMaxPixelWidth);
 
     float m_fFontHeight;                // 0x00
     float m_fFontTopPadding;            // 0x04
@@ -395,3 +431,12 @@ float WordWrapCallback(unsigned short c)
     return g_CurrentFont->GetTextWidth(myString);
 }
 #endif
+
+// FUNCTION: USA 0x0010020A
+// NAME: proto-pdb:default.pdb
+long CXBFont::DrawText(float sx, float sy, unsigned long dwColor, const std::basic_string<char>& str, unsigned long dwFlags, float fMaxPixelWidth)
+{
+    unsigned short buf[512];
+    mbstowcs(buf, str.c_str(), str.size() + 1);
+    return DrawText(sx, sy, dwColor, buf, dwFlags, fMaxPixelWidth);
+}

@@ -246,6 +246,8 @@ SwampScript* Switch_diningRoomMain::creationFunc(SwampSceneNode* node)
 }
 
 class LevelScript : public SwampScript {
+public:
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
 
     char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
 };
@@ -274,8 +276,42 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
     TinToyTerrorRegionMain(SwampSceneNode* node);
+    virtual bool DoProgressHint(int level, const SwampString& name);
 };
 DECOMP_SIZE_ASSERT(TinToyTerrorRegionMain, 0x64);
+
+class Vince {
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
+class CritterManager {
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
+};
+extern CritterManager* pManager;
+
+class KosmoEggMain {
+public:
+    static int GetEggCount() { return _eggCount; }
+protected:
+    static int _eggCount;
+};
+
+// FUNCTION: USA 0x0009BF46
+bool TinToyTerrorRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    if (KosmoEggMain::GetEggCount() < 5)
+        return true;
+    // !FAKE: c2 register allocation; stand-in local (the PDB records none); retail loads _vinceCache into esi before the "" temp (as TrophyRoom.cpp)
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* vince = pManager->GetVince();
+    vince->PlayHint(name, "");
+    return level != 2 ? true : false;
+}
 
 // FUNCTION: USA 0x0009C097
 #ifdef NON_MATCHING

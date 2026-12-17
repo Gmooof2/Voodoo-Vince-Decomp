@@ -91,7 +91,8 @@ public:
     SwampParticleManager();
     ~SwampParticleManager();
     FireFlyNode* Find(const std::string& s);
-    FireFlyNode* Add(const std::string&, const std::string&, unsigned int, bool);
+    FireFlyNode* Add(const std::string& s, const std::string& type, unsigned int zone, bool autostart);
+    FireFlyNode* Create(const std::string& s, const std::string& type, bool autostart);
     void SetCloneEffect(const std::string& effectName);
     FireFlyNode* AddOneShot(const std::string& type, const Vector3& loc);
     void Remove(FireFlyNode* node);
@@ -210,9 +211,18 @@ public:
 class FireFlyManager : public ResourceManager<FireFlyResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampScene { // NAME: proto-pdb:default.pdb
+public:
+    void AddNode(SwampSceneNode* node, unsigned int);
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x1C];                // 0x00
+    SwampScene& GetScene() const { return *_scene; }
+
+    char field_0[0xC];                 // 0x00
+    SwampScene* _scene;                // 0x0C
+    char field_10[0x1C - 0x10];        // 0x10
     FireFlyManager* _fireFlyManager;   // 0x1C
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
@@ -304,6 +314,17 @@ void SwampParticleManager::SetCloneEffect(const std::string& effectName)
             return;
     }
     _cloneInfo.insert(std::pair<const std::string, FireFlyNodeCloneInfo>(BeepLib::MakeLower(effectName), FireFlyNodeCloneInfo()));
+}
+
+// FUNCTION: USA 0x000B8DAA
+// NAME: proto-pdb:default.pdb
+FireFlyNode* SwampParticleManager::Add(const std::string& s, const std::string& type, unsigned int zone, bool autostart)
+{
+    std::string lookup = BeepLib::MakeLower(s);
+    FireFlyNode* v0 = Create(lookup, type, autostart);
+    if (v0)
+        g_swamp->GetScene().AddNode(v0, zone);
+    return v0;
 }
 
 // FUNCTION: USA 0x000B8DFC

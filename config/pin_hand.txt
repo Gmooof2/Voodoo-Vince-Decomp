@@ -415,3 +415,8 @@
 0x00238C20	_searchMe	data	retail-disasm+cl-listing	evidence-found	compiler_pin.md:917 ### Hand pins (8.3 T10)
 0x00238C4C	_VOL_INCREMENT	data	retail-disasm+cl-listing	evidence-found	compiler_pin.md:918 ### Hand pins (8.3 T10)
 0x00239964	_g_CurrentFont	data	retail-disasm+cl-listing	evidence-found	compiler_pin.md:919 ### Hand pins (8.3 T10)
+0x001270C4	?FrameTick@VinceCarryHeavy@@UAEXXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:923 ### Hand pins (8.4 T3)
+0x00127088	?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:924 ### Hand pins (8.4 T3)
+0x001274C8	?InvalidateScript@VinceCarryHeavy@@UAEXXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:925 ### Hand pins (8.4 T3)
+0x00108002	?InvalidateScript@ActivatorMain@@UAEXXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:926 ### Hand pins (8.4 T3)
+0x00051F8C	?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:927 ### Hand pins (8.4 T3)

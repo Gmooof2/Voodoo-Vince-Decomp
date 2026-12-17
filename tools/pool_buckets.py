@@ -125,20 +125,18 @@ BUCKETS = [
      "a function symbol at the unsymboled target past the row in the cut, else objdiff stays < 100"),
     ("bodymax", "Ghidra body ends before the row size (candidates `bodymax`)",
      "the Ghidra function boundary fixed, then a fresh cut"),
-    ("stl-reloc", "STL instantiation (`std::` name) with unresolved reloc targets",
+    ("stl-reloc", "library filter: a `std::` name (STL instantiation, or a fold with one) or an XDK module path; "
+     "unresolved reloc targets",
      "both: the targets named (symbols pin or matched callee) and the STL route (explicit instantiation, C0096; T10.1)"),
-    ("stdsig-reloc", "game function with a std type in its signature (`@std@@`), unresolved reloc targets",
-     "both: the targets named and opaque std decls from VC 7.1 headers (C0096; T12 BeepFile); library filter is policy"),
     ("reloc-provisional", "reloc fails on provisional pins only (status outside STATUSES, e.g. site-corr, boundary)",
      "the pins verified (status promoted, e.g. disasm-verified) or the targets matched with a symbol"),
     ("reloc-code", "reloc gaps in the cut: >= 1 unresolved target, every unresolved target a call/jump (rel)",
      "the callees named: pinned in symbols or matched with a symbol (C0084, C0059)"),
     ("reloc-data", "reloc gaps in the cut: at least one unresolved absolute (abs) target",
      "the data or pointer targets named as symbols (globals, vtables, literals)"),
-    ("stl", "STL instantiation (`std::` name, candidates `library`), relocs clean",
+    ("stl", "library filter: a `std::` name (STL instantiation, or a fold with one) or an XDK module path; "
+     "relocs clean",
      "the STL route: explicit instantiation from VC 7.1 headers (C0096; T10.1 `_Uninit_fill_n` matched this way)"),
-    ("stdsig", "game function with a std type in its signature (`@std@@`), relocs clean",
-     "opaque std decls from VC 7.1 headers (C0096; T12 BeepFile); the `library` filter is policy, not a wall"),
     ("large", "passing, never attempted, larger than any matched function",
      "an untested size: expect more attempts per row (2.5 matched nothing this size)"),
     ("ready-opt-unknown", "passing, never attempted; unit `opt` is \"unknown\"",
@@ -202,7 +200,7 @@ def assign(rows, matched, opt, pin, cut, led, maxsize, objs, used):
         elif not ck["bodymax"]["pass"]:
             b = "bodymax"
         elif not ck["library"]["pass"] and not ck["reloc"]["pass"]:
-            b = ("stl" if r["names"][0].startswith("std::") else "stdsig") + "-reloc"
+            b = "stl-reloc"  # 8.3 T17 (K33b): every library-failing row; stdsig-reloc gone (std sig now passes)
         elif not ck["reloc"]["pass"]:
             b = ("reloc-data" if any(s["kind"] != "rel" for s in unres) else "reloc-code") if unres                 else "reloc-provisional"
             ut = {s["target"] for s in unres}
@@ -210,7 +208,7 @@ def assign(rows, matched, opt, pin, cut, led, maxsize, objs, used):
                 extra[(b, "one")] += 1
                 targets[next(iter(ut))] += 1
         elif not ck["library"]["pass"]:
-            b = "stl" if r["names"][0].startswith("std::") else "stdsig"
+            b = "stl"  # 8.3 T17 (K33b): every library-failing row; stdsig gone (std sig now passes)
         elif not r["pass"]:
             refuse(f"rank {r['rank']} fails a check no bucket covers: {[k for k, v in ck.items() if not v['pass']]}")
         elif r["size"] > maxsize:

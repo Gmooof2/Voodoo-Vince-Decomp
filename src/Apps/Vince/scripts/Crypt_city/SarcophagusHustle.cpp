@@ -12,17 +12,26 @@ protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E)]; // VC 7.1 _BUF_SIZE
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
+class SwampScript;
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     unsigned int GetZone() const;
+    SwampScript* GetScript() const;
 };
 
-class BeepTDF;               // NAME: proto-pdb:default.pdb
+class BeepTDF;              // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 
@@ -67,6 +76,7 @@ DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual void EnteringRegion(SwampSceneNode* node);
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
     bool InRegion() const { return _inRegion; }
 
     bool _isZone;                      // 0x4C
@@ -75,9 +85,22 @@ public:
 };
 DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
+class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
+    Critter* Find(const SwampString&);
     void ActivateMatching(const SwampString&, unsigned int);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
@@ -107,6 +130,7 @@ class SarcophagusHustleRegionMain : public LevelScript { // NAME: proto-pdb:defa
 public:
     SarcophagusHustleRegionMain(SwampSceneNode* node);
     virtual void EnteringRegion(SwampSceneNode* node);
+    virtual bool DoProgressHint(int level, const SwampString& name);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -134,6 +158,26 @@ void SarcophagusHustleRegionMain::EnteringRegion(SwampSceneNode* node)
         WorldData::SetClipDistances(cd);
         CutsceneDriver::SetStream("kosmoAppearsSarHus", false);
     }
+}
+
+// FUNCTION: USA 0x0005C124
+// NAME: proto-pdb:default.pdb
+bool SarcophagusHustleRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    // !FAKE: c2 schedule; stand-in local (the PDB records none); retail destroys the "cannon" temp before GetScript, keeping Find's result in edi (67.75 -> 99.9 with vince)
+    // Stands in for: pManager->Find("cannon")->GetScript()->Message(this, 0x14, &istipped);
+    Critter* cannon = pManager->Find("cannon");
+    bool istipped = false;
+    cannon->GetScript()->Message(this, 0x14, &istipped);
+    if (!istipped && level >= 0 && level <= 2) {
+        // !FAKE: c2 register allocation; stand-in local (the PDB records none); retail loads _vinceCache into esi before the "" temp
+        // Stands in for: pManager->GetVince()->PlayHint(name, "");
+        Vince* vince = pManager->GetVince();
+        vince->PlayHint(name, "");
+        if (level == 2)
+            return false;
+    }
+    return true;
 }
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb

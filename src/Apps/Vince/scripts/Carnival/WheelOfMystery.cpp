@@ -697,9 +697,8 @@ void WheelOfMysteryMain::Message(SwampScript* source, int message, void* data)
 // FUNCTION: USA 0x0003BA7A
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 97.5 (T14.c3); differs only at the head: retail loads _speed before scaling elapsed and keeps the
-// scaled elapsed in its slot (fst), ours keeps it on the x87 stack, so the frame slots of elapsed/newspeed/prize rotate;
-// x87 order, ~40 source forms probed (ternary, if/else, *= inside the condition, address-taken elapsed); rest equal
+// best: match_one objdiff 97.5, head: retail loads _speed first, fst elapsed (ours on x87), slots rotate; cause: x87 order
+// 8.4 T7.c3+c7 (0 att, ~51 probes): dead inits, const float&/ptr speed and elapsed stand-ins, in-cond *=; volatile only (barred)
 void WheelOfMysteryMain::FrameTick()
 {
     float elapsed = g_swamp->GetInput().GetElapsedTime();

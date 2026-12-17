@@ -387,6 +387,7 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     CarriedObject* GetCarriedObject() const { return _carriedObject; }
     const SwampString& GetFadeInAnim() const { return _fadeInAnim; }
+    void DropObjectNow(bool respawn);
     void SetFadeInAnim(const SwampString& s) { _fadeInAnim = s; }
 
     char field_2C8[0x300 - 0x2C8];     // 0x2C8 (not reached)
@@ -768,6 +769,22 @@ void VinceSpring::SoundFinished(const SwampString& name)
 {
     if (_playingRaspberry && name == "intnowhammy")
         _playingRaspberry = false;
+}
+
+// FUNCTION: USA 0x0005C5C2
+// NAME: proto-pdb:default.pdb
+bool VinceSpring::LosingControl(const SwampString& newname)
+{
+    if (newname == "vincedeath") {
+        GetVince()->DropObjectNow(true);
+        InvalidateScript();
+        return true;
+    }
+    if (newname == "vincefallofdoom")
+        return true;
+    if (newname == "vincefadein")
+        return true;
+    return false;
 }
 
 // FUNCTION: USA 0x0005CF1A

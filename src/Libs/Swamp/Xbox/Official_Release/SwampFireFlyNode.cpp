@@ -542,7 +542,7 @@ void SwampRenderer::DrawPrimitiveUP(_D3DPRIMITIVETYPE PrimitiveType, unsigned in
 
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (masked 0); wall: pin, the ctor makes the object emit the abstract base's
-// ??_7FFlyRenderer (no retail name or VA): precheck relink `data section .rdata: 0 VAs from its symbols by name`
+// ??_7FFlyRenderer (no retail name or VA): precheck relink `data section .rdata: 0 VAs from its symbols by name` (8.4 T7.c4: still unpinned; no __purecall vtable beside ??_7ParticleRenderer 0x001EB468)
 // FUNCTION: USA 0x000C62C7
 // NAME: proto-pdb:default.pdb
 ParticleRenderer::ParticleRenderer(const FireFlyNode& node, const FireFlyNode::TextureList& txts, const Matrix* mats, float fogFactor)
@@ -987,9 +987,8 @@ template void std::vector<ResourceHandle<TextureResource>,std::allocator<Resourc
 // FUNCTION: USA 0x000C7BC4
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 95.79, bytes mismatch +0x3: register choice and stack layout; retail keeps this in edi and
-// renderer in ebx spilled to emitter's home [ebp+8] (PDB: renderer bprel 0x8), ours this in ebx, renderer in edi spilled to
-// a new [ebp-4] (push ecx frame); tried: no data local, if (count) wrapper, renderer before the count test, inline SetVertexShaderConstant
+// best: match_one objdiff 95.79, bytes +0x3: register choice; retail this edi, renderer ebx spilled to emitter's home [ebp+8] (PDB bprel 0x8); ours this ebx, renderer edi spilled to new [ebp-4]
+// tried (T13, T7.c4, T7.c8 probes): renderer ptr/dead-init/comma def after emitter read, this/emitter stand-ins, zwrite bool, block, inline SVSC; def at first use packs [ebp+8] but loads late (74.14)
 void ParticleRenderer::Render(const FFlyEmitter& emitter, const FFlyParticle* startp, unsigned int count)
 {
     if (count == 0)

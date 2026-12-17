@@ -11,6 +11,7 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
 
 protected:
@@ -201,6 +202,12 @@ public:
 };
 DECOMP_SIZE_ASSERT(KillerDilloMain, 0x324);
 
+// fold-alias owner of Save 0x00123C87 (C0043); only Save is needed
+class TrainMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    virtual SwampString Save();
+};
+
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:
     typedef SwampScript* (*CreationFunc)(SwampSceneNode*);
@@ -297,6 +304,15 @@ void KillerDilloMain::HitBy(CollisionType type, SwampSceneNode* critterHit, cons
     } else {
         MonsterMain::HitBy(type, critterHit, cr);
     }
+}
+
+// FUNCTION: USA 0x00123C87
+// NAME: proto-pdb:default.pdb
+// fold-alias: the cut names this VA Save@TrainMain; this unit's own copy is KillerDilloMain::Save (same body, C0043)
+SwampString TrainMain::Save()
+{
+    SwampString str("");
+    return str;
 }
 
 // FUNCTION: USA 0x00124AE7

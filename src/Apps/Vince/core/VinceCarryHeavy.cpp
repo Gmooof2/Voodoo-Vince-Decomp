@@ -3,11 +3,30 @@
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
-template <class E, class T, class A> class basic_string;
+template <class E, class T, class A> class basic_string {
+public:
+    int compare(const E* _Ptr) const;
+
+private:
+    unsigned int _pad00[0x1C / 4];
+};
+template <class E, class T, class A> inline bool operator==(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return _Left.compare(_Right) == 0;
+}
+template <class E, class T, class A> inline bool operator!=(const basic_string<E, T, A>& _Left, const E* _Right) // NAME: proto-pdb:default.pdb
+{
+    return !(_Left == _Right);
+}
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
-class SwampSceneNode;    // NAME: proto-pdb:default.pdb
+class SwampScript;       // NAME: proto-pdb:default.pdb
+
+class SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    SwampScript* GetScript() const;
+};
 class BeepTDF;               // NAME: proto-pdb:default.pdb
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
@@ -56,6 +75,10 @@ class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     float _MaxSpeed;                   // 0x200
     float _CurSpeed;                   // 0x204
+    char field_208[0x26C - 0x208];     // 0x208
+    int _health;                       // 0x26C proto 0x25C
+    char field_270[0x288 - 0x270];     // 0x270
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 proto 0x278
 };
 
 class SwampScript { // NAME: proto-pdb:default.pdb
@@ -130,6 +153,7 @@ DECOMP_SIZE_ASSERT(VinceMain, 0x18C);
 
 class VinceCarryHeavy : public VinceMain { // NAME: proto-pdb:default.pdb
 public:
+    virtual bool LosingControl(const SwampString& newname);
     virtual void InvalidateScript();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void AnimationFinished();
@@ -142,8 +166,8 @@ DECOMP_SIZE_ASSERT(VinceCarryHeavy, 0x1AC);
 // FUNCTION: USA 0x00127519
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: not drafted (T14.c4 vtable screen, 0 attempts); rule wall: 4 unnamed slots in ??_7VinceCarryHeavy 0x001F7548
-// need: names for +00 0x001276EA (??_G), +10 0x001270C4 (FrameTick), +2C 0x00127088 (LosingControl), +60 0x001274C8 (InvalidateScript)
+// best: not drafted (T14.c4, 8.4 T6.c4 vtable screens, 0 attempts); rule wall: slot +00 0x001276EA (??_G) of ??_7VinceCarryHeavy 0x001F7548 unnamed
+// need: ??_GVinceCarryHeavy@@UAEPAXI@Z pin at 0x001276EA (held for 8.4 T12); slots +10 +2C +60 pinned at 8.4 T3; cause: rule wall
 VinceCarryHeavy::VinceCarryHeavy(SwampSceneNode* node)
 {
     // not drafted
@@ -183,4 +207,28 @@ void VinceCarryHeavy::AnimationFinished()
         VinceMain::AnimationFinished();
         break;
     }
+}
+
+// FUNCTION: USA 0x00127088
+// NAME: proto-pdb:default.pdb
+bool VinceCarryHeavy::LosingControl(const SwampString& newname)
+{
+    if (newname != "noscript" && newname != "") {
+        // !FAKE: c2 register allocation; dummy local; without it cl zeroes ecx and sets cl, retail sets al from cmp imm 0 (match_one 86.05 -> 100, probe_form)
+        bool v0 = GetCritter()->_health <= 0;
+        return v0;
+    }
+    return true;
+}
+
+// FUNCTION: USA 0x001274C8
+// NAME: proto-pdb:default.pdb
+void VinceCarryHeavy::InvalidateScript()
+{
+    bool v0 = _node->GetScript() == this;
+    VinceMain::InvalidateScript();
+    if (v0)
+        // !FAKE: inliner; temporary copy; retail inlines Critter::GetDefaultIdleAnim, which CrawdadJimmys.cpp defines out of line (0x19E39), no before/after recorded
+        // Stands in for: GetCritter()->StartAnimation(GetCritter()->GetDefaultIdleAnim(), false, false);
+        GetCritter()->StartAnimation(ResourceHandle<AnimationResource>(GetCritter()->_defaultIdleAnim), false, false);
 }

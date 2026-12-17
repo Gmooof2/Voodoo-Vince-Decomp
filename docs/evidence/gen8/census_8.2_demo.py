@@ -24,7 +24,7 @@ Measurements (prototype PDB and retail image through name_sites / pin_rows / pdb
     accepted name there (symbols.txt or a fail-free accepted pin row) is ??_E/??_G of the table's class (agrees),
     of another class, or none.
 Demonstration per class: the first c2 candidate row (phase-ends T13.c2 log: rows carried by one key of the class only)
-whose key the measurement names; a scratch copy of config/retail/symbols_pin.txt under .run/8.2/t13/c3/ with one
+whose key the measurement names; a scratch copy of config/retail/symbols_pin.txt in the --scratch folder with one
 added line (vt-storer-sibling: the existing provisional line retagged, its pin row exists) in an existing TAGS form,
 then three checks on the copy: pin_rows (State.replant, the locked pin-row checker: the new row's fails, and existing
 rows whose fails moved), candidates.compute() with SYMS_PIN = the copy (the 7.4 probe's row method: the row's reloc
@@ -32,7 +32,7 @@ check and the key's sites before / after), and `name_sites.py --pins COPY --chec
 any new pin, so it is printed, not part of the verdict). Verdict: shown = pin_rows passes the line and every key site
 of the row resolves accepted; failed = otherwise (the tool's message printed); no name derivable = the measurement
 names no candidate row's key. Copies are deleted. Prints names, VAs and counts only (D46: ??_C@ names masked).
-Usage: census_8.2_demo.py [--repo DIR]. Exit 0 when every class printed its block; 2 on a refused input.
+Usage: census_8.2_demo.py --scratch DIR [--repo DIR] (DIR under the repo's .run/, 8.4 T1). Exit 0 when every class printed its block; 2 on a refused input.
 """
 import argparse
 import bisect
@@ -74,12 +74,21 @@ def find_repo(arg):
     raise SystemExit("repo not found: pass --repo <repo root>")
 
 
+def scratch_dir(repo, arg):
+    """8.4 T1: the run's scratch folder, given by --scratch; refused (exit 2) unless under <repo>/.run/."""
+    p = Path(arg).resolve()
+    if p == repo / ".run" or not p.is_relative_to(repo / ".run"):
+        print(f"refused: --scratch {arg} is not under {repo / '.run'}", file=sys.stderr)
+        raise SystemExit(2)
+    return p
+
+
 def prog(word, i, n):
     print(f"PROGRESS: {word} {i}/{n}", flush=True)
 
 
 class Ctx:
-    def __init__(self, repo):
+    def __init__(self, repo, scr):
         sys.path.insert(0, str(repo / "tools"))
         import candidates
         import name_sites
@@ -119,7 +128,7 @@ class Ctx:
         self.pubnames = sorted(self.x["byname"])
         self.names = {}  # key VA -> (name, source, kind, size) when a class's evidence names it
         self.pin_base = (repo / "config" / "retail" / "symbols_pin.txt").read_bytes().decode("utf-8")
-        self.scr = repo / ".run" / "8.2" / "t13" / "c3"
+        self.scr = scr  # 8.4 T1: the caller's scratch (scratch_dir); was a fixed .run/8.2/t13/c3
         self.scr.mkdir(parents=True, exist_ok=True)
         self.base_rows = None
 
@@ -548,9 +557,10 @@ MEASURE = {"reloc-target/.rdata": "m_rdata", "reloc-target/.text": "m_text", "re
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo")
+    ap.add_argument("--scratch", required=True, metavar="DIR", help="scratch folder under the repo's .run/")
     a = ap.parse_args()
     repo = find_repo(a.repo)
-    cx = Ctx(repo)
+    cx = Ctx(repo, scratch_dir(repo, a.scratch))
     meas = {}
     for i, sub in enumerate(ORDER, 1):  # all measurements first: the noted class reads the others' names
         meas[sub] = getattr(cx, MEASURE[sub])()

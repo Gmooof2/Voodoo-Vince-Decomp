@@ -21,22 +21,46 @@ template <class T1, class T2> struct pair {
 };
 template <class K, class T, class Pr, class A, bool Mfl> class _Tmap_traits {
 public:
+    typedef K key_type;
     typedef pair<const K, T> value_type;
 };
-template <class Tr> class _Tree : public Tr {
+template <class Tr> class _Tree_nod : public Tr {
 public:
     typedef typename Tr::value_type value_type;
+    struct _Node {
+        _Node* _Left;                  // 0x00
+        _Node* _Parent;                // 0x04
+        _Node* _Right;                 // 0x08
+        value_type _Myval;             // 0x0C
+        char _Color;
+        char _Isnil;
+    };
+};
+template <class Tr> class _Tree : public _Tree_nod<Tr> {
+public:
+    typedef typename Tr::key_type key_type;
+    typedef typename Tr::value_type value_type;
+    typedef typename _Tree_nod<Tr>::_Node _Node;
     class iterator {
     public:
+        iterator(_Node* _Pnode) : _Ptr(_Pnode) {}
+        value_type& operator*() const { return ((_Node*)_Ptr)->_Myval; }
+        value_type* operator->() const { return &**this; }
+        bool operator==(const iterator& _Right) const { return _Ptr == _Right._Ptr; }
+        bool operator!=(const iterator& _Right) const { return !(*this == _Right); }
+
         void* _Ptr;                    // 0x00
     };
     // retail calls insert out of line (0x000380F3, named): declared only
     pair<iterator, bool> insert(const value_type& _Val);
+    // retail calls find out of line (0x000EEA2C, fold alias): declared only
+    iterator find(const key_type& _Keyval);
+    iterator end() { return iterator(_Myhead); }
     unsigned int size() const { return _Mysize; }
 
 private:
     char _Alval;                       // 0x00
-    void* _Myhead;                     // 0x04
+    _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
 };
 template <class K, class T, class Pr = less<K>, class A = allocator<pair<const K, T> > > class map
@@ -344,7 +368,7 @@ private:
     float _cameraShake;                // 0x54
     SwampString _cameraName;           // 0x58
     float _radius;                     // 0x74
-    char field_78[0x7C - 0x78];        // 0x78 (_effect; not reached) // src proto-pdb:default.pdb WhammyPropMain::_effect
+    class FireFlyNode* _effect;        // 0x78
     SwampString _scriptName;           // 0x7C
     bool _finished;                    // 0x98
 };

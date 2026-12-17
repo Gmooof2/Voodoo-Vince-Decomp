@@ -19,8 +19,8 @@ Key split: name_form.py part C's rule (name_form.pdb_walk records at the key's p
 5 C6: scratch symbols.txt copies without the xbsymdb label rows inside [table, table + record size): minimal (rows up to
   the highest key) and all; candidates.member_extents + resolve_target on the 5 keys; candidates.compute (SYMS = copy)
   vs an unchanged copy: held rows freed, rows passing today that fail, rows (incl. matched) with a site at a label VA.
-Copies live in .run/8.3/t2/c6/ and are deleted. Prints names, VAs and counts only (D46).
-Usage: statics.py [--repo DIR]. Exit 0 when every block printed; 2 on a refused input.
+Copies live in the --scratch folder (under .run/) and are deleted. Prints names, VAs and counts only (D46).
+Usage: statics.py --scratch DIR [--repo DIR] (8.4 T1). Exit 0 when every block printed; 2 on a refused input.
 """
 import argparse
 import bisect
@@ -54,17 +54,11 @@ hx, nb = lit.hx, lit.nb
 
 
 class St(lit.Lit):
-    """Lit with its own scratch (.run/8.3/t2/c6); lever / size / blocking / effect inherited."""
+    """Lit with its own scratch (--scratch DIR/trial); lever / size / blocking / effect inherited."""
 
     def __init__(self, repo, scr):
         self.demo = demo
-        made = [p for p in (repo / ".run" / "8.2", repo / ".run" / "8.2" / "t13", repo / ".run" / "8.2" / "t13" / "c3")
-                if not p.exists()]
-        self.cx = cx = demo.Ctx(repo)
-        for p in reversed(made):
-            if p.is_dir() and not any(p.iterdir()):
-                p.rmdir()
-        cx.scr = scr
+        self.cx = cx = demo.Ctx(repo, scr)
         self.repo, self.nl, self.pr, self.cand = repo, cx.nl, cx.pr, cx.cand
         self.img, self.x, self.E = cx.img, cx.x, cx.E
         self.held = cx.N["held"]
@@ -77,9 +71,10 @@ def unit(m):
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo")
+    ap.add_argument("--scratch", required=True, metavar="DIR", help="scratch folder under the repo's .run/")
     a = ap.parse_args()
     repo = demo.find_repo(a.repo)
-    scr = repo / ".run" / "8.3" / "t2" / "c6" / "trial"
+    scr = demo.scratch_dir(repo, a.scratch) / "trial"  # 8.4 T1: was a fixed .run/8.3/t2/c6
     scr.mkdir(parents=True, exist_ok=True)
     step, NSTEP = 0, 9
 

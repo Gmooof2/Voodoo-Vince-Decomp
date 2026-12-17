@@ -8,7 +8,7 @@ key: proto `??_C@`/`__real@` publics byte-equal to the retail content at the tar
 Conflict keys: a unique name chosen for two class targets (two-vas), or a name already in a symbols table at another
 VA (other-va). Usable = unique minus conflict.
 Lever arithmetic: naming_levers.lever over N["held"] (the census's rule: alone = rows whose needs all lie in the set).
-Replant: one scratch copy of config/retail/symbols_pin.txt under .run/8.3/t2/c1/ with one line per planted key in the
+Replant: one scratch copy of config/retail/symbols_pin.txt in the --scratch folder with one line per planted key in the
 TAGS form census_8.2_demo.line_for gives (literal-bytes / real-bytes); pin_rows State.replant on the copy (the lines'
 fails, round 1 = admits / refuses by reason); refused lines dropped and the copy replanted until every planted line is
 admitted; candidates.compute() with SYMS_PIN = that copy against the base copy: held rows (N["held"]) whose candidates
@@ -22,7 +22,7 @@ public whose bytes equal the content; a referring site that is not a literal ope
 x87/SSE float read), by the same decode. Sites are the census's: the held rows' (C["info"]).
 C2 / C3: census_8.2_demo name_measure's classification kept per key; C6: its 5 keys. Floor input: match_one.load_ledger.
 Prints names, VAs and counts only (D46: ??_C@ names masked by pin_rows.mask; no string text, no bytes).
---strict (8.3 T2.c7; prints only its own section, scratch .run/8.3/t2/c7/): the usable and conflict keys under the four
+--strict (8.3 T2.c7; prints only its own section, same --scratch): the usable and conflict keys under the four
 conditions an independent blind reading (T2.b2) found the content key alone needs. References: a whole-image scan of
 every 4-byte window of every retail code section (a section named as a proto exec section; the XBE flags every
 section executable) whose value is an .rdata VA; the covering instruction by a
@@ -71,16 +71,9 @@ def nb(n):
 
 
 class Lit:
-    def __init__(self, repo, scr="c1"):
+    def __init__(self, repo, scr):
         self.demo = load_demo()
-        made = [p for p in (repo / ".run" / "8.2", repo / ".run" / "8.2" / "t13", repo / ".run" / "8.2" / "t13" / "c3")
-                if not p.exists()]
-        self.cx = cx = self.demo.Ctx(repo)
-        for p in reversed(made):  # Ctx makes the 8.2 demo's scratch folder: removed again when this run made it
-            if p.is_dir() and not any(p.iterdir()):
-                p.rmdir()
-        cx.scr = repo / ".run" / "8.3" / "t2" / scr / "trial"
-        cx.scr.mkdir(parents=True, exist_ok=True)
+        self.cx = cx = self.demo.Ctx(repo, scr / "trial")  # 8.4 T1: scr from --scratch; was .run/8.3/t2/<c1|c7>
         self.repo, self.nl, self.pr, self.cand = repo, cx.nl, cx.pr, cx.cand
         self.img, self.x, self.E = cx.img, cx.x, cx.E
         self.held = cx.N["held"]
@@ -328,7 +321,7 @@ def occ(buf, base, c):
     return out
 
 
-def strict_main(repo, demo):
+def strict_main(repo, demo, scr):
     prog = demo.prog
     step, NSTEP = 0, 9
 
@@ -337,7 +330,7 @@ def strict_main(repo, demo):
         step += 1
         prog("steps", step, NSTEP)
     prog("steps", 0, NSTEP)
-    S = Lit(repo, "c7")
+    S = Lit(repo, scr)
     cx, img, nl, ns = S.cx, S.img, S.nl, S.cx.ns
 
     def mask(n):  # main's mask (D46)
@@ -579,11 +572,13 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo")
     ap.add_argument("--strict", action="store_true", help="T2.c7: the strict conditions section only")
+    ap.add_argument("--scratch", required=True, metavar="DIR", help="scratch folder under the repo's .run/")
     a = ap.parse_args()
     demo = load_demo()
     repo = demo.find_repo(a.repo)
+    scr = demo.scratch_dir(repo, a.scratch)
     if a.strict:
-        return strict_main(repo, demo)
+        return strict_main(repo, demo, scr)
     prog = demo.prog
     step, NSTEP = 0, 11
 
@@ -592,7 +587,7 @@ def main():
         step += 1
         prog("steps", step, NSTEP)
     prog("steps", 0, NSTEP)
-    S = Lit(repo)
+    S = Lit(repo, scr)
     cx, img, nl = S.cx, S.img, S.nl
     def mask(n):  # pin_rows.mask, and a __real@ name's hex (the float's bytes) masked too (D46)
         return re.sub(r"__real@[0-9A-Fa-f]+", "__real@ (float literal)", cx.mask(n))

@@ -13,6 +13,7 @@ public:
     basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
     basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     const E* c_str() const { return _Myptr(); } // src proto-pdb:default.pdb c_str
+    int compare(const E* _Ptr) const;
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     static const unsigned int npos = (unsigned int)(-1);
@@ -68,9 +69,10 @@ public:
 
 class FireFlyNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    void StartSpawning();
     void StopSpawning();
 
-    char field_0[0xCE];                // 0x00
+    char field_0[0xCE];               // 0x00
     bool _deleteWhenDone;              // 0xCE
     char field_CF[0xD4 - 0xCF];        // 0xCF
     int _useParentBoneIndex;           // 0xD4
@@ -401,6 +403,30 @@ void GoldenJuneBugMain::AnimationFinished()
     }
     SetState(STATE_HIDDEN);
     pManager->NotifyMatchingCritters("MysteryBox", this, 0x15, 0); // src proto-pdb:default.pdb MESSAGE_CLOSE
+}
+
+// FUNCTION: USA 0x00131B06
+// NAME: proto-pdb:default.pdb
+void GoldenJuneBugMain::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (name.compare("pause") == 0) {
+        Critter* skull = GetCritter();
+        if (value > 0.0f) {
+            SetState(STATE_PAUSED);
+            _drips->StopSpawning();
+            _sparks = g_particleManager->Create("juneBugVulnerable", "juneBugVulnerable", true);
+            GetCritter()->AddChild(_sparks);
+            _sparks->_useParentBoneIndex = skull->_model->GetBoneIndex("root", false);
+            _sparks->_deleteWhenDone = true;
+        } else {
+            SetState(STATE_FLYING);
+            if (_sparks) {
+                _sparks->StopSpawning();
+                _sparks = 0;
+            }
+            _drips->StartSpawning();
+        }
+    }
 }
 
 // FUNCTION: USA 0x00131C1C

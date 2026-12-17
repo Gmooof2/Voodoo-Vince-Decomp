@@ -6,6 +6,7 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
 
 protected:
@@ -66,6 +67,11 @@ public:
 class Critter : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 
+class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString&, const SwampString&);
+};
+
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     bool _isZone;                      // 0x4C
@@ -106,6 +112,10 @@ public:
     void ActivateMatching(const SwampString& s, unsigned int zone);
     void SetSleepMatching(const SwampString& s, bool sleep, unsigned int zone);
     void RemoveMatching(const SwampString& s);
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
 };
 extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
@@ -135,6 +145,43 @@ void BakeryRegionMain::LeavingRegion(SwampSceneNode* node)
         pManager->SetSleepMatching("Ginger", true, 0);
         pManager->SetSleepMatching("Oven", true, 0);
     }
+}
+
+// FUNCTION: USA 0x0007002F
+// NAME: proto-pdb:default.pdb
+bool BakeryRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    SwampString vsNetHack(name);
+    Vince* vince = pManager->GetVince();
+    switch (level) {
+    case 0: {
+        Critter* p = pManager->Find("wallswitch");
+        if (p) {
+            int switchpulled = 0;
+            p->GetScript()->Message(this, 0x15, &switchpulled);
+            if (!switchpulled) {
+                vince->PlayHint(vsNetHack, "");
+                return false;
+            }
+        }
+        break;
+    }
+    case 1:
+    case 2: {
+        Critter* p = pManager->Find("floursack");
+        if (p) {
+            bool isstuck = false;
+            p->GetScript()->Message(this, 0x1A, &isstuck);
+            if (isstuck) {
+                vince->PlayHint(vsNetHack, "");
+                if (level == 2)
+                    return false;
+            }
+        }
+        break;
+    }
+    }
+    return true;
 }
 
 // FUNCTION: USA 0x0007021B

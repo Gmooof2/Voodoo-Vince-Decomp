@@ -1259,10 +1259,6 @@ DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
 // FUNCTION: USA 0x000A2332
 // PROTOTYPE: PREVIEW 0x0048D42B near-identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 99.15, bytes mismatch at +0x19 (8.3 T14.c7, 10 att): code equal, stack slots differ (the
-// GetWorldPosition temp at +0x24 vs retail +0x08, substr/operator+ temps not sharing retail's +0x14/+0x30 slots); without
-// the v2/v3 stand-ins operator+ runs after the pushes (93.22)
 void LaundryCarMain::CollidedWith(CollisionType type, SwampSceneNode* hitter, const Ptr<CollisionResultObject>& cr)
 {
     if (hitter) {
@@ -1286,8 +1282,9 @@ void LaundryCarMain::CollidedWith(CollisionType type, SwampSceneNode* hitter, co
                 // !FAKE: c2 scheduling; stand-in locals; retail loads _node before operator+ and runs it before the pushes
                 // Stands in for: SoundManager::PlaySound("rbc_" + name, 0x20, GetNode(), true, 0.0f, 0.0f);
                 SwampSceneNode* v2 = GetNode();
-                SwampString v3 = "rbc_" + name;
-                SoundManager::PlaySound(v3, 0x20, v2, true, 0.0f, 0.0f); // retail constant
+                // !FAKE: c2 stack layout; pointer to the unnamed operator+ temporary keeps retail's slots (C0481; 8.4 T7.c2, 99.15 -> 100)
+                const SwampString* v3;
+                SoundManager::PlaySound(*(v3 = &(const SwampString&)("rbc_" + name)), 0x20, v2, true, 0.0f, 0.0f); // retail constant
             }
             hitter->GetScript()->Activate();
             Vince* vince = pManager->GetVince();
@@ -1299,7 +1296,6 @@ void LaundryCarMain::CollidedWith(CollisionType type, SwampSceneNode* hitter, co
     }
     CritterMain::CollidedWith(type, hitter, cr);
 }
-#endif
 
 // FUNCTION: USA 0x000A2939
 // PROTOTYPE: PREVIEW 0x0048DA26 near-identical

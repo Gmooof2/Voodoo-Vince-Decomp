@@ -384,7 +384,7 @@ extern "C" void __stdcall Sleep(unsigned long); // NAME: proto-pdb:default.pdb
 // PROTOTYPE: PREVIEW 0x004C5587 near-identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best (local Run 0x000D9E55): match_one objdiff 99.91, bytes provisional (masked 2): GetTickCount 0x0014A4D9 only
+// best (local Run 0x000D9E55): byte-equal with this guard flipped (8.4 T7.c5 probe_form normdiff 0, hidden 0); not emitted while PlayMovie is guarded (C0244 local-class wall)
 // ghidra-named (C0192 xdk-callee-unnamed); PlayMovie 0x000DA03A has no symbols.txt name and calls unnamed 0x000B9E3C
 bool PlayMovie(const SwampString& movie)
 {

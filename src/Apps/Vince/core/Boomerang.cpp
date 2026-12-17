@@ -66,6 +66,7 @@ class Critter;               // NAME: proto-pdb:default.pdb
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
 protected:
@@ -86,6 +87,9 @@ public:
     PotionOfKnowledgeMain(SwampSceneNode* node);
     virtual bool TestActivate() const;
     virtual void Activate();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void Load(const BeepTDF&);
+    virtual SwampString Save();
 
     SwampString _activatorName;        // 0xBC
     SwampString _dialogue;             // 0xD8
@@ -233,8 +237,6 @@ public:
 
 // FUNCTION: USA 0x00123308
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match; need: pin ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ at fold 0x00051F8C (relink .rdata digest: vtable slot +0x04)
 potion_boomerangMain::potion_boomerangMain(SwampSceneNode* node)
     : PotionOfKnowledgeMain(node)
 {
@@ -244,7 +246,6 @@ potion_boomerangMain::potion_boomerangMain(SwampSceneNode* node)
     GetCritter()->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
     _move = 2;
 }
-#endif
 
 // FUNCTION: USA 0x001233E0
 // PROTOTYPE: PREVIEW 0x0050BFA9 identical

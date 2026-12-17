@@ -647,6 +647,7 @@ class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     LevelScript(SwampSceneNode* node, bool isZone);
     virtual void EnteringRegion(SwampSceneNode*);
+    virtual bool DoProgressHint(int, const SwampString&); // vtable+0x64
 
     bool _isZone;                      // 0x4C
     bool _inRegion;                    // 0x4D
@@ -658,6 +659,7 @@ class TheBogWallowRegionMain : public LevelScript { // NAME: proto-pdb:default.p
 public:
     TheBogWallowRegionMain(SwampSceneNode* node);
     virtual void EnteringRegion(SwampSceneNode* node);
+    virtual bool DoProgressHint(int level, const SwampString& name);
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -677,6 +679,27 @@ void TheBogWallowRegionMain::EnteringRegion(SwampSceneNode* node)
         LevelScript::EnteringRegion(node);
         pManager->ActivateMatching("mondomole", 0);
     }
+}
+
+// FUNCTION: USA 0x0002D149
+// NAME: proto-pdb:default.pdb
+bool TheBogWallowRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    // !FAKE: schedule; stand-in local (no PDB local); retail destroys the name temp before GetScript (edi holds the critter)
+    // Stands in for: pManager->Find("shrimpsub")->GetScript()->Message(this, 0x15, &vincehasused);
+    Critter* p = pManager->Find("shrimpsub");
+    bool vincehasused = false;
+    // 0x15: the shrimpsub script's message; its class is not fixed here
+    p->GetScript()->Message(this, 0x15, &vincehasused);
+    if (vincehasused)
+        return true;
+    // !FAKE: schedule; stand-in local (no PDB local); retail loads pManager->_vinceCache into esi before the string temp
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* v = pManager->GetVince();
+    v->PlayHint(name, "");
+    if (level == 2)
+        return false;
+    return true;
 }
 
 // FUNCTION: USA 0x0002D331

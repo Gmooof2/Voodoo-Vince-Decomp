@@ -1,4 +1,6 @@
 #include "../../../include/decomp.h"
+#include <string.h>
+#include <float.h>
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -11,12 +13,21 @@ public:
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     bool empty() const { return _Mysize == 0; }
+    void clear();
+    int compare(const E* _Ptr) const;
+    const E* c_str() const { return _Myptr(); } // src proto-pdb:default.pdb c_str
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x14];                 // 0x00
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
     unsigned int _Mysize;              // 0x14
     unsigned int _Myres;               // 0x18
 };
@@ -113,6 +124,34 @@ public:
     bool PopScript();
     void SetOption(unsigned int option, bool on, bool recurse);
     void SetScript(SwampScript* script);
+    const SwampString& GetName() const { return _Name; }
+
+    char field_0[0x8];                 // 0x00
+    SwampString _Name;                 // 0x08
+};
+
+class SwampCamera : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+};
+
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
+public:
+    void SetShakeFactor(float, float);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+    GameCam* GetCurCam() const { return Find(_curCamName); }
+
+    char field_0[0xC];                 // 0x00 (_cameras; not reached)
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString& str);
 };
 
 class SwampScene { // NAME: proto-pdb:default.pdb
@@ -148,7 +187,7 @@ class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     GatorNode(const ResourceHandle<ModelResource>& mh);
 
-    char field_0[0x200];               // 0x00
+    char field_24[0x200 - 0x24];       // 0x24
 };
 DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
@@ -210,6 +249,7 @@ public:
     void BeginLetterbox(float, float, float);
     void EndLetterbox(float);
     void ClearSubtitle();
+    void SetSubtitle(const unsigned short* text, float lifetime);
 private:
     static HUDUI* _self;
     friend class CutsceneDriver;
@@ -426,6 +466,33 @@ CutsceneDriver::CutsceneDriver(SwampSceneNode* node)
     : SwampScript(node), _cam(0), _cancelled(false), _autostop(true), _state(-1), _cameraShake(0.0f)
 {
     RegisterFrameTick();
+}
+
+// FUNCTION: USA 0x00108A23
+// NAME: proto-pdb:default.pdb
+void CutsceneDriver::AnimationTrigger(unsigned int id, const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (name.compare("screenshake") == 0) {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the GetCurCam result in edi
+        GameCam* v0 = g_CameraManager->GetCurCam();
+        if (_cameraShake < 0.0f && value >= 0.0f) {
+            v0->SetShakeFactor(-_cameraShake, -1.0f);
+            _cameraShake = 0.0f;
+            _cameraName.clear();
+        } else {
+            _cameraShake = value;
+            v0->SetShakeFactor(value, -1.0f);
+            _cameraName = v0->GetName();
+        }
+    } else if (strncmp(name.c_str(), "trigger_subtitle_", 17) == 0) {
+        HUDUI::_self->ClearSubtitle();
+        if (value > 0.0f) {
+            // !FAKE: schedule; stand-in local (absent from the PDB proc); retail frees the string temporary before SetSubtitle
+            // Stands in for: HUDUI::_self->SetSubtitle(LocalizedStrings::Instance().GetGameString(name.c_str() + 8), FLT_MAX)
+            const unsigned short* tmp = LocalizedStrings::Instance().GetGameString(name.c_str() + 8);
+            HUDUI::_self->SetSubtitle(tmp, FLT_MAX);
+        }
+    }
 }
 
 // FUNCTION: USA 0x00108B62

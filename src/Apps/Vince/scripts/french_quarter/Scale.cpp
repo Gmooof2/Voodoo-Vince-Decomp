@@ -61,11 +61,8 @@ struct Quaternion { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Quaternion, 0x10);
 
-#ifdef NON_MATCHING
-// helper of the guarded ScaleMain::Activate 0x0007BCC4 (D157 allows it only beside a row at 100)
-// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); ScaleMain::Activate 0x0007BCC4 retail inlines the sums (90.59, guarded)
+// !FAKE: inliner; free inline Vector3 operator+, unit-local (D157); ScaleMain::Activate 0x0007BCC4 90.59 -> 100 (retail inlines the sums)
 inline Vector3 operator+(const Vector3& a, const Vector3& b) { return Vector3(a.x + b.x, a.y + b.y, a.z + b.z); }
-#endif
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
@@ -370,9 +367,6 @@ ScaleMain::ScaleMain(SwampSceneNode* node) : CritterMain(node), _bVince(false), 
 
 // FUNCTION: USA 0x0007BCC4
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 90.59, bytes mismatch +0xF1: retail copies the GetFacing result through x87 (x, z on the stack, y
-// spilled at [ebp-0x20]) before adding 3.0f; no tried form (local, ref, block, by-value operator+) reproduces it
 void ScaleMain::Activate()
 {
     Critter* activator = pManager->Find("activator_scale");
@@ -386,11 +380,19 @@ void ScaleMain::Activate()
     vince->SetFacing(activator->GetFacing());
     vince->SetWorldPosition(activator->GetWorldPosition());
     vince->DropObjectNow(false);
-    p->SetWorldPosition(Vector3(0.0f, vince->GetHeight(), 0.0f) + vince->GetWorldPosition());
-    p->SetVelocity(vince->GetFacing() + Vector3(0.0f, 3.0f, 0.0f));
+    // !FAKE: c2 stack layout; neutral stand-in v0 shared by both sums (retail's one Vector3 temp at [ebp-0x24]); match_one 90.59 -> 100
+    // Stands in for: p->SetWorldPosition(Vector3(0.0f, vince->GetHeight(), 0.0f) + vince->GetWorldPosition());
+    Vector3 v0(0.0f, vince->GetHeight(), 0.0f);
+    p->SetWorldPosition(v0 + vince->GetWorldPosition());
+    // !FAKE: c2 x87 order; pointer stand-in v1 to the GetFacing result, copied field-wise into v0; match_one 90.59 -> 100
+    // Stands in for: p->SetVelocity(vince->GetFacing() + Vector3(0.0f, 3.0f, 0.0f));
+    const Vector3* v1 = &vince->GetFacing();
+    v0.x = v1->x;
+    v0.y = v1->y;
+    v0.z = v1->z;
+    p->SetVelocity(v0 + Vector3(0.0f, 3.0f, 0.0f));
     activator->GetScript()->Message(this, 0x14, 0);
 }
-#endif
 
 // FUNCTION: USA 0x0007BDFF
 // NAME: proto-pdb:default.pdb

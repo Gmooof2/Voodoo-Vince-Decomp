@@ -1,4 +1,6 @@
 #include "../../../../include/decomp.h"
+#include <string.h>
+#pragma intrinsic(strcmp) // !FAKE: preprocessor; #pragma intrinsic(strcmp) compiler directive; retail CarRideMain::AnimationTrigger inlines strcmp against a literal as repe cmpsb
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
 template <class T> class allocator;
@@ -69,9 +71,16 @@ public:
 
     Vector3 _pos;                      // 0x00
     Quaternion _rot;                   // 0x0C
-    char field_1C[0x48 - 0x1C];        // 0x1C
+    char field_1C[0x44 - 0x1C];        // 0x1C
+    SwampScript* _script;              // 0x44
 };
 DECOMP_SIZE_ASSERT(Locator, 0x48);
+
+class LocatorManager { // NAME: proto-pdb:default.pdb
+public:
+    Locator* Find(const SwampString&) const;
+};
+extern LocatorManager* g_locatorManager; // NAME: proto-pdb:default.pdb
 
 float FastReciprocalSquareRoot(float); // NAME: proto-pdb:default.pdb
 struct Matrix;               // NAME: proto-pdb:default.pdb
@@ -1191,7 +1200,8 @@ static const float BLOOD_HAZE_TIME = 0.05f;
 // FUNCTION: USA 0x000406CC
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 91.65, bytes mismatch +0x18: register choice: retail holds the constant 1 in edi (xor/inc) and spills vince and HUDUI::_self to the message slot (PDB vince regrel 0x78); ours pushes immediates and keeps them in edi
+// best: match_one objdiff 91.65, bytes +0x18: register choice; retail const 1 in edi (xor/inc), vince and HUDUI::_self spilled to message home [ebp+0x78] (PDB vince regrel 0x78); ours push 1, vince/_self in edi
+// T7.c8 probe: without the vince local START is exact (1 web wins edi), so vince outranks it; no change: one/bool stand-ins, dead-init, &vince, const-ref, scope, HUDUI& (T7.c4)
 void CarRideMain::Message(SwampScript* source, int message, void* data)
 {
     switch (message) {
@@ -1236,6 +1246,59 @@ void CarRideMain::Message(SwampScript* source, int message, void* data)
     default:
         CritterMain::Message(source, message, data);
         break;
+    }
+}
+#endif
+
+// FUNCTION: USA 0x000408A9
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 92.26; door exact; retail zero in edi only in the tail (cmp eax,edi, so strcmp materializes); an int strcmp local makes the zero win esi function-wide, this to [ebp-4] (176)
+// T7.c8 probe: int local plus one door 0 arg non-constant (diagnostic only) gives retail's allocation; no change: !r, r at top/dead-init, cond-decl, door 0 spellings
+void CarRideMain::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (strncmp(name.c_str(), "trigger_door", 12) == 0) {
+        if (value > 0.0f) {
+            // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the found door in esi
+            Critter* v0;
+            switch (name.c_str()[12]) {
+            case 'a':
+                v0 = pManager->Find("doorA");
+                pManager->GetVince()->GetScript()->Message(this, 0x20, 0); // src proto-pdb:default.pdb VinceCarRide::Messages::MESSAGE_FIRST_DOOR
+                break;
+            case 'b':
+                v0 = pManager->Find("doorB");
+                break;
+            case 'c':
+                v0 = pManager->Find("doorC");
+                break;
+            case 'd':
+                v0 = pManager->Find("doorD");
+                break;
+            case 'e':
+                v0 = pManager->Find("doorE");
+                pManager->GetVince()->GetScript()->Message(this, 0x21, 0); // src proto-pdb:default.pdb VinceCarRide::Messages::MESSAGE_LAST_DOOR
+                break;
+            default:
+                return;
+            }
+            if (v0) {
+                SoundManager::PlaySound("css_dooropen", 0x20, v0, true, 0.0f, 0.0f);
+                v0->GetScript()->Message(this, 0x14, 0);
+            }
+        }
+    } else if (strcmp(name.c_str(), "trigger_generator") == 0) {
+        if (value > 0.0f) {
+            // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Find result in esi
+            Critter* v1 = pManager->Find("generator");
+            if (v1)
+                v1->GetScript()->Message(this, 0x14, 0);
+        }
+    } else if (value > 0.0f) {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the Find result in eax
+        Locator* v2 = g_locatorManager->Find(name);
+        if (v2 && v2->_script)
+            v2->_script->Message(this, 0x18, 0);
     }
 }
 #endif

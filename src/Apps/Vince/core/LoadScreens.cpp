@@ -333,8 +333,8 @@ static const float SAVING_MESSAGE_DISPLAY_TIME = 3.0f;
 // FUNCTION: USA 0x00125854
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.26, bytes mismatch +0x1B5 (T14.c2): schedule only, same length; retail pushes the
-// "BasicTwoTexture" string and leas its temp after the v[0].tex[0].v store and the rate load (ours before)
+// best: match_one objdiff 99.26, +0x1B5: "BasicTwoTexture" push/lea scheduled before the tex[0].v store (retail after); cause: schedule
+// 8.4 T7.c1+c7 (0 att, ~38 probes, normdiff 9+): v7/v8 forms, fmod/const/ref/dead-init, C0538 string/handle ptr, stmt orders
 
 void VinceLoadScreen::RenderLoadScene()
 {

@@ -808,6 +808,7 @@ void MusicManager::LeavingLevel(const SwampString& areaname)
 // if/else gives retail's state block (setne, no xor); left: retail chains the pop branch into the notify tail and lays the
 // name search after the idle/track jmp; cl keeps source order in 20 forms (bool/size tests, loop shapes, goto, early return)
 // 6.5 T15 M17 trial: notify + state tail repeated in each branch, both: 3 probes, first diff +0x38 -> +0x19 (c2 keeps the last copy; layout unchanged), 0 runs, best 46.5
+// 8.4 T9.c2 tail-order probe: 10 specs, 2 att (1 refused while guarded), best 81.44; body below = pop branch with its own tail copy + return before the search (cl keeps the first copy: retail layout, search jmp back to the notify tail); left: register choice, &_overlay in ebx function-wide and 0 CSE'd in edi from +0x20 vs retail edi=&_overlay then xor edi,edi at the tail, name in ebx (+0x6)
 void MusicManager::PopOverlay(const SwampString& name)
 {
     if (_overlay.size()) {
@@ -815,20 +816,33 @@ void MusicManager::PopOverlay(const SwampString& name)
         if (!name.size()) {
             o = _overlay.back();
             _overlay.pop_back();
-        } else {
-            // !FAKE: c1xx front end; neutral local v0; the PDB records no iterator local
-            std::vector<Overlay>::iterator v0;
-            for (v0 = _overlay.begin();; ++v0) {
-                if (v0 == _overlay.end()) {
-                    return;
-                }
-                if (v0->name == name) {
-                    break;
-                }
+            if (o._scriptToNotify) {
+                o._scriptToNotify->SoundFinished(o.name);
             }
-            o = *v0;
-            _overlay.erase(v0);
+            if (!_overlay.size()) {
+                if (!_frontSong.size() && !_backSong.size()) {
+                    _toState = _playSong.size() ? STATE_TRACK : STATE_IDLE;
+                } else {
+                    _toState = STATE_TRANSITION;
+                }
+            } else {
+                _toState = STATE_OVERLAY;
+                _bOverlay = true;
+            }
+            return;
         }
+        // !FAKE: c1xx front end; neutral local v0; the PDB records no iterator local
+        std::vector<Overlay>::iterator v0;
+        for (v0 = _overlay.begin();; ++v0) {
+            if (v0 == _overlay.end()) {
+                return;
+            }
+            if (v0->name == name) {
+                break;
+            }
+        }
+        o = *v0;
+        _overlay.erase(v0);
         if (o._scriptToNotify) {
             o._scriptToNotify->SoundFinished(o.name);
         }

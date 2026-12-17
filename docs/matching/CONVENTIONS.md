@@ -77,8 +77,10 @@ int LocString_GetStringID(...)
   `int field_1C; // 0x1C undefined4`. A placeholder is renamed only with evidence (PDB, retail string), and the new
   name gets its `NAME:` tag.
 - A file-scope static the prototype PDB holds only as a non-public record (D162, 8.3): declared `static` under the
-  record's name N (`NAME: proto-pdb:default.pdb`); its pin and gate name is the emitted `_N`, never the record name as
-  written. Not for shared names, `$S` guards, function-local statics or C++ static functions (D78).
+  record's name N; its pin and gate name is the emitted `_N`, never the record name as written. Not for shared names,
+  `$S` guards, function-local statics or C++ static functions (D78). Its source form (M46, 8.4 K40): no `NAME:` tag
+  (the lint holds no S_LDATA32 names); a plain trailing comment `// proto-pdb:default.pdb S_LDATA32 <N>` (or the same
+  comment above it); its unit stays off stage-1 `// NAMES:`. The name rests on pin_rows' hand check and the gate's bytes.
 - A gate function row needs the retail symbol name (`config/retail/symbols.txt`), so a matched function's name is that
   row's name and its tag is that row's source column.
 - No renaming of PDB names while the repository is private (D42). Decided for release (D108, developer 2026-10-30):
@@ -113,7 +115,10 @@ int LocString_GetStringID(...)
 - Spelling, on the line above the construct: `// !FAKE: <compiler pass>; <instrument>; <reason>`.
   pass = what cl 13.10 does that the construct steers (c1xx front end, c2 register allocation, c2 block layout,
   inliner, EH state); instrument = the source construct used (dummy local, temporary, reordered statement, cast,
-  split expression); reason = the evidence (the attempt, the before/after `match_one` lines).
+  split expression, duplicated statement); reason = the evidence (the attempt, the before/after `match_one` lines).
+- D164 (8.4 K41): a duplicated, behaviour-neutral statement (a call or store written again on a path that already
+  makes it) only in a function that then matches at 100 with equal bytes:
+  `// !FAKE: c2 block layout; duplicated statement; <before> -> 100` (0x0002A9F6, precedent 0x000D1A27).
   `// !FAKE: c2 register allocation; dummy local; esi/edi swapped without it (match_one 97.1 -> 100.0)`
 - Attribution fields (D33; 4.5 gate review C2, defined 5.1 T6, R5.1-023): every `!FAKE` line carries all three,
   non-empty, `;`-separated, on one line. Field 1 (kind) is a compiler pass (`c1xx ...`, `c2 ...`, `inliner`,

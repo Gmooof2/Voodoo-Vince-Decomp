@@ -1,6 +1,6 @@
 """First-match candidate filter + idiom tags (T2, phase 1.6).
 
-CLI: candidates.py [--write | --check | --control member | --preflight | --attempts] [--config P]
+CLI: candidates.py [--write | --check | --control member|library | --preflight | --attempts] [--config P]
   --preflight (7.1 T2, C0197; writes nothing): one compute(); per unmatched identical/near lane row and per
   docs/evidence/tail_account_6.5.tsv row not a MATCHED [[function]] (dedupe symbol+va, source tags joined by +) one
   line `va symbol source: reasons`: fails(row) (a tail row in no lane: `not in lane pool (why_out)`), then
@@ -30,6 +30,10 @@ Checks per row (row passes iff all pass): sig, reloc, c0035, bodymax, library (d
   and its site carries `member: "<name>+0x<off>"`. Otherwise the row stays 1 byte; sized rows unchanged.
   --control member: positive 0x235794 -> ?beepState@@3VBeepState@@A+0x1C; planted g+S past a typed global and g+1
   of an untyped sizeless global -> unresolved. Writes nothing; exit 0 iff all hold, else 1.
+  library (8.3 T17, K33b): fails iff a `std::` prototype name, `@std@@` in the symbol of a row with no names, or an
+  XDK module path; a std type only in a game function's signature passes. --control library: planted rows (game
+  function with a std signature -> pass; XDK module path -> fail; std template over a game type -> fail); exit 0 iff
+  all hold, else 1. Writes nothing.
 Tags y/-/? : float, switch, bittest, inlined (always ?), vcall, eh; iced-x86 decode as proto_map.mask_proc.
 done y/- : (symbol, va) is a config/matched_set.toml [[function]] row (T7).
 Near lane (3.4 T2, C0142): functions.jsonl class near-identical with candidateVA and similarity >= proto_map.THRESHOLD,
@@ -116,14 +120,14 @@ def accepted(status, target, funcs):
             or status in CALLEE_STATUSES and target in funcs)
 
 
-EXPECT_NEAR = dict(zip(NEAR_EXCL, (108, 0, 186, 0, 10, 384)))  # 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (108, 0, 186, 0, 10, 390) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (108, 0, 186, 0, 10, 515) 7.2 T1 re-cut t72p (T1 pins; ?TimerEvent@HoldText named); was (108, 0, 186, 0, 10, 516) 6.5 T16.c2 re-cut t65b (T16 pins); was (108, 0, 186, 0, 10, 542) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (108, 0, 186, 0, 10, 543) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (142, 0, 331, 0, 9, 443) 5.5 T27.c2 re-cut over the sized registerme-twin pins; was (142, 0, 331, 0, 9, 598) 5.4 T11.1.c3 re-cut 1; was (143, 0, 334, 0, 9, 598) 5.3 T13.2 re-cut 4; was (143, 0, 334, 0, 9, 599) 5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was (148, 0, 339, 0, 9, 593) 5.2 T4 B1 cut FanBoat+BogWallow; was (150, 0, 375, 0, 9, 560) 5.2 T3 LevelLoader+BasicDoor cut; was (152, 0, 388, 0, 9, 549) 4.4 T8 after the T7.1+T8 cuts (27 units); was (167, 0, 598, 0, 6, 380) 4.4 T6.1 ScareHouse cut; was (167, 0, 615, 0, 5, 366) 3.4 T2 (1260 near rows, 238 near-corr pins); was 456 at 96 pins
+EXPECT_NEAR = dict(zip(NEAR_EXCL, (108, 0, 186, 0, 10, 380)))  # 8.4 T3 re-cut t84r (4 D140 slot hand lines named 4 near rows); was (108, 0, 186, 0, 10, 384) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (108, 0, 186, 0, 10, 390) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (108, 0, 186, 0, 10, 515) 7.2 T1 re-cut t72p (T1 pins; ?TimerEvent@HoldText named); was (108, 0, 186, 0, 10, 516) 6.5 T16.c2 re-cut t65b (T16 pins); was (108, 0, 186, 0, 10, 542) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (108, 0, 186, 0, 10, 543) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (142, 0, 331, 0, 9, 443) 5.5 T27.c2 re-cut over the sized registerme-twin pins; was (142, 0, 331, 0, 9, 598) 5.4 T11.1.c3 re-cut 1; was (143, 0, 334, 0, 9, 598) 5.3 T13.2 re-cut 4; was (143, 0, 334, 0, 9, 599) 5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was (148, 0, 339, 0, 9, 593) 5.2 T4 B1 cut FanBoat+BogWallow; was (150, 0, 375, 0, 9, 560) 5.2 T3 LevelLoader+BasicDoor cut; was (152, 0, 388, 0, 9, 549) 4.4 T8 after the T7.1+T8 cuts (27 units); was (167, 0, 598, 0, 6, 380) 4.4 T6.1 ScareHouse cut; was (167, 0, 615, 0, 5, 366) 3.4 T2 (1260 near rows, 238 near-corr pins); was 456 at 96 pins
 AMB_EXCL = ("no unit", "unit not game", "unit not delink", "tail", "fold", "boundary", "no pin", "pin outside targets",
             "pin not accepted", "shared body")  # 5.3 T3 ambiguous lane
 EXPECT_AMB = dict(zip(AMB_EXCL, (210, 135, 1066, 0, 0, 2, 357, 2, 99, 0)))  # 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (210, 135, 1066, 0, 0, 2, 362, 2, 94, 0) 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was (210, 135, 1069, 0, 0, 2, 392, 2, 92, 0) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (209, 135, 1070, 0, 0, 2, 400, 2, 92, 0) 6.5 T16.c2 re-cut t65b (T16 pins); was (209, 135, 1070, 0, 0, 2, 403, 2, 105, 0) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (209, 136, 1070, 0, 0, 2, 415, 2, 99, 0) 6.4 T14 re-cut t64b (T14 pins); was (211, 136, 1070, 0, 0, 2, 451, 1, 99, 0) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (316, 136, 1172, 0, 0, 2, 450, 1, 99, 0) 5.5 T27 retag 66 ctor pins site-corr -> +callee-bytes (66 out of pin not accepted, into the pool); was (316, 136, 1172, 0, 0, 2, 450, 1, 165, 0) 5.5 T27.c4 re-cut t27c over the c4 ctor pins (60 rows out of no pin: 63 to pin not accepted (site-corr), 1 to pin outside targets (??0BumperBlockMain, 30 hits), 4 out of no unit/not delink); was (317, 136, 1175, 0, 0, 2, 510, 0, 102, 0) 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was (317, 136, 1175, 0, 0, 2, 521, 0, 92, 0) 5.5 T7.c6 re-cut over T7.c2-c5 pins; was (311, 136, 1171, 0, 0, 2, 540, 0, 92, 0) 5.4 T16 after T25/T26 pins; was (311, 136, 1171, 0, 0, 2, 541, 0, 92, 0) 5.4 T11.1.c3 re-cut 1 (T11.1 pins)
 # was (143, 136, 1058, 0, 0, 2, 1275, 0, 105, 0) 5.3 T13.2 re-cut 4
 # was (134, 134, 1050, 0, 0, 2, 1673, 0, 11, 0) 5.3 T13.2 fold = true folds only; was (134, 134, 1050, 0, 2120, 0, 13, 0, 0, 0) 5.3 T4.c3 re-cut, _Buynode fold pair disabled; was (134, 134, 1049, 0, 2121, 0, 13, 0, 0, 0) 5.3 T4 re-cut over T4.c1 pins; was (137, 134, 1058, 0, 2124, 0, 19, 0, 0, 0) 5.3 T3: new
 EXPECT_AMB_POOL = 1772  # 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was 1741 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 1733 6.5 T16.c2 re-cut t65b (T16 pins); was 1717 6.5 T6.c4 re-cut t65a2 (T6 pins); was 1710 6.4 T14 re-cut t64b (T14 pins); was 1673 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 1467 5.5 T27 retag 66 ctor pins; was 1401 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was 1400 (5.5 T7.c6 re-cut over T7.c2-c5 pins); was 1391 (5.4 T16 after T25/T26 pins); was 1390 5.4 T11.1.c3 re-cut 1 (T11.1 pins); was 924 (5.3 T13.2 re-cut 4); was 639 (5.3 T13.2 fold = true folds only); was 192 5.3 T4.c3 re-cut, 5.3 T4 re-cut over T4.c1 pins; was 171 (5.3 T3: new)
-EXPECT_NEAR_POOL = 572  # 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 566 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 441 7.2 T1 re-cut t72p (T1 pins); was 440 6.5 T16.c2 re-cut t65b (T16 pins); was 414 6.5 T6.c4 re-cut t65a2 (T6 pins); was 413 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 335 5.5 T27.c2 re-cut over the sized registerme-twin pins; was 180 (5.4 T11.1.c3 re-cut 1); was 176 (5.3 T13.2 re-cut 4); was 175 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 171 (5.2 T4 B1 cut FanBoat+BogWallow); was 166 (5.2 T3 LevelLoader+BasicDoor cut); was 162 (4.4 T8 after the T7.1+T8 cuts); was 109 4.4 T6.1; was 107 3.4 T2; was 17 at 96 pins
+EXPECT_NEAR_POOL = 576  # 8.4 T3 re-cut t84r (4 D140 slot hand lines); was 572 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 566 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 441 7.2 T1 re-cut t72p (T1 pins); was 440 6.5 T16.c2 re-cut t65b (T16 pins); was 414 6.5 T6.c4 re-cut t65a2 (T6 pins); was 413 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 335 5.5 T27.c2 re-cut over the sized registerme-twin pins; was 180 (5.4 T11.1.c3 re-cut 1); was 176 (5.3 T13.2 re-cut 4); was 175 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 171 (5.2 T4 B1 cut FanBoat+BogWallow); was 166 (5.2 T3 LevelLoader+BasicDoor cut); was 162 (4.4 T8 after the T7.1+T8 cuts); was 109 4.4 T6.1; was 107 3.4 T2; was 17 at 96 pins
 PROTO_BASE, TAIL = 0x400400, (0x13BD4E, 0x13F2F4)
 # LF_PROCEDURE / LF_MFUNCTION, 16-bit-index (0x0008/0x0009) and 32-bit-index (0x1008/0x1009) forms (CodeView cvinfo.h)
 PROC_LEAVES = {0x0008: "LF_PROCEDURE_16t", 0x0009: "LF_MFUNCTION_16t", 0x1008: "LF_PROCEDURE", 0x1009: "LF_MFUNCTION"}
@@ -624,14 +628,7 @@ def compute():
                                         "all reloc fields (jump table)")
         else:
             chk["bodymax"] = (True, "inside Ghidra body")
-        # library
-        lib = [n for n in names if n.startswith("std::")]
-        if lib or "@std@@" in sym["name"]:
-            chk["library"] = (False, "std:: name")
-        elif any(any(p in m.lower() for p in XDK_MODS) for m in r["modules"]):
-            chk["library"] = (False, "XDK module path")
-        else:
-            chk["library"] = (True, "game module, no std::")
+        chk["library"] = library_check(names, sym["name"], r["modules"])
         tg, derr = tags(buf, va, img, cxx)
         dst.append({"rank": len(dst) + 1, "va": va, "size": size, "names": names, "symbol": sym["name"],
                     "unit": u["name"], "modules": sorted(r["modules"]), "protoVA": r["protoVA"],
@@ -727,8 +724,9 @@ def render(res):
          "- bodymax: a Ghidra applied functions.jsonl entry == VA and va+size-1 <= bodyMax, or every byte of "
          "(bodyMax, va+size) lies inside the 4-byte field of a reloc in the unit's cut object .text (object offset "
          "= va - text_start; a jump table; same object checks as c0035).",
-         "- library: fails on a `std::` prototype name, `@std@@` in the decorated name, or an XDK module path "
-         "(`obj\\i386\\`, `D:\\xboxfre`, `* Linker *`).",
+         "- library: fails on a `std::` prototype name, `@std@@` in the decorated name of a row with no prototype "
+         "names, or an XDK module path (`obj\\i386\\`, `D:\\xboxfre`, `* Linker *`); a std type only in a game "
+         "function's signature passes (8.3 T17, K33b).",
          "",
          "## Detectors (iced-x86 32-bit decode of [va, va+size))",
          "- float: an instruction whose first non-prefix byte is an x87 escape D8..DF.",
@@ -896,6 +894,35 @@ def _differs(path, text):  # -> None or the first-difference message (as --check
     if len(old) != len(new):
         return f"{path.name} differs at line {min(len(old), len(new)) + 1} (length {len(old)} vs {len(new)})"
     return None
+
+
+def library_check(names, symbol, modules):
+    """The `library` row check -> (pass, reason). 8.3 T17 (K33b): a std type only in a game function's signature
+    no longer fails; `@std@@` counts only for a row with no prototype names (was: any `@std@@` in the symbol)."""
+    if any(n.startswith("std::") for n in names) or (not names and "@std@@" in symbol):
+        return (False, "std:: name")
+    if any(any(p in m.lower() for p in XDK_MODS) for m in modules):
+        return (False, "XDK module path")
+    return (True, "game module, no std::")
+
+
+def control_library():
+    """--control library (8.3 T17): planted rows through library_check, one line each; 0 iff all hold. Writes nothing."""
+    game = ["Xbox\\Official_Release\\SwampLevel.obj"]
+    cases = [("game-std-sig", ["Level::SetLevelName"],
+              "?SetLevelName@Level@@QAEXABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z", game, True),
+             ("xdk-module", ["Level::Reset"], "?Reset@Level@@QAEXXZ",
+              ["d:\\xboxfre\\private\\ntos\\obj\\i386\\foo.obj"], False),
+             ("std-template", ["std::vector<Matrix,std::allocator<Matrix> >::size"],
+              "?size@?$vector@UMatrix@@V?$allocator@UMatrix@@@std@@@std@@QBEIXZ", game, False)]
+    held = 0
+    for nm, names, symbol, mods, want in cases:
+        ok, why = library_check(names, symbol, mods)
+        held += ok == want
+        print(f"library {nm} {names[0]} -> {'pass' if ok else 'fail'} ({why}), expected "
+              f"{'pass' if want else 'fail'}: " + ("held" if ok == want else "FAILED"))
+    print(f"controls: {held} held as expected of {len(cases)}")
+    return 0 if held == len(cases) else 1
 
 
 def control_member():
@@ -1149,8 +1176,9 @@ def main(argv):
     g = ap.add_mutually_exclusive_group()
     g.add_argument("--write", action="store_true", help="write the doc + derived jsonl")
     g.add_argument("--check", action="store_true", help="fresh render vs committed doc; exit 1 if they differ")
-    g.add_argument("--control", choices=["member", "amb-outside", "amb-site-corr", "amb-shared", "amb-fold"],
-                   help="member rule control (3.4 T16), ambiguous lane plants (5.3 T3, amb-fold T13.2); writes nothing")
+    g.add_argument("--control", choices=["member", "library", "amb-outside", "amb-site-corr", "amb-shared", "amb-fold"],
+                   help="member rule control (3.4 T16), library check plants (8.3 T17), ambiguous lane plants "
+                        "(5.3 T3, amb-fold T13.2); writes nothing")
     g.add_argument("--preflight", action="store_true", help="admission preflight per row (7.1 T2); writes nothing")
     g.add_argument("--attempts", action="store_true", help="first-pass attempt histogram (7.1 T2); writes nothing")
     ap.add_argument("--config", help="local_paths.json (default config/local_paths.json)")
@@ -1169,6 +1197,8 @@ def main(argv):
         except (Refuse, byte_compare.Refuse, matched_set.Refuse) as e:
             print(f"candidates: REFUSED {e}", file=sys.stderr)
             return 2
+    if ARGS.control == "library":
+        return control_library()
     if ARGS.control:
         try:
             return control_member() if ARGS.control == "member" else control_amb(ARGS.control)

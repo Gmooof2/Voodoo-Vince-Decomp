@@ -239,6 +239,7 @@ template <class T, class A = allocator<T> > class vector {
 public:
     vector() : _Myfirst(0), _Mylast(0), _Myend(0) {}
     unsigned int size() const;
+    void push_back(const T& _Val);
 
     A _Alval;                          // 0x00
     T* _Myfirst;                       // 0x04
@@ -352,6 +353,7 @@ DECOMP_SIZE_ASSERT(HeatShimmer, 0xE0);
 template <class T> class SwampShuffleQueue {
 public:
     T Fetch();
+    void PushBack(T v);
     unsigned int Size() const { return _queue.size(); }
 
     std::deque<T> _queue;              // 0x00
@@ -359,6 +361,7 @@ public:
 
 class Globals {
 public:
+    int GetWhammyBeads() const { return _whammyBeads; }
     float GetGravity() const { return Gravity; }
     float GetVinceSlopTime() const { return _vinceSlopTime; }
     int GetVinceQuipChanceDamage() const { return _vinceQuipChanceDamage; }
@@ -366,7 +369,8 @@ public:
     int GetVinceQuipChanceResurrect() const { return _vinceQuipChanceResurrect; }
     int GetVinceQuipChanceMonsterKilled() const { return _vinceQuipChanceMonsterKilled; }
 
-    char field_0[0x8C];                // 0x00 (Settings .. _whammyBeads; not reached)
+    char field_0[0x88];                // 0x00 (Settings .. _whammyFOVChangeTime; not reached)
+    int _whammyBeads;                  // 0x88
     float Gravity;                     // 0x8C
     char field_90[0xF4 - 0x90];        // 0x90 (not reached)
     float _vinceSlopTime;              // 0xF4
@@ -421,9 +425,13 @@ DECOMP_SIZE_ASSERT(CritterCollision, 0x8);
 
 Quaternion Slerp(const Quaternion& qstart, const Quaternion& qend, float alpha);
 
+class UINode : public SwampSceneNode {
+};
+
 class HUDUI {
 public:
     static HUDUI& Instance() { return *_self; }
+    UINode* FindUINode(const SwampString& name);
     void DeactivateCaption() { _captionActive = false; }
     void SetSubtitle(const unsigned short* text, float lifetime);
 
@@ -468,6 +476,7 @@ public:
     void PlayHint(const SwampString& name, const SwampString& onscreentext);
     bool IsUsingEyeCam() const;
     void SetWhammyReady(bool b);
+    void AddWhammySkill(const SwampString& name, bool makeready);
     void PickUpObjectNow(CarriedObject* object);
     void DropObjectNow(bool respawn);
     void SetTrulyDead(bool b, bool killScripts);
@@ -500,9 +509,13 @@ public:
     SoundNode* _fireSound;             // 0x330 (proto 0x320)
     HeatShimmer* _fireShimmer;         // 0x334 (proto 0x324)
     SoundNode* field_338;              // 0x338 (retail only: SetOnFire's "timertik" sound)
-    char field_33C[0x418 - 0x33C];     // 0x33C (not reached)
+    char field_33C[0x3FC - 0x33C];     // 0x33C (not reached)
+    int _beads;                        // 0x3FC (proto 0x3E8)
+    int _maxBeads;                     // 0x400 (proto 0x3EC)
+    char field_404[0x408 - 0x404];     // 0x404 (_maxSkulls; not reached)
+    std::vector<SwampString> _allWhammySkills;    // 0x408 (proto 0x3F4)
     SwampShuffleQueue<SwampString> _whammySkills; // 0x418 (proto 0x404)
-    char field_42C[0x448 - 0x42C];     // 0x42C (_nextWhammy; not reached)
+    SwampString _nextWhammy;           // 0x42C (proto 0x418)
     bool _whammyReady;                 // 0x448 (proto 0x434)
     char field_449[0x44A - 0x449];     // 0x449 (retail only; not reached)
     bool _quipsEnabled;                // 0x44A (proto 0x435)
@@ -642,6 +655,15 @@ public:
     char field_134[0x140 - 0x134];     // 0x134 (_vinceAmbient; not reached)
 };
 DECOMP_SIZE_ASSERT(Level, 0x140);
+
+class LevelLoader {
+public:
+    static LevelLoader& Instance();
+    Level* GetCurLevel() { return _curLevel; }
+
+    char field_0[0x4];                 // 0x00 (not reached)
+    Level* _curLevel;                  // 0x04
+};
 
 // FUNCTION: USA 0x000F5915
 template std::_Tree<std::_Tset_traits<SwampString, std::less<SwampString>, std::allocator<SwampString>, false> >::_Nodeptr std::_Tree<std::_Tset_traits<SwampString, std::less<SwampString>, std::allocator<SwampString>, false> >::_Lbound(const SwampString&) const;
@@ -1274,4 +1296,32 @@ HeadslamWeapon::RegisterMe::RegisterMe()
 HeadslamWeaponMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("HeadslamWeaponMain", creationFunc);
+}
+
+// FUNCTION: USA 0x000FD390
+void Vince::AddWhammySkill(const SwampString& name, bool makeready)
+{
+    SwampString whammyName = BeepLib::MakeLower(name);
+    _allWhammySkills.push_back(whammyName);
+    if (LevelLoader::Instance().GetCurLevel()->IsLevelWhammy(whammyName)) {
+        _whammySkills.PushBack(whammyName);
+        _nextWhammy = whammyName;
+    // !FAKE: c2 block layout; redundant test; retail tests makeready before clearing it (match_one 97.85 -> 100.0)
+    // Stands in for: } else { makeready = false; }
+    } else if (makeready) {
+        makeready = false;
+    }
+    if (makeready) {
+        SetWhammyReady(true);
+        if (_beads < _maxBeads) {
+            // !FAKE: provenance; stand-in local; the new bead count kept in edi (no PDB local)
+            int v0 = _beads + gSettings.GetWhammyBeads() + 1;
+            if (v0 < _maxBeads)
+                v0 -= v0 % gSettings.GetWhammyBeads();
+            else
+                v0 = _maxBeads;
+            HUDUI::Instance().FindUINode("beads")->GetScript()->Message(GetScript(), 0x19, (void*)v0);
+            _beads = v0;
+        }
+    }
 }

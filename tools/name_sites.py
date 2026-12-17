@@ -875,15 +875,14 @@ ACCEPTED_SITES = {
     # 6.5 T16.c2: 26 t65bpending keys (check-cut FAIL 26 after re-cut t65b); was 9 accepted sites, now 35
     # 7.4 T21: 7 t74rpending keys (check-cut FAIL 7 after re-cut t74r, R1226); was 31 accepted sites, now 38
     # 8.2 T8: 30 keys STALE after re-cut t82r dropped (all 26 t65bpending, 4 t74rpending; C0305); was 38, now 8
-    (0x0007002F, 0x40, 0x001DB384): "t74rpending",
-    (0x0007002F, 0x4E, 0x00238E50): "t74rpending",
-    (0x0007002F, 0x57, 0x000EF1B7): "t74rpending",
     # 8.2 T10: 14 t82rpending keys (check-cut FAIL 14 after re-cut t82r, cascade sites C0478; T9 review D2,
     # docs/ops/validation/gen8.md:84); was 8 accepted sites, now 22
     # 8.2 T14.c2: 2 t82rpending keys STALE at the cut 12 walk (0x0013E52F +0x1 -> 0x001534BA, 0x0013E4C1 +0x1 -> 0x001534B0:
     # targets now no-public residue after the T14 re-delink; C0305) dropped; was 22 accepted sites, now 20
     # 8.3 T10.c3 (2026-12-16): the 12 remaining t82rpending keys STALE after re-cut t83r (targets pinned by T10.c2
     # d832ca951; C0305) dropped; was 20 accepted sites, now 8
+    # 8.4 T17.c1 (2026-12-17): the 3 remaining t74rpending keys (0x0007002F +0x40, +0x4E, +0x57) STALE after re-cut
+    # t84r (8.4 T5, e96fe5e1d; C0305) dropped; was 8 accepted sites, now 5
 }
 
 

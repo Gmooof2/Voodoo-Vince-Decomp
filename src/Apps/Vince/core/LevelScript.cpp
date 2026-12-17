@@ -196,6 +196,21 @@ public:
     bool _letterboxEnabled;            // 0xE4
 };
 
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00 (not reached)
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
 static const float TIME_FACTOR = 60.0f; // proto-pdb:default.pdb S_LDATA32 record TIME_FACTOR (D162: provenance_lint's name set lacks S_LDATA32, so no NAME: tag); pin _TIME_FACTOR
 
 // FUNCTION: USA 0x000EC625
@@ -271,6 +286,17 @@ SwampString LevelScript::Save()
     SwampString str = SwampScript::Save();
     str += format("\t\tprogresshintlevel=%i;\n", _progressHintLevel);
     return str;
+}
+
+// FUNCTION: USA 0x000EC7C5
+// NAME: proto-pdb:default.pdb
+bool LevelScript::DoProgressHint(int level, const SwampString& name)
+{
+    // !FAKE: schedule; stand-in local (no PDB local); retail loads pManager->_vinceCache into esi before the string temp
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* v = pManager->GetVince();
+    v->PlayHint(name, "");
+    return true;
 }
 
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ProgressHint copy ctor in this unit (no matched

@@ -641,8 +641,8 @@ DECOMP_SIZE_ASSERT(LevelLoader::Slot, 0x8C);
 DECOMP_SIZE_ASSERT(LevelLoader, 0x1CC);
 
 #ifndef NON_MATCHING
-// !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0231); these rows stay guarded (their EH
-// funclets and unnamed callees wall them, 5.2 T3.c4); the matched callers call them out of line as retail does, and the
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0132, C0231); these rows stay guarded (relink .text$x
+// interleave walls them, 8.4 T7.c6; was EH funclets and unnamed callees, 5.2 T3.c4); the matched callers call them out of line as retail does, and the
 // header bodies would emit here with __ehhandler$ funclets (gate *objects* extra) and .text$x (relink refusal)
 namespace std {
 template <> _XGAME_FIND_DATA * _Uninit_copy<_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,std::allocator<_XGAME_FIND_DATA> >(_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,std::allocator<_XGAME_FIND_DATA> &,std::_Nonscalar_ptr_iterator_tag);
@@ -1500,7 +1500,7 @@ template void std::_Tree<std::_Tset_traits<std::basic_string<char,std::char_trai
 // PROTOTYPE: PREVIEW 0x004EB404 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template _XGAME_FIND_DATA * std::_Uninit_copy<_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,std::allocator<_XGAME_FIND_DATA> >(_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,_XGAME_FIND_DATA *,std::allocator<_XGAME_FIND_DATA> &,std::_Nonscalar_ptr_iterator_tag);
 #endif
 
@@ -1508,7 +1508,7 @@ template _XGAME_FIND_DATA * std::_Uninit_copy<_XGAME_FIND_DATA *,_XGAME_FIND_DAT
 // PROTOTYPE: PREVIEW 0x004EB499 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,AreaStats,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,AreaStats> >,0> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,AreaStats,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,AreaStats> >,0> >::_Buynode();
 #endif
 
@@ -1516,7 +1516,7 @@ template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_trait
 // PROTOTYPE: PREVIEW 0x004EB521 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Node * std::_Tree<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Buynode();
 #endif
 
@@ -1524,7 +1524,7 @@ template std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_trait
 // PROTOTYPE: PREVIEW 0x004EB631 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template void std::_Uninit_fill_n<_XGAME_FIND_DATA *,unsigned int,_XGAME_FIND_DATA,std::allocator<_XGAME_FIND_DATA> >(_XGAME_FIND_DATA *,unsigned int,_XGAME_FIND_DATA const &,std::allocator<_XGAME_FIND_DATA> &,std::_Nonscalar_ptr_iterator_tag);
 #endif
 
@@ -1557,7 +1557,7 @@ template std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_trait
 // PROTOTYPE: PREVIEW 0x004ECE8D identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Node * std::_Tree<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Buynode(std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Node *,std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Node *,std::_Tree_nod<std::_Tset_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,0> >::_Node *,std::basic_string<char,std::char_traits<char>,std::allocator<char> > const &,char);
 #endif
 
@@ -1605,7 +1605,7 @@ template bool std::vector<std::pair<std::basic_string<char,std::char_traits<char
 // PROTOTYPE: PREVIEW 0x004EDB6B identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template void std::vector<_XGAME_FIND_DATA,std::allocator<_XGAME_FIND_DATA> >::_Insert_n(std::vector<_XGAME_FIND_DATA,std::allocator<_XGAME_FIND_DATA> >::iterator,unsigned int,_XGAME_FIND_DATA const &);
 #endif
 
@@ -1633,7 +1633,7 @@ template void std::fill<std::pair<std::basic_string<char,std::char_traits<char>,
 // PROTOTYPE: PREVIEW 0x004EE08D identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template void std::_Uninit_fill_n<AreaStats *,unsigned int,AreaStats,std::allocator<AreaStats> >(AreaStats *,unsigned int,AreaStats const &,std::allocator<AreaStats> &,std::_Nonscalar_ptr_iterator_tag);
 #endif
 
@@ -1641,7 +1641,7 @@ template void std::_Uninit_fill_n<AreaStats *,unsigned int,AreaStats,std::alloca
 // PROTOTYPE: PREVIEW 0x004EE0F7 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template void std::_Uninit_fill_n<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,unsigned int,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >(std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *,unsigned int,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const &,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > &,std::_Nonscalar_ptr_iterator_tag);
 #endif
 
@@ -1679,8 +1679,8 @@ template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<
 // PROTOTYPE: PREVIEW 0x004EE775 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1) (5.2 T12.c16): the only masked field is its own
-// __ehhandler$ funclet VA (mov eax, 0x001532A8), unnamed; needs that name (C0331). 5.2 T12.c1: 99.49 with the
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
+// 5.2 T12.c1: 99.49 with the
 // explicit instantiation: the decl-only _Xlen<AreaStats> (C0314) hides its throw body, so cl emits a jmp after call _Xlen
 // VC 7.1 <vector> body verbatim as an explicit specialization: _Xlen<AreaStats> stays decl-only (vsize fix, C0314)
 // and cannot be redeclared noreturn (C2381), so `__assume(0)` restates its throw body's effect (C0237, C0325, !FAKE)
@@ -1753,7 +1753,7 @@ template <> void std::vector<AreaStats,std::allocator<AreaStats> >::_Insert_n(it
 // PROTOTYPE: PREVIEW 0x004EE9E8 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional; gate: bytes provisional (EH __ehhandler$/FuncInfo and unnamed callees masked), pin_rows i10-no-row on its callees, relink .text$x interleave refusal (5.2 T3.c4)
+// best: match_one objdiff 100.0, bytes match (masked 0) (8.4 T7.c6; 5.2 T3.c4's EH masking and pin_rows i10 are lifted); gate: gate_check relink "retail bytes between two of our .text$x sections" .text 0x00152BE6..0x0015323A (~160 unnamed __ehhandler$ stubs of unmatched functions between our .text$x and these rows' funclets 0x0015323A..0x001532B2), also with all 10 sibling rows unguarded; unguard drops its decl-only line at :645-657 too
 template void std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Insert_n(std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::iterator,unsigned int,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > const &);
 #endif
 

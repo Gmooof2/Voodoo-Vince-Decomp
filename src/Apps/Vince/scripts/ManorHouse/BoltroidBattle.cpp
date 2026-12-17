@@ -14,7 +14,7 @@ public:
     static AnimCam* SwitchTo(const SwampString& name, float hold, bool reverse, float transition);
     ResourceHandle<AnimationControl> GetAnimHandle() { return _camPath; }
 
-    char field_0[0x124];               // 0x00 (not reached)
+    char field_A4[0x124 - 0xA4];       // 0xA4 (not reached)
     ResourceHandle<AnimationControl> _camPath; // 0x124
 };
 

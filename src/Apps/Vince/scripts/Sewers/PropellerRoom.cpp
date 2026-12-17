@@ -40,11 +40,18 @@ class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 };
 
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
+};
+
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString& name);
+    Vince* GetVince() const { return _vinceCache; }
 
-    char field_0[0x2C];                // 0x00
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
 };
 DECOMP_SIZE_ASSERT(CritterManager, 0x2C);
 
@@ -303,6 +310,8 @@ DECOMP_SIZE_ASSERT(Switch_ShimmerDMain, 0x140);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    virtual bool DoProgressHint(int, const SwampString&); // vtable+0x64
 
     char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
 };
@@ -311,6 +320,7 @@ DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 class PropellerRoomRegionMain : public LevelScript { // NAME: proto-pdb:default.pdb
 public:
     PropellerRoomRegionMain(SwampSceneNode* node);
+    virtual bool DoProgressHint(int level, const SwampString& name);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -325,6 +335,29 @@ public:
     static SwampScriptManager& Instance();
     void Add(const SwampString& name, CreationFunc func);
 };
+
+// FUNCTION: USA 0x000A3C93
+// NAME: proto-pdb:default.pdb
+bool PropellerRoomRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    // !FAKE: c1xx front end; dummy local; PDB lists no local, the string temp dies before GetScript
+    Critter* p = pManager->Find("propeller");
+    if (!p)
+        return true;
+    bool slowed = false;
+    p->GetScript()->Message(this, PropellerMain::MESSAGE_ISSLOWED, &slowed);
+    if (slowed)
+        return true;
+    // !FAKE: schedule; stand-in local (no PDB local); retail loads pManager->_vinceCache into esi before the level test
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* v = pManager->GetVince();
+    if (level >= 0 && level <= 1) {
+        v->PlayHint(name, "");
+        if (level == 1)
+            return false;
+    }
+    return true;
+}
 
 // FUNCTION: USA 0x000A3926
 // PROTOTYPE: PREVIEW 0x0048EA02 identical
@@ -362,6 +395,7 @@ bool Switch_PropellerMain::TestActivate() const
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes mismatch +0x20: the bare argument PROPELLER_SPEED (PDB const float) folds to __real@40000000; retail loads _PROPELLER_SPEED (.rdata); non-const `static float` matches bytes but relink refuses (.data at 0x001E8988 lies in retail .rdata) (8.3 T13.c1)
 // need: a use form that reads the record (LevelScript's `time * TIME_FACTOR` does; int/double init, non-static, /Op control fold here); cause: unknown
+// 8.4 T7.c5 probes: `const volatile` matches bytes in .rdata (D116-barred); /Og- reads the record but breaks the body; const-ref/local/cast/unary+/initializer forms, extra TU uses and /Oi /Ow /Oa /QIfist all fold
 void PropellerMain::AnimationFinished()
 {
     if (_state == STATE_FALLING) {

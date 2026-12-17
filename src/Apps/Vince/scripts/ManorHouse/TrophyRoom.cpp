@@ -327,6 +327,8 @@ public:
 DECOMP_SIZE_ASSERT(LeverTNTMain, 0x148);
 
 class LevelScript : public SwampScript {
+public:
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
 
     char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
 };
@@ -334,6 +336,7 @@ DECOMP_SIZE_ASSERT(LevelScript, 0x64);
 
 class PlayroomRegionMain : public LevelScript {
 public:
+    virtual bool DoProgressHint(int level, const SwampString& name);
     struct RegisterMe {
         RegisterMe();
     };
@@ -483,6 +486,18 @@ public:
 protected:
     static int _eggCount;
 };
+
+// FUNCTION: USA 0x0009CDB0
+bool PlayroomRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    if (KosmoEggMain::GetEggCount() < 3)
+        return true;
+    // !FAKE: c2 register allocation; stand-in local (the PDB records none); retail loads _vinceCache into esi before the "" temp (match_one 75.56 -> 96.30)
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* vince = pManager->GetVince();
+    vince->PlayHint(name, "");
+    return level != 2 ? true : false;
+}
 
 // FUNCTION: USA 0x0009CBA1
 // PROTOTYPE: PREVIEW 0x00487C17 identical

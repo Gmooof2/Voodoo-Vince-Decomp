@@ -20,6 +20,8 @@
 #include "Apps/Vince/core/GameCam.h"
 #include "Apps/Vince/core/CameraManager.h"
 #include "Apps/Vince/core/Whammy.h"
+#include <string.h>
+#include <ctype.h>
 
 extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int);
 
@@ -887,6 +889,65 @@ void VinceWhammyMain::Message(SwampScript* source, int message, void* data)
         _prop->Invalidate();
         InvalidateScript();
         break;
+    }
+}
+
+// FUNCTION: USA 0x00134F47
+void WhammyPropMain::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (strncmp("vince_anim_", name.c_str(), 11) == 0) {
+        SwampString animName(name.c_str() + 11);
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps animName.size() in edi
+        unsigned int v3 = animName.size();
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the last character in ebx
+        int v0 = animName.c_str()[v3 - 1];
+        if (v0 >= '1' && v0 <= '9' && tolower(animName.c_str()[v3 - 2]) == 'x' && tolower(animName.c_str()[v3 - 3]) == 'x') {
+            // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail calls Random before the stores
+            unsigned int v1 = BeepLib::Random() % (v0 - '0') + 1;
+            // !FAKE: other; hand form of operator[]; SwampString.h (shared) declares no non-const operator[]
+            // Stands in for: animName[v3 - 3] = '0'; animName[v3 - 2] = '0'; animName[v3 - 1] = '0' + v1
+            ((char*)animName.c_str())[v3 - 3] = '0';
+            ((char*)animName.c_str())[v3 - 2] = '0';
+            ((char*)animName.c_str())[v3 - 1] = (char)('0' + v1);
+        }
+        // !FAKE: c2 register allocation; stand-in local (the PDB lists none); retail loads _vinceCache into esi before Load
+        Vince* vince = pManager->GetVince();
+        ResourceHandle<AnimationResource> ah = g_swamp->GetAnimationManager().Load(animName);
+        if (ah.IsValid())
+            vince->StartAnimation(ah, false, false);
+    } else if (strncmp("vince_model_", name.c_str(), 12) == 0) {
+        // !FAKE: schedule; neutral stand-in local (no PDB local); retail computes name.c_str() before loading _vinceCache
+        // Stands in for: g_swamp->GetModelManager().Load(name.c_str() + 12)
+        const char* p = name.c_str() + 12;
+        // !FAKE: c2 register allocation; stand-in local (the PDB lists none); retail loads _vinceCache into ebx before Load
+        Vince* vince = pManager->GetVince();
+        ResourceHandle<ModelResource> mh = g_swamp->GetModelManager().Load(p);
+        if (mh.IsValid()) {
+            _restoreVinceModel = true;
+            vince->SetModel(mh);
+            vince->StartSecondaryAnimation(ResourceHandle<AnimationResource>(), false, false);
+        }
+    } else if (strncmp("monster_react_", name.c_str(), 14) == 0) {
+        std::map<SwampString, SwampString>::iterator rit = _resultMap.find(name.c_str() + 14);
+        if (rit != _resultMap.end()) {
+            _scriptName = rit->second;
+            RegisterFrameTick();
+            _effect = g_particleManager->Create("", "powDeathArea", true);
+            _node->AddChild(_effect);
+            _radius = 0.0f;
+        }
+    } else if (name.compare("screenshake") == 0) {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail keeps the GetCurCam result in edi
+        GameCam* v2 = g_CameraManager->GetCurCam();
+        if (_cameraShake < 0.0f && value >= 0.0f) {
+            v2->SetShakeFactor(-_cameraShake, -1.0f);
+            _cameraShake = 0.0f;
+            _cameraName.clear();
+        } else {
+            _cameraShake = value;
+            v2->SetShakeFactor(value, -1.0f);
+            _cameraName = v2->_Name;
+        }
     }
 }
 

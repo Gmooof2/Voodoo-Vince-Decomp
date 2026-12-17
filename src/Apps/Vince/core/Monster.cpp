@@ -83,6 +83,7 @@ template <class _FwdIt, class _Diff, class _Tval, class _Alloc> inline void _Uni
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* _Ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
     basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
@@ -161,9 +162,16 @@ private:
 template <class E, class T, class A>
 bool operator<(const basic_string<E, T, A>& _Left, const basic_string<E, T, A>& _Right);
 template <class T1, class T2> struct pair {
+    pair(const T1& _Val1, const T2& _Val2);
+
     T1 first;                          // 0x00
     T2 second;
 };
+// !FAKE: inliner; VC 7.1 <utility> body defined out of class (in-class it is inline); retail calls the ctor out of line
+// and this unit must emit its own byte-equal alias of the fold 0x00100D84 (C0233 Fix 1): declared only, the call
+// binds to Whammy.obj's unmatched inline copy at relink (.text vsize +0x1E)
+// Stands in for: pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {} (in class)
+template <class T1, class T2> pair<T1, T2>::pair(const T1& _Val1, const T2& _Val2) : first(_Val1), second(_Val2) {}
 template <class T> struct less {
     bool operator()(const T& _Left, const T& _Right) const { return (_Left < _Right); }
 };
@@ -237,7 +245,36 @@ protected:
     _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
 
 public:
+    // VC 7.1 <xtree> iterators and find, the members MonsterMain::OverrideTexture uses; find's body stays visible:
+    // declared only, cl copies the result through the returned pointer (mov eax,[eax]; retail reads [ebp-4])
+    class const_iterator {
+    public:
+        const_iterator() : _Ptr(0) {}
+        const_iterator(_Nodeptr _Pnode) : _Ptr(_Pnode) {}
+        const value_type& operator*() const { return (_Myval(_Ptr)); }
+        bool operator==(const const_iterator& _Right) const { return (_Ptr == _Right._Ptr); }
+        bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
+        _Nodeptr _Mynode() const { return (_Ptr); }
+        _Nodeptr _Ptr;
+    };
+    class iterator : public const_iterator {
+    public:
+        iterator() {}
+        iterator(_Nodeptr _Pnode) : const_iterator(_Pnode) {}
+        value_type& operator*() const { return ((value_type&)**(const_iterator*)this); }
+        value_type* operator->() const { return (&**this); }
+    };
+    typedef pair<iterator, bool> _Pairib;
+
     _Tree() { _Init(); }
+    iterator end() { return (iterator(_Myhead)); }
+    _Pairib insert(const value_type& _Val);
+    iterator find(const key_type& _Keyval)
+    {
+        iterator _Where = lower_bound(_Keyval);
+        return (_Where == end() || this->comp(_Keyval, _Key(_Where._Mynode())) ? end() : _Where);
+    }
+    iterator lower_bound(const key_type& _Keyval) { return (iterator(_Lbound(_Keyval))); }
 
 protected:
     void _Init();
@@ -537,6 +574,7 @@ public:
     virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
 
     void CalcBounds(unsigned int) const;
+    void OverrideTexture(const SwampString& original, const SwampString& replacement);
 
     ResourceHandle<ModelResource> _model; // 0xB4
     char field_B8[0x16C - 0xB8];       // 0xB8
@@ -742,6 +780,9 @@ public:
     virtual ~MonsterMain();
     MonsterMain(SwampSceneNode* node);
     virtual void Message(SwampScript*, int, void*);
+protected:
+    void OverrideTexture(const SwampString& name, const SwampString& newtexname);
+public:
 
     ResourceHandle<AnimationResource> _animDamage; // 0xBC
     MultiAnimation _multiAnimScared;   // 0xC0
@@ -1132,6 +1173,18 @@ ResourceHandle<ModelResource> MonsterMain::GetStandardModel(int modelType)
         break;
     }
     return mh;
+}
+
+// FUNCTION: USA 0x000F4CF0
+// NAME: proto-pdb:default.pdb
+void MonsterMain::OverrideTexture(const SwampString& name, const SwampString& newtexname)
+{
+    std::map<SwampString, SwampString>::iterator it = _texRemaps.find(name);
+    if (it != _texRemaps.end())
+        it->second = newtexname;
+    else
+        _texRemaps.insert(std::map<SwampString, SwampString>::value_type(name, newtexname));
+    GetCritter()->OverrideTexture(name, newtexname);
 }
 
 // FUNCTION: USA 0x000F4F77

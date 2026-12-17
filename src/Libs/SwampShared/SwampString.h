@@ -20,6 +20,7 @@ public:
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     basic_string& assign(const E* _Ptr);
     int compare(const E* _Ptr) const;
+    void clear();
     int compare(const basic_string& _Right) const;
     unsigned int size() const { return (_Mysize); }
     const E& operator[](unsigned int _Off) const;

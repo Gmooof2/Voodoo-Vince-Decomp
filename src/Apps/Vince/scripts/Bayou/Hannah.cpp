@@ -301,8 +301,10 @@ DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
-    char field_2C8[0x564 - 0x2C8];     // 0x2C8
-    Vector3 _pushVel;                  // 0x564 (proto 0x534)
+    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8
+    bool _inputEnabled;                // 0x2F5 proto 0x2E5
+    char field_2F6[0x564 - 0x2F6];     // 0x2F6
+    Vector3 _pushVel;                 // 0x564 (proto 0x534)
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -310,6 +312,7 @@ public:
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
     Critter* Find(const SwampString&);
+    void NotifyMatchingCritters(const char*, SwampScript*, unsigned int, void*);
     Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
@@ -353,6 +356,8 @@ public:
     void RegisterFrameTick();
     void UnRegisterFrameTick();
     void RegisterTimerEvent(unsigned int id, float deltaTime, bool looped);
+    void UnregisterTimerEvent(unsigned int id);
+    void RemoveTimerEvents();
     SwampSceneNode* GetNode() { return _node; }
     const SwampString& GetName() { return _name; }
 
@@ -541,7 +546,10 @@ public:
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
-class SoundNode; // NAME: proto-pdb:default.pdb
+class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetVolume(float);
+};
 
 class SoundManager { // NAME: proto-pdb:default.pdb
 public:
@@ -580,7 +588,9 @@ public:
 
     char field_34[0x790 - 0x34];       // 0x34
     float _hannahDebrisLobbiness;      // 0x790
-    char field_794[0xA0C - 0x794];     // 0x794
+    char field_794[0x7D0 - 0x794];     // 0x794
+    float _hannahWindmillTimer[3];     // 0x7D0
+    char field_7DC[0xA0C - 0x7DC];     // 0x7DC
 };
 DECOMP_SIZE_ASSERT(Globals, 0xA0C);
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
@@ -595,6 +605,7 @@ public:
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
+unsigned int Random();
 }
 
 class WindyBits; // NAME: proto-pdb:default.pdb
@@ -1171,9 +1182,8 @@ WindyBits::~WindyBits()
 // FUNCTION: USA 0x00029B3D
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.14, bytes mismatch +0x1B (T14.c2): stack layout only, same length and code; crapola/view
-// matrix slots swapped (retail crapola 0x60, view 0xA0) and the compiler-temp pool order (this spill, x/y loop hoists);
-// declaration order, PDB-order top declarations, crapola.row: no change
+// best: match_one objdiff 99.14, +0x1B: stack layout only; crapola/view slots swapped, temp pool order permuted; cause: stack layout
+// 8.4 T7.c1+c7 (0 att, ~37 probes, normdiff 14+): decl placement (i/j/k, all PDB-order at top) gives identical code
 void WindyBits::Render(const Matrix& m) const
 {
     if (GetRenderingSetting(Alpha)) {
@@ -1405,16 +1415,69 @@ void HannahMain::TossCrap()
     SoundManager::PlaySound("hurrspit", 0x20, GetNode(), true, 0.0f, 0.0f);
 }
 
+// pinned _IDLE_MIN_TIME 0x001CC70C, _IDLE_MAX_TIME 0x001CC710 (D162, 8.3 T10)
+static const float IDLE_MIN_TIME = 4.0f; // proto-pdb:default.pdb S_LDATA32 IDLE_MIN_TIME
+static const float IDLE_MAX_TIME = 10.0f; // proto-pdb:default.pdb S_LDATA32 IDLE_MAX_TIME
+
 // FUNCTION: USA 0x0002A4ED
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: not drafted (8.3 T14.c2, 0 att): screened as a wall; reads the D162 statics _IDLE_MIN_TIME 0x001CC70C and _IDLE_MAX_TIME 0x001CC710, also read by unmatched TimerEvent 0x0002A9F6
-// need: C0520 co-referrer wall: relink refuses the statics while TimerEvent 0x0002A9F6 is unmatched; match it first; cause: rule wall
 void HannahMain::SetState(int state)
 {
-    // not drafted: wall screened before drafting (8.3 T14.c2); body left to the round that lifts the wall
+    if (_tickSound) {
+        _tickSound->Invalidate();
+        _tickSound = 0;
+    }
+    switch (state) {
+    case STATE_IDLE:
+        UnregisterTimerEvent(TIMER_LAUNCHCRAP);
+        RegisterTimerEvent(TIMER_LAUNCHCRAP, 2.0f, false);
+        GetCritter()->TransitionAnimation(_multiAnimIdle, 0.2f, false, false);
+        RegisterTimerEvent(TIMER_IDLEUPDATE, BeepLib::RandomFloat(IDLE_MIN_TIME, IDLE_MAX_TIME), false);
+        RegisterFrameTick();
+        break;
+    case STATE_TAUNT:
+        GetCritter()->StartAnimation(_animTaunt, false, false);
+        break;
+    case STATE_TIMER:
+        UnregisterTimerEvent(TIMER_LAUNCHCRAP);
+        AnimCam::SwitchTo("camera_vinceFry", 0.0f, false, 0.0f);
+        GetCritter()->StartAnimation(_multiAnimBlowBack, false, false);
+        RegisterTimerEvent(TIMER_TICKSOUND, gSettings._hannahWindmillTimer[_attackLevel - 1] - 5.0f, false);
+        RegisterTimerEvent(TIMER_TIMESUP, gSettings._hannahWindmillTimer[_attackLevel - 1], false);
+        pManager->GetVince()->PopScript();
+        pManager->GetVince()->SetScript("");
+        _distToScoot = 3.0f;
+        {
+            // !FAKE: inliner; stand-in locals; hand form of the inlined SwampSceneNode::SetVisible(true, false) (as AnimationTrigger)
+            SwampString v1("lighthouse");
+            Critter* v2 = pManager->Find(v1);
+            v2->SetOption(2, false, false); // proto-pdb:default.pdb SwampSceneNode::DontDraw
+        }
+        RegisterFrameTick();
+        break;
+    case STATE_DAMAGE:
+    case STATE_DEATH:
+        RemoveTimerEvents();
+        pManager->GetVince()->_inputEnabled = false;
+        GetCritter()->StartAnimation(_animDamage, false, false);
+        break;
+    case STATE_BLOW: {
+        pManager->GetVince()->SetScript("");
+        pManager->NotifyMatchingCritters("fan", this, 0x14, 0);
+        _fanCount = 0;
+        _loopSound->SetVolume(1.0f);
+        GetCritter()->StartAnimation(_animAttack[_attackLevel], false, false);
+        // !FAKE: c2 scheduling; stand-in local p and pointer to the format result; retail reads _node before Random (C0538)
+        // Stands in for: SoundManager::PlaySound(format("hurrwind%02d", BeepLib::Random() % 4 + 1), 0x20, GetNode(), true, 0.0f, 0.0f);
+        SwampSceneNode* p = GetNode();
+        const SwampString* v0;
+        SoundManager::PlaySound(*(v0 = &(const SwampString&)format("hurrwind%02d", BeepLib::Random() % 4 + 1)), 0x20, p, true, 0.0f, 0.0f);
+        RegisterFrameTick();
+        break;
+    }
+    }
+    _state = state;
 }
-#endif
 
 // FUNCTION: USA 0x0002A7C6
 // NAME: proto-pdb:default.pdb
@@ -1494,17 +1557,8 @@ void HannahMain::FrameTick()
 }
 #endif
 
-#ifdef NON_MATCHING
-// name: proto PDB S_LDATA32 IDLE_MIN_TIME, IDLE_MAX_TIME (module symbols); pinned _IDLE_MIN_TIME 0x001CC70C,
-// _IDLE_MAX_TIME 0x001CC710 (D162, 8.3 T10); read only by the guarded TimerEvent below
-static const float IDLE_MIN_TIME = 4.0f;
-static const float IDLE_MAX_TIME = 10.0f;
-#endif
-
 // FUNCTION: USA 0x0002A9F6
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 97.48, bytes mismatch +0xB: register choice only (zero in ebx, script in edi; retail edi/ebx), probe normdiff 19, all register names
 void HannahMain::TimerEvent(unsigned int id)
 {
     switch (id) {
@@ -1517,9 +1571,15 @@ void HannahMain::TimerEvent(unsigned int id)
         break;
     case TIMER_TIMESUP: {
         SwampScript* script = pManager->GetVince()->GetScript();
-        if (script && script->GetName().compare("vinceswing") == 0) {
-            pManager->GetVince()->PopScript();
-            script = pManager->GetVince()->GetScript();
+        if (script) {
+            if (script->GetName().compare("vinceswing") == 0) {
+                pManager->GetVince()->PopScript();
+                script = pManager->GetVince()->GetScript();
+            }
+        } else {
+            // !FAKE: c2 block layout; duplicated statement; 97.48 -> 100
+            RegisterTimerEvent(TIMER_TIMESUP, 1.0f, false);
+            break;
         }
         if (script && script->GetName().compare("vincemain") == 0)
             SetState(STATE_BLOW);
@@ -1535,7 +1595,6 @@ void HannahMain::TimerEvent(unsigned int id)
         break;
     }
 }
-#endif
 
 class SwampScriptManager { // NAME: proto-pdb:default.pdb
 public:

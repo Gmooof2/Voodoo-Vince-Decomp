@@ -2,6 +2,7 @@
 docs/evidence/gen8/cookbook_trim_8.1.md:9-40). Read-only on the repo.
 8.2 T1.c6: M44 as clarified (2026-12-15): only Gen 7 and Gen 8 task summaries keep a row; a listed-exception
 token in a keeper or never-in-set file blocks the row (conservative).
+8.4 T1.c2: M44 narrowed (developer's choice A, 2026-12-16): only Gen 8 (current generation) task summaries keep a row.
 Usage: PY leave_set.py <out.md>   (run from anywhere; repo root found by git)."""
 import re, subprocess, sys, os
 from collections import defaultdict
@@ -80,7 +81,7 @@ def klass(p):
     if p == "docs/ops/validation.md" or re.match(r"docs/ops/validation/gen\d+\.md$", p): return None
     if p.startswith("docs/ops/") or p.startswith("docs/matching/"): return "docs/ops|matching page"
     m = re.match(r"phase-ends/phase-(\d+)\.\d+/tasks/(T[^/]*)\.md$", p)
-    if m and int(m.group(1)) in (7, 8): return "gen%s summary" % m.group(1)  # was (6, 7, 8): M44 as clarified 8.2 T1.c6
+    if m and int(m.group(1)) in (8,): return "gen%s summary" % m.group(1)  # was (7, 8) (8.2 T1.c6), (6, 7, 8) before: M44 narrowed 8.4 T1.c2
     if re.match(r"phase-ends/current/tasks/T[^/]*\.md$", p): return "gen8 summary"
     return None
 
@@ -89,6 +90,7 @@ NONKEEP = [  # named non-keepers (rule + brief); anything else unnamed is report
     (r"\.claude-state/journal/", "journal"), (r".*discussions?/|.*DISCUSSION_INDEX", "discussion"),
     (r".*/logs/", "log"), (r".*/research/|research/", "research"), (r"phase-ends/phase-[1-5]\.", "gen1-5 phase"),
     (r"phase-ends/phase-6\.\d+/tasks/T[^/]*\.md$", "gen6 summary (not live, M44)"),
+    (r"phase-ends/phase-7\.\d+/tasks/T[^/]*\.md$", "gen7 summary (not live, M44 8.4)"),
     (r"phase-ends/(PhaseEnd|GenerationEnd)_", "PhaseEnd"), (r"phase-ends/gen\d+/", "gen phase file"),
     (r"phase-ends/(phase-[6-8]\.\d+|current)/", "gen6-8 non-summary phase file"),
     (r"docs/carry", "docs/carry"), (r"docs/retired/", "retired"),
@@ -168,6 +170,13 @@ for _i in "C0001 C0004 C0007 C0013 C0038 C0050 C0051 C0074 C0078 C0122 C0143 C01
     CLASS[_i] = "TECHNIQUE"
 for _i in ("C0009 C0015 C0018 C0021 C0077 C0079 C0163 C0312 C0432 C0454 C0455 C0456 C0457 C0458 C0459 C0460 C0462 "
            "C0463 C0464 C0465 C0466 C0467 C0469 C0470 C0471 C0472 C0473 C0475 C0476 C0477").split():
+    CLASS[_i] = "OTHER"
+# 8.4 T1.c2 classes (M44 narrowed; 8.1 class rule: TECHNIQUE = compiler behaviour or source form, in doubt TECHNIQUE)
+for _i in "C0040 C0102 C0112 C0194 C0254 C0302 C0338 C0392 C0393 C0398 C0409".split():
+    CLASS[_i] = "TECHNIQUE"
+for _i in ("C0016 C0027 C0057 C0058 C0060 C0099 C0105 C0106 C0110 C0113 C0114 C0160 C0171 C0175 C0182 C0185 C0188 "
+           "C0196 C0198 C0200 C0287 C0291 C0292 C0295 C0306 C0310 C0311 C0315 C0367 C0368 C0371 C0382 C0385 C0386 "
+           "C0415 C0431 C0461").split():
     CLASS[_i] = "OTHER"
 
 def why(i):

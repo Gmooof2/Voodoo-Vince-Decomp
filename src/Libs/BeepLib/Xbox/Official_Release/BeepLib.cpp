@@ -427,6 +427,25 @@ const BeepString format(const char* formatstring, ...)
     return result;
 }
 
+extern "C" int __cdecl _vsnwprintf(wchar_t*, size_t, const wchar_t*, char*); // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00035A36
+// NAME: proto-pdb:default.pdb
+const BeepWString wformat(const char* formatstring, ...)
+{
+    unsigned short buffer[1024];
+    unsigned short wformat[1024];
+    mbstowcs(wformat, formatstring, strlen(formatstring) + 1);
+    if (_vsnwprintf(buffer, sizeof(buffer) - 1, wformat, (char*)(&formatstring + 1)) >= 0)
+        return BeepWString(buffer);
+
+    BeepWString result;
+    result.resize(4096);
+    while (_vsnwprintf((unsigned short*)result.c_str(), result.size() - 1, wformat, (char*)(&formatstring + 1)) < 0)
+        result.resize(result.size() * 2);
+    return result;
+}
+
 // FUNCTION: USA 0x00035B07
 // PROTOTYPE: PREVIEW 0x00424272 identical
 // NAME: proto-pdb:default.pdb

@@ -85,6 +85,7 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
     virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
@@ -100,13 +101,17 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 // FUNCTION: USA 0x00107FBF
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused .rdata digest: ??_7ActivatorMain slots +0x04 +0x10 +0x34 +0x4C +0x60 differ (C0509)
-// need: pin ?InvalidateScript@ActivatorMain@@UAEXXZ at 0x00108002 (vtable slot +0x60, unnamed) and ?TestActivate@ActivatorMain@@UBE_NXZ fold alias at 0x00051F8C (slot +0x04, C0297), then declare overrides TestActivate/FrameTick/Message/InvalidateScript + CritterMain::CollidedWith (C0509); cause: rule wall
+// best: match_one objdiff 100.0, bytes match (8.4 T6.c4); precheck relink refused (ctor emits ??_7ActivatorMain)
+// need: pin fold alias ?TestActivate@ActivatorMain@@UBE_NXZ at 0x00051F8C (slot +0x04; only CaptainBrusque/Dolly/Generator/PotionOfKnowledge/RidesCannon aliases there); declared: `does not resolve by name`, undeclared: `.rdata digest` (8.4 T6.c4 precheck); slots +0x10 +0x34 +0x4C +0x60 now resolve; cause: rule wall
 // ??_GActivatorMain: compiler-generated with the vtable ActivatorMain's ctor emits
 #endif
 class ActivatorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     ActivatorMain(SwampSceneNode* node);
+    virtual void FrameTick();
+    virtual void Message(SwampScript*, int, void*);
+    virtual void InvalidateScript();
+    virtual bool TestActivate() const;
     virtual void Load(const BeepTDF& tdf);
     virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
@@ -116,6 +121,12 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_IDLE = 0,
+        STATE_ACTIVE_NOTREADY = 1,
+        STATE_ACTIVE_READY = 2,
+        STATE_FADING = 3
+    };
 
     bool _useable;                    // 0xBC
     char field_BD;                     // 0xBD retail-only (ctor stores 0, retail 0x00107F7B); no proto PDB member
@@ -129,8 +140,8 @@ void* operator new(unsigned int size, const char* file, int line); // NAME: prot
 // FUNCTION: USA 0x00107F5C
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused .rdata digest: ??_7ActivatorMain slots +0x04 +0x10 +0x34 +0x4C +0x60 differ (C0509)
-// need: pin ?InvalidateScript@ActivatorMain@@UAEXXZ at 0x00108002 (vtable slot +0x60, unnamed) and ?TestActivate@ActivatorMain@@UBE_NXZ fold alias at 0x00051F8C (slot +0x04, C0297), then declare overrides TestActivate/FrameTick/Message/InvalidateScript + CritterMain::CollidedWith (C0509); cause: rule wall
+// best: match_one objdiff 100.0, bytes match (8.4 T6.c4); precheck relink refused on ??_7ActivatorMain slot +0x04
+// need: pin fold alias ?TestActivate@ActivatorMain@@UBE_NXZ at 0x00051F8C (slot +0x04; only CaptainBrusque/Dolly/Generator/PotionOfKnowledge/RidesCannon aliases there); declared: `does not resolve by name`, undeclared: `.rdata digest` (8.4 T6.c4 precheck); slots +0x10 +0x34 +0x4C +0x60 now resolve; cause: rule wall
 ActivatorMain::ActivatorMain(SwampSceneNode* node)
     : CritterMain(node), _useable(true), field_BD(0)
 {
@@ -145,6 +156,33 @@ SwampScript* ActivatorMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\core\\Activator.h", 11) ActivatorMain(node);
+}
+
+class Vince { // NAME: proto-pdb:default.pdb
+public:
+    void SetCritterToActivate(const SwampString& v0) { _critterToActivate = v0; }
+
+    char field_0[0x3DC];               // 0x00
+    SwampString _critterToActivate;    // 0x3DC proto 0x3C8
+};
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Vince* GetVince() const { return _vinceCache; }
+
+    char field_0[0x28];                // 0x00
+    Vince* _vinceCache;                // 0x28
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
+
+// FUNCTION: USA 0x00108002
+// NAME: proto-pdb:default.pdb
+void ActivatorMain::InvalidateScript()
+{
+    if (_state == STATE_ACTIVE_READY || _state == STATE_ACTIVE_NOTREADY)
+        pManager->GetVince()->SetCritterToActivate("");
+    CritterMain::InvalidateScript();
 }
 
 

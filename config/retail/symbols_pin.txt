@@ -2709,7 +2709,6 @@
 0x0012A587 func 0x20 ??_GSaveLoadVar@SwampScript@@QAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0012A587 func 0x20 ??_GSplasher@PuddleRegionMain@@QAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0012CDC8 func 0x18 ?size@?$vector@UMapInfo@TrolleyScreen@@V?$allocator@UMapInfo@TrolleyScreen@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
-0x0012CDC8 func 0x18 ?size@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00138829 func 0x13 ?size@?$vector@UCaptionLine@FrontEndMenu@@V?$allocator@UCaptionLine@FrontEndMenu@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00138829 func 0x13 ?size@?$vector@UProgressHint@LevelScript@@V?$allocator@UProgressHint@LevelScript@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00139A45 func 0x35 ?_Xlen@?$vector@EV?$allocator@E@std@@@std@@IBEXXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4987,7 +4986,6 @@
 0x000C787B func 0x1B ??$_Destroy_range@V?$ResourceHandle@VSoundResource@@@@V?$allocator@V?$ResourceHandle@VSoundResource@@@@@std@@@std@@YAXPAV?$ResourceHandle@VSoundResource@@@@0AAV?$allocator@V?$ResourceHandle@VSoundResource@@@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000C787B func 0x1B ??$_Destroy_range@V?$ResourceHandle@VTextureResource@@@@V?$allocator@V?$ResourceHandle@VTextureResource@@@@@std@@@std@@YAXPAV?$ResourceHandle@VTextureResource@@@@0AAV?$allocator@V?$ResourceHandle@VTextureResource@@@@@0@U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0012CDE0 func 0x18 ?capacity@?$vector@UMapInfo@TrolleyScreen@@V?$allocator@UMapInfo@TrolleyScreen@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
-0x0012CDE0 func 0x18 ?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001349D9 func 0x23 ??1VinceHang@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001349D9 func 0x23 ??1WhammyResultBurstMain@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001349D9 func 0x23 ??1WhammyResultCutHorizontalMain@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -9094,6 +9092,7 @@
 0x00051F8C func 0x3 ?TestActivate@CaptainBrusqueMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 0x00051F8C func 0x3 ?TestActivate@DollyMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 0x00051F8C func 0x3 ?TestActivate@GeneratorMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 0x00051F8C func 0x3 ?TestActivate@RidesCannonMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
 # 7.4 T16.c1 K18 (V7.4-R11, D156): slot-0 ??_G fold aliases at VAs with no row (folds.md, singles.md:47-51)
 0x0003E9CA func 0x2D ??_GTrapBubbaGatorMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -9528,3 +9527,8 @@
 0x001EAA10 data - ??_7IrisCityMain@@6B@ proto-pdb-public+site-corr site-corr
 0x000D2F17 func 0x2A ??$_Copy_backward_opt@PAUFFlyCubicKey@@PAU1@@std@@YAPAUFFlyCubicKey@@PAU1@00U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000D2F17 func 0x2A ??$_Copy_backward_opt@PAURequest@DiskQueue@@PAU12@@std@@YAPAURequest@DiskQueue@@PAU12@00U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 8.4 T3 hand rows (D140 slots; pin_hand.txt; compiler_pin.md ### Hand pins (8.4 T3))
+0x001270C4 func 0x404 ?FrameTick@VinceCarryHeavy@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00127088 func 0x3C ?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x001274C8 func 0x51 ?InvalidateScript@VinceCarryHeavy@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00108002 func 0x54 ?InvalidateScript@ActivatorMain@@UAEXXZ proto-pdb-public+retail-disasm disasm-verified

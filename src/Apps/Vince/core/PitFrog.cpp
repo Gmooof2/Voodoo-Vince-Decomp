@@ -43,6 +43,21 @@ inline bool operator!=(const basic_string<E, T, A>& _Left, const E* _Right)
 {
     return !(_Left == _Right);
 }
+template <class T, class A = allocator<T> > class deque { // NAME: proto-pdb:default.pdb
+public:
+    deque() : _Map(0), _Mapsize(0), _Myoff(0), _Mysize(0) {}
+    ~deque() { _Tidy(); }
+
+protected:
+    void _Tidy();
+
+private:
+    char _Alval;                       // 0x00
+    T** _Map;                          // 0x04
+    unsigned int _Mapsize;             // 0x08
+    unsigned int _Myoff;               // 0x0C
+    unsigned int _Mysize;              // 0x10
+};
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -102,15 +117,119 @@ public:
     Vector3 GetFacing() const;
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetRenderingOption(Invalid); }
+    void SetScale(float);
 
     char field_4[0x88 - 0x4];          // 0x04
     unsigned int _RenderingOptions;    // 0x88
 };
 
-class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+class ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    void AddRef() { ++_RefCount; }
+    void SubRef() { --_RefCount; }
+
+    char field_0[0x1C];                // 0x00
+    unsigned int _RefCount;            // 0x1C
+    bool _valid;                       // 0x20
+};
+
+class AnimationResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    int GetBoneIndex(const SwampString&, bool) const;
+};
+
+class TextureResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+};
+
+template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle();
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
+    ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle&);
+    T& operator()() { return *_Resource; }
+
+    T* _Resource;                      // 0x00
+};
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString&);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+    ModelManager& GetModelManager() const { return *_modelManager; }
+    TextureManager& GetTextureManager() const { return *_textureManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+    char field_1C[0x28 - 0x1C];        // 0x1C
+    ModelManager* _modelManager;       // 0x28
+    char field_2C[0x38 - 0x2C];        // 0x2C
+    TextureManager* _textureManager;   // 0x38
+};
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+template <class T> class SwampShuffleQueue { // NAME: proto-pdb:default.pdb
+public:
+    std::deque<T> _queue;              // 0x00
+};
+
+class MultiAnimation { // NAME: proto-pdb:default.pdb
+public:
+    void Load(const SwampString& baseName, const char* formatString, int startindex);
+    void Add(ResourceHandle<AnimationResource>);
+
+    SwampShuffleQueue<ResourceHandle<AnimationResource> > _animQueue; // 0x00
+};
+DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
+
+class MultiModel { // NAME: proto-pdb:default.pdb
+public:
+    void Load(const SwampString& baseName, const char* formatString, int startindex);
+
+    SwampShuffleQueue<ResourceHandle<ModelResource> > _modelQueue; // 0x00
+};
+DECOMP_SIZE_ASSERT(MultiModel, 0x14);
+
+// src proto-pdb:default.pdb CollidableCylinder : CollidableNode : SwampSceneNode, at 0x0; CollidableNode not modelled
+class CollidableCylinder : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    void SetHeight(float);
+    void SetRadius(float);
+
+    char field_8C[0xAC - 0x8C];        // 0x8C
+    float _height;                     // 0xAC
+    float _radius;                     // 0xB0
+};
+DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
+
+class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     void OverrideTexture(const SwampString& original, const SwampString& replacement);
+    void SetShadow(bool, float);
+    void SetShadowTexture(const ResourceHandle<TextureResource>&);
+
+    ResourceHandle<ModelResource> _model; // 0xB4
+    char field_B8[0xF4 - 0xB8];        // 0xB8
+    int _shadowBone;                   // 0xF4
+    char field_F8[0x200 - 0xF8];       // 0xF8
 };
+DECOMP_SIZE_ASSERT(GatorNode, 0x200);
 
 enum CritterType { // NAME: proto-pdb:default.pdb
     CRITTER_TYPE_NONE = 0x0,
@@ -124,15 +243,13 @@ enum CritterType { // NAME: proto-pdb:default.pdb
 };
 
 // src proto-pdb:default.pdb Critter : GatorNode : CollidableCylinder : CollidableNode : SwampSceneNode, all at 0x0;
-// only CollidableCylinder's _height and Critter modelled
+// only CollidableCylinder's _height/_radius, GatorNode's _model/_shadowBone and Critter modelled
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     float GetHeight() const { return _height; }
     void MakeDead(bool);
 
-    char field_8C[0xAC - 0x8C];        // 0x8C
-    float _height;                     // 0xAC
-    char field_B0[0x234 - 0xB0];       // 0xB0
+    char field_200[0x234 - 0x200];     // 0x200
     Vector3 _homePosition;             // 0x234
     char field_240[0x268 - 0x240];     // 0x240
     CritterType _CritterType;          // 0x268 proto 0x258
@@ -180,9 +297,20 @@ double RandomFloat(float, float);
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
+    float GetPitFrogPatrolRadius() const { return _pitFrogPatrolRadius; }
+    float GetPitFrogLeashRadius() const { return _pitFrogLeashRadius; }
+    float GetPitFrogTurnRate() const { return _pitFrogTurnRate; }
+    float GetPitFrogSizeVariance() const { return _pitFrogSizeVariance; }
     float GetPitFrogPatrolAfterVinceTime() const { return _pitFrogPatrolAfterVinceTime; }
 
-    char field_0[0x4C0];               // 0x00
+    char field_0[0x494];               // 0x00
+    float _pitFrogPatrolRadius;        // 0x494
+    float _pitFrogLeashRadius;         // 0x498
+    char field_49C[0x4AC - 0x49C];     // 0x49C
+    float _pitFrogTurnRate;            // 0x4AC
+    char field_4B0[0x4B8 - 0x4B0];     // 0x4B0
+    float _pitFrogSizeVariance;        // 0x4B8
+    char field_4BC[0x4C0 - 0x4BC];     // 0x4BC
     float _pitFrogPatrolAfterVinceTime; // 0x4C0
 };
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
@@ -239,9 +367,12 @@ public:
 
     int _state;                        // 0x4C
     Vector3 _wanderPatrolCenter;       // 0x50
-    char field_5C[0x6C - 0x5C];        // 0x5C
+    float _wanderPatrolRadius;         // 0x5C
+    float _wanderLeashRadius;          // 0x60
+    char field_64[0x6C - 0x64];        // 0x64
     Vector3 _wanderDir;                // 0x6C
-    char field_78[0xA8 - 0x78];        // 0x78
+    char field_78[0xA4 - 0x78];        // 0x78
+    float _wanderTurnRate;             // 0xA4
     bool _wanderAvoidLedges;           // 0xA8
     char field_A9[0xBC - 0xA9];        // 0xA9
 };
@@ -260,18 +391,42 @@ public:
         ATTACKDIR_LEFT = 0x2,
         ATTACKDIR_RIGHT = 0x3
     };
+    MonsterMain(SwampSceneNode*);
+    virtual ~MonsterMain();
     AttackDirection CheckAttackDir();
     virtual void Message(SwampScript*, int, void*);
     virtual void DeathFX();                                        // vtable+0x70
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
 
-    char field_BC[0x240 - 0xBC];       // 0xBC
+    ResourceHandle<AnimationResource> _animDamage; // 0xBC
+    MultiAnimation _multiAnimScared;   // 0xC0
+    MultiAnimation _multiAnimDamageSpin; // 0xD4
+    MultiAnimation _multiAnimDamagePunch; // 0xE8
+    MultiAnimation _multiAnimDamageDeath; // 0xFC
+    MultiAnimation _multiAnimDamageHeadSlam; // 0x110
+    MultiAnimation _multiAnimFlatten;  // 0x124
+    MultiAnimation _multiAnimFrozen;   // 0x138
+    MultiAnimation _multiAnimFrozenRecover; // 0x14C
+    MultiAnimation _multiAnimTwister;  // 0x160
+    MultiAnimation _multiAnimToxic;    // 0x174
+    MultiAnimation _multiAnimJackhammer; // 0x188
+    MultiAnimation _multiAnimPoked;    // 0x19C
+    ResourceHandle<ModelResource> _modelDisintegrate; // 0x1B0
+    MultiAnimation _multiAnimDisintegrate; // 0x1B4
+    ResourceHandle<ModelResource> _modelCutHorizontal; // 0x1C8
+    MultiAnimation _multiAnimCutHorizontal; // 0x1CC
+    ResourceHandle<ModelResource> _modelCutVertical; // 0x1E0
+    MultiAnimation _multiAnimCutVertical; // 0x1E4
+    MultiModel _multiModelGiblets;     // 0x1F8
+    MultiAnimation _multiAnimCelebrate; // 0x20C
+    char field_220[0x240 - 0x220];     // 0x220
 };
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 class PitFrogMain : public MonsterMain { // NAME: proto-pdb:default.pdb
 public:
     PitFrogMain(SwampSceneNode* node);
+    virtual ~PitFrogMain();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -302,6 +457,8 @@ public:
         STATE_CELEBRATE = 0x12
     };
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void FrameTick();
     virtual void AnimationFinished();
     virtual void DeathFX();
     virtual void CollidedWith(CollisionType type, SwampSceneNode* critterHit, const Ptr<CollisionResultObject>& cr);
@@ -309,8 +466,23 @@ public:
     virtual SwampString Save();
     void SetRandomPatrolDir();
     Critter* GetPitFrog() { return (Critter*)_node; }
+protected:
+    virtual void SetState(int);
+public:
 
-    char field_240[0x33C - 0x240];     // 0x240
+    MultiAnimation _multiAnimWindup;   // 0x240
+    MultiAnimation _multiAnimAttackLeft; // 0x254
+    MultiAnimation _multiAnimAttackRight; // 0x268
+    MultiAnimation _multiAnimAttackStraight; // 0x27C
+    MultiAnimation _multiAnimAttackUp; // 0x290
+    MultiAnimation _multiAnimWindupAlt; // 0x2A4
+    MultiAnimation _multiAnimAttackAlt; // 0x2B8
+    MultiAnimation _multiAnimIdle;     // 0x2CC
+    MultiAnimation _multiAnimIdle2;    // 0x2E0
+    MultiAnimation _multiAnimIdleHurt; // 0x2F4
+    MultiAnimation _multiAnimRun;      // 0x308
+    MultiAnimation _multiAnimWalk;     // 0x31C
+    ResourceHandle<AnimationResource> _animHoverLand[3]; // 0x330
     Vector3 _landingFacing;            // 0x33C
     Vector3 _pitPos;                   // 0x348
     bool _haspit;                      // 0x354
@@ -318,7 +490,7 @@ public:
     char field_356[0x358 - 0x356];     // 0x356
     SwampString _patrolLoc;            // 0x358
     SwampString _pit;                  // 0x374
-    char field_390[0x394 - 0x390];     // 0x390
+    bool _canUseAltAttack;             // 0x390
     int _hoverAnimIndex;               // 0x394
     float _vinceAwayTimer;             // 0x398
 };
@@ -582,6 +754,69 @@ SwampString PitFrogMain::Save()
     str += format("\t\tlandFacing = %f %f %f;\n", _landingFacing.x, _landingFacing.y, _landingFacing.z);
     return str;
 }
+
+// FUNCTION: USA 0x0011740E
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0 + bytes PASS masked 0 (8.4 T8.c1, 2 att); no first diff in the function; precheck relink
+// `our ranges overlap at 0x0003DEB9`: the emitted ??_GPitFrogMain lands on the ??_G fold Mainstreet.obj's ??_GGateFrogMain holds
+// need: relink accepting two equal-byte ??_G COMDATs at one fold VA (C0297, one ??_G per fold), or GateFrog's ctor guarded instead;
+// cause: rule wall
+PitFrogMain::PitFrogMain(SwampSceneNode* node)
+    : MonsterMain(node), _haspit(false), _canUseAltAttack(true), _hoverAnimIndex(0), _vinceAwayTimer(0.0f)
+{
+    _multiAnimWindup.Load("pitfrog_preattack", "%s%003i", 1);
+    _multiAnimAttackLeft.Load("pitfrog_attackleft", "%s%003i", 1);
+    _multiAnimAttackRight.Load("pitfrog_attackright", "%s%003i", 1);
+    _multiAnimAttackStraight.Load("pitfrog_attackstraight", "%s%003i", 1);
+    _multiAnimAttackUp.Load("pitfrog_attackup", "%s%003i", 1);
+    _multiAnimWindupAlt.Load("pitfrog_preattackspin", "%s%003i", 1);
+    _multiAnimAttackAlt.Load("pitfrog_attackspin", "%s%003i", 1);
+    _animHoverLand[0] = g_swamp->GetAnimationManager().Load("pitfrog_hoverland001");
+    _animHoverLand[1] = g_swamp->GetAnimationManager().Load("pitfrog_hoverland002");
+    _animHoverLand[2] = g_swamp->GetAnimationManager().Load("pitfrog_hoverland003");
+    _multiAnimIdle.Load("pitfrog_idle01", "%s%003i", 1);
+    _multiAnimIdle2.Load("pitfrog_ambientCroak", "%s%003i", 1);
+    _multiAnimIdle2.Add(g_swamp->GetAnimationManager().Load("pitfrog_idle02"));
+    _multiAnimIdleHurt.Load("pitfrog_damagedInjuredIdle", "%s%003i", 1);
+    _multiAnimRun.Load("pitfrog_run", "%s%02i", 1);
+    _multiAnimWalk.Load("pitfrog_walk", "%s%003i", 1);
+    _multiAnimScared.Load("pitfrog_predamage", "%s%003i", 1);
+    _multiAnimDamageSpin.Load("pitfrog_damageflipkick", "%s%003i", 1);
+    _multiAnimDamagePunch.Load("pitfrog_damageflipkick", "%s%003i", 1);
+    _multiAnimDamageHeadSlam.Load("pitfrog_damageheadslam", "%s%003i", 1);
+    _multiAnimFlatten.Load("pitfrog_damageflatten", "%s%003i", 1);
+    _multiAnimFrozen.Load("pitfrog_damagefrozen", "%s%003i", 1);
+    _multiAnimFrozenRecover.Load("pitfrog_damagefrozenrecover", "%s%003i", 1);
+    _multiAnimTwister.Load("pitfrog_damagetwister", "%s%003i", 1);
+    _multiAnimToxic.Load("pitfrog_damageinjured", "%s%003i", 1);
+    _multiAnimPoked.Load("pitfrog_damagepoked", "%s%003i", 1);
+    _multiAnimJackhammer.Load("pitfrog_damagejackhammer", "%s%003i", 1);
+    _multiAnimDamageDeath.Load("pitfrog_damagedeathpunch", "%s%003i", 1);
+    _modelDisintegrate = g_swamp->GetModelManager().Load("pitfrog_disintegrate_base");
+    _multiAnimDisintegrate.Load("pitfrog_disintegrate_death", "%s%003i", 1);
+    _modelCutHorizontal = g_swamp->GetModelManager().Load("pitfrog_cuthorizontal_base");
+    _multiAnimCutHorizontal.Load("pitfrog_cuthorizontal_death", "%s%003i", 1);
+    _modelCutVertical = g_swamp->GetModelManager().Load("pitfrog_cutvertical_base");
+    _multiAnimCutVertical.Load("pitfrog_cutvertical_death", "%s%003i", 1);
+    _multiModelGiblets.Load("pitfrog_giblets", "%s%003i_base", 1);
+    _multiAnimCelebrate.Load("pitFrog_AmbientLaugh", "%s%003i", 1);
+    _wanderLeashRadius = gSettings.GetPitFrogLeashRadius();
+    _wanderPatrolCenter = GetPitFrog()->_homePosition;
+    _wanderPatrolRadius = gSettings.GetPitFrogPatrolRadius();
+    _wanderTurnRate = gSettings.GetPitFrogTurnRate();
+    SetState(STATE_IDLE);
+    RegisterFrameTick();
+    float scale = BeepLib::RandomFloat(1.0f - gSettings.GetPitFrogSizeVariance(), gSettings.GetPitFrogSizeVariance() + 1.0f);
+    GetPitFrog()->SetScale(scale);
+    GetPitFrog()->SetRadius(scale * GetPitFrog()->_radius);
+    GetPitFrog()->SetHeight(scale * GetPitFrog()->_height);
+    GetPitFrog()->SetShadow(true, GetPitFrog()->_radius);
+    GetPitFrog()->_shadowBone = GetPitFrog()->_model().GetBoneIndex("move", false);
+    GetPitFrog()->SetShadowTexture(g_swamp->GetTextureManager().Load("pitfrogshadow"));
+    _useAltTexture = false;
+}
+#endif
 
 // FUNCTION: USA 0x00117D11
 // PROTOTYPE: PREVIEW 0x00502555 identical

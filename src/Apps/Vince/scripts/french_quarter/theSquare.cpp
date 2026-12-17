@@ -245,6 +245,7 @@ public:
     void EnableInput() { _inputEnabled = true; }
     CarriedObject* GetCarriedObject() const { return _carriedObject; }
     void DropObjectNow(bool);
+    void PlayHint(const SwampString&, const SwampString&);
 
     char field_2C8[0x2F5 - 0x2C8];     // 0x2C8 (not reached)
     bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
@@ -413,9 +414,17 @@ public:
 };
 DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 
-// base LevelScript (proto PDB) not declared: not reached by this unit's rows
-class TheSquareRegionMain { // NAME: proto-pdb:default.pdb
+class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
+
+    char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
+};
+DECOMP_SIZE_ASSERT(LevelScript, 0x64);
+
+class TheSquareRegionMain : public LevelScript { // NAME: proto-pdb:default.pdb
+public:
+    virtual bool DoProgressHint(int level, const SwampString& name);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -423,6 +432,30 @@ public:
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
+
+// FUNCTION: USA 0x00073700
+// NAME: proto-pdb:default.pdb
+bool TheSquareRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    // a switch, not an if range test: case-level temporaries get their own slots (frame 0x3c, as bakeryMain's row)
+    switch (level) {
+    case 0:
+    case 1:
+    case 2: {
+        int touched = 0;
+        // !FAKE: c2 schedule; stand-in local (the PDB records none); retail destroys the "clockplatform" temp before GetScript, keeping Find's result in edi
+        // Stands in for: pManager->Find("clockplatform")->GetScript()->Message(this, 0x16, &touched);
+        Critter* clock = pManager->Find("clockplatform");
+        clock->GetScript()->Message(this, 0x16, &touched);
+        if (!touched) {
+            pManager->GetVince()->PlayHint(name, "");
+            if (level == 2)
+                return false;
+        }
+    }
+    }
+    return true;
+}
 
 class MasqueradeMaskMain : public CarriedObjectMain { // NAME: proto-pdb:default.pdb
 public:

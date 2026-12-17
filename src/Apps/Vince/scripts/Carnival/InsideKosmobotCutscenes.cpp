@@ -1,4 +1,6 @@
 #include "../../../../include/decomp.h"
+#include <string.h>
+#include <float.h>
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
@@ -7,12 +9,21 @@ template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
     ~basic_string() { _Tidy(true); }
+    const E* c_str() const { return _Myptr(); } // src proto-pdb:default.pdb c_str
+    const E* _Myptr() const { return _BUF_SIZE <= _Myres ? _Bx._Ptr : _Bx._Buf; }
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
 
 private:
-    char _pad00[0x1C];
+    enum { _BUF_SIZE = 16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E) };
+    char _Alval;                       // 0x00
+    union {
+        E _Buf[_BUF_SIZE];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
 };
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
@@ -179,6 +190,7 @@ class HUDUI { // NAME: proto-pdb:default.pdb
 public:
     void EndExpandedLetterbox(float);
     void ClearSubtitle();
+    void SetSubtitle(const unsigned short* text, float lifetime);
 private:
     static HUDUI* _self;
     friend class KJDFinalCamera;
@@ -211,6 +223,27 @@ void KJDFinalCamera::AnimationFinished()
     HUDUI::_self->EndExpandedLetterbox(1.0f);
     HUDUI::_self->ClearSubtitle();
     InvalidateScript();
+}
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString& str);
+};
+
+// FUNCTION: USA 0x0005496A
+// NAME: proto-pdb:default.pdb
+void KJDFinalCamera::AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone)
+{
+    if (strncmp(name.c_str(), "trigger_subtitle_", 17) == 0) {
+        HUDUI::_self->ClearSubtitle();
+        if (value > 0.0f) {
+            // !FAKE: schedule; stand-in local (absent from the PDB proc); retail frees the string temporary before SetSubtitle
+            // Stands in for: HUDUI::_self->SetSubtitle(LocalizedStrings::Instance().GetGameString(name.c_str() + 8), FLT_MAX)
+            const unsigned short* tmp = LocalizedStrings::Instance().GetGameString(name.c_str() + 8);
+            HUDUI::_self->SetSubtitle(tmp, FLT_MAX);
+        }
+    }
 }
 
 class SwampInput { // NAME: proto-pdb:default.pdb

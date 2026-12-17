@@ -3,7 +3,10 @@
 #ifndef GAMECAM_H
 #define GAMECAM_H
 
-class GameCam { // NAME: proto-pdb:default.pdb
+#include "Libs/Swamp/include/SwampSceneNode.h"
+class SwampCamera : public SwampSceneNode {
+};
+class GameCam : public SwampCamera { // NAME: proto-pdb:default.pdb
 public:
     void SetShakeFactor(float shake, float duration);
 };

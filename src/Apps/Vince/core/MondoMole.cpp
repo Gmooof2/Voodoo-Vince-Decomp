@@ -67,6 +67,7 @@ template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle& h);
     T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
@@ -101,6 +102,59 @@ public:
 };
 DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
 
+class ModelResource : public ResourceBase { // NAME: proto-pdb:default.pdb
+public:
+    char field_24[0x60 - 0x24];        // 0x24
+};
+DECOMP_SIZE_ASSERT(ModelResource, 0x60);
+
+class MultiModel { // NAME: proto-pdb:default.pdb
+public:
+    void Load(const SwampString& baseName, const char* formatString, int startindex);
+
+    SwampShuffleQueue<ResourceHandle<ModelResource> > _modelQueue; // 0x00
+};
+DECOMP_SIZE_ASSERT(MultiModel, 0x14);
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    ModelManager& GetModelManager() const { return *_modelManager; }
+
+    char field_0[0x28];                // 0x00
+    ModelManager* _modelManager;       // 0x28
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
+
+class Globals { // NAME: proto-pdb:default.pdb
+public:
+    float GetMondoMoleSizeVariance() const { return _mondoMoleSizeVariance; }
+
+    char field_0[0x374];               // 0x00
+    float _mondoMoleSizeVariance;      // 0x374
+};
+
+extern Globals gSettings; // NAME: proto-pdb:default.pdb
+
+struct Vector3 { // NAME: proto-pdb:default.pdb
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+};
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     enum NodeOptions { // NAME: proto-pdb:default.pdb
@@ -108,7 +162,9 @@ public:
     };
 
     void SetOption(unsigned int option, bool value, bool recursive);
-    virtual ~SwampSceneNode();                                     // vtable+0x00
+    void SetScale(float f);
+    unsigned int GetZone() const;
+    virtual ~SwampSceneNode();                                    // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
@@ -191,7 +247,12 @@ DECOMP_SIZE_ASSERT(CollidableNode, 0xAC);
 
 class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
-    float _height;                     // 0xAC
+    void SetHeight(float h);
+    void SetRadius(float r);
+    float GetHeight() const { return _height; }
+    float GetRadius() const { return _radius; }
+
+    float _height;                    // 0xAC
     float _radius;                     // 0xB0
 };
 DECOMP_SIZE_ASSERT(CollidableCylinder, 0xB4);
@@ -202,9 +263,14 @@ public:
     void SetAnimSpeed(float);
 };
 
+// Retail layout (C0147): Critter _isPushedByWhammyRing 0x2B8 -> 0x2C8.
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
     void MakeDead(bool);
+    void EnablePushedByWhammyRing(bool b) { _isPushedByWhammyRing = b; }
+
+    char field_B4[0x2C8 - 0xB4];       // 0xB4
+    bool _isPushedByWhammyRing;        // 0x2C8 proto 0x2B8
 };
 
 inline Critter* CritterMain::GetCritter() { return (Critter*)_node; }
@@ -214,10 +280,32 @@ public:
     enum Messages { // NAME: proto-pdb:default.pdb
         MESSAGE_MONSTER_KILLED = 0x14
     };
+    MonsterMain(SwampSceneNode* node);
     virtual ~MonsterMain();
     virtual void DeathFX();                                        // vtable+0x70
 
-    char field_BC[0x184];              // 0xBC
+    ResourceHandle<AnimationResource> _animDamage; // 0xBC
+    MultiAnimation _multiAnimScared;   // 0xC0
+    MultiAnimation _multiAnimDamageSpin; // 0xD4
+    MultiAnimation _multiAnimDamagePunch; // 0xE8
+    MultiAnimation _multiAnimDamageDeath; // 0xFC
+    MultiAnimation _multiAnimDamageHeadSlam; // 0x110
+    MultiAnimation _multiAnimFlatten;  // 0x124
+    MultiAnimation _multiAnimFrozen;   // 0x138
+    MultiAnimation _multiAnimFrozenRecover; // 0x14C
+    MultiAnimation _multiAnimTwister;  // 0x160
+    MultiAnimation _multiAnimToxic;    // 0x174
+    MultiAnimation _multiAnimJackhammer; // 0x188
+    MultiAnimation _multiAnimPoked;    // 0x19C
+    ResourceHandle<ModelResource> _modelDisintegrate; // 0x1B0
+    MultiAnimation _multiAnimDisintegrate; // 0x1B4
+    ResourceHandle<ModelResource> _modelCutHorizontal; // 0x1C8
+    MultiAnimation _multiAnimCutHorizontal; // 0x1CC
+    ResourceHandle<ModelResource> _modelCutVertical; // 0x1E0
+    MultiAnimation _multiAnimCutVertical; // 0x1E4
+    MultiModel _multiModelGiblets;     // 0x1F8
+    MultiAnimation _multiAnimCelebrate; // 0x20C
+    char field_220[0x240 - 0x220];     // 0x220
 };
 DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
@@ -287,6 +375,7 @@ public:
     };
 
     MondoMoleMain(SwampSceneNode* node);
+    virtual ~MondoMoleMain();
     virtual void Activate();
     virtual void Deactivate();
     virtual void TimerEvent(unsigned int timerId);
@@ -302,8 +391,24 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 public:
 
+    Critter* GetMole() { return (Critter*)_node; }
+
     bool _active;                    // 0x240
-    char field_241[0xFF];              // 0x241
+    float _targetTimer;                // 0x244
+    MultiAnimation _multiAnimIdle;     // 0x248
+    MultiAnimation _multiAnimWindup;   // 0x25C
+    MultiAnimation _multiAnimWindupAlt; // 0x270
+    MultiAnimation _multiAnimAttack;   // 0x284
+    MultiAnimation _multiAnimAttackAlt; // 0x298
+    MultiAnimation _multiAnimAppear;   // 0x2AC
+    MultiAnimation _multiAnimDisappear; // 0x2C0
+    MultiAnimation _multiAnimIdleHurt; // 0x2D4
+    MultiAnimation _multiAnimIdleLaugh; // 0x2E8
+    MultiAnimation _multiAnimBlockStart; // 0x2FC
+    MultiAnimation _multiAnimBlockHold; // 0x310
+    MultiAnimation _multiAnimBlockEnd; // 0x324
+    Critter* _mound;                   // 0x338
+    bool _altAttack;                   // 0x33C
 };
 DECOMP_SIZE_ASSERT(MondoMoleMain, 0x340);
 
@@ -311,7 +416,16 @@ void* operator new(unsigned int size, const char* file, int line);
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 unsigned int Random(); // src proto-pdb:default.pdb Random
+double RandomFloat(float, float);
 }
+
+class CritterManager { // NAME: proto-pdb:default.pdb
+public:
+    Critter* Create(const SwampString& name, const SwampString& scriptname, const char* species,
+                    ResourceHandle<ModelResource> mh, const Vector3& loc, const Quaternion& orient, unsigned int zone);
+};
+
+extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 
 // FUNCTION: USA 0x0011FC4F
 // PROTOTYPE: PREVIEW 0x0050894B identical
@@ -529,6 +643,66 @@ SwampScript* MondoMoundMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\common\\MondoMole.h", 104) MondoMoundMain(node);
 }
+
+// FUNCTION: USA 0x00120AFE
+// PROTOTYPE: PREVIEW 0x005097DE near-identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.4 T8.c2); precheck relink: our ranges overlap at 0x001212EE (the vptr store emits ??_7/??_GMondoMoleMain, slot 0 at the fold ??_GGateMoleMain holds)
+// need: fold-alias pin ??_EMondoMoleMain/??_GMondoMoleMain at 0x001212EE (vtable 0x001F26C0 slot +0x00; C0297, C0300); cause: rule wall
+MondoMoleMain::MondoMoleMain(SwampSceneNode* node) : MonsterMain(node), _active(false), _targetTimer(0.0f), _mound(0), _altAttack(false)
+{
+    _multiAnimIdle.Load("mondomole_idle", "%s%003i", 1);
+    _multiAnimWindup.Load("mondomole_preattack", "%s%003i", 1);
+    _multiAnimAttack.Load("mondomole_attack", "%s%003i", 1);
+    _multiAnimWindupAlt.Load("mondomole_preattackalt", "%s%003i", 1);
+    _multiAnimAttackAlt.Load("mondomole_attackalt", "%s%003i", 1);
+    _multiAnimAppear.Load("mondomole_appear", "%s%003i", 1);
+    _multiAnimDisappear.Load("mondomole_disappear", "%s%003i", 1);
+    _multiAnimIdleHurt.Load("mondomole_damageInjured", "%s%003i", 1);
+    _multiAnimIdleLaugh.Load("mondomole_ambientlaugh", "%s%003i", 1);
+    _multiAnimIdleLaugh.Load("mondomole_ambientgrowl", "%s%003i", 1);
+    _multiAnimBlockStart.Load("mondomole_blockStart", "%s%003i", 1);
+    _multiAnimBlockHold.Load("mondomole_blockhold", "%s%003i", 1);
+    _multiAnimBlockEnd.Load("mondomole_blockend", "%s%003i", 1);
+
+    _multiAnimScared.Load("mondomole_predamage", "%s%003i", 1);
+    _multiAnimDamageSpin.Load("mondomole_damageflipkick", "%s%003i", 1);
+    _multiAnimDamagePunch.Load("mondomole_damageflipkick", "%s%003i", 1);
+    _multiAnimDamageHeadSlam.Load("mondomole_damageheadslam", "%s%003i", 1);
+    _multiAnimDamageDeath.Load("mondomole_damagedeathpunch", "%s%003i", 1);
+    _multiAnimFlatten.Load("mondomole_damageflatten", "%s%003i", 1);
+    _multiAnimFrozen.Load("mondomole_damagefrozen", "%s%003i", 1);
+    _multiAnimFrozenRecover.Load("mondomole_damagefrozenrecover", "%s%003i", 1);
+    _multiAnimTwister.Load("mondomole_damagetwister", "%s%003i", 1);
+    _multiAnimToxic.Load("mondomole_damageinjured", "%s%003i", 1);
+    _multiAnimPoked.Load("mondomole_damagepoked", "%s%003i", 1);
+    _multiAnimJackhammer.Load("mondomole_damagejackhammer", "%s%003i", 1);
+    _modelDisintegrate = g_swamp->GetModelManager().Load("mondomole_disintegrate_base");
+    _multiAnimDisintegrate.Load("mondomole_disintegrate_death", "%s%003i", 1);
+    _modelCutHorizontal = g_swamp->GetModelManager().Load("mondomole_cuthorizontal_base");
+    _multiAnimCutHorizontal.Load("mondomole_cuthorizontal_death", "%s%003i", 1);
+    _modelCutVertical = g_swamp->GetModelManager().Load("mondomole_cutvertical_base");
+    _multiAnimCutVertical.Load("mondomole_cutvertical_death", "%s%003i", 1);
+    _multiModelGiblets.Load("mondomole_giblets", "%s%003i_base", 1);
+    _multiAnimCelebrate.Load("mondomole_ambientlaugh", "%s%003i", 1);
+
+    _node->SetOption(SwampSceneNode::DontDraw, true, false);
+    float scale = BeepLib::RandomFloat(1.0f - gSettings.GetMondoMoleSizeVariance(), gSettings.GetMondoMoleSizeVariance() + 1.0f);
+    _node->SetScale(scale);
+    GetMole()->SetRadius(scale * GetMole()->GetRadius());
+    GetMole()->SetHeight(scale * GetMole()->GetHeight());
+
+    // !FAKE: c1xx front end; stand-in locals assigned inside the call; retail loads g_swamp->_modelManager, _node, pManager before GetZone, the PDB records no local (probe_form T8.c2: normdiff 92 -> 44 -> 0)
+    // Stands in for: _mound = pManager->Create("mondomound", "mondomound", "mondomound", g_swamp->GetModelManager().Load("mondomound_base"), GetMole()->GetWorldPosition(), GetMole()->GetWorldRotation(), GetMole()->GetZone());
+    CritterManager* v0;
+    // !FAKE: c1xx front end; stand-in local assigned inside the call; places the g_swamp->_modelManager load first (probe_form T8.c2: normdiff 44 without it -> 0)
+    ModelManager* v1;
+    _mound = (v0 = pManager)->Create("mondomound", "mondomound", "mondomound", (v1 = &g_swamp->GetModelManager())->Load("mondomound_base"),
+                              GetMole()->GetWorldPosition(), GetMole()->GetWorldRotation(), GetMole()->GetZone());
+    GetMole()->EnablePushedByWhammyRing(false);
+}
+#endif
 
 // FUNCTION: USA 0x0012130A
 // PROTOTYPE: PREVIEW 0x00509FCE identical

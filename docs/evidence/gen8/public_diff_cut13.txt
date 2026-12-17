@@ -1,0 +1,53 @@
+T15.c3 public text diff: cut 13 69dfe664 (tree 968bfdf2) vs cut 12 f9ca0ae9 (export HEAD^)
+ README.md             |  10 +-
+ SETUP.md              |   4 +-
+ docs/function_map.md  | 276 +++++++++---------
+ docs/function_map.svg | 766 +++++++++++++++++++++++++-------------------------
+ 4 files changed, 530 insertions(+), 526 deletions(-)
+unchanged: README.facts.md (not in public tree), src/READING_GUIDE.md
+files: added 43 removed 0 modified 129 (git diff --name-status HEAD^ HEAD)
+added:
+cookbook/C0512.md
+cookbook/C0513.md
+cookbook/C0514.md
+cookbook/C0515.md
+cookbook/C0516.md
+cookbook/C0517.md
+cookbook/C0518.md
+cookbook/C0519.md
+cookbook/C0520.md
+cookbook/C0521.md
+cookbook/C0522.md
+cookbook/C0523.md
+cookbook/C0524.md
+cookbook/C0525.md
+cookbook/C0526.md
+cookbook/C0527.md
+cookbook/C0528.md
+cookbook/C0529.md
+cookbook/C0530.md
+cookbook/C0531.md
+docs/evidence/gen8/census_8.3_keys.md
+docs/evidence/gen8/packet_8.3.md
+docs/evidence/gen8/packet_8.3/detail.md
+docs/evidence/gen8/packet_8.3/hand_pins.md
+docs/evidence/gen8/packet_8.3/hand_pins.py
+docs/evidence/gen8/packet_8.3/inherited.md
+docs/evidence/gen8/packet_8.3/inherited.py
+docs/evidence/gen8/packet_8.3/literals.md
+docs/evidence/gen8/packet_8.3/literals.py
+docs/evidence/gen8/packet_8.3/name_form.md
+docs/evidence/gen8/packet_8.3/name_form.py
+docs/evidence/gen8/packet_8.3/routes.md
+docs/evidence/gen8/packet_8.3/routes.py
+docs/evidence/gen8/packet_8.3/statics.md
+docs/evidence/gen8/packet_8.3/statics.py
+docs/evidence/gen8/tidy_8.3.md
+docs/evidence/gen8/tidy_8.3_cites.md
+docs/matching/attempts-8.3.jsonl
+rules/D161.md
+rules/D162.md
+rules/D163.md
+src/Libs/BeepLib/Xbox/Official_Release/crc32.c
+src/Libs/BeepLib/Xbox/Official_Release/inftrees.c
+values export: whole hits 189 (8.2: 182); files 1634 incl untracked tools/__pycache__/vv_inputs.cpython-315.pyc (game_dir whole 1)

@@ -169,12 +169,6 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 // FUNCTION: USA 0x000D1A27
 // PROTOTYPE: PREVIEW 0x004BCCE2 identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 96.49, bytes mismatch (retail threads the second _bin test: zero store jumps to the end, last header compare je to _valid)
-// T12.c23 at-stop 20: retail = failure-first if/else with 0 CSE'd in edi; C0244 redundant-test if/else gives the layout
-// but no edi (81.06: 5 zero uses stay `and [m],0`); else-if chains repeating `_bin = 0` get edi by tail merge but the
-// merged block keeps the first instance's place (m2/n1 95.96, n5 91.49); repeating the dataSize test (94.47) CSEs 0x14C
-// 6.5 T15 M17 trial: C4 nested pass test (&& and fully nested), both: 7 probes, first diff +0x6F -> +0x6A, 1 runs, best 95.96; 7.4 T20 M17 opus: || failure block, inner id/version re-test, two _bin = 0 stores: probe first diff +0x6F -> +0x55, 0 runs, best 96.49; 7.4 T20 M17 fable: goto form (and do/while(0), 3 arm variants, all byte-equal): probe first diff +0x6F -> +0x6A, 1 runs, best 95.96
 FireFlyResource::FireFlyResource(const SwampString& name) : ResourceBase(name), _bin(0), _tdf(0)
 {
     // !FAKE: c1xx front end; block scope; retail destroys shortname before the header check (match_one 61.8 -> 78.3)
@@ -184,13 +178,20 @@ FireFlyResource::FireFlyResource(const SwampString& name) : ResourceBase(name), 
         _bin = (const FFlyBinFile*)rawData.data;
     }
     if (_bin) {
-        if (_bin->id != 0x594C4646 || _bin->version != 3 || _bin->dataSize != 0x14C) // retail constants
+        // !FAKE: c2 block layout; duplicated statement; 96.49 -> 100 (D164: adjacent duplicated zero stores + redundant else-arm test; retail keeps the merged zero store between the tests and _valid, 0 in edi, C0549)
+        // Stands in for: if (_bin->id != 0x594C4646 || _bin->version != 3 || _bin->dataSize != 0x14C) _bin = 0; if (_bin) _valid = true;
+        if (_bin->id == 0x594C4646 && _bin->version == 3) { // retail constants
+            if (_bin->dataSize != 0x14C) {
+                _bin = 0;
+                return;
+            }
+        } else if (_bin) {
             _bin = 0;
-        if (_bin)
-            _valid = true;
+            return;
+        }
+        _valid = true;
     }
 }
-#endif
 
 // FUNCTION: USA 0x000D1AA4
 // PROTOTYPE: PREVIEW 0x004BCD5F identical

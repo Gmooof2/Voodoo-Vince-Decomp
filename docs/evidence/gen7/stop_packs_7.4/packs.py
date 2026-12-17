@@ -1,13 +1,14 @@
 """7.4 T20.c1 stop packs (C0053): one pack per at-stop row, INDEX.tsv beside them. Packs hold game bytes (D46): --out must
 be under .run/ (refused elsewhere). Moved from .run/7.4/stop/ at 7.4 T22; ROWS and EXPERIMENTS are 7.4's round, edit
-them for a new round.
+them for a new round. 8.4 T10.c1: ROWS is 8.4's round (docs/evidence/gen8/wall_classes_8.4.md probed + no-draft rows);
+7.4's round stays as ROWS_74 / VAL_74 / EXPERIMENTS_74; 8.4 experiments come from the row's pool_notes `untried:` clause.
 
 Per drafted row: copy the unit to <out>/work/<va>/, flip ONLY the row's own `#ifdef NON_MATCHING` (found by its
 `// FUNCTION: USA 0x<VA>` marker), plus helper guards (no FUNCTION marker in the block or 3 lines above) only when the
 copy fails to compile; msvc71.compile_one with build.flags_of(unit); `va_dis.py obj` beside retail; `va_dis.py dis`.
 Census rows (no marker in src): retail dis, callees named from symbols.txt/symbols_pin.txt, callers by rel32 call scan.
 Stop note: ledger attempts/best (match_one.load_ledger, is_attempt), guard comment lines, pointers, one untried
-experiment (EXPERIMENTS below, hand-written from the packs). No match_one runs. Scratch copies deleted at the end.
+experiment (7.4: EXPERIMENTS_74 below, hand-written from the packs; 8.4: experiment()). No match_one runs. Scratch copies deleted at the end.
 usage: packs.py --out .run/<phase>/stop [VA ...]   (run from the repo root or anywhere; the repo is found upward)
 """
 import re
@@ -30,7 +31,7 @@ SRC = REPO / "src"
 OUT = WORK = None  # set by main from --out
 GUARD = "#ifdef NON_MATCHING"
 
-ROWS = [  # (VA, short)
+ROWS_74 = [  # (VA, short): 7.4's round
     ("001255DB", "RenderGameScene"), ("000DC46C", "Transition"), ("0006B425", "RenderLighting"),
     ("000D0973", "LightningFlashUpdate"), ("000D69DF", "GenerateEnvironmentMap"),
     ("000B3964", "GetFogShaderParameters"), ("000B67C1", "SwampSceneRenderScene"), ("000D0C95", "FogZoneRender"),
@@ -44,8 +45,8 @@ ROWS = [  # (VA, short)
     ("0002A7C6", "HannahFrameTick"),
 ]
 
-# validation.md / pool_notes pointers per row (7.3 forms F*, probes P*; pool_notes lines found by grep at run time)
-VAL = {
+# 7.4 round: docs/ops/validation/gen7.md pointers per row (7.3 forms F*, probes P*)
+VAL_74 = {
     "001255DB": "V7.3-P3, P2, B4, K6, R6", "000DC46C": "V7.3-P4, B4, K6, R6", "0006B425": "V7.3-P5, P2, B4, K6, R6",
     "000D0973": "V7.3-P6, B4, K6, R6", "000D69DF": "V7.3-P7, P2, B4, K6, R6", "000B3964": "V7.3-P2, P12",
     "000B67C1": "V7.3-P2, P12", "000D0C95": "V7.3-P2, P12", "000D8682": "V7.3-P2, P12", "000E6546": "V7.3-P2, P12",
@@ -57,7 +58,160 @@ VAL = {
     "0002A7C6": "(none in 7.3; T19.c4 stop notes: phase-ends/current/logs/T19.c4.md)",
 }
 
-EXPERIMENTS = {}  # VA -> one untried experiment (filled from the packs; see the bottom of this file)
+EXPERIMENTS_74 = {}  # VA -> one untried experiment (7.4 round, filled from the packs; see the bottom of this file)
+
+ROWS = [  # (VA, short): 8.4 T10 round, wall_classes_8.4.md probed + no-draft rows
+    ("00133F82", "WhammyProjectileMain_FrameTick"),
+    ("000DE0F6", "GetPlaneEquation"),
+    ("000C5257", "ZoneNode_Init"),
+    ("000C54D0", "Swamp_LoadWorld"),
+    ("000C9AE6", "RegionTrigger_Save"),
+    ("000CA08B", "RegionManager_Create"),
+    ("000DF873", "BSPnode_SphereHitTag"),
+    ("000DF5B7", "BSPnode_PointInTriangle"),
+    ("0010A0EA", "CameraManager_GetBlendedCamera"),
+    ("0006F61F", "FFlyRingSurf_Spawn"),
+    ("0006F7B1", "FFlyPlaneSurf_Spawn"),
+    ("0006D657", "FFlyEmitter_Step"),
+    ("000DD4A5", "Matrix_AffineMultiply"),
+    ("000DDD76", "Matrix_Orient"),
+    ("000DE1FC", "TransformPlane"),
+    ("000DE552", "Frustum_TrimFrustum"),
+    ("0004AE71", "KosmoBotHeadMain_AnimationTrigger"),
+    ("000B032F", "GatorNode_UpdateDeformationMatrices"),
+    ("0013DD41", "ChaptersMenu_UpdatePic"),
+    ("000573CD", "AirplaneCam_GetViewMatrix"),
+    ("001138D0", "MusicManager_PopOverlay"),
+    ("000BD9A2", "ResourceCache_ResourceCache"),
+    ("00137D6F", "DebugCam_Update"),
+    ("000B8EDE", "SwampSound_GetWaveData"),
+    ("000BA510", "SoundManager_PlaySound"),
+    ("000DDC1E", "Matrix_View"),
+    ("00034FE2", "BeepTDF_ParseRawData"),
+    ("000CD9FE", "LightManager_GetLights"),
+    ("0002E831", "FanBoatWake_Update"),
+    ("0007FDA7", "GasPumpMain_TimerEvent"),
+    ("000D1A27", "FireFlyResource_FireFlyResource"),
+    ("0008F1E9", "DollyMain_SetState"),
+    ("0010EB1A", "CarriedObjectMain_Message"),
+    ("000ED7EA", "Critter_CanJorgeCollideWithMe"),
+    ("0013F331", "VoodooShopVinceMain_AnimationFinished"),
+    ("00061379", "VinceGatekeeperJam_Setup"),
+    ("000614F6", "VinceGatekeeperJam_SetState"),
+    ("0007DE6D", "CymbalsMain_FrameTick"),
+    ("000DF42A", "Bog_SortGeometry"),
+    ("00132414", "RoachMain_FrameTick"),
+    ("000ED493", "CritterMain_CollidedWith"),
+    ("000EEACE", "Critter_Load"),
+    ("000F3C8C", "MonsterGiblets_Giblet_Update"),
+    ("0006AD77", "SpotLightBeam_SpotLightBeam"),
+    ("0006E30A", "FFlyLinearCurveCtrlV3_Evaluate"),
+    ("000D1C32", "RumbleResource_GenSamples"),
+    ("000A0470", "BoxGateHintRegionMain_EnteringRegion"),
+    ("0009CBA1", "LeverTNTMain_Message"),
+    ("000D64A2", "SwampSpookyRenderer_FinishRender"),
+    ("000ED200", "Critter_GetAngleDiff"),
+    ("000E6A70", "SkullUIMain_Message"),
+    ("0006E12D", "FFlyLinearCurveCtrl_Evaluate"),
+    ("000AF59D", "GatorNode_Update"),
+    ("00064515", "RodeoRatMain_RodeoRatMain"),
+    ("0006A615", "LanternMain_LanternMain"),
+    ("0002A7C6", "HannahMain_FrameTick"),
+    ("00079EC5", "FlourSackMain_Load"),
+    ("00136A17", "EyeCam_LosingControl"),
+    ("0002A9F6", "HannahMain_TimerEvent"),
+    ("000C7BC4", "ParticleRenderer_Render"),
+    ("000406CC", "CarRideMain_Message"),
+    ("000408A9", "CarRideMain_AnimationTrigger"),
+    ("00029B3D", "WindyBits_Render"),
+    ("000BD419", "ModelResource_ModelResource"),
+    ("0003BA7A", "WheelOfMysteryMain_FrameTick"),
+    ("00125854", "VinceLoadScreen_RenderLoadScene"),
+]
+
+# gen8 evidence pointers per row ("-" = none; pool_notes lines found by grep at run time)
+VAL = {
+    "00133F82": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DE0F6": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000C5257": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000C54D0": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000C9AE6": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000CA08B": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DF873": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DF5B7": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0010A0EA": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006F61F": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006F7B1": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006D657": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DD4A5": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DDD76": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DE1FC": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DE552": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0004AE71": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000B032F": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0013DD41": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000573CD": "gen8: census_8.2_keys.md, census_8.3_keys.md, slot_pins_8.2.md, slot_pins_8.2_rows.md",
+    "001138D0": "gen8: census_8.2_keys.md, census_8.3_keys.md, merged_tails_8.4.md",
+    "000BD9A2": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "00137D6F": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000B8EDE": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000BA510": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000DDC1E": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "00034FE2": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000CD9FE": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0002E831": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0007FDA7": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000D1A27": "gen8: census_8.2_keys.md, census_8.3_keys.md, merged_tails_8.4.md",
+    "0008F1E9": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0010EB1A": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000ED7EA": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0013F331": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "00061379": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000614F6": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0007DE6D": "gen8: census_8.2_keys.md, census_8.3_keys.md, slot_pins_8.2.md, slot_pins_8.2_rows.md",
+    "000DF42A": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "00132414": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000ED493": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000EEACE": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000F3C8C": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006AD77": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006E30A": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000D1C32": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000A0470": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0009CBA1": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000D64A2": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000ED200": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000E6A70": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "0006E12D": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "000AF59D": "gen8: census_8.2_keys.md, census_8.3_keys.md",
+    "00064515": "-",
+    "0006A615": "-",
+    "0002A7C6": "gen8: census_8.2_keys.md, census_8.3_keys.md, slot_pins_8.2_rows.md, slot_pins_8.2_rows.tsv",
+    "00079EC5": "gen8: census_8.2_keys.md, census_8.3_keys.md, slot_pins_8.2_rows.md, slot_pins_8.2_rows.tsv",
+    "00136A17": "gen8: census_8.2_keys.md, census_8.3_keys.md, slot_pins_8.2_rows.md, slot_pins_8.2_rows.tsv",
+    "0002A9F6": "gen8: census_8.3_keys.md, packet_8.3/literals.md, packet_8.3/statics.md",
+    "000C7BC4": "gen8: census_8.3_keys.md, packet_8.3/name_form.md, packet_8.3/statics.md",
+    "000406CC": "gen8: census_8.3_keys.md, packet_8.3/statics.md",
+    "000408A9": "-",
+    "00029B3D": "gen8: census_8.3_keys.md, packet_8.3/name_form.md, packet_8.3/statics.md",
+    "000BD419": "gen8: census_8.2_keys.md, packet_8.3/hand_pins.md",
+    "0003BA7A": "gen8: census_8.3_keys.md, packet_8.3/statics.md",
+    "00125854": "gen8: census_8.3_keys.md, packet_8.3/statics.md",
+}
+
+
+def experiment(va):
+    """8.4 round: the row's pool_notes `untried:` clause when it names one, else none recorded."""
+    p = REPO / "config/pool_notes.toml"
+    for ln in p.read_text(encoding="utf-8").splitlines():
+        if f"0x{va}".lower() in ln.lower() or (SYMS.get(int(va, 16)) and ln.startswith(f'"{SYMS[int(va, 16)][0]}"')):
+            u = re.findall(r"untried: ([^;·\"]*)", ln)
+            if u and not u[-1].strip().startswith("none"):
+                return u[-1].strip()
+    return "none recorded (8.4 T10)"
+
+
+SYMS = {}
 
 JMP = re.compile(r"^(j\w+|call|loop\w*)$")
 
@@ -311,11 +465,11 @@ def pack(va, short, S, xd, x):
     note = ["", "## stop note",
             f"ledger (all phases, is_attempt): {n} attempts, best {best}, phases {', '.join(map(str, phases)) or '-'}",
             "guard comment lines (verbatim):"] + [f"    {c}" for c in info.get("comments", [])] + [
-            f"validation.md: {VAL.get(va, '-')} (docs/ops/validation.md:4654-4707)",
+            f"evidence: {VAL.get(va, '-')} (7.4 round lines: docs/ops/validation/gen7.md)",
             "pool_notes: " + (", ".join(pool_lines(va)) or "none"),
             "untried experiment (not in the ledger forms, guard notes, validation lines or pool_notes; legal under "
             "CONVENTIONS.md §4 forbidden list, D116, D117/D157, and §5 NON_MATCHING):",
-            "    " + EXPERIMENTS.get(va, "TODO")]
+            "    " + experiment(va)]
     out.write_text("\n".join(H + diff + note + body) + "\n", encoding="utf-8")
     off = "-"
     src_line = freal if disp and freal else ffirst
@@ -338,6 +492,7 @@ def main(argv):
     argv = argv[2:]
     OUT.mkdir(parents=True, exist_ok=True)
     S = syms()
+    SYMS.update(S)
     xd = vv_inputs.input_path("retail_xbe").read_bytes()
     x = xbe_info.parse_xbe(xd)
     want = {a.upper() for a in argv}
@@ -364,7 +519,7 @@ def main(argv):
 _CENSUS = ("no draft: write a plain first draft from the prototype function (PREVIEW twin) under NON_MATCHING, then "
            "probe whether its no-gap g_swamp reload (V7.3-P2) survives in our build before any form work; no lever "
            "has been tried on this row")
-EXPERIMENTS.update({
+EXPERIMENTS_74.update({
     "001255DB": "drop the `Swamp* v0` stand-in and bind `SwampScene& v1 = g_swamp->GetScene();` as the FIRST "
                 "statement inside `if (g_swamp->GetCamera())`, using v1 for both UpdateScene and RenderScene "
                 "(scene ref bound inside the test block, before g_CameraManager->Update; notes list a scene ref, not "

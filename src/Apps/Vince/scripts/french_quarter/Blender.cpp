@@ -632,6 +632,9 @@ public:
     virtual void Stun(float);                                      // vtable+0x3C
     virtual float GetGravity();                                    // vtable+0x40
     virtual void ReturnToHome();                                   // vtable+0x44
+
+    char field_200[0x26C - 0x200];     // 0x200 (not reached)
+    int _health;                       // 0x26C (proto 0x25C)
 };
 
 class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
@@ -645,7 +648,7 @@ public:
     CarriedObject* GetCarriedObject() const { return _carriedObject; }
     void DropObjectNow(bool respawn);
 
-    char field_200[0x2F5 - 0x200];     // 0x200 (not reached)
+    char field_270[0x2F5 - 0x270];     // 0x270 (not reached)
     bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
     char field_2F6[0x300 - 0x2F6];     // 0x2F6
     CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
@@ -1181,6 +1184,15 @@ void VinceInBlender::Message(SwampScript* source, int message, void* data)
         SetState(STATE_POPOUT);
         break;
     }
+}
+
+// FUNCTION: USA 0x000778CB
+// NAME: proto-pdb:default.pdb
+bool VinceInBlender::LosingControl(const SwampString& newname)
+{
+    if (GetVince()->_health <= 0)
+        return true;
+    return false;
 }
 
 // FUNCTION: USA 0x000778DB

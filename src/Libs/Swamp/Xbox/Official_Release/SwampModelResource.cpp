@@ -1278,7 +1278,8 @@ ModelResource::~ModelResource()
 // PROTOTYPE: PREVIEW 0x004A8170 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.92, bytes +0x5 (masked 0): frame/stack wall, frame 0x34 vs 0x30 (retail shares offset's slot with both push_back temps; 8 probes)
+// best: match_one objdiff 99.92, bytes +0x3: stack layout, frame 0x34 vs 0x30 (retail offset -8 shared with both push_back temps; ours new-temp -8, offset -0xc); T7.c5 ~25 slot probes no change
+// T7.c8 probe: `v0 = new ...; push_back(+v0)` shares the slot (frame 0x30) but joins the null arm in eax where retail stores per arm; ptr-to-temp, ternary no change
 ModelResource::ModelResource(const SwampString& name)
     : ResourceBase(name), _gator(0), _hasBSPs(false), _usesAlpha(false), _hasMirrors(false), _myGator(0)
 {

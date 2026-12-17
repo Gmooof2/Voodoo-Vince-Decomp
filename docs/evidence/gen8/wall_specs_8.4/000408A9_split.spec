@@ -1,0 +1,1 @@
+{'base': [], 'split': [('                SoundManager::PlaySound("css_dooropen", 0x20, v0, true, 0.0f, 0.0f);\n                v0->GetScript()->Message(this, 0x14, 0);\n', '                Critter* v = v0; // !FAKE\n                SoundManager::PlaySound("css_dooropen", 0x20, v0, true, 0.0f, 0.0f);\n                v->GetScript()->Message(this, 0x14, 0);\n')]}

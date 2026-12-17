@@ -2,7 +2,8 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator { // VC 7.1 xmemory; no member the rows use
+};
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
@@ -13,6 +14,24 @@ protected:
 
 private:
     char _pad00[0x1C];
+};
+template <class T, class A = allocator<T> > class vector { // src proto-pdb:default.pdb vector
+public:
+    typedef T* iterator;
+    // !FAKE: inliner; hand form of the VC7.1 body; vector() { _Buy(0); } folds to these three stores (C0191)
+    vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
+    ~vector() { _Tidy(); }
+    iterator begin() { return _Myfirst; }
+    iterator end() { return _Mylast; }
+
+protected:
+    void _Tidy();                      // retail out of line (fold 0x000AD5F9)
+
+private:
+    A _Alval;                          // 0x00 _Vector_val::_Alval (allocator, 1 byte) + pad
+    T* _Myfirst;                       // 0x04
+    T* _Mylast;                        // 0x08
+    T* _Myend;                         // 0x0C
 };
 template <class E, class T, class A>
 basic_string<E, T, A> operator+(const E* _Left, const basic_string<E, T, A>& _Right);
@@ -488,6 +507,7 @@ public:
     void SetSleepMatching(const SwampString&, bool, unsigned int);
     void ActivateMatching(const SwampString&, unsigned int);
     Critter* Find(const SwampString&);
+    void FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone);
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
     Vince* GetVince() const { return _vinceCache; }
@@ -537,10 +557,56 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void StayIdle(bool);
     void DoCelebration();
+    void PlayHint(const SwampString& name, const SwampString& onscreentext);
 
     char field_264[0x316 - 0x264];     // 0x264
     bool _pause;                       // 0x316 proto 0x306
 };
+
+// FUNCTION: USA 0x00070E81
+// NAME: proto-pdb:default.pdb
+bool MainstreetRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    bool all = true;
+    int count = 0;
+    std::vector<Critter*> gasPipes;
+    pManager->FindAllMatching(gasPipes, "pipegas", 0);
+    if (pManager->Find("primo")) {
+        for (std::vector<Critter*>::iterator it = gasPipes.begin(); it != gasPipes.end(); ++it) {
+            bool burning = false;
+            // 0x14: the pipegas script's message; its class is not fixed here
+            (*it)->GetScript()->Message(this, 0x14, &burning);
+            if (burning)
+                count++;
+            else
+                all = false;
+        }
+        // !FAKE: schedule; stand-in local (no PDB local); retail loads pManager->_vinceCache into esi before the switch
+        // Stands in for: pManager->GetVince()->PlayHint(name, "");
+        Vince* p = pManager->GetVince();
+        switch (level) {
+        case 0:
+            if (count < 3) {
+                p->PlayHint(name, "");
+                return false;
+            }
+            break;
+        case 1:
+            if (count < 6) {
+                p->PlayHint(name, "");
+                return false;
+            }
+            break;
+        case 2:
+            if (!all) {
+                p->PlayHint(name, "");
+                return false;
+            }
+            break;
+        }
+    }
+    return true;
+}
 
 class AnimCam : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:

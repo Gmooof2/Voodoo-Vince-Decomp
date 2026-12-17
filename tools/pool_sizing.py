@@ -643,7 +643,7 @@ def near_sizing(fx, why, sums, fail, K, cand, unm_n, out_n, out, matched, led, o
     sbin = lambda n: ("<=32" if n <= 32 else "33-64" if n <= 64 else "65-128" if n <= 128  # noqa: E731
                       else "129-512" if n <= 512 else ">512")
     BK = [k for k, _v, _n in BUCKETS]
-    RB = ("stdsig-reloc", "reloc-provisional", "reloc-code", "reloc-data")
+    RB = ("reloc-provisional", "reloc-code", "reloc-data")  # stdsig-reloc gone: 8.3 T17 (D163) folded it into stl-reloc
     bk = {id(r): k for o in (out, out_n) for k, rs in o.items() for r in rs}  # ids: near and identical rows differ
     byva = {r["protoVA"]: r for r in fx}
     pin8 = (coff_info.pinned_sha() or "")[:8]
@@ -788,8 +788,7 @@ def near_sizing(fx, why, sums, fail, K, cand, unm_n, out_n, out, matched, led, o
           f"- targets distinct {len(troute)} (code {sum(1 for k in tkind.values() if k == 'code')}, data "
           f"{sum(1 for k in tkind.values() if k == 'data')}); by route: {cs(rc_, RTS)}",
           f"- none by why: {cs(nsub, sorted(nsub))}",
-          f"- rows freed if every reachable target were named {rfree['freed']}, blocked {rfree['blocked']} "
-          "(stdsig-reloc rows also need the std route)"]
+          f"- rows freed if every reachable target were named {rfree['freed']}, blocked {rfree['blocked']}"]
 
     # (d) ??_G rows and their class ctors
     G_RE = re.compile(r"^\?\?_G(.+)@@[A-Z][A-Z]EPAXI@Z$")

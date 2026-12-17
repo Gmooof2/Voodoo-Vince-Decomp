@@ -1561,11 +1561,6 @@ DECOMP_SIZE_ASSERT(Level, 0x140);
 
 class LevelLoader { // NAME: proto-pdb:default.pdb
 public:
-    // Slot is 0x8C here (retail size() divides by 0x8C, proto PDB size); body opaque.
-    struct Slot { // NAME: proto-pdb:default.pdb
-        char field_0[0x8C];            // 0x00
-    };
-
     static LevelLoader& Instance();
     void RequestArea(const SwampString&, const SwampString&, bool, float, bool);
     Level* GetCurLevel() { return _curLevel; }
@@ -2009,7 +2004,7 @@ void SignTrolleyMain::FrameTick()
 // FUNCTION: USA 0x0012CDC8
 // PROTOTYPE: PREVIEW 0x005157D1 identical
 // NAME: proto-pdb:default.pdb
-template unsigned int std::vector<LevelLoader::Slot,std::allocator<LevelLoader::Slot> >::size()const;
+template unsigned int std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::size()const;
 
 // FUNCTION: USA 0x0012DE0A
 // PROTOTYPE: PREVIEW 0x0051679C identical
@@ -2049,7 +2044,7 @@ template void std::_Destroy_range<TrolleyScreen::MapInfo,std::allocator<TrolleyS
 
 // FUNCTION: USA 0x0012CDE0
 // NAME: proto-pdb:default.pdb
-template unsigned int std::vector<LevelLoader::Slot,std::allocator<LevelLoader::Slot> >::capacity()const;
+template unsigned int std::vector<TrolleyScreen::MapInfo,std::allocator<TrolleyScreen::MapInfo> >::capacity()const;
 
 // FUNCTION: USA 0x0012D1ED
 // NAME: proto-pdb:default.pdb

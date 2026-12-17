@@ -5,7 +5,23 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class E, class T, class A> class basic_string;
+template <class E, class T, class A> class basic_string {
+public:
+    ~basic_string() { _Tidy(true); }
+    const E* c_str() const { return 16 <= _Myres ? _Bx._Ptr : _Bx._Buf; }
+
+protected:
+    void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
+
+private:
+    char _pad00[0x04];                 // 0x00
+    union {
+        E _Buf[16];
+        E* _Ptr;
+    } _Bx;                             // 0x04
+    unsigned int _Mysize;              // 0x14
+    unsigned int _Myres;               // 0x18
+};
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 
@@ -88,6 +104,33 @@ bool operator<(const HottieFile& hf0, const HottieFile& hf1)
 // PROTOTYPE: PREVIEW 0x004CA635 identical
 // NAME: proto-pdb:default.pdb
 template HottieFile const * std::_Lower_bound<HottieFile const *,HottieFile,int>(HottieFile const *,HottieFile const *,HottieFile const &,int *);
+
+namespace BeepLib { // NAME: proto-pdb:default.pdb
+SwampString MakeLower(const SwampString& s);
+}
+
+// FUNCTION: USA 0x000DF2B5
+// PROTOTYPE: PREVIEW 0x004CA68C identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes match (8.4 T15.c3); guarded: writes _searchMe like 0x000DF1C5, relink refuses `.bss at 0x00238C20 lies in retail .data`
+// need: relink placement of a zero D162 static in the retail .data tail (V8.4-R2); cause: rule wall
+const HottieFile* HottieBundle::GetFileInfo(const SwampString& name) const
+{
+    SwampString lowerName = BeepLib::MakeLower(name);
+    HottieFile hf;
+    hf.locName = lowerName.c_str() - GetString(0);
+    searchMe = this;
+    // !FAKE: c2 register allocation; neutral local; the PDB records no local for the table end; retail keeps it alone in edi and turns this into the table start (match_one 72.5 -> 100.0)
+    const HottieFile* last = (const HottieFile*)(this + 1) + numFiles;
+    // !FAKE: c1xx front end; neutral local; the PDB records no local for the found entry
+    const HottieFile* p = std::lower_bound((const HottieFile*)(this + 1), last, hf);
+    if (p == last || hf < *p)
+        p = 0;
+    searchMe = 0;
+    return p;
+}
+#endif
 
 // FUNCTION: USA 0x000DF215
 // PROTOTYPE: PREVIEW 0x004CA5EC identical

@@ -2,7 +2,8 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class E> struct char_traits;
-template <class T> class allocator;
+template <class T> class allocator { // VC 7.1 xmemory; no member the rows use
+};
 template <class E, class T, class A> class basic_string {
 public:
     basic_string();
@@ -15,6 +16,24 @@ protected:
 
 private:
     char _pad00[0x1C];
+};
+template <class T, class A = allocator<T> > class vector { // src proto-pdb:default.pdb vector
+public:
+    typedef T* iterator;
+    // !FAKE: inliner; hand form of the VC7.1 body; vector() { _Buy(0); } folds to these three stores (C0191)
+    vector() { _Myfirst = 0; _Mylast = 0; _Myend = 0; }
+    ~vector() { _Tidy(); }
+    iterator begin() { return _Myfirst; }
+    iterator end() { return _Mylast; }
+
+protected:
+    void _Tidy();                      // retail out of line (fold 0x000AD5F9)
+
+private:
+    A _Alval;                          // 0x00 _Vector_val::_Alval (allocator, 1 byte) + pad
+    T* _Myfirst;                       // 0x04
+    T* _Mylast;                        // 0x08
+    T* _Myend;                         // 0x0C
 };
 template <class T, class A = allocator<T> > class deque {
 public:
@@ -302,6 +321,7 @@ class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual void EnteringRegion(SwampSceneNode*);                  // vtable+0x38
     virtual void Message(SwampScript*, int, void*);                // vtable+0x34
+    virtual bool DoProgressHint(int, const SwampString&);          // vtable+0x64
 
     bool _isZone;                      // 0x4C
     bool _inRegion;                    // 0x4D
@@ -315,6 +335,7 @@ class Vince;   // NAME: proto-pdb:default.pdb
 class CritterManager { // NAME: proto-pdb:default.pdb
 public:
     Critter* Find(const SwampString&);
+    void FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone);
     Vince* GetVince() const { return _vinceCache; }
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
@@ -390,6 +411,7 @@ public:
     MainTunnelRegionMain(SwampSceneNode* node);
     virtual void EnteringRegion(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
+    virtual bool DoProgressHint(int level, const SwampString& name);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -841,6 +863,40 @@ class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
     void PlayHint(const SwampString&, const SwampString&);
 };
+
+// FUNCTION: USA 0x000A0770
+// NAME: proto-pdb:default.pdb
+bool MainTunnelRegionMain::DoProgressHint(int level, const SwampString& name)
+{
+    // !FAKE: schedule; stand-in local (no PDB local); retail loads pManager->_vinceCache into ebx before the level test
+    // Stands in for: pManager->GetVince()->PlayHint(name, "");
+    Vince* p = pManager->GetVince();
+    switch (level) {
+    case 0:
+    case 1:
+        if (DoorRockBlockMain::_rockDoors)
+            p->PlayHint(name, "");
+        break;
+    case 2: {
+        std::vector<Critter*> v;
+        pManager->FindAllMatching(v, "switch_", 0);
+        int count = 0;
+        for (std::vector<Critter*>::iterator it = v.begin(); it != v.end(); ++it) {
+            int state = 0;
+            // 0x17: the switch script's message; its class is not fixed here
+            (*it)->GetScript()->Message(this, 0x17, &state);
+            if (!state)
+                count++;
+        }
+        if (count) {
+            p->PlayHint(name, "");
+            return false;
+        }
+        break;
+    }
+    }
+    return true;
+}
 
 class RegionTrigger : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
