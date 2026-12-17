@@ -1,0 +1,75 @@
+void PitFrogMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_BORED:
+        switch (_state) {
+        case STATE_HIDDEN_WAIT:
+            SetState(STATE_HIDDEN);
+            break;
+        case STATE_IDLE:
+            SetRandomPatrolDir();
+            SetState(STATE_PATROL);
+            break;
+        case STATE_PATROL:
+            SetState(STATE_IDLE2);
+            break;
+        }
+        break;
+    case TIMER_CHECK_VINCE:
+        if (_state == STATE_HIDDEN) {
+            Vince* vince = pManager->_vinceCache;
+            // !FAKE: inliner; pointer to the call result stands in for the inline operator's reference (C0538)
+            const Vector3* p = &vince->GetWorldPosition();
+            Vector3 d(p->x - _wanderPatrolCenter.x, p->y - _wanderPatrolCenter.y, p->z - _wanderPatrolCenter.z);
+            if (d.ApproxLength() < gSettings.GetPitFrogAlertRange()) {
+                const Vector3* fp = &GetPitFrog()->GetWorldPosition();
+                const Vector3* vp = &vince->GetWorldPosition();
+                Vector3 tovince(vp->x - fp->x, vp->y - fp->y, vp->z - fp->z);
+                const Vector3* f = &_landingFacing;
+                if (tovince.x * f->x + tovince.y * f->y + tovince.z * f->z > 0.0f) {
+                    SetState(STATE_HOVERLAND);
+                    break;
+                }
+            }
+            RegisterTimerEvent(TIMER_CHECK_VINCE, 0.2f, false);
+        }
+        break;
+    case TIMER_IDLE_SOUND:
+        switch (_state) {
+        case STATE_IDLE:
+        case STATE_IDLE2:
+            GetPitFrog()->PlaySound("frogidle", 0x28, true, 0.0f, 0.0f);
+            break;
+        case STATE_PATROL:
+            if (!(BeepLib::Random() & 1))
+                GetPitFrog()->PlaySound("frogpat01", 0x28, true, 0.0f, 0.0f);
+            else
+                GetPitFrog()->PlaySound("frogpat02", 0x28, true, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    case TIMER_SETMOVEBONE:
+        if (_state == STATE_HOVERLAND) {
+            GetPitFrog()->_posBone = GetPitFrog()->_model().GetBoneIndex("move", false);
+            GetPitFrog()->_CritterType = CRITTER_TYPE_ENEMY;
+        }
+        break;
+    case TIMER_SAMPLEPITPOS: {
+        Matrix m = GetPitFrog()->GetBoneOrientation("move");
+        // !FAKE: c2 register allocation; stand-in local; retail loads the node once for Apply and GetWorldPosition
+        Critter* node = GetPitFrog();
+        // !FAKE: c1xx front end; temporaries; retail copies the bone row, then the Apply result, before the sum
+        Vector3 r;
+        node->GetRotation().Apply(m.row[3], r);
+        Vector3 v;
+        v = r;
+        const Vector3* p = &node->GetWorldPosition();
+        Vector3 t;
+        t.x = v.x + p->x;
+        t.y = v.y + p->y;
+        t.z = v.z + p->z;
+        _pitPos = t;
+        break;
+    }
+    }
+}

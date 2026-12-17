@@ -14,6 +14,9 @@ Tables (5.5 T28.c4): units_text.txt (LISTED) against the units.toml read: a unit
   7.5 T7 (K26, R7.5-013 option A): each listed hand/xref row's VA is proved (State.hand_va): a vtable-slot line by the
   computed slot (`hand-va-not-slot`, `hand-va-uncomputable:<why>`), any other by its evidence text naming the name and
   `0x<VA8>` (`hand-va-not-in-evidence`).
+  8.5 T6 (V8.5-G8 G1, G1b; L2 ruled): D140 (iv) slot citations in both word orders; a bullet with a non-proto
+  `??_7...@@6B@` and `slot` but no parsed citation fails `hand-va-iv-unparsed`; a cited T outside Y's accepted retail
+  tables `hand-va-cited-table`; an IV_UNCOMPUTABLE key waives only its reason, an unused key `hand-va-iv-waiver-unused`.
 Library: check(cfg, build_dir, list_path=MATCHED) -> [fail line] (the gate; I10 over list_path's functions);
   row_ok(symbol, cfg=None) -> True | reason (D118 `_pin_row`); state(cfg).replant(pin, accepted) -> a State over another
   pin file / accepted list, inputs and site index shared (the gate's pin-plant controls).
@@ -129,18 +132,34 @@ HAND_NAMECH = re.compile(r"[\w@?$]")  # 7.5 T7 (K26): a name character (a name m
 # (docs/evidence/gen8/slot_pins_8.2.py CITE, the T4 record's reading) -> (Y, T or None, k)
 HAND_IV_CITE = re.compile(r"(?<!proto )\?\?_7([A-Za-z_][\w@]*?)@@6B@`?\s*(?:\(?0x([0-9A-Fa-f]{8})\)?)?\s*(?:\(ctor VA\))?:?"
                           r"\s*slot (\d+)")
+# 8.5 T6 (V8.5-G8 G1): the slot-first word order `slot k of `??_7Y@@6B@` [(]0x<T>[)]` (iv_census_8.5.py ALT) -> (k, Y,
+# T or None); a plural `slots a, b, c-d` stays unparsed (HAND_IV_ANY7 fails it closed in hand_va)
+HAND_IV_ALT = re.compile(r"slot (\d+) of `?\?\?_7([A-Za-z_][\w@]*?)@@6B@`?\s*(?:\(?0x([0-9A-Fa-f]{8})\)?)?")
+HAND_IV_ANY7 = re.compile(r"(?<!proto )\?\?_7[A-Za-z_][\w@]*?@@6B@")  # 8.5 T6 (G1): iv_census_8.5.py ANY7
 # 8.2 T6 (D140 (iv)): hand lines whose (iv) is uncomputable, allowed by (va, name) -> why (slot_pins_8.2.md:76-96).
 # A later accepted pin of the base ??_7 makes a line computable; State.iv_uncomputable is the copy a control patches.
+# 8.5 T6 (V8.5-G8 G1, G1b; L2 ruled): (va, name) -> (reason, note); the key waives only hand_iv's why == reason
+# (else `hand-va-base-uncomputable:<why>`); a key whose line is not uncomputable, or that no hand line uses, fails
+# `hand-va-iv-waiver-unused`. Was: (va, name) -> note, any reason waived, an unused key silent.
 # 8.3 T11 (V8.3-R13, W5): narrowed from 7 to the 2 lines still waived. Dropped, computable since re-cut t83r's
 # class V rows (SwampSceneNode ??_7 0x001EAFDC, ActivatorMain ??_7 0x001EF888): 0x000946F7 Render and
 # UpdateAnimation@SwampSceneNode, 0x0011C7BC Update@SwampSceneNode, 0x001080C6 FrameTick and 0x001083E6
 # Message@ActivatorMain.
 IV_UNCOMPUTABLE = {
-    (0x00037178, "?Write@ZipFileHandler@@UAE_NPBXI@Z"):
+    (0x00037178, "?Write@ZipFileHandler@@UAE_NPBXI@Z"): (
+        "base-proto-slot-other-public",
         "fold (3 publics) at MemoryFileHandler slot 0; ZipFileHandler's proto slot 0 holds another public "
-        "(base-proto-slot-other-public); matched (D123)",
-    (0x00138E4E, "?GetDefaultState@BasicDoorMain@@UBEHXZ"):
-        "fold (4 publics); BasicDoorMain has no accepted retail ??_7 (no-accepted-retail-vt)",
+        "(base-proto-slot-other-public); matched (D123)"),
+    (0x00138E4E, "?GetDefaultState@BasicDoorMain@@UBEHXZ"): (
+        "no-accepted-retail-vt",
+        "fold (4 publics); BasicDoorMain has no accepted retail ??_7 (no-accepted-retail-vt)"),
+    # 8.5 T21 (T6 ruling (a), D151 waiver): the I79 citation T6 parsed (compiler_pin.md:605, slot 21 of
+    # ??_7MrsGCollapsedMain@@6B@ 0x001D9F60) reaches base class BasicDoorMain, which has no accepted retail ??_7.
+    # Residue: the name rests on evidence text alone until ??_7BasicDoorMain is pinned; a consistent wrong name passes.
+    (0x00107B84, "?Load@BasicDoorMain@@UAEXABVBeepTDF@@@Z"): (
+        "no-accepted-retail-vt",
+        "slot 21 of MrsGCollapsedMain's table; BasicDoorMain has no accepted retail ??_7 (no-accepted-retail-vt); "
+        "name rests on compiler_pin.md:605 until ??_7BasicDoorMain is pinned"),
 }
 PP = "proto-pdb-public+"
 # (kind, tag) -> (status, route, public claimed). From name_sites pin_line, the near apply, the pin file's hand sections
@@ -1110,7 +1129,10 @@ class State:
         uncomputable pair's). Per cited (Y, T, k): the retail dword at T+4k (T the bullet's VA, else Y's one accepted
         retail table) must be va (`cited-slot`); Y's one proto table's slot k publics must hold n; n's class X (first
         scope) == Y holds (own); else X's one proto and one accepted retail table (hand_iv_acc, self.iv_acc), X's proto
-        slot k holding n, and X's retail dword at +4k must be va (`base-slot`). Line: fails > uncomputable > holds."""
+        slot k holding n, and X's retail dword at +4k must be va (`base-slot`). Line: fails > uncomputable > holds.
+        8.5 T6 (V8.5-G8 G1, G1b; L2 ruled): citations in both word orders, HAND_IV_CITE and HAND_IV_ALT (`slot k of
+        ??_7Y@@6B@ [0x<T>]`), in text order; a plural `slots a, b` is not parsed (hand_va fails it closed). G1b: a cited
+        T while Y has accepted retail tables (iv_acc) and T is not one of them fails `hand-va-cited-table`."""
         acc, vs = self.iv_acc, []
 
         def tab(c):
@@ -1129,6 +1151,8 @@ class State:
 
         def pair(y, t, k):
             pvs, tva, ywhy = tab(y)
+            if t is not None and acc.get(f"??_7{y}@@6B@") and t not in acc[f"??_7{y}@@6B@"]:  # 8.5 T6 (G1b)
+                return "fails", "hand-va-cited-table"
             t = t if t is not None else tva
             if t is None:
                 return "uncomputable", ywhy or "no-accepted-retail-vt"
@@ -1157,8 +1181,10 @@ class State:
                 return "uncomputable", "base-proto-slot-other-public"
             return ("holds", None) if u32(xtva + 4 * k) == va else ("fails", "hand-va-base-slot")
 
-        for c in HAND_IV_CITE.finditer(text):
-            vs.append(pair(c.group(1), int(c.group(2), 16) if c.group(2) else None, int(c.group(3))))
+        cites = [(c.start(), c.group(1), c.group(2), c.group(3)) for c in HAND_IV_CITE.finditer(text)]
+        cites += [(c.start(), c.group(2), c.group(3), c.group(1)) for c in HAND_IV_ALT.finditer(text)]  # 8.5 T6 (G1)
+        for _p, y, t, k in sorted(cites, key=lambda c: c[0]):  # was: HAND_IV_CITE's matches alone
+            vs.append(pair(y, int(t, 16) if t else None, int(k)))
         for want in ("fails", "uncomputable", "holds"):
             hit = next((v for v in vs if v[0] == want), None)
             if hit:
@@ -1179,9 +1205,15 @@ class State:
         skipped), slot class or not, is first judged by hand_iv: `fails` -> its why (`hand-va-cited-slot`, the cited
         table's dword at slot k is not the VA; `hand-va-base-slot`, the name's class X's accepted retail table's is
         not); `uncomputable` -> `hand-va-base-uncomputable:<why>` unless (VA, name) is in iv_uncomputable
-        (IV_UNCOMPUTABLE). Base-table acceptance (hand_iv_acc) reads rows' fails, so it is taken here first too."""
+        (IV_UNCOMPUTABLE). Base-table acceptance (hand_iv_acc) reads rows' fails, so it is taken here first too.
+        8.5 T6 (V8.5-G8 G1, G1b; L2 ruled): a line whose bullet has a non-proto `??_7...@@6B@` (HAND_IV_ANY7) and
+        `slot` but no parsed citation fails `hand-va-iv-unparsed`; G1b's `hand-va-cited-table` comes from hand_iv; an
+        iv_uncomputable key waives only its recorded reason (else `hand-va-base-uncomputable:<why>`), and a key whose
+        line is not uncomputable fails `hand-va-iv-waiver-unused` on the row (a key no line visits: row_fail_lines,
+        from self.iv_seen)."""
         ev, evid, own = self.evid.splitlines(), self.vptr_evid(), self.vindex()[3]
         self.iv_acc = self.hand_iv_acc()  # 8.2 T6: before any fail below
+        self.iv_seen = set()  # 8.5 T6 (L2): iv_uncomputable keys a hand line visits
         for r in live:
             key = (r.get("va"), r.get("name"))
             if not (r.get("cls") and r["cls"][1] in ("hand", "xref") and key in self.hand_ptr):
@@ -1193,10 +1225,17 @@ class State:
             # 8.2 T6 (D140 (iv)): every slot citation of the bullet, groups A (the slot form below) and B alike; a
             # base or cited table whose slot k is not the VA fails, an uncomputable line not listed fails
             iv, ivwhy = self.hand_iv(va, n, bul)
+            waiver = self.iv_uncomputable.get(key)
+            if waiver is not None:
+                self.iv_seen.add(key)
             if iv == "fails":
                 r["fails"].append(ivwhy)
-            elif iv == "uncomputable" and key not in self.iv_uncomputable:
+            elif iv == "uncomputable" and (waiver is None or waiver[0] != ivwhy):  # 8.5 T6 (L2): was key not listed
                 r["fails"].append(f"hand-va-base-uncomputable:{ivwhy}")
+            elif iv == "-" and "slot" in bul and HAND_IV_ANY7.search(bul):  # 8.5 T6 (G1): fail closed
+                r["fails"].append("hand-va-iv-unparsed")
+            if waiver is not None and iv != "uncomputable":  # 8.5 T6 (L2)
+                r["fails"].append("hand-va-iv-waiver-unused")
             if m and re.search(r"retail " + re.escape(f"??_7{m.group(1)}@@6B@") + r" \(?0x[0-9A-Fa-f]{8}\)? slot \d+", bul):
                 got, why = self.hand_slot_va(n, m.group(1), evid, own)
                 if why:
@@ -1670,6 +1709,9 @@ class State:
         for va, n in sorted(set(TWO_NAMES_LISTED) - self.two_listed):  # 5.5 T28.c5 (G12): the list only shrinks
             out.append(f"FAIL pin-row va-two-names 0x{va:08X} {mask(n)} pin_rows.TWO_NAMES_LISTED: "
                        f"va-two-names:stale-exception (no data row of that va and name with that one second name)")
+        for va, n in sorted(set(self.iv_uncomputable) - getattr(self, "iv_seen", set())):  # 8.5 T6 (L2)
+            out.append(f"FAIL pin-row hand-va-iv-waiver-unused 0x{va:08X} {mask(n)} pin_rows.IV_UNCOMPUTABLE: "
+                       f"hand-va-iv-waiver-unused (no listed hand/xref line of that va and name)")
         hx = {(r.get("va"), r.get("name")) for r in self.rows if r.get("cls") and r["cls"][1] in ("hand", "xref")}
         for (va, n), (_k, _t, i) in sorted(self.hand_tags.items()):  # 5.5 T28.c4 (G15): a listed pair no row uses
             if (va, n) not in hx:

@@ -355,3 +355,5 @@ C0555 | K38 rsqrtss: forced asm helper alone matches the sites, not the frame; c
 C0556 | K39 tail-static admit clears placement and co-referrer, then .data vsize fails: needs grouping | relink,bss,data,D162,K39,static | 2026-12-16 | 8.4/T15 | T15.c3 26d7ba73f
 C0557 | Close census: refresh residue after a pin pass, map new note buckets; plateau joins pins first | census,naming_levers,name_sites,residue,pool_notes,plateau,close,pins,units | 2026-12-16 | 8.4/T16 | T16 census 27 unsorted; plateau_8.4.py
 C0558 | Close re-run traps: renamed matched rows need re-ledger; flag_census --out; readability --out | close,ledger,match_one,recut,rename,flag_census,offpool,readability | 2026-12-17 | 8.4/T17 | T17.c1
+C0559 | Public walk time facts: fresh-clone measurement, foreign load, 25% band tight | public,walk,cut,time,facts,clone,load,d122 | 2026-12-17 | 8.4/T17 | T17.c2-c5
+C0560 | A live pin_rows fail makes lane-recs-shared and lane-proc-dead DNF | pin_rows,self-test,lane,control,dnf,coupling | 2026-12-17 | 8.5/T6 | T6.c1 t6c1-selftest 293/295

@@ -1,0 +1,60 @@
+void FlameWallMain::FrameTick()
+{
+    if (_state != STATE_ON)
+        return;
+    float flameWallRadius = gSettings._rocketLabFlameWallRadius;
+    float flameWallDist = gSettings._rocketLabFlameWallDist;
+    // !FAKE: c2 register allocation; stand-in local; retail holds the node in ebx
+    GatorNode* node = (GatorNode*)_node;
+    Matrix flameBone = node->GetBoneOrientation("sweeper");
+    Vector3 flameStart;
+    {
+        // !FAKE: c1xx front end; temporary; retail copies the Apply result before the sum
+        Vector3 b = flameBone.row[3];
+        const Quaternion* rot = &node->GetWorldRotation();
+        Vector3 r = rot->Apply(b);
+        Vector3 v = r;
+        // !FAKE: inliner; pointer to the call result stands in for the inline operator's reference (C0538)
+        const Vector3* p = &node->GetWorldPosition();
+        flameStart.x = v.x + p->x;
+        flameStart.y = v.y + p->y;
+        flameStart.z = v.z + p->z;
+    }
+    Critter* canister = pManager->Find("gascanister");
+    {
+        Vector3 tocanister;
+        const Vector3* p = &canister->GetWorldPosition();
+        tocanister.x = p->x - flameStart.x;
+        tocanister.y = p->y - flameStart.y;
+        tocanister.z = p->z - flameStart.z;
+        float dot = tocanister.x * 0.0f + tocanister.y * 1.0f + (tocanister.z * 0.0f);
+        if (dot > 0.0f && dot <= flameWallDist) {
+            Vector3 q(0.0f, 1.0f, 0.0f);
+            q.x *= dot;
+            q.y *= dot;
+            q.z *= dot;
+            Vector3 e(tocanister.x - q.x, tocanister.y - q.y, tocanister.z - q.z);
+            if (e.ApproxLength() < flameWallRadius)
+                canister->GetScript()->Message(this, 0x19, 0);
+        }
+    }
+    Vince* vince = pManager->_vinceCache;
+    {
+        Vector3 tovince;
+        const Vector3* p = &vince->GetWorldPosition();
+        tovince.x = p->x - flameStart.x;
+        tovince.y = p->y - flameStart.y;
+        tovince.z = p->z - flameStart.z;
+        tovince.y += vince->GetHeight() * 0.5f;
+        float dot = tovince.x * 0.0f + tovince.y * 1.0f + (tovince.z * 0.0f);
+        if (dot > 0.0f && dot <= flameWallDist) {
+            Vector3 q(0.0f, 1.0f, 0.0f);
+            q.x *= dot;
+            q.y *= dot;
+            q.z *= dot;
+            Vector3 e(tovince.x - q.x, tovince.y - q.y, tovince.z - q.z);
+            if (e.ApproxLength() < flameWallRadius)
+                vince->SetOnFire(5.0f, true);
+        }
+    }
+}

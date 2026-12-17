@@ -14,6 +14,7 @@ Each phase close adds one row, at the close's rev. Commands (PY = the project Py
 | 2026-12-15 | 8.2 | bd58c6726 | 2321 | 739 | 2643 | 3425 (309 / 8 / 3108) | 4075 of 7940 (51.32%) | 410557 of 1210174 (33.93%) | 2026-12-16T01:47:02+00:00 |
 | 2026-12-16 | 8.3 | 441cca46c | 2440 | 788 | 2753 | 3743 (317 / 8 / 3418) | 4146 of 7942 (52.20%) | 434664 of 1210992 (35.89%) | 2026-12-16T17:00:18+00:00 |
 | 2026-12-17 | 8.4 | b3c38fb38 | 2503 | 801 | 2782 | 3784 (327 / 8 / 3449) | 4183 of 7942 (52.67%) | 443023 of 1210992 (36.58%) | 2026-12-17T04:36:27+00:00 |
+| 2026-12-17 | 8.5 | ba4bedb52 | 2503 | 801 | 2782 | 3784 (327 / 8 / 3449) | 4183 of 7942 (52.67%) | 443023 of 1210992 (36.58%) | 2026-12-17T17:28:37+00:00 |
 
 8.1: census at 5264cc8f9; progress.py run 2026-12-15 during 8.2 T1 (heads 9a8d8a6f4 to 7b6353988, rules/ commits
 only); `git diff --stat 5264cc8f9 HEAD -- src config` empty and src, config clean at both (8.2 T1.c5).
@@ -24,3 +25,5 @@ peer-ledger docs commit), `git diff --stat 441cca46c HEAD -- src config` empty, 
 8.4: census at b3c38fb38 (8.4 T17.c1 name-scan and reports commit); gate and progress.py run at HEAD 4bfa2f0de
 (b3c38fb38 plus tools/name_sites.py and offpool_census.md), `git diff --stat b3c38fb38 HEAD -- src config` empty, src
 and config clean (8.4 T17.c1).
+8.5: census at ba4bedb52 (8.5 T12.c1 reports commit); gate and progress.py run at HEAD 83c73f789, `git diff --stat
+83c73f789 ba4bedb52 -- src config` empty, src and config clean; figures equal to 8.4's (no src change) (8.5 T12.c1).

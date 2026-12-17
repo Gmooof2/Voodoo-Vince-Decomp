@@ -192,3 +192,9 @@ M45 | 8.3 T2: a tracked script that imports census_8.2_demo.py should pass its s
 M46 | A D162 static carries no NAME: tag, a plain trailing comment names its S_LDATA32 record; lint unchanged (settles M46, 8.4 K40) | provenance,d162,conventions,ratified | active | phase 8.4 plan (rule card); settled 8.4 sitting K40, filed 8.4 T14
 
 D164 | A duplicated, behaviour-neutral statement is a CONVENTIONS section 4 !FAKE form, only in a function that then matches | matching,fake,conventions,ratified | active | 8.4 T13 sitting, developer 2026-12-16 (K41); R1394; filed 8.4 T14
+
+T10 | M41 extension: the residual class list is mechanical by RULE v2 (wall_classes_8.4.md), with merged tail as a recorded-cause refinement only. | - | active | phase 8.5 plan
+
+T11 | M41 extension (I156): class assigned mechanically by RULE v2; merged tail and rule wall as recorded-cause refinements; build failed a tooling flag; each wall note records class and levers tried; text in docs/evidence/gen8/wall_specs_8.4/README.md. | - | active | phase 8.5 plan
+
+T12 | a ruling packet's premise (where a datum lies, what produces a sequence) is read from the primary artifact by a blind reader before the item is sized. | - | active | phase 8.5 plan

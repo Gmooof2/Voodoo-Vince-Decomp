@@ -168,3 +168,6 @@ Ruling V8.4-R1: the forced helper alone. Scratch sources only; ledger task T15.2
   `Matrix`, `Vector4`, `SwampSceneNode::_Rotation`/`GetRotation`, `GatorNode::_posBone` (0xD4) and
   `GetBoneOrientation`, `Critter::PlaySound`, `BeepLib::Random`, `RegisterTimerEvent`, Globals `_pitFrogAlertRange`
   (0x49C), `PitFrogMain::Timers`.
+- draft bodies (8.4 T18, moved from T15.c2 scratch): `t15_drafts/0009E321_FlameWallMain_FrameTick.cpp.txt` (best,
+  98.02) and `t15_drafts/00116013_PitFrogMain_TimerEvent.cpp.txt` (att 3, retail length). Function bodies only: the
+  ApproxLength helper and the scratch declarations above are not in them.

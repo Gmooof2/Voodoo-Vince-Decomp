@@ -4295,10 +4295,55 @@ def _iv_unc(base, s):
     return HAND_IV_UNC[0], f"0x{HAND_IV_UNC[0]:08X} {pin_rows.mask(HAND_IV_UNC[1])} dropped from iv_uncomputable"
 
 
+# 8.5 T6 (V8.5-G8 G1, G1b; L2 ruled): compiler_pin.md:652's citation, reworded in the State copy's evidence text
+HAND_IV_CITATION = f"retail ??_7VinceInWind@@6B@ 0x{HAND_IV_CITED:08X} slot {HAND_IV_SLOT}"
+
+
+def _iv_evid(base, s, new):
+    """State s's evidence text: base's with HAND_IV_CITATION (asserted to occur once) replaced by new."""
+    assert base.evid.count(HAND_IV_CITATION) == 1, f"{HAND_IV_CITATION!r} not exactly once in compiler_pin.md"
+    s.evid = base.evid.replace(HAND_IV_CITATION, new)
+
+
+def _iv_i79(base, s):
+    _iv_evid(base, s, f"retail slot {HAND_IV_SLOT} of ??_7VinceInWind@@6B@ 0x{HAND_IV_CITED:08X}")
+    va, note = _iv_base(base, s)
+    return va, f"citation slot-first; {note}"
+
+
+def _iv_unparsed(base, s):
+    _iv_evid(base, s, f"retail ??_7VinceInWind@@6B@ 0x{HAND_IV_CITED:08X}, its slot {HAND_IV_SLOT}")
+    return HAND_IV_VA, "citation reworded unparsed (`, its slot`)"
+
+
+def _iv_table(base, s):
+    _iv_evid(base, s, f"??_7VinceInWind@@6B@ 0x{HAND_IV_BASE:08X} slot {HAND_IV_SLOT}")
+    return HAND_IV_VA, f"cited T -> 0x{HAND_IV_BASE:08X} (??_7VinceMain's table), `retail ` removed"
+
+
+def _iv_waiver_reason(base, s):
+    s.iv_uncomputable = dict(base.iv_uncomputable)
+    s.iv_uncomputable[HAND_IV_UNC] = ("base-proto-slot-other-public", "control: another reason")
+    return HAND_IV_UNC[0], f"0x{HAND_IV_UNC[0]:08X} waiver reason -> base-proto-slot-other-public"
+
+
+def _iv_waiver_unused(base, s):
+    s.iv_uncomputable = dict(base.iv_uncomputable)
+    s.iv_uncomputable[(HAND_IV_VA, HAND_IV_NAME)] = ("no-accepted-retail-vt", "control: a holding line")
+    return HAND_IV_VA, f"0x{HAND_IV_VA:08X} (a holding line) added to iv_uncomputable"
+
+
 _c_pin_hand_iv_base_slot = _pin_hand_iv("pin-hand-iv-base-slot", "hand-va-base-slot", _iv_base)
 _c_pin_hand_iv_cited_slot = _pin_hand_iv("pin-hand-iv-cited-slot", "hand-va-cited-slot", _iv_cited)
 _c_pin_hand_iv_uncomputable = _pin_hand_iv("pin-hand-iv-uncomputable",
                                            "hand-va-base-uncomputable:no-accepted-retail-vt", _iv_unc)
+_c_pin_hand_iv_i79 = _pin_hand_iv("pin-hand-iv-i79", "hand-va-base-slot", _iv_i79)  # 8.5 T6 (G1)
+_c_pin_hand_iv_unparsed = _pin_hand_iv("pin-hand-iv-unparsed", "hand-va-iv-unparsed", _iv_unparsed)
+_c_pin_hand_iv_table = _pin_hand_iv("pin-hand-iv-table", "hand-va-cited-table", _iv_table)  # 8.5 T6 (G1b)
+_c_pin_hand_iv_waiver_reason = _pin_hand_iv("pin-hand-iv-waiver-reason",  # 8.5 T6 (L2)
+                                            "hand-va-base-uncomputable:no-accepted-retail-vt", _iv_waiver_reason)
+_c_pin_hand_iv_waiver_unused = _pin_hand_iv("pin-hand-iv-waiver-unused", "hand-va-iv-waiver-unused",
+                                            _iv_waiver_unused)
 
 
 def _c_pin_two_names_stale(d, config=None):
@@ -5152,6 +5197,11 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-hand-iv-base-slot", _c_pin_hand_iv_base_slot),  # 8.2 T6 (D140 (iv))
             ("pin-hand-iv-cited-slot", _c_pin_hand_iv_cited_slot),
             ("pin-hand-iv-uncomputable", _c_pin_hand_iv_uncomputable),
+            ("pin-hand-iv-i79", _c_pin_hand_iv_i79),  # 8.5 T6 (V8.5-G8 G1, G1b; L2 ruled)
+            ("pin-hand-iv-unparsed", _c_pin_hand_iv_unparsed),
+            ("pin-hand-iv-table", _c_pin_hand_iv_table),
+            ("pin-hand-iv-waiver-reason", _c_pin_hand_iv_waiver_reason),
+            ("pin-hand-iv-waiver-unused", _c_pin_hand_iv_waiver_unused),
             ("pin-slotnames-own-base", _c_pin_slotnames_own_base),  # 5.5 T28.c5 (G8)
             ("pin-data-two-names", _c_pin_data_two_names),  # 5.5 T28.c5 (G12)
             ("pin-symbols-second-label", _c_pin_symbols_second_label),  # 6.3 T13 (I92)
