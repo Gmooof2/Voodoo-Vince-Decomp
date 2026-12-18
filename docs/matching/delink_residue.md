@@ -477,7 +477,7 @@ Units 53. Total `unit not delink` rows: 473.
   - searched: anchor DollGivesMissionCutscene::creationFunc 0x000923C4, 8 procs, DollGivesMissionCutscene::Init not masked-equal at 0x000914C6
 - reason: neighbour BusyButler.obj#336 end unpinned-near-identical
   - searched: not routed yet
-- reason: M27 start: DollGivesMissionCutscene::Init proto 0x0047CB2E class near-identical candidateVA 0x00091464, form (a): needs disasm-verified pin ?Init@DollGivesMissionCutscene@@MAEXXZ at 0x00091464, form (b): not adjacent to BusyButler.obj#336 ButlerTumblerRoomMain::Message 0x00091347 (gap 28)
+- reason: M27 start: DollGivesMissionCutscene::Init proto 0x0047CB2E class near-identical candidateVA 0x00091464, form (a): needs disasm-verified pin ?Init@DollGivesMissionCutscene@@MAEXXZ at 0x00091464, present pin ?Init@DollGivesMissionCutscene@@MAEXXZ 0x00091464 status near-corr, form (b): not adjacent to BusyButler.obj#336 ButlerTumblerRoomMain::Message 0x00091347 (gap 28)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
 - reason: inconsistent: 4 procs outside range
@@ -524,7 +524,7 @@ Units 53. Total `unit not delink` rows: 473.
   - searched: anchor VinceArrivalFrontPorchCutscene::creation 0x00094451, 2 procs, VinceArrivalFrontPorchCutscene::Init not masked-equal at 0x000943CC
 - reason: neighbour FrontPorch.obj#345 end unpinned-ambiguous
   - searched: not routed yet
-- reason: M27 start: VinceArrivalFrontPorchCutscene::Init proto 0x0047F8DA class near-identical candidateVA 0x000943CC, form (a): needs disasm-verified pin ?Init@VinceArrivalFrontPorchCutscene@@MAEXXZ at 0x000943CC, form (b): no near-identical neighbour edge (FrontPorch.obj#345 end: ambiguous)
+- reason: M27 start: VinceArrivalFrontPorchCutscene::Init proto 0x0047F8DA class near-identical candidateVA 0x000943CC, form (a): needs disasm-verified pin ?Init@VinceArrivalFrontPorchCutscene@@MAEXXZ at 0x000943CC, present pin ?Init@VinceArrivalFrontPorchCutscene@@MAEXXZ 0x000943CC status near-corr, form (b): no near-identical neighbour edge (FrontPorch.obj#345 end: ambiguous)
   - searched: not routed yet
   - fails: no pin, chain fails, neighbour edge not fixed, no M27 form
 - reason: inconsistent: 1 procs outside range
@@ -992,7 +992,7 @@ Units 53. Total `unit not delink` rows: 473.
 
 ## Xbox\OfficialRelease\Credits.obj#506
 - reason: no range: no anchor in main run
-  - searched: LIS anchors 0, disasm-verified pins of 32 main-run procs 3, identical hits-1 copies 1 (delta -0x3ED117 x1) \| pin ?Update@CreditsScroll@@UAEXXZ 0x0013C36F
+  - searched: LIS anchors 0, disasm-verified pins of 32 main-run procs 4, identical hits-1 copies 1 (delta -0x3ED117 x1) \| pin ?Update@CreditsScroll@@UAEXXZ 0x0013C36F \| pin ?Render@CreditsScroll@@UBEXABUMatrix@@@Z 0x0013C43C
   - fails: pin not masked-equal
 - rows 0.
 

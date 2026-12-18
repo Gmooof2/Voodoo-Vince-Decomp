@@ -1,0 +1,4 @@
+rehearse: loopback mock
+PASS status: running title == boot folder default.xbe
+PASS status: running timestamp == pin TimeDate
+PASS status

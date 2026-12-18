@@ -1,0 +1,17 @@
+PASS known-true: magic at VA 0x00010000
+PASS known-true: initFlags at VA 0x00010124
+PASS build identity: header TimeDate at VA 0x00010114 == pinned retail file
+PASS build identity: certificate titleId at VA 0x0001018C == pinned retail file
+PASS build identity: certificate version at VA 0x00010230 == pinned retail file
+PASS sections: module default.exe listed once
+sections: module default.exe base 0x00010C00 size 0x257A40 (XBE baseAddr 0x00010000 sizeOfImage 0x26ED00; info, not compared)
+PASS sections: 16 box sections == 16 XBE sections one-to-one
+PASS sections: section .text holding VA 0x0010F4FB present
+sha1 box  f86e33ee771f7e6266433b2309b4d058e31b2b6f
+sha1 file f86e33ee771f7e6266433b2309b4d058e31b2b6f
+sha1 body f86e33ee771f7e6266433b2309b4d058e31b2b6f
+PASS verify: VA 0x0010F4FB length 0xC0 box sha1 == file sha1 == body_sha1
+sha1 control box 684bce0eb4b64b6a39afa50d1bd23575c5104a13
+PASS control: VA 0x0010F5BB length 0xC0 box sha1 == its file sha1, != body_sha1
+dmversion: 1.00.5849.1
+PASS ?NotifyTarget@SwitchMain@@IAE_NH@Z

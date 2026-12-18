@@ -884,6 +884,8 @@ void ExtrasMenu::Update()
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes provisional (masked 1: vptr store ??_7AttractMode 0x001FB1D8 unnamed; code bytes equal)
+// need: a verified pin for ??_7AttractMode@@6B@ 0x001FB1D8 (symbols_pin.txt status site-corr: the gate's pin_rows i10
+// refuses a matched row relocating through it, C0571); 9.1 T6.c4 screen, not re-drafted
 AttractMode::~AttractMode()
 {
 }

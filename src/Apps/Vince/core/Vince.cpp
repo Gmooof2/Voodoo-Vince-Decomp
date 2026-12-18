@@ -482,6 +482,7 @@ public:
     void SetTrulyDead(bool b, bool killScripts);
     void ShowHairPins(bool show);
     void SetupShadows();
+    void DoCelebration();
     struct Hint {
         // !FAKE: special-member; declared only (the PDB records Hint(const Hint&)); retail calls it out of line at
         // the fold VA 0x00100CA3 from deque<Hint>::push_back; the implicit one would emit that fold here
@@ -494,7 +495,8 @@ public:
     void DisableInput() { _inputEnabled = false; }
     CarriedObject* GetCarriedObject() const { return _carriedObject; }
 
-    char field_2C8[0x2F5 - 0x2C8];     // 0x2C8 (not reached)
+    char field_2C8[0x2F4 - 0x2C8];     // 0x2C8 (not reached)
+    bool _readyToCelebrate;            // 0x2F4 (proto 0x2E4)
     bool _inputEnabled;                // 0x2F5 (proto 0x2E5)
     char field_2F6[0x2F7 - 0x2F6];     // 0x2F6 (_canUseEyeCam; not reached)
     bool _trulyDead;                   // 0x2F7 (proto 0x2E7)
@@ -756,6 +758,12 @@ void VinceMain::ThrowBoomerang()
 bool Vince::IsOnFire() const
 {
     return _flames != 0;
+}
+
+// FUNCTION: USA 0x000F52DA
+void Vince::DoCelebration()
+{
+    _readyToCelebrate = true;
 }
 
 // FUNCTION: USA 0x000F578A

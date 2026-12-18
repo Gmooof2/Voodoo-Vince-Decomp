@@ -1,0 +1,4 @@
+exit=0 log=.run/8.5/logs/t19-status-retail.log lines=3
+PASS status: running title == boot folder default.xbe
+PASS status: running timestamp == pin TimeDate
+PASS status

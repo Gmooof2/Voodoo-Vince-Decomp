@@ -671,6 +671,9 @@ public:
 class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:default.pdb
 };
 
+// FUNCTION: USA 0x00032F2E
+// NAME: proto-pdb:default.pdb
+// ??_GFanBoatMain (alias ??_EFanBoatMain): compiler-generated with the vtable FanBoatMain's ctor emits
 class FanBoatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum States { // NAME: proto-pdb:default.pdb
@@ -750,6 +753,8 @@ DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
 #ifdef NON_MATCHING
 // best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D (fold of 12 ctor names, C0012 overlap class);
 // 7.3 T20.c7: match_one 100 again, precheck relink still `our ranges overlap at 0x0002DE9D`; need: fold-alias pin sitting
+// 9.1 T6.c2: match_one 100 + bytes (1 att); batch gate relink again `our ranges overlap at 0x0002DE9D` (our FanBoat.obj
+// also emits COMDAT ??0Vector3 and ??0WakeVertex, pinned there); cause: rule wall
 Decal::DecalVertex::DecalVertex()
 {
 }

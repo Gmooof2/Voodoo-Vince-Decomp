@@ -566,7 +566,8 @@ extern TrolleyManager* g_TrolleyManager; // NAME: proto-pdb:default.pdb
 
 class LevelLoader { // NAME: proto-pdb:default.pdb
 public:
-    class Slot { // NAME: proto-pdb:default.pdb
+    // struct: retail mangles vector<Slot> members `USlot` (?capacity@?$vector@USlot@LevelLoader@@ 0x00100618)
+    struct Slot { // NAME: proto-pdb:default.pdb
     public:
         Slot();
         bool IsChapterFinished(const SwampString& areaname);
@@ -581,6 +582,9 @@ public:
         std::vector<std::pair<SwampString, SwampString> > _chaptersFinished; // 0x44
         SwampString _savePath;         // 0x54
         SwampWString _gameName;        // 0x70
+        // Retail layout: vector<Slot> stride 0xA4 (capacity 0x00100618 idiv 0xA4, _Buy 0x001030F8 imul 0xA4); the
+        // PDB record ends at 0x8C, no Slot method reads past it.
+        char field_8C[0xA4 - 0x8C];    // 0x8C
     };
     enum LoadType { // NAME: proto-pdb:default.pdb
         LOAD_VOODOOSHOP = 0,
@@ -637,7 +641,7 @@ public:
 private:
     LevelLoader();
 };
-DECOMP_SIZE_ASSERT(LevelLoader::Slot, 0x8C);
+DECOMP_SIZE_ASSERT(LevelLoader::Slot, 0xA4); // was 0x8C (PDB record size)
 DECOMP_SIZE_ASSERT(LevelLoader, 0x1CC);
 
 #ifndef NON_MATCHING
@@ -1426,6 +1430,10 @@ template unsigned int std::vector<std::pair<std::basic_string<char,std::char_tra
 // PROTOTYPE: PREVIEW 0x004EB169 identical
 // NAME: proto-pdb:default.pdb
 template unsigned int std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::size()const;
+
+// FUNCTION: USA 0x00100618
+// NAME: proto-pdb:default.pdb
+template unsigned int std::vector<LevelLoader::Slot,std::allocator<LevelLoader::Slot> >::capacity()const;
 
 // FUNCTION: USA 0x00100630
 // PROTOTYPE: PREVIEW 0x004EB17F identical

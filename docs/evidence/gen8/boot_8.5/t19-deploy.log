@@ -1,0 +1,6 @@
+PASS deploy: delete boot folder default.xbe
+PASS deploy: sendfile accepted (204, payload, final reply)
+PASS deploy: boot folder default.xbe size == source
+PASS deploy: getfile sha1 == source sha1
+PASS deploy: change time later than before
+PASS deploy

@@ -155,15 +155,18 @@ protected:
 template <class K, class Pr, class A> class set : public _Tree<_Tset_traits<K, Pr, A, false> > {
 };
 // list: VC 7.1 <list> layout; ctor and _Insert out of line in retail (0x000B9F2D, 0x000BA3AC)
-template <class T, class A> class list {
-public:
-    struct _Node;
-    typedef _Node* _Nodeptr;
+template <class T, class A> class _List_nod {
+protected:
     struct _Node {
-        _Nodeptr _Next;                // 0x00
-        _Nodeptr _Prev;                // 0x04
+        _Node* _Next;                  // 0x00
+        _Node* _Prev;                  // 0x04
         T _Myval;                      // 0x08
     };
+};
+template <class T, class A> class list : public _List_nod<T, A> {
+public:
+    typedef typename _List_nod<T, A>::_Node _Node;
+    typedef _Node* _Nodeptr;
     class iterator {
     public:
         iterator(_Nodeptr _Pnode) : _Ptr(_Pnode) {}
@@ -173,11 +176,14 @@ public:
         bool operator!=(const iterator& _Right) const { return (!(*this == _Right)); }
         _Nodeptr _Ptr;
     };
-    list();
+    list() : _Myhead(_Buynode()), _Mysize(0) {}
     iterator begin() { return (iterator(_Myhead->_Next)); }
     iterator end() { return (iterator(_Myhead)); }
     void push_back(const T& _Val) { _Insert(end(), _Val); }
     void _Insert(iterator _Where, const T& _Val);
+
+protected:
+    _Nodeptr _Buynode(); // retail ?_Buynode@...IDirectSoundBuffer...@IAEPAU_Node@...@XZ 0x000B937C
 
 private:
     char _Alval;                       // 0x00
@@ -312,6 +318,7 @@ public:
     HottieRawData GetDataInBundle(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >& name, Ptr<BundleWrapper>& bundle);
     ResourceHandle<T> Load(const std::basic_string<char, std::char_traits<char>, std::allocator<char> >&);
     void CollectGarbage();
+    void AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard);
 
     char field_0[0x58];                // 0x00
 };
@@ -397,6 +404,7 @@ public:
         FreeBufferList _freeList;      // 0x08
     };
 
+    void AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard);
     void SetRolloffDist(float);
     void SetSoundVolume(float);
     void SetMusicVolume(float);
@@ -454,6 +462,13 @@ bool SoundManager::BufferMgr::Create(unsigned int max)
     _count = 0;
     _max = max;
     return true;
+}
+
+// FUNCTION: USA 0x000B8E8F
+// NAME: proto-pdb:default.pdb
+void SoundManager::AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard)
+{
+    ResourceManager<SoundResource>::AddBundle(bundle, dontDiscard);
 }
 
 // FUNCTION: USA 0x000B8E94
@@ -675,6 +690,10 @@ void SoundManager::SetAllVolumes(float sound, float music, float cinematic, floa
 // FUNCTION: USA 0x000B9F08
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStreamer *>,std::allocator<SoundStreamer *>,0> >::_Init();
+
+// FUNCTION: USA 0x000B9F2D
+// NAME: proto-pdb:default.pdb
+template std::list<IDirectSoundBuffer *,std::allocator<IDirectSoundBuffer *> >::list();
 
 // FUNCTION: USA 0x000B9F40
 // PROTOTYPE: PREVIEW 0x004A4C60 identical

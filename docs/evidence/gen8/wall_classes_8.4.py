@@ -477,7 +477,7 @@ def main(argv):
     keep = "## Decl-order swap (expert, 8.4 T10)"
     old = OUT_MD.read_text(encoding="utf-8") if OUT_MD.is_file() else ""
     tail = old[old.index(keep):] if keep in old else "## Thinker round\n"
-    OUT_MD.write_text("\n".join(L) + "\n" + tail, encoding="utf-8")
+    OUT_MD.write_text("\n".join(L) + "\n" + tail, encoding="utf-8", newline="\n")  # 9.1 T10: LF on Windows (was no newline=)
     print(f"rows {len(rows)} (wall-thinker {n_wt} + T7 {len(T7_WALLS)}); probed+no-draft {len(out)}; T12 {len(t12)}; "
           + ", ".join(f"{c} {n}" for c, n in sorted(counts.items())) + f"; agree {agree}")
     return 0

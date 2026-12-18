@@ -369,8 +369,8 @@ def _curve(att, insns, matched):
         for s, rs in by_sym.items():
             va = next((r["va"] for r in rs if r.get("va") not in (None, "None")), None)
             ln = None if va is None else lane_of_va.get(f"0x{va if isinstance(va, int) else int(va, 16):08X}")
-            lane[s] = ln if ln in ("identical", "near", "ambiguous") else "none"  # 5.3 T3: ambiguous lane
-        lanes = ("identical", "near", "ambiguous", "none")
+            lane[s] = ln if ln in ("identical", "near", "ambiguous", "named") else "none"  # 5.3 T3; named 9.1 T3.c2
+        lanes = ("identical", "near", "ambiguous", "named", "none")
     else:
         note = f"`{_rel(CANDIDATES)}` missing: every symbol lane `unknown`."
         lane, lanes = {s: "unknown" for s in by_sym}, ("unknown",)

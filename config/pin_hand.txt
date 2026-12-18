@@ -420,3 +420,6 @@
 0x001274C8	?InvalidateScript@VinceCarryHeavy@@UAEXXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:925 ### Hand pins (8.4 T3)
 0x00108002	?InvalidateScript@ActivatorMain@@UAEXXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:926 ### Hand pins (8.4 T3)
 0x00051F8C	?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:927 ### Hand pins (8.4 T3)
+# 9.1 T4: K43 lines (packet_8.4/held.md P2, P3 capacity; compiler_pin.md ### Hand pins (9.1 T4))
+0x00051F8C	?TestActivate@ActivatorMain@@UBE_NXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:933 ### Hand pins (9.1 T4)
+0x00100618	?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:934 ### Hand pins (9.1 T4)

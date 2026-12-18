@@ -1,0 +1,8 @@
+exit=0 log=.run/8.5/logs/t19-restore.log lines=7
+PASS deploy: delete boot folder default.xbe
+PASS deploy: sendfile accepted (204, payload, final reply)
+PASS deploy: boot folder default.xbe size == source
+PASS deploy: getfile sha1 == source sha1
+PASS deploy: change time later than before
+PASS restore: boot folder default.xbe sha1 == pin
+PASS restore

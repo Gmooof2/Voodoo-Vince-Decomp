@@ -534,6 +534,9 @@ public:
     };
 };
 
+// FUNCTION: USA 0x0005C6DD
+// NAME: proto-pdb:default.pdb
+// ??_GVinceSpring (alias ??_EVinceSpring): compiler-generated with the vtable VinceSpring's ctor emits
 class VinceSpring : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     struct HeightSample { // NAME: proto-pdb:default.pdb

@@ -4,15 +4,22 @@
 
 namespace std { // NAME: proto-pdb:default.pdb
 template <class T> class allocator;
-template <class T, class A> class list {
-public:
+template <class T, class A> class _List_nod {
+protected:
     struct _Node { _Node* _Next; _Node* _Prev; T _Myval; };
+};
+template <class T, class A> class list : public _List_nod<T, A> {
+public:
+    typedef typename _List_nod<T, A>::_Node _Node;
+    list() : _Myhead(_Buynode()), _Mysize(0) {}
     class iterator { public: T& operator*() const { return _Ptr->_Myval; } _Node* _Ptr; };
     iterator begin() { iterator i; i._Ptr = _Myhead->_Next; return i; }
     unsigned int size() const { return _Mysize; }
     T& front() { return *begin(); }
     void pop_front() { erase(begin()); }
     iterator erase(iterator where);
+protected:
+    _Node* _Buynode(); // retail ?_Buynode@...MirrorRequest...@IAEPAU_Node@...@XZ 0x000D30D6
 private:
     char _Alnod[4];                    // 0x00
     _Node* _Myhead;                    // 0x04
@@ -200,6 +207,10 @@ public:
     std::list<MirrorRequest*, std::allocator<MirrorRequest*> > _mirrorQueue; // 0xF8
     unsigned char _buffer[131072];     // 0x104
 };
+
+// FUNCTION: USA 0x000D326C
+// NAME: proto-pdb:default.pdb
+template std::list<DiskArbitrator::MirrorRequest *,std::allocator<DiskArbitrator::MirrorRequest *> >::list();
 
 // callees/literals pinned 5.4 T25.c1
 // FUNCTION: USA 0x000D37C0

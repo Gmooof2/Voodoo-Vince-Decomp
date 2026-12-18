@@ -883,6 +883,12 @@ ACCEPTED_SITES = {
     # d832ca951; C0305) dropped; was 20 accepted sites, now 8
     # 8.4 T17.c1 (2026-12-17): the 3 remaining t74rpending keys (0x0007002F +0x40, +0x4E, +0x57) STALE after re-cut
     # t84r (8.4 T5, e96fe5e1d; C0305) dropped; was 8 accepted sites, now 5
+    # 9.1 T7 (2026-12-18): 3 t91pending keys (check-cut FAIL 3 after re-cut t91r2; target 0x000F82DF
+    # ?StartFallOfDoom@Vince, call-site proposal only, held for 9.2's pin pass: gen9.md V9.1-P4,
+    # docs/evidence/gen9/pin_pass_9.1.md:1146-1149); was 5 accepted sites, now 8
+    (0x0005D0CB, 0x2A9, 0x000F82DF): "t91pending",
+    (0x000654AE, 0x280, 0x000F82DF): "t91pending",
+    (0x000F9513, 0x5BA, 0x000F82DF): "t91pending",
 }
 
 

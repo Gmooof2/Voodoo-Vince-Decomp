@@ -9,6 +9,8 @@ Each unmatched pool row lands in the first bucket whose test it meets (BUCKETS o
 counts do not sum to pool minus matched; 2 refused (missing input, unit absent from units.toml or the cut).
 3.4 T13 sections, each with a sum line checked against its proto_map class count (functions.jsonl):
 - `## Near lane`: candidates rows with lane near, same bucket logic and BUCKETS, per-lane ranks.
+- `## Named lane` (9.1 T3.c2): candidates rows with lane named, same bucket logic and BUCKETS, per-lane ranks; sum
+  `named pool N = buckets + matched`.
 - `## Near-identical outside the lane`: near-identical rows not in the lane, by the reason candidates.py excludes them
   (recomputed with its helpers; cross-checked against the lane row count). lane + outside == class count.
 - `## Ambiguous`: class ambiguous by k = targetVAs that are Ghidra entries (applied/functions.jsonl): short-inline-copy,
@@ -689,6 +691,7 @@ def main(argv):
     rows = [json.loads(x) for x in CAND.read_text(encoding="utf-8").splitlines() if x.strip()]
     crows = rows  # 5.4 T7: every lane, the same row objects (near_sizing reads their buckets by id)
     nrows =[r for r in rows if r.get("lane") == "near"]  # 3.4 T13: near lane section
+    mrows = [r for r in rows if r.get("lane") == "named"]  # 9.1 T3.c2: named lane section, same buckets
     rows = [r for r in rows if r.get("lane", "identical") == "identical"]  # 3.4 T2: near lane in next_candidates.md
     ledger = match_one.load_ledger()
     ms = tomllib.loads(MATCHED.read_text(encoding="utf-8"))
@@ -705,6 +708,7 @@ def main(argv):
     objs, used = {}, set()
     unmatched, out, extra, targets = assign(rows, matched, opt, pin, cut, led, maxsize, objs, used)
     unm_n, out_n, extra_n, targets_n = assign(nrows, matched, opt, pin, cut, led, maxsize, objs, used)
+    unm_m, out_m, extra_m, targets_m = assign(mrows, matched, opt, pin, cut, led, maxsize, objs, used)
     try:
         fx = candidates.load_jsonl(candidates.need(candidates.FUNCS))
     except candidates.Refuse as e:
@@ -728,6 +732,11 @@ def main(argv):
     sums.append(f"near-identical {ncls['near-identical']} = near lane {tn} + matched-near {nm} + outside {len(why)}")
     if tn + nm + len(why) != ncls["near-identical"] or tn != len(unm_n) or lane != len(nrows):
         fail.append(sums[-1] + f" (recomputed lane {lane}, candidates near rows {len(nrows)})")
+    tm = sum(len(v) for v in out_m.values())
+    mm = len(mrows) - len(unm_m)
+    sums.append(f"named pool {len(mrows)} = buckets {tm} + matched {mm}")
+    if tm + mm != len(mrows) or tm != len(unm_m):
+        fail.append(sums[-1])
 
     amb, kc, hc = defaultdict(list), defaultdict(Counter), defaultdict(Counter)
     for r in fx:
@@ -780,6 +789,9 @@ def main(argv):
             ", ".join(f"`{p.relative_to(REPO).as_posix()}` {sha8(p)}" for p in (
                 candidates.FUNCS, UNITS, candidates.SYMS, candidates.SYMS_PIN, gfj, CAND, QA_ABSENT, MATCHED)), o6res)
 
+    for r in crows:  # 9.1 T3.c2: unmatched rows of every lane count (ambiguous rows near_sizing does not list too)
+        if (r["symbol"], r["va"]) not in matched and (r["symbol"] in NOTES or r["va"] in NOTES_VA):
+            used.add(r["symbol"] if r["symbol"] in NOTES else r["va"])
     for key in sorted(set(NOTES) | set(NOTES_VA), key=str):  # 5.5 T6 (C4): fails; was a WARN line
         if key not in used:
             fail.append(f"note key {key if isinstance(key, str) else f'0x{key:08X}'} "
@@ -797,11 +809,11 @@ def main(argv):
               f"{sum(1 for x in census if x.startswith('- 0x'))} rows")
         return 0
 
-    ins = [("derived/candidates/candidates.jsonl", CAND, f"{pool} identical + {len(nrows)} near rows, "
-            "from `PY tools/candidates.py --write`"),
+    ins = [("derived/candidates/candidates.jsonl", CAND,
+            f"{pool} identical + {len(nrows)} near + {len(mrows)} named rows, from `PY tools/candidates.py --write`"),
            *((p.relative_to(REPO).as_posix(), p, f"{len(ledger)} ledger lines, all files" if p == LEDGER else "ledger, "
              "appended after the base") for p in match_one.ledger_paths()),
-           ("config/matched_set.toml", MATCHED, f"{len(matched)} matched, {npm} identical + {nm} near in the lanes"),
+           ("config/matched_set.toml", MATCHED, f"{len(matched)} matched, {npm} identical + {nm} near + {mm} named in the lanes"),
            ("config/retail/units.toml", UNITS, "opt, kind, delink"),
            ("derived/proto_map/retail-xbe/functions.jsonl", candidates.FUNCS, f"{len(fx)} rows, class counts"),
            ("derived/dup_report/retail_folds.jsonl", candidates.FOLDS, "fold VAs"),
@@ -825,6 +837,11 @@ def main(argv):
           f"candidates.jsonl lane near: {len(nrows)} rows, matched {nm}, unmatched {tn} in the buckets below "
           "(same tests and order as the identical lane; ranks are per lane; reloc gaps are unnamed callees).", ""]
     render(L, out_n, extra_n, targets_n, "###", NEAR_NEEDS)
+    L += ["## Named lane", "",
+          f"candidates.jsonl lane named (a pinned function in a delinked game unit with no prototype-lane row): "
+          f"{len(mrows)} rows, matched {mm}, unmatched {tm} in the buckets below (same tests and order as the "
+          "identical lane; ranks are per lane).", ""]
+    render(L, out_m, extra_m, targets_m, "###", {})
     L += ["## Near-identical outside the lane", "",
           f"functions.jsonl class near-identical rows not in the lane: {len(why)}, by the first reason "
           "`candidates.py` excludes them (recomputed with its helpers; recomputed lane "
@@ -882,10 +899,10 @@ def main(argv):
          ""] + residue
     (out_path.parent / "ambiguous_residue.md").write_text("\n".join(R) + "\n", encoding="utf-8", newline="\n")
     for k, _v, _n in BUCKETS:
-        print(f"{k} {len(out.get(k, []))} near {len(out_n.get(k, []))}")
+        print(f"{k} {len(out.get(k, []))} near {len(out_n.get(k, []))} named {len(out_m.get(k, []))}")
     print(f"pool_buckets: wrote {out_path.relative_to(REPO).as_posix() if out_path.is_relative_to(REPO) else out_path}: pool {pool}, matched {npm}, "
           f"unmatched {total} in {sum(1 for v in out.values() if v)} buckets; near {tn} in "
-          f"{sum(1 for v in out_n.values() if v)} buckets")
+          f"{sum(1 for v in out_n.values() if v)} buckets; named {tm} in {sum(1 for v in out_m.values() if v)} buckets")
     return 0
 
 

@@ -34070,3 +34070,91 @@ va = 0x0002A4ED
 size = 0x2D9
 xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
 body_sha1 = "00d136a637379e0e8edc5d69e2da5aa2176516ad"
+
+[[function]]
+symbol = "??0ActivatorMain@@QAE@PAVSwampSceneNode@@@Z"
+unit = "core\\XBox\\OfficialRelease\\Activator.obj"
+va = 0x00107F5C
+size = 0x3C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "9be305c0d6b4778e94e7791d5ba635762918390b"
+
+[[function]]
+symbol = "??_GActivatorMain@@UAEPAXI@Z"
+unit = "core\\XBox\\OfficialRelease\\Activator.obj"
+va = 0x00107FBF
+size = 0x2D
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "4571fd19f8146b7e1eec141da59fc435d4a8879b"
+
+[[function]]
+symbol = "??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z"
+unit = "core\\XBox\\OfficialRelease\\VinceCarryHeavy.obj"
+va = 0x00127519
+size = 0x1D1
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "b4170158f41f43747dd03548fa5854b0bfe9ee42"
+
+[[function]]
+symbol = "??_GVinceCarryHeavy@@UAEPAXI@Z"
+unit = "core\\XBox\\OfficialRelease\\VinceCarryHeavy.obj"
+va = 0x001276EA
+size = 0x2D
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "282b968b5fa2cc005eb8b16a74f57ed48f0c1228"
+
+[[function]]
+symbol = "?AddBundle@SoundManager@@QAEXABV?$Ptr@VBundleWrapper@@@@_N@Z"
+unit = "Xbox\\Official_Release\\SwampSoundResource.obj"
+va = 0x000B8E8F
+size = 0x5
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "6020d5fb9567f0dd0376b18729c8aa6cbb659b0c"
+
+[[function]]
+symbol = "?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ"
+unit = "core\\XBox\\OfficialRelease\\LevelLoader.obj"
+va = 0x00100618
+size = 0x18
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "1d71030daa6369c87ae77b74be7b45dddd1dc861"
+
+[[function]]
+symbol = "??_GFanBoatMain@@UAEPAXI@Z"
+unit = "Xbox\\OfficialRelease\\FanBoat.obj"
+va = 0x00032F2E
+size = 0x1C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8b581f6649ea1130ea7dd1180f94567f3733702f"
+
+[[function]]
+symbol = "?DoCelebration@Vince@@QAEXXZ"
+unit = "core\\XBox\\OfficialRelease\\Vince.obj"
+va = 0x000F52DA
+size = 0x8
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "467d121b67f340f441bc108859ab1857020dac39"
+
+[[function]]
+symbol = "??0?$list@PAUIDirectSoundBuffer@@V?$allocator@PAUIDirectSoundBuffer@@@std@@@std@@QAE@XZ"
+unit = "Xbox\\Official_Release\\SwampSoundResource.obj"
+va = 0x000B9F2D
+size = 0x13
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "422088241bdc9932af66f2c206e8faf43d85172f"
+
+[[function]]
+symbol = "??0?$list@PAUMirrorRequest@DiskArbitrator@@V?$allocator@PAUMirrorRequest@DiskArbitrator@@@std@@@std@@QAE@XZ"
+unit = "Xbox\\Official_Release\\SwampDiskArbitrator.obj"
+va = 0x000D326C
+size = 0x13
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "8a327d4d622d194e5e1f4e440a97f9b5d8d087da"
+
+[[function]]
+symbol = "??_GVinceSpring@@UAEPAXI@Z"
+unit = "Xbox\\OfficialRelease\\VinceSpring.obj"
+va = 0x0005C6DD
+size = 0x1C
+xbe_sha1 = "2953b78229018a34e7f53e85bd34f124d51ef210"
+body_sha1 = "0ed82aa6ddc85b623ae3b3fcdba9ea370d67bfce"

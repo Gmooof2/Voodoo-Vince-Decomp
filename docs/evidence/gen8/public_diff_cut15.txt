@@ -1,0 +1,33 @@
+T12.c2 public text diff: cut 15 be3cf5b2 (tree 46da1e6e) vs cut 14 a7348984 (tree 65a0c91a, export HEAD^); trees rebuilt by export_public.py from sources de4eda2fc and 860ec7d46, tree ids equal the cuts'
+ README.md | 2 +-
+ SETUP.md  | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
+unchanged: README.facts.md (not in public tree; controls 289 -> 294), docs/function_map.md, docs/function_map.svg, src/READING_GUIDE.md
+README.md :51 and SETUP.md :126: `controls: 289 failed as expected of 289` -> `controls: 294 failed as expected of 294`
+files: added 12 removed 0 modified 11 (git diff --name-status HEAD^ HEAD)
+added:
+cookbook/C0559.md
+cookbook/C0560.md
+docs/evidence/gen8/iv_census_8.5.py
+docs/evidence/gen8/iv_teeth_8.5.py
+docs/evidence/gen8/packet_8.4/t15_drafts/0009E321_FlameWallMain_FrameTick.cpp.txt
+docs/evidence/gen8/packet_8.4/t15_drafts/00116013_PitFrogMain_TimerEvent.cpp.txt
+docs/evidence/gen8/public_diff_cut14.txt
+docs/evidence/gen8/recut_proof_replay_8.5.py
+docs/evidence/gen8/tidy_8.5.md
+rules/T10.md
+rules/T11.md
+rules/T12.md
+modified:
+README.md
+SETUP.md
+config/verifier.sha256
+cookbook/INDEX.md
+docs/evidence/compiler_pin.md
+docs/evidence/gen8/packet_8.4/asm_sqrt.md
+docs/evidence/gen8/readability_by_close.md
+docs/progress.md
+rules/INDEX.md
+tools/gate_controls.py
+tools/pin_rows.py
+values export: whole hits 196 (8.4: 195); files 1828 incl untracked tools/__pycache__/vv_inputs.cpython-315.pyc (game_dir whole 1); ghidra_project_dir 191 (8.4: 190)

@@ -100,11 +100,7 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
 // FUNCTION: USA 0x00107FBF
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.4 T6.c4); precheck relink refused (ctor emits ??_7ActivatorMain)
-// need: pin fold alias ?TestActivate@ActivatorMain@@UBE_NXZ at 0x00051F8C (slot +0x04; only CaptainBrusque/Dolly/Generator/PotionOfKnowledge/RidesCannon aliases there); declared: `does not resolve by name`, undeclared: `.rdata digest` (8.4 T6.c4 precheck); slots +0x10 +0x34 +0x4C +0x60 now resolve; cause: rule wall
 // ??_GActivatorMain: compiler-generated with the vtable ActivatorMain's ctor emits
-#endif
 class ActivatorMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     ActivatorMain(SwampSceneNode* node);
@@ -139,16 +135,12 @@ void* operator new(unsigned int size, const char* file, int line); // NAME: prot
 
 // FUNCTION: USA 0x00107F5C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.4 T6.c4); precheck relink refused on ??_7ActivatorMain slot +0x04
-// need: pin fold alias ?TestActivate@ActivatorMain@@UBE_NXZ at 0x00051F8C (slot +0x04; only CaptainBrusque/Dolly/Generator/PotionOfKnowledge/RidesCannon aliases there); declared: `does not resolve by name`, undeclared: `.rdata digest` (8.4 T6.c4 precheck); slots +0x10 +0x34 +0x4C +0x60 now resolve; cause: rule wall
 ActivatorMain::ActivatorMain(SwampSceneNode* node)
     : CritterMain(node), _useable(true), field_BD(0)
 {
     _state = 0;
     RegisterFrameTick();
 }
-#endif
 
 // FUNCTION: USA 0x00107F98
 // NAME: proto-pdb:default.pdb

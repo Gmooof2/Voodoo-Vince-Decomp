@@ -11,7 +11,7 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
   with the N=0 refusal, which is the baseline then.
 
 ## 2. Claim scope (one function)
-- One function: a passing row of `docs/matching/next_candidates.md`, any lane (identical, near, or ambiguous: a row pinned at one of its hits by a ruled class, 5.3 T3) (zero unresolved relocs, zero same-section rel32
+- One function: a passing row of `docs/matching/next_candidates.md`, any lane (identical, near, ambiguous: a row pinned at one of its hits by a ruled class, 5.3 T3, or named: a pinned function in a delinked game unit with no prototype-lane row, 9.1 T3) (zero unresolved relocs, zero same-section rel32
   sites, inside the Ghidra body), or the plan's named fallback.
 - Its unit file: `src/` path by the rule in `src/README.md` (units.toml `objname`); the unit's `opt` set in
   `config/retail/units.toml` from evidence, old value kept in a comment (`opt = "/O1 /Oy" # was "unknown"`).

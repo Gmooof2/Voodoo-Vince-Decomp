@@ -132,6 +132,18 @@ def _ctl_near_pin_tag(rt, seed):  # 5.5 T4.c3 (S8): a disasm-verified pin tagged
         x.startswith("near-edge start: ") and "no byte route" in x for x in dec["notes"])
 
 
+def _ctl_near_pin_strand(rt, seed):  # 9.1 T11: bakeryMain#309's near-pin start 0x6FEC3 strands retail-only InFlour
+    dec = rt.decide(seed[309])  # ctor/creationFunc that its own RegisterMe/vtable reference -> neighbour-fixed 0x6FE84
+    print(f"near-pin-strand: bakeryMain#309 start 0x{dec['range'][0]:08X} edge {dec['edges'][0]}")
+    return dec["range"][0] == 0x0006FE84 and dec["edges"][0] != "near-pin" and any(
+        n.startswith("start near-pin refused: stranded ") for n in dec["notes"])
+
+
+def _ctl_near_pin_strand_pos(rt, seed):  # 9.1 T11: VinceWalkIn#496 strands nothing -> keeps its near-pin start
+    dec = rt.decide(seed[496])
+    return dec["range"][0] == 0x001365DB and dec["edges"][0] == "near-pin"
+
+
 def _ctl_explained_exact(rt, seed):  # Whammy#460 releases only through its exact entry; same shape elsewhere stops
     u = seed[460]
     dec = rt.decide(u)
@@ -148,6 +160,8 @@ def _ctl_explained_exact(rt, seed):  # Whammy#460 releases only through its exac
 CONTROLS = [("o11-own-anchor", _ctl_o11_own), ("o11-same-other", _ctl_o11_same), ("explained-va-exact", _ctl_explained_exact),
             ("d125-containing-cut", _ctl_d125_cut),  # (name, fn(route, seed) -> True iff the expected failure shows)
             ("near-pin-status", _ctl_near_pin_status), ("near-pin-tag", _ctl_near_pin_tag),  # 5.5 T4.c3 (S8)
+            ("near-pin-strand", _ctl_near_pin_strand),  # 9.1 T11
+            ("near-pin-strand-positive", _ctl_near_pin_strand_pos),  # 9.1 T11; positive: True iff near-pin kept
             ("near-cand-noentry", _ctl_near_noentry),
             ("near-cand-notadjacent", _ctl_near_notadj), ("near-cand-claimed", _ctl_near_claimed),
             ("near-cand-positive", _ctl_near_positive)]  # 5.2 T2 (M27); positive: True iff it releases

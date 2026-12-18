@@ -1,0 +1,18 @@
+exit=1 log=.run/8.5/logs/t19-wrongva.log lines=17
+PASS known-true: magic at VA 0x00010000
+PASS known-true: initFlags at VA 0x00010124
+PASS build identity: header TimeDate at VA 0x00010114 == pinned retail file
+PASS build identity: certificate titleId at VA 0x0001018C == pinned retail file
+PASS build identity: certificate version at VA 0x00010230 == pinned retail file
+PASS sections: module default.exe listed once
+sections: module default.exe base 0x00010C00 size 0x257A40 (XBE baseAddr 0x00010000 sizeOfImage 0x26ED00; info, not compared)
+PASS sections: 16 box sections == 16 XBE sections one-to-one
+PASS sections: section .text holding VA 0x0010F50B present
+sha1 box  775e1bcadbad692ed4983b5d2b2f3889c720a438
+sha1 file 775e1bcadbad692ed4983b5d2b2f3889c720a438
+sha1 body f86e33ee771f7e6266433b2309b4d058e31b2b6f
+FAIL verify: VA 0x0010F50B length 0xC0 box sha1 == file sha1 == body_sha1
+sha1 control box 186d3727f8801d07f7d598583e54326c4ab7918d
+PASS control: VA 0x0010F5CB length 0xC0 box sha1 == its file sha1, != body_sha1
+dmversion: 1.00.5849.1
+FAIL ?NotifyTarget@SwitchMain@@IAE_NH@Z

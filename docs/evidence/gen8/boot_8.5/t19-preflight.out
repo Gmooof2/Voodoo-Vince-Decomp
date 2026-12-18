@@ -1,0 +1,6 @@
+exit=0 log=.run/8.5/logs/t19-preflight.log lines=5
+PASS preflight: drive F listed
+PASS preflight: boot folder default.xbe exists
+PASS preflight: boot folder default.xbe sha1 == pin
+PASS preflight: xbeinfo ondiskonly answers for boot folder default.xbe
+PASS preflight

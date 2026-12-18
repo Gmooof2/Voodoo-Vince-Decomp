@@ -27,6 +27,7 @@ import copy
 import hashlib
 import json
 import re
+import struct  # 9.1 T11: stranded() dword reads
 import sys
 import tomllib
 from collections import Counter, defaultdict
@@ -1051,9 +1052,54 @@ class Route:
             if lo is None or not (lo <= v and v + sz <= hi):  # C0257: a folded pin elsewhere is no edge
                 why.append(f"pin {n[:60]} 0x{v:08X}+0x{sz:X} outside own anchor gap")
                 continue
+            st = self.stranded(u, lo, v) if side == "start" else None  # 9.1 T11: start side only
+            if st:
+                return None, f"stranded {', '.join(st)} below pin {n[:60]} 0x{v:08X}"
             return (v + sz if side == "end" else v), \
                 f"pin {n[:60]} 0x{v:08X}+0x{sz:X} (retail size) in own anchor gap 0x{lo:08X}-0x{hi:08X}"
         return None, "; ".join(why)
+
+    def stranded(self, u, lo, v):
+        """9.1 T11: Ghidra entries f in [w, v) (w = max(anchor-gap lo, text_end of the ranged units.toml unit below v))
+        that are retail-only (no proto_map row's candidateVA / hits-1 targetVA, no func pin at f) and referenced from
+        the unit's bytes [v, unit end): (a) the dword f in them (RegisterMe-style), or (b) f's body holds a dword D in a
+        non-exec XBE section whose consecutive exec pointer slots reach [v, unit end) (vtable). -> ['0x<f> (a|b)']."""
+        below = [r["text_end"] for r in self.ranged if r["index"] != u["index"] and r["text_start"] < v]
+        w = max([lo] + below[-1:])
+        e = u["_range"][1]
+        rb = self.im.rbytes(v, e - v) if e > v else None
+        if rb is None:
+            return []
+        known = {int(r["candidateVA"], 16) for r in self.byva.values() if r.get("candidateVA")} | {
+            int(r["targetVAs"][0], 16) for r in self.byva.values() if r.get("hits") == 1 and r.get("targetVAs")} | {
+            va for va, _st in self.pin_st.values()}
+        own = set(struct.unpack_from("<I", rb, o)[0] for o in range(len(rb) - 3))
+        # the XBE exec flag (0x4) is set on .rdata too (flags 0x6): non-exec = .rdata/.data by name (pin_rows registerme)
+        sec = lambda a: (s := self.im.rsec(a)) and s.get("name")
+        out = []
+        for k in range(bisect.bisect_left(self.gfa, w), bisect.bisect_left(self.gfa, v)):
+            f, sz = self.gf[k]
+            if f in known:
+                continue
+            if f in own:
+                out.append(f"0x{f:08X} (a)")
+                continue
+            fb, fs = self.im.rbytes(f, sz) or b"", sec(f)
+            for o in range(len(fb) - 3):
+                d = struct.unpack_from("<I", fb, o)[0]
+                if sec(d) not in (".rdata", ".data"):
+                    continue
+                for i in range(64):  # consecutive pointer slots into f's own code section
+                    t = self.im.rbytes(d + 4 * i, 4)
+                    t = struct.unpack_from("<I", t)[0] if t else None
+                    if t is None or sec(t) != fs:
+                        break
+                    if v <= t < e:
+                        out.append(f"0x{f:08X} (b)")
+                        break
+                if out and out[-1].startswith(f"0x{f:08X}"):
+                    break
+        return out
 
     def _claimed(self, x, own, q):  # another proto_map row's candidateVA / hits-1 targetVA at x, or another's pin
         for r in self.byva.values():
@@ -1308,6 +1354,8 @@ class Route:
             item = f"edge {side} {edges[i]}"
             pn = self.edge_pin(u, side)
             av, aev = self.near_pin(u, side) if pn is None else (None, "")  # 5.2 T2 (M27 form a)
+            if av is None and aev.startswith("stranded "):  # 9.1 T11: the strand guard's refusal stays visible
+                notes.append(f"{side} near-pin refused: {aev}")
             if pn is not None:
                 v, ev = pn
                 edges[i] = "pin"

@@ -187,14 +187,20 @@ D161 | Literal by content: a ??_C@ string name pinned at a retail .rdata target 
 D162 | A file-scope static held only as a non-public prototype record is hand-pinned under the compiler's emitted _N name; shared names, $S guards, function-local statics and C++ static functions declined | naming,pins,static,hand-pin,ratified | active | 8.3 T3 sitting, developer 2026-12-16 (K28, W2); filed 8.3 T4
 D163 | The library filter refuses std functions, XDK paths and std templates over game types, never a game function on @std@@ in its signature alone | matching,lane,stdsig,candidates,ratified | active | 8.3 T3 sitting, developer 2026-12-16 (K33b); filed 8.3 T4
 
-M45 | 8.3 T2: a tracked script that imports census_8.2_demo.py should pass its scratch folder in, so no phase's old scratch path is recreated. | - | active | phase 8.4 plan
 
 M46 | A D162 static carries no NAME: tag, a plain trailing comment names its S_LDATA32 record; lint unchanged (settles M46, 8.4 K40) | provenance,d162,conventions,ratified | active | phase 8.4 plan (rule card); settled 8.4 sitting K40, filed 8.4 T14
 
 D164 | A duplicated, behaviour-neutral statement is a CONVENTIONS section 4 !FAKE form, only in a function that then matches | matching,fake,conventions,ratified | active | 8.4 T13 sitting, developer 2026-12-16 (K41); R1394; filed 8.4 T14
 
-T10 | M41 extension: the residual class list is mechanical by RULE v2 (wall_classes_8.4.md), with merged tail as a recorded-cause refinement only. | - | active | phase 8.5 plan
 
-T11 | M41 extension (I156): class assigned mechanically by RULE v2; merged tail and rule wall as recorded-cause refinements; build failed a tooling flag; each wall note records class and levers tried; text in docs/evidence/gen8/wall_specs_8.4/README.md. | - | active | phase 8.5 plan
+T11 | M41 extension (I156): class assigned mechanically by RULE v2; merged tail and rule wall as recorded-cause refinements; build failed a tooling flag; each wall note records class and levers tried; text in docs/evidence/gen8/wall_specs_8.4/README.md. | - | superseded-by:M41 | phase 8.5 plan
 
 T12 | a ruling packet's premise (where a datum lies, what produces a sequence) is read from the primary artifact by a blind reader before the item is sized. | - | active | phase 8.5 plan
+
+M47 | A locked change is one review stop: the review task commits, then stops; yes closes it | review,landing,listed,partner,ratified | active | phase 8.5 (developer, 2026-12-17)
+
+M48 | A step only Claude can take is a question stop, never only a Next task needs line | partner,handoff,planning,ratified | active | phase 8.5 (developer, 2026-12-17)
+
+M49 | Side projects over about 10 tool calls go to a coder or retriever; Claude calls topic at subject changes | partner,context,ratified | active | phase 8.5 (developer, 2026-12-17)
+
+M50 | Gen 9 plans flag review: yes only where the developer's ruling is the content | review,planning,partner,ratified | active | phase 8.5 (developer, 2026-12-17)

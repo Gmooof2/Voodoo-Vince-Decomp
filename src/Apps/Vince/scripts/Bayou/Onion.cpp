@@ -640,6 +640,9 @@ public:
     void RegisterFrameTick();
     void RegisterTimerEvent(unsigned int, float, bool);
     void RemoveTimerEvents();
+protected:
+    SwampScript(SwampSceneNode* node);
+public:
 
     char field_4[0x20 - 0x4];          // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -958,6 +961,19 @@ private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(OnionTrapRegionMain, 0x4C);
+
+// FUNCTION: USA 0x00017FF8
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 100, bytes match (9.1 T6.c2, 1 att); gate pin_rows refuses: i10 ??_7OnionTrapRegionMain@@6B@
+// 0x001C7F50 is site-corr, relocated through by a matched function (C0264).
+// need: the ??_7 pin retagged +slot-names (every slot named) and (0x00025012, ??_GOnionTrapRegionMain) as a fold
+// alias (C0377); cause: rule wall
+OnionTrapRegionMain::OnionTrapRegionMain(SwampSceneNode* node)
+    : SwampScript(node)
+{
+}
+#endif
 
 // FUNCTION: USA 0x00018226
 // PROTOTYPE: PREVIEW 0x004074E4 identical

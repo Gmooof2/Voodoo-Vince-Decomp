@@ -1229,6 +1229,8 @@ WaitForWhammyMain::RegisterMe::RegisterMe()
 #ifdef NON_MATCHING
 // best: match_one objdiff None, bytes match (masked 0) (6.5 T12.c9): fold-name wall; the delinked cut names this VA
 // ?InvalidateScript@VinceBlowBack@@UAEXXZ (another class's member, not definable here); claim waits on the cut name
+// need: a delinked cut that names 0x000F36DE by this unit's own fold alias ?InvalidateScript@MonsterMain@@UAEXXZ
+// (symbols_pin.txt holds both aliases, both disasm-verified); 9.1 T6.c4 screen, not re-drafted
 void MonsterMain::InvalidateScript()
 {
     SwampScript::InvalidateScript();
