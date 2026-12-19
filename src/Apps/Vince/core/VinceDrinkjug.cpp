@@ -233,6 +233,16 @@ public:
 };
 DECOMP_SIZE_ASSERT(VinceDrinkjug, 0xBC);
 
+// FUNCTION: USA 0x00129CD5
+// NAME: proto-pdb:default.pdb
+void VinceDrinkjug::AnimationFinished()
+{
+    Vince* vince = (Vince*)_node;
+    vince->_canUseEyeCam = true;
+    vince->_inputEnabled = true;
+    InvalidateScript();
+}
+
 // FUNCTION: USA 0x00129CEB
 // NAME: proto-pdb:default.pdb
 void VinceDrinkjug::FrameTick()

@@ -1,0 +1,1 @@
+- V8.3-K29 C6 (statics.py) · 5 keys inside `_D3D__RenderState` 0x001674E0 (record 664 B); 11 xbsymdb label rows of symbols.txt deleted on scratch: 5 keys resolve as table+offset, 9 held rows freed 4,961 B, 0 passing rows fail.

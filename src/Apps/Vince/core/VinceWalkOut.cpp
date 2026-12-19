@@ -325,9 +325,8 @@ void VinceWalkOut::FrameTick()
 // PROTOTYPE: PREVIEW 0x00520576 near-identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0 + bytes, precheck rc 0 (7.4 T19.c12; undeclared dtor dropped, K21)
-// need: ?PutOutFire@Vince 0x000F69A7 is site-corr (symbols_pin.txt:282): the gate's pin_rows i10 refuses a
-// matched caller; a corr-verified pin for it; companion ??_GVinceWalkOut 0x00136462 is byte-equal when this compiles (8.4 T7.c5)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, callee ?PutOutFire@Vince 0x000F69A7 is site-corr (9.2.2 T7.c3 precheck; C0571);
+// companion ??_GVinceWalkOut 0x00136462 is byte-equal when this compiles (8.4 T7.c5)
 VinceWalkOut::VinceWalkOut(SwampSceneNode* node) : SwampScript(node)
 {
     _onFloor = false;

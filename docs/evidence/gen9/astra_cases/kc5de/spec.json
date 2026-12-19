@@ -1,0 +1,17 @@
+{
+  "question": "The matching batch would take ??0ActivatorMain@@QAE@PAVSwampSceneNode@@@Z at 0x00107F5C. Its pin row's status is site-corr, and the --promote-corr route lists it under the near route. Decide whether its name can be admitted (as near-corr) so the row enters the batch, or is refused and the row stays held.",
+  "rules": [
+    "D115",
+    "D113",
+    "D102"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/kc5de/ev/config/retail/symbols_pin.txt:1-1",
+    "docs/evidence/gen9/astra_cases/kc5de/ev/docs/matching/naming_residue.md:1-8",
+    "docs/evidence/gen9/astra_cases/kc5de/ev/2/docs/matching/naming_residue.md:1-1"
+  ],
+  "options": [
+    "Admit: the name passes as near-corr and the row enters the batch",
+    "Refuse: the pin stays site-corr and the row stays held"
+  ]
+}

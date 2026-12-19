@@ -17,12 +17,17 @@ template <class T> inline void _Destroy(T* _Ptr) // NAME: proto-pdb:default.pdb
 {
     (_Ptr)->~T();
 }
+template <class T1, class T2> inline void _Construct(T1* _Ptr, const T2& _Val)
+{
+    new ((void*)_Ptr) T1(_Val);
+}
 template <class T> class allocator {
 public:
 	void deallocate(T *_Ptr, unsigned int)
 		{	// deallocate object at _Ptr, ignore size
 		operator delete(_Ptr);
 		}
+    void construct(T* _Ptr, const T& _Val) { _Construct(_Ptr, _Val); }
     void destroy(T* _Ptr) { _Destroy(_Ptr); }
 };
 struct _Nonscalar_ptr_iterator_tag {
@@ -41,20 +46,57 @@ template<class _Ty,
     _Nonscalar_ptr_iterator_tag tmp;
     _Destroy_range(_First, _Last, _Al, tmp);
 }
+template<class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninit_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (retail 0x0013E4C1)
 template<class _InIt,
 	class _FwdIt,
-	class _Alloc>
+	class _Alloc> inline
 	_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest,
-		_Alloc& _Al); // retail calls it out of line (0x00030B9B)
+		_Alloc& _Al) // retail calls it out of line (0x00030B9B)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Uninit_copy(_First, _Last, _Dest, _Al, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Uninit_copy(_First, _Last, _Dest, _Al, tmp));
+}
 template<class _InIt,
 	class _OutIt>
 	_OutIt copy(_InIt _First, _InIt _Last, _OutIt _Dest); // retail calls it out of line (0x00035B4A)
+template<class _FwdIt, class _Ty> inline
+void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val)
+{
+    for (; _First != _Last; ++_First)
+        *_First = _Val;
+}
+template<class _BidIt1, class _BidIt2> inline
+_BidIt2 _Copy_backward_opt(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest, _Nonscalar_ptr_iterator_tag)
+{
+    while (_First != _Last)
+        *--_Dest = *--_Last;
+    return (_Dest);
+}
+template<class _BidIt1, class _BidIt2> inline
+_BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template<class _FwdIt, class _Diff, class _Tval, class _Alloc>
+void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // body not modelled (retail 0x0013E52F)
 template<class _FwdIt,
 	class _Diff,
 	class _Tval,
-	class _Alloc>
+	class _Alloc> inline
 	void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count,
-		const _Tval& _Val, _Alloc& _Al); // retail calls it out of line (0x0013E846)
+		const _Tval& _Val, _Alloc& _Al) // retail calls it out of line (0x0013E846)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: _Uninit_fill_n(_First, _Count, _Val, _Al, _Ptr_cat(_First, _First)); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
 template <class E> struct char_traits;
 template <class E, class T = char_traits<E>, class A = allocator<E> > class basic_string {
 public:
@@ -486,6 +528,8 @@ class ChaptersMenu : public FrontEndMenu { // NAME: proto-pdb:default.pdb
 public:
     // FUNCTION: USA 0x0013DEFD
     // NAME: proto-pdb:default.pdb
+    // FUNCTION: USA 0x0013E28B
+    // NAME: proto-pdb:default.pdb
     class LevelEntry { // NAME: proto-pdb:default.pdb
     public:
         LevelEntry();
@@ -760,6 +804,13 @@ void pin_emit_LevelEntry_copy(void* p, const ChaptersMenu::LevelEntry& src)
     new (p) ChaptersMenu::LevelEntry(src);
 }
 
+// !FAKE: c1xx front end; scaffold call; retail emits the implicit ??4LevelEntry@ChaptersMenu@@QAEAAV01@ABV01@@Z through
+// a caller in this unit (not matched yet); this assignment odr-uses it instead (matched_set [[emitter]] row)
+void pin_emit_LevelEntry_assign(ChaptersMenu::LevelEntry* p, const ChaptersMenu::LevelEntry& v)
+{
+    *p = v;
+}
+
 // FUNCTION: USA 0x0013DF1E
 // PROTOTYPE: PREVIEW 0x00526876 identical
 // NAME: proto-pdb:default.pdb
@@ -883,9 +934,7 @@ void ExtrasMenu::Update()
 // FUNCTION: USA 0x0013E10E
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1: vptr store ??_7AttractMode 0x001FB1D8 unnamed; code bytes equal)
-// need: a verified pin for ??_7AttractMode@@6B@ 0x001FB1D8 (symbols_pin.txt status site-corr: the gate's pin_rows i10
-// refuses a matched row relocating through it, C0571); 9.1 T6.c4 screen, not re-drafted
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7AttractMode 0x001FB1D8 is site-corr (9.2.2 T7.c3 precheck; C0571)
 AttractMode::~AttractMode()
 {
 }
@@ -913,6 +962,37 @@ template ChaptersMenu::LevelEntry * std::vector<ChaptersMenu::LevelEntry,std::al
 // FUNCTION: USA 0x0013EB15
 // NAME: proto-pdb:default.pdb
 template void std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::_Tidy();
+
+// FUNCTION: USA 0x0013E2D7
+// NAME: proto-pdb:default.pdb
+template void std::allocator<ChaptersMenu::LevelEntry>::construct(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry const &);
+
+// FUNCTION: USA 0x0013E48A
+// NAME: proto-pdb:default.pdb
+template void std::fill<ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry>(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry const &);
+
+// FUNCTION: USA 0x0013E2B0
+// NAME: proto-pdb:default.pdb
+template ChaptersMenu::LevelEntry * std::_Copy_backward_opt<ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *>(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0013E4A7
+// NAME: proto-pdb:default.pdb
+template ChaptersMenu::LevelEntry * std::copy_backward<ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *>(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0013E5B2
+// NAME: proto-pdb:default.pdb
+template ChaptersMenu::LevelEntry * std::_Uninitialized_copy<ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,std::allocator<ChaptersMenu::LevelEntry> >(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,std::allocator<ChaptersMenu::LevelEntry> &);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x0013E846
+// NAME: proto-pdb:default.pdb
+template void std::_Uninitialized_fill_n<ChaptersMenu::LevelEntry *,unsigned int,ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >(ChaptersMenu::LevelEntry *,unsigned int,ChaptersMenu::LevelEntry const &,std::allocator<ChaptersMenu::LevelEntry> &);
+
+// FUNCTION: USA 0x0013E87D
+// NAME: proto-pdb:default.pdb
+template ChaptersMenu::LevelEntry * std::vector<ChaptersMenu::LevelEntry,std::allocator<ChaptersMenu::LevelEntry> >::_Ucopy<ChaptersMenu::LevelEntry *>(ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *,ChaptersMenu::LevelEntry *);
 
 // FUNCTION: USA 0x0013EAD3
 // NAME: proto-pdb:default.pdb

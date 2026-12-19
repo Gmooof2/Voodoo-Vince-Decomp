@@ -64,6 +64,9 @@ int LocString_GetStringID(...)
 - Spelling: `// NAME: <source>`. Function: annotation line 3. Type or global: a trailing comment on its declaration
   line (`struct Vector3 { // NAME: proto-pdb:default.pdb`; `extern int g_swamp; // NAME: proto-pdb:default.pdb`).
   Field: covered by its struct's tag; a field from another source carries its own (`// 0x1C NAME: retail`).
+- Binding (provenance_lint `func_ident`): an own-line `// NAME:` tag, like a FUNCTION line, binds to the first code line
+  within the 7 lines after it; blank, `//` and `#` lines are skipped but count toward the 7. No code line in the window
+  fails `proto-pdb ... no identifier found`. A trailing tag binds the code on its own line.
 - Under a file's `// NAMES:` line (annotations from 6.2 T6, the name check from T7) (§1; D144, which amends D42 and D108) only a name from another
   source carries `NAME:`; a name the PDB does not hold fails unless tagged or a placeholder. The lint (`proto-pdb`)
   looks up each untagged FUNCTION definition and each namespace-scope class/struct/union/enum, global and function
@@ -161,6 +164,9 @@ int LocString_GetStringID(...)
 - Annotation lines stay outside the `#ifdef` (grep still finds the function); one comment line inside says the best
   result. The gate never defines `NON_MATCHING`; such a function is never a matched_set row (its `defined` verdict
   fails on absence). The only mechanism for unmatched code.
+- An undrafted row (a screened wall, C0524): the same form; inside the `#ifdef` the `best:`/`need:` lines, then the
+  function head with a comment-only body (`// not drafted`), the head within the NAME line's 7-line window (§2). A guard
+  with no head fails either way: without the `// NAME:` line annotations fails; with it, `proto-pdb` finds no identifier.
 - The one unmarked extra is a marked `pin_emit_` scaffold (D127); it leaves only by `matched_set.py remove --emitter` (§1).
 
 ## 6. Method notes (CK2, CK5, CK18, CK25; adapted under D62)

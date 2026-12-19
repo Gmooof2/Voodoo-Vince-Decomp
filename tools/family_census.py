@@ -4,11 +4,12 @@ Usage: PY tools/family_census.py   (no args beyond --help; writes docs/matching/
 Populations: pool = candidates.jsonl lane identical, not done; uncut = functions.jsonl class identical, one targetVA,
 unit kind game, delink falsy (sites computed as candidates.py compute: same mask_proc, consts, resolve_target).
 Inputs: derived/candidates/candidates.jsonl (PY tools/candidates.py --write), derived/proto_map/retail-xbe/functions.jsonl,
-derived/dup_report/retail_folds.jsonl, derived/name_sites/residue.jsonl (opt: missing = all reasons `-`, one line says so),
+derived/dup_report/retail_folds.jsonl, derived/name_sites/residue.jsonl (opt: missing = all reasons `-`, one line says so;
+present, refused 2 unless name_sites.fresh() holds, 9.2.1 T7),
 config/matched_set.toml, config/retail/units.toml, symbols.txt, symbols_pin.txt, the retail XBE, default.exe, default.pdb.
 Names, VAs, sizes, counts and shapes only (D46). Every family figure is rows and bytes against both denominators (D9, D59).
 Exit 0 written; 1 a checked sum mismatches (FAIL line, nothing written); 2 refused (missing input, a rel site whose
-opcode is not call, jmp or jcc).
+opcode is not call, jmp or jcc, a stale derived/name_sites).
 """
 import argparse
 import bisect
@@ -594,7 +595,15 @@ def render(env, rows, n):
     return L, bins_total, class_total, sums_line, tally_line
 
 
+def fresh_residue():
+    """9.2.1 T7: residue.jsonl, when present, must be name_sites' current canonical derive (name_sites.fresh())."""
+    stale = name_sites.fresh() if RESIDUE.is_file() else []
+    if stale:
+        raise candidates.Refuse(f"{name_sites.stale_text(stale)}: run PY tools/name_sites.py")
+
+
 def run():
+    fresh_residue()
     env = load()
     rows, n = populations(env)
     L, bins_total, class_total, sums_line, tally_line = render(env, rows, n)

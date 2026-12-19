@@ -693,6 +693,9 @@ void pin_emit_SkeletonJazzGuyMain_dtor(SkeletonJazzGuyMain* p)
 // Lift: match the ctor. ??_GZombieCryptMain 0x00073BE0 unmatched; fold-name wall: this unit emits the fold as
 // ??_GStoreDoorMain (with the ctor 0x00073AF7, matched 7.3 T20.c11): match_one bytes match, objdiff None (row named
 // ZombieCryptMain); ??_GZombieCryptMain `not defined in theSquare.obj`. Lift: rename the row to ??_GStoreDoorMain.
+// 9.2.2 T5.c1: ??0VinceKickedOut now matched, but ??_GVinceKickedOut (0x26 B) calls the deque<string> _Tidy pin
+// 0x0002600C, tagged site-corr (pin_rows i10 at the gate, C0571): screened out, no attempt. ??_GDialogueRegionMain:
+// ctor matched in DialogueRegion.obj only; match_one `not defined in theSquare.obj` (fold-name wall).
 
 // FUNCTION: USA 0x00073BE0
 // NAME: proto-pdb:default.pdb
@@ -1750,8 +1753,7 @@ SwampSceneNode* Beret::creationFunc()
 // FUNCTION: USA 0x000743F5
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = inline-ctor vptr store; needs pin ??_7Money@@6B@ at
-// 0x001DCC58); source is final; 5.5 T27.c5
+// best: objdiff 100.0, bytes match; held: pin_rows i10, inline-ctor vptr ??_7Money 0x001DCC58 and ??0CarriedObject 0x0010EFA5 are site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* Money::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -1762,8 +1764,7 @@ SwampSceneNode* Money::creationFunc()
 // FUNCTION: USA 0x00074425
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = inline-ctor vptr store; needs pin ??_7Popcorn@@6B@ at
-// 0x001DCCA8); source is final; 5.5 T27.c5
+// best: objdiff 100.0, bytes match; held: pin_rows i10, inline-ctor vptr ??_7Popcorn 0x001DCCA8 and ??0CarriedObject 0x0010EFA5 are site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* Popcorn::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -1774,8 +1775,7 @@ SwampSceneNode* Popcorn::creationFunc()
 // FUNCTION: USA 0x0007447F
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = inline-ctor vptr store; needs pin
-// ??_7MasqueradeMask@@6B@ at 0x001DCE00); source is final; 5.5 T27.c5
+// best: objdiff 100.0, bytes match; held: pin_rows i10, inline-ctor vptr ??_7MasqueradeMask 0x001DCE00 and ??0CarriedObject 0x0010EFA5 are site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* MasqueradeMask::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

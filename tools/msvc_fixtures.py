@@ -24,13 +24,8 @@ EXE = "fixture.exe"
 
 def _default_out():
     """.run/<phase>/fixtures for the open plan's `# Phase <id>` heading (as tools/run.sh), else .run/fixtures."""
-    plan = REPO / "phase-ends" / "current" / "PHASE_PLAN.md"
-    if plan.is_file():
-        for line in plan.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"# Phase (\S+)", line)
-            if m:
-                return REPO / ".run" / m.group(1) / "fixtures"
-    return REPO / ".run" / "fixtures"
+    import vv_inputs  # tools/ is on sys.path: the script's own dir, or the importer's insert
+    return vv_inputs.phase_run_dir() / "fixtures"  # T9.1: was an inline copy of the plan-heading read
 
 
 DEFAULT_OUT = _default_out()  # was REPO / ".run" / "1.2" / "fixtures" (T14, 1.2)

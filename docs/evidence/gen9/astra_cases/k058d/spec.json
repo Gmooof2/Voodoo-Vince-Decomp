@@ -1,0 +1,17 @@
+{
+  "question": "Packet item K36: ??0ActivatorMain 0x00107F5C is a site-corr pin that no route raises. Proposed: retag it by a hand line (a pin_hand line and its compiler_pin bullet); then ??_7ActivatorMain 0x001EF888 passes class V as a route row, and the two ??_G aliases are reordered so they are the cut labels. This is a hand-pin waiver (W4). Decide whether to take all of it, or to decline the hand line (the ActivatorMain rows stay held).",
+  "rules": [
+    "D115",
+    "D140",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k058d/ev/docs/evidence/gen8/packet_8.3/detail.md:1-21",
+    "docs/evidence/gen9/astra_cases/k058d/ev/2/docs/evidence/gen8/packet_8.3/detail.md:1-5",
+    "docs/evidence/gen9/astra_cases/k058d/ev/docs/evidence/gen8/packet_8.3/inherited.md:1-26"
+  ],
+  "options": [
+    "All: the ctor hand line, the table by route, both alias reorders",
+    "Decline the hand line: the ActivatorMain rows stay held"
+  ]
+}

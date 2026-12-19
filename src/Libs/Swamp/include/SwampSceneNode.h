@@ -27,6 +27,7 @@ public:
     bool PopScript();
     void InvalidateAllSubScripts();
     void SetScript(const SwampString& name);
+    void SetScript(SwampScript* script);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08

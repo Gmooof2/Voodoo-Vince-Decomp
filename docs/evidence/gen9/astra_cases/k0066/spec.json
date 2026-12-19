@@ -1,0 +1,15 @@
+{
+  "question": "Packet item K34: AsyncFileHandler ReadAsync 0x00037213 and WriteAsync 0x00037237 have no pin row. Decide whether their two PDB names are pinned, or both stay held with nothing written.",
+  "rules": [
+    "D108",
+    "D78",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k0066/ev/docs/evidence/gen8/packet_8.3/detail.md:1-11"
+  ],
+  "options": [
+    "Pin the two PDB names",
+    "Keep both held: nothing written"
+  ]
+}

@@ -1,0 +1,22 @@
+tools/xdk_report.py
+tools/candidates.py
+tools/name_sites.py
+tools/name_sites_controls.py
+tools/literal_content.py
+tools/symbol_statuses.py
+tools/units_seed.py
+tools/units_seed_controls.py
+tools/progress.py
+tools/function_map.py
+tools/xbe_pristine.py
+# tools: matching and readability
+tools/match_one.py
+tools/pool_buckets.py
+tools/pool_sizing.py
+tools/family_census.py
+tools/gen_creationfunc.py
+tools/compiler_pin.py
+tools/msvc_fixtures.py
+tools/readability_census.py
+# tools: read-only box probe, optional, no setup step
+tools/xbdm_probe.py

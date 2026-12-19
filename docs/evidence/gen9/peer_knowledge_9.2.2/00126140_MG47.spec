@@ -1,0 +1,1 @@
+{'base': [], 'add_default': [('        v *= gSettings.GetMiscBeadLargeVel();\n        break;\n    }\n', '        v *= gSettings.GetMiscBeadLargeVel();\n        break;\n    default:\n        break;\n    }\n')]}

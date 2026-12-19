@@ -1,0 +1,10 @@
+- name_sites --near: lines 9, new 9 | name_sites --near: 1260 near row(s); admitted 283 (new 9, upgrade 0, already 274); pins 9, rewrites 0
+  - new 0x00041790 `??0ScareHouseMonsterMain@@QAE@PAVSwampSceneNode@@@Z` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00062C09 `?Init@GatekeeperJamWelcomeCutscene@@MAEXXZ` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00075DDF `??0TrainingFrogMain@@QAE@PAVSwampSceneNode@@@Z` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00091464 `?Init@DollGivesMissionCutscene@@MAEXXZ` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00093E4A `??0ChicoryMain@@QAE@PAVSwampSceneNode@@@Z` proto-pdb-public+anchor-window+caller-xref
+  - new 0x000943CC `?Init@VinceArrivalFrontPorchCutscene@@MAEXXZ` proto-pdb-public+anchor-window+caller-xref
+  - new 0x000DAA98 `??1BundleBackgroundLoader@@UAE@XZ` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00130F4B `??0MysteryBoxMain@@QAE@PAVSwampSceneNode@@@Z` proto-pdb-public+anchor-window+caller-xref
+  - new 0x00131537 `??0CharmPageMain@@QAE@PAVSwampSceneNode@@@Z` proto-pdb-public+anchor-window+caller-xref

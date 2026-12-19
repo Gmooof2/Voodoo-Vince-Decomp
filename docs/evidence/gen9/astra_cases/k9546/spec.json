@@ -1,0 +1,17 @@
+{
+  "question": "Packet item K37: seven slot hand lines pass the D140 (iv) check unproved (waiver W5) because no base table is accepted. Decide which base tables the re-cut pins, and so how far the waiver narrows.",
+  "rules": [
+    "D140",
+    "D153",
+    "D113"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k9546/ev/docs/evidence/gen8/packet_8.3/detail.md:1-25",
+    "docs/evidence/gen9/astra_cases/k9546/ev/2/docs/evidence/gen8/packet_8.3/detail.md:1-6"
+  ],
+  "options": [
+    "Both tables: SwampSceneNode's by route, BasicDoorMain's by a hand line",
+    "Route rows only: 5 lines checked, pin_hand:98 and :87 stay waived",
+    "Leave the waiver as it is: no base table pinned"
+  ]
+}

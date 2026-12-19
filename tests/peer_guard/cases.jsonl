@@ -768,3 +768,29 @@
 {"id": "allow-bash-git-stash-list-guard", "tool": "Bash", "input": {"command": "git stash list -- tools/peer_guard.py"}, "expect": "allow"}
 {"id": "allow-bash-git-reset-guard", "tool": "Bash", "input": {"command": "git reset -- tools/peer_guard.py"}, "expect": "allow"}
 {"id": "allow-bash-cat-2to1-pipe-head-guard", "tool": "Bash", "input": {"command": "cat tools/peer_guard.py 2>&1 | head"}, "expect": "allow"}
+{"id": "runpipe-bad-tail", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-2to1-grep", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd 2>&1 | grep FAIL"}, "expect": "refuse"}
+{"id": "runpipe-bad-direct", "tool": "Bash", "input": {"command": "tools/run.sh x -- cmd | head -5"}, "expect": "refuse"}
+{"id": "runpipe-bad-dotslash-pipeamp", "tool": "Bash", "input": {"command": "./tools/run.sh x -- cmd |& tail -3"}, "expect": "refuse"}
+{"id": "runpipe-bad-sh-nospace", "tool": "Bash", "input": {"command": "sh tools/run.sh x -- make|tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-after-and", "tool": "Bash", "input": {"command": "cd docs && bash tools/run.sh x -- cmd | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-env-time", "tool": "Bash", "input": {"command": "FOO=1 time bash -x tools/run.sh x -- cmd | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-subshell", "tool": "Bash", "input": {"command": "(bash tools/run.sh x -- cmd) | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-abs-quoted", "tool": "Bash", "input": {"command": "bash \"{ROOT-VV+/tools/run.sh}\" x -- cmd | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-exe-path", "tool": "Bash", "input": {"command": "/usr/bin/bash.exe tools/run.sh x -- cmd | tail"}, "expect": "refuse"}
+{"id": "runpipe-bad-ps-call", "tool": "PowerShell", "input": {"command": "& .\\tools\\run.ps1 x -- cmd | Select-Object -Last 5"}, "expect": "refuse"}
+{"id": "runpipe-bad-ps-pwsh-file", "tool": "PowerShell", "input": {"command": "pwsh -NoProfile -ExecutionPolicy Bypass -File tools/run.ps1 x -- cmd | Select-String FAIL"}, "expect": "refuse"}
+{"id": "runpipe-bad-ps-bash", "tool": "PowerShell", "input": {"command": "bash tools/run.sh x -- cmd 2>&1 | Select-Object -Last 5"}, "expect": "refuse"}
+{"id": "runpipe-good-plain", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd"}, "expect": "allow"}
+{"id": "runpipe-good-tail-flag", "tool": "Bash", "input": {"command": "bash tools/run.sh x --tail 20 -- cmd 2>&1"}, "expect": "allow"}
+{"id": "runpipe-good-wrapped-squote", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- bash -c 'a | b'"}, "expect": "allow"}
+{"id": "runpipe-good-wrapped-dquote", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- bash -c \"a | tail\""}, "expect": "allow"}
+{"id": "runpipe-good-oror", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd || echo failed"}, "expect": "allow"}
+{"id": "runpipe-good-arg-grep", "tool": "Bash", "input": {"command": "grep -n exit tools/run.sh | head"}, "expect": "allow"}
+{"id": "runpipe-good-arg-cat", "tool": "Bash", "input": {"command": "cat tools/run.sh | head -20"}, "expect": "allow"}
+{"id": "runpipe-good-later-stage", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd; git status --short | head"}, "expect": "allow"}
+{"id": "runpipe-good-redirect", "tool": "Bash", "input": {"command": "bash tools/run.sh x -- cmd > out.txt 2>&1 && echo ok"}, "expect": "allow"}
+{"id": "runpipe-good-echo-quoted", "tool": "Bash", "input": {"command": "echo \"bash tools/run.sh x | tail\""}, "expect": "allow"}
+{"id": "runpipe-good-other-run", "tool": "Bash", "input": {"command": "bash scripts/run.sh x | tail"}, "expect": "allow"}
+{"id": "runpipe-good-ps-plain", "tool": "PowerShell", "input": {"command": "& .\\tools\\run.ps1 x -- cmd"}, "expect": "allow"}
+{"id": "runpipe-good-ps-arg", "tool": "PowerShell", "input": {"command": "Get-Content tools/run.ps1 | Select-Object -First 5"}, "expect": "allow"}

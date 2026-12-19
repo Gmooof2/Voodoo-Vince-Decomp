@@ -1,0 +1,17 @@
+{
+  "question": "Packet item K41 (8.4 sitting): 0x0002A9F6 HannahMain::TimerEvent matches only with a duplicated, behaviour-neutral statement, a form CONVENTIONS §4 does not list; 0x000D1A27 landed earlier with a like form. Proposed: add to §4's instruments the line \"duplicated statement, behaviour-neutral, only in a function that then matches\", which covers both rows. Decide whether to add the §4 line, or to decline it (0x000D1A27 is re-guarded and 0x0002A9F6 stays held).",
+  "rules": [
+    "D66",
+    "D116",
+    "D78"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k008c/ev/docs/evidence/gen8/packet_8.4.md:1-8",
+    "docs/evidence/gen9/astra_cases/k008c/ev/docs/matching/CONVENTIONS.md:1-5",
+    "docs/evidence/gen9/astra_cases/k008c/ev/2/docs/matching/CONVENTIONS.md:1-6"
+  ],
+  "options": [
+    "Add the §4 line: both rows keep the duplicated form",
+    "Decline the §4 line: re-guard 0x000D1A27, 0x0002A9F6 stays held"
+  ]
+}

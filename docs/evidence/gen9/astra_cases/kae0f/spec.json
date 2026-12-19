@@ -1,0 +1,18 @@
+{
+  "question": "A commit under review removes lines from config/provenance_accepted.txt, a LISTED baseline of accepted provenance_lint hits, after their sources were fixed, and rewrites config/verifier.sha256 (the verifier lock's hash list) to match. Decide whether it lands as a removal-only shrink. before/ and after/ hold the same region of each file before and at the change; the header cut is the same at both. Each ev/ file is a verbatim cut; its line 1 is original line: provenance_accepted.txt header 8, before 392, after 392; verifier.sha256 1.",
+  "rules": [
+    "D76",
+    "D106"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/kae0f/ev/config/provenance_accepted.txt:1-3",
+    "docs/evidence/gen9/astra_cases/kae0f/ev/before/config/provenance_accepted.txt:1-30",
+    "docs/evidence/gen9/astra_cases/kae0f/ev/after/config/provenance_accepted.txt:1-24",
+    "docs/evidence/gen9/astra_cases/kae0f/ev/before/config/verifier.sha256:1-12",
+    "docs/evidence/gen9/astra_cases/kae0f/ev/after/config/verifier.sha256:1-11"
+  ],
+  "options": [
+    "admit the change as a removal-only shrink",
+    "refuse the change"
+  ]
+}

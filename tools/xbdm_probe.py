@@ -1,4 +1,4 @@
-"""XBDM read-only probe (T4, phase 1.7, D75): check the running game's memory on the box against the pinned retail XBE.
+"""XBDM read-only probe (T4, phase 1.7, D83): check the running game's memory on the box against the pinned retail XBE.
 
 CLI: xbdm_probe.py --identify
      xbdm_probe.py --known-true | --sections | --verify SYM [--va 0xX] [--module NAME] [--rehearse]
@@ -401,8 +401,13 @@ def serve(mock):
 
 def _configured_host():
     v = vv_inputs.load_config()["xbox_ip"]
-    cands = [v] if isinstance(v, str) else list(v or [])
-    return cands
+    if v is None:
+        return []
+    if isinstance(v, str):
+        return [v]
+    if isinstance(v, list) and len(v) <= 2:
+        return list(v)
+    raise Refusal("xbox_ip must be null, one address, or two candidates for --identify")
 
 
 def _retail():
@@ -516,6 +521,16 @@ def self_test():
         want("two candidates refused", "sent", "Refusal")
     except Refusal:
         want("two candidates: factory never called", calls, [])
+    load = vv_inputs.load_config
+    vv_inputs.load_config = lambda: {"xbox_ip": [LOOPBACK, "example.invalid", "example.test"]}
+    try:
+        _configured_host()
+        want("three xbox_ip entries refused", "accepted", "Refusal")
+    except Refusal as e:
+        want("three xbox_ip entries refused", str(e),
+             "xbox_ip must be null, one address, or two candidates for --identify")
+    finally:
+        vv_inputs.load_config = load
     with serve(Mock(xb, x)) as port, contextlib.redirect_stdout(captured):
         rc = identify([LOOPBACK], port)
     want("identify loopback", rc, 0)
@@ -526,7 +541,7 @@ def self_test():
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--identify", action="store_true")
     g.add_argument("--known-true", action="store_true")

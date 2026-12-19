@@ -208,8 +208,14 @@ private:
 // Opaque std (C0090): VC 7.1 bodies only for the rows; the full <set>/<vector> would emit basic_string EH
 // funclets and out_of_range throw info here
 namespace std { // NAME: proto-pdb:default.pdb
+template <class T> inline void _Destroy(T* _Ptr) // NAME: proto-pdb:default.pdb
+{
+    (_Ptr)->~T();
+}
 template <class T> class allocator {
 public:
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
+    void destroy(T* _Ptr) { _Destroy(_Ptr); }
     unsigned int max_size() const
     {
         unsigned int _Count = (unsigned int)(-1) / sizeof(T);
@@ -368,6 +374,7 @@ protected:
         char _Color;
         char _Isnil;
     };
+    allocator<_Node> _Alnod;           // 0x01
 };
 template <class Traits> class _Tree : public _Tree_nod<Traits> {
 protected:
@@ -478,10 +485,32 @@ public:
                 return (_Pairib(_Where, false));
         }
     }
-    void clear();
+    void clear()
+    {
+        _Erase(_Root());
+        _Root() = _Myhead, _Mysize = 0;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+    }
 
 protected:
-    void _Init();
+    void _Erase(_Node* _Rootnode)
+    {
+        for (_Node* _Pnode = _Rootnode; !_Isnil(_Pnode); _Rootnode = _Pnode) {
+            _Erase(_Right(_Pnode));
+            _Pnode = _Left(_Pnode);
+            this->_Alval.destroy(&_Myval(_Rootnode));
+            this->_Alnod.deallocate(_Rootnode, 1);
+        }
+    }
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
+    _Node* _Buynode(); // retail 0x000D3DB9
     _Node*& _Root() const { return (_Parent(_Myhead)); }
     _Node*& _Lmost() const { return (_Left(_Myhead)); }
     _Node*& _Rmost() const { return (_Right(_Myhead)); }
@@ -548,7 +577,7 @@ protected:
         return (iterator(_Newnode));
     }
 
-    allocator<typename Traits::value_type> _Alval; // 0x01
+    allocator<typename Traits::value_type> _Alval; // 0x02
 
     _Node* _Myhead;                    // 0x04
     unsigned int _Mysize;              // 0x08
@@ -734,6 +763,18 @@ template std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometr
 // FUNCTION: USA 0x000D41C8
 // NAME: proto-pdb:default.pdb
 template std::pair<std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::iterator,bool> std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::insert(DebugGeometryNode * const &);
+
+// FUNCTION: USA 0x000D3F2D
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::_Init();
+
+// FUNCTION: USA 0x000D3D93
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::clear();
+
+// FUNCTION: USA 0x000D3CA4
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::_Erase(std::_Tree_nod<std::_Tset_traits<DebugGeometryNode *,std::less<DebugGeometryNode *>,std::allocator<DebugGeometryNode *>,false> >::_Node *);
 
 // !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
 // FUNCTION: USA 0x000D3B20

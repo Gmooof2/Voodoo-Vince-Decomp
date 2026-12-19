@@ -24,10 +24,12 @@ public:
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     enum NodeOptions {
+        NoCull = 0x4,
         Unlit = 0x200
     };
     void SetOption(unsigned int option, bool value, bool recursive);
     const Quaternion& SetFacing(const Vector3& facing);
+    const Vector3& SetLocation(const Vector3& loc);
 };
 
 class BeepTDF;
@@ -176,6 +178,7 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 
 class ResourceBase { // NAME: proto-pdb:default.pdb
 public:
+    void AddRef() { ++_RefCount; }
     void SubRef() { --_RefCount; }
 
     char field_0[0x1C];                // 0x00
@@ -194,6 +197,7 @@ class AnimationControl;      // NAME: proto-pdb:default.pdb
 
 template <class T> class ResourceHandle { // NAME: proto-pdb:default.pdb
 public:
+    ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
     T& operator()() { return *_Resource; }
 
@@ -221,6 +225,7 @@ extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 class GatorNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     ResourceHandle<AnimationControl>& StartAnimation(const ResourceHandle<AnimationResource>&, bool, bool);
+    void SetAnimSpeed(float speed);
 
     char field_4[0xB4 - 0x4];          // 0x04
     ResourceHandle<ModelResource> _model; // 0xB4
@@ -229,14 +234,19 @@ public:
 };
 
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
+public:
+    char field_D8[0x288 - 0xD8];       // 0xD8
+    ResourceHandle<AnimationResource> _defaultIdleAnim; // 0x288 (proto 0x278)
 };
 
 class CarriedObject;         // NAME: proto-pdb:default.pdb
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:
-    char field_D8[0x300 - 0xD8];       // 0xD8
+    char field_28C[0x300 - 0x28C];     // 0x28C
     CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+    char field_304[0x316 - 0x304];     // 0x304
+    bool _pause;                       // 0x316 (proto 0x306)
 };
 
 class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
@@ -272,6 +282,27 @@ public:
 enum { // NAME: proto-pdb:default.pdb
     MESSAGE_GAMESTART = 0x6
 };
+
+class AnimCam { // NAME: proto-pdb:default.pdb
+public:
+    static void Return(float);
+};
+
+class GameCam; // NAME: proto-pdb:default.pdb
+class VinceCam { // NAME: proto-pdb:default.pdb
+public:
+    void CopyCamera(GameCam* pcam);
+};
+
+class CameraManager { // NAME: proto-pdb:default.pdb
+public:
+    GameCam* Find(const SwampString&) const;
+    const SwampString& GetCurCamName() const { return _curCamName; }
+
+    char field_0[0xC];                 // 0x00
+    SwampString _curCamName;           // 0x0C
+};
+extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
 class VinceKickedByHorse : public SwampScript {
 public:
@@ -314,6 +345,30 @@ VinceKickedByHorse::VinceKickedByHorse(SwampSceneNode* node)
         GetVince()->_carriedObject->SetOption(4, true, true);
 }
 #endif
+
+// FUNCTION: USA 0x00086739
+// NAME: proto-pdb:default.pdb
+void VinceKickedByHorse::AnimationFinished()
+{
+    Vince* vince = GetVince();
+    _newPos = vince->GetWorldPosition();
+    GetVince()->_posBone = _oldBone;
+    _node->SetLocation(_newPos);
+    InvalidateScript();
+    // !FAKE: inliner; temporary copy; retail inlines Critter::GetDefaultIdleAnim, which CrawdadJimmys.cpp defines out of line (0x19E39)
+    // Stands in for: vince->StartAnimation(vince->GetDefaultIdleAnim(), false, false);
+    vince->StartAnimation(ResourceHandle<AnimationResource>(vince->_defaultIdleAnim), false, false);
+    if (GetVince()->_carriedObject)
+        GetVince()->_carriedObject->SetOption(SwampSceneNode::NoCull, false, true);
+    // !FAKE: inliner; hand form of the inlined Vince::StayIdle(false); HannaCutscenes.cpp defines it out of line (0x0002B830)
+    // Stands in for: vince->StayIdle(false);
+    vince->_pause = false;
+    vince->SetAnimSpeed(1.0f);
+    // !FAKE: c2 register allocation; dummy local; the "vincecam" temp dies before the second Find, no PDB local (Trolley.cpp form)
+    VinceCam* v0 = (VinceCam*)g_CameraManager->Find("vincecam");
+    v0->CopyCamera(g_CameraManager->Find(g_CameraManager->GetCurCamName()));
+    AnimCam::Return(1.0f);
+}
 
 class StatueHorseMain : public CritterMain {
 public:

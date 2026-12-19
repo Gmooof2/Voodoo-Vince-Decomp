@@ -1,0 +1,14 @@
+{
+  "question": "Review: re-cut t83r's proof is not clean (OTHER 3 in each compared pair). Decide whether the OTHER objects are accepted as a waiver so t83r lands, or t83r is held until its proof is clean.",
+  "rules": [
+    "M33",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k37e6/ev/docs/ops/validation/gen8.md:1-6"
+  ],
+  "options": [
+    "Accept the OTHER objects; t83r lands",
+    "Hold t83r until its proof is clean"
+  ]
+}

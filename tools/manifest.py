@@ -128,7 +128,7 @@ def verify(cfg, manifest):
 def main(argv):
     if not argv or argv[0] not in ("build", "verify"):
         print(__doc__)
-        return 2
+        return 0 if argv[:1] in (["-h"], ["--help"]) else 2  # 9.2.1 T7.c3: --help rc 0
     opt = lambda f: argv[argv.index(f) + 1] if f in argv else None  # noqa: E731
     cfg = vv_inputs.load_config(opt("--config"))
     if argv[0] == "build":

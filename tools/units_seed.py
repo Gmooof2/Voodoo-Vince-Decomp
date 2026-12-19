@@ -4,22 +4,24 @@ CLI: units_seed.py --write [--force] | --check | --route --class C [--apply] [--
   --write: one unit per default.pdb module (689). Ownership from proto exec section contributions (runs of
     consecutive same-module records); main run = run with most own-proc bytes; edges pinned by LIS anchors over
     proto_map identical hits==1 rows and by anchor-window resolved ambiguous run-edge procs (anchor | neighbour |
-    window | neighbour-window | unpinned-<class>); range, delink, delink_reason by the
-    T10 rules (docs/ops/tools.md ## units_seed). Writes config/retail/units.toml and config/retail/symbols.txt
-    (body-sha1 headers), prints counts, then runs --check on what it wrote.
+    window | neighbour-window | unpinned-<class>); range, delink, delink_reason by the T10 rules
+    (docs/retired/tools_history.md "## units_seed"). Writes config/retail/units.toml and config/retail/symbols.txt
+    (body-sha1 headers), prints counts, then --checks them. Refused (2) when either carries hand or --route --apply
+    edits (header sha != body), which a re-seed discards; --force (only on a ruling) re-seeds from config anyway.
   --check: validates both files (headers vs pin, unit keys/ranges/indices, symbol grammar/order/uniqueness/lint).
   --route --class C [--apply] (3.2 T8): T1's unit-edge route (docs/evidence/units.md "Unit-edge route") over the
     game units whose last seed item is in class C (ROUTE_CLASSES order); edges by `pin` (disasm-verified pin of the
     edge proc's PDB public), `chain`, `chain-neighbour`, `neighbour-fixed` (4.4 T8: the adjacent run's unit, proto
     link order, has its facing edge fixed in units.toml and that VA lies in our own anchor gap), `near-pin` /
     `near-candidate` (5.2 T2, M27: near-identical edge proc by a disasm-verified pin at retail size, or by its
-    candidateVA as the Ghidra entry next to the neighbour's; class `near-edge`); outside procs
-    explained as `moved` (between LIS anchors of one other unit's main run) or as another unit's chain proc; gap
-    scans uncapped. Dry run prints the verdicts;
+    candidateVA as the Ghidra entry next to the neighbour's; class `near-edge`); outside procs explained as `moved`
+    (between LIS anchors of one other unit's main run) or as another unit's chain proc; gap scans uncapped.
+    Dry run prints the verdicts; KEEP `(reason text changes with --apply)`: the stored delink_reason differs.
     --apply edits units.toml per unit block (released: range, edges, delink = true; kept: delink_reason
     "<item>; searched: <evidence>; fails: <why>"; old reason kept as a `# was:` line), never re-renders the file.
-Files and prints hold names, addresses, counts and hashes only, never bytes (D46).
-Exit: 0 ok; 1 validation or sum check failed; 2 refusal (input missing or != pin, hand-edited target without --force).
+  --controls: the route's teeth controls in memory (tools/units_seed_controls.py); writes nothing.
+Files and prints: names, addresses, counts, hashes, never bytes (D46). Exit: 0 ok; 1 validation or sum check failed or
+  a control did not fail; 2 refusal (input missing or != pin, hand-edited target without --force, --route no --class).
 """
 import argparse
 import bisect
@@ -714,7 +716,9 @@ def do_write(cfg_path, force):
         if p.is_file():
             _, rec, act = header_state(p.read_text(encoding="utf-8"))
             if rec != act and not force:
-                _refuse(f"{p.relative_to(REPO)} hand-edited (body-sha1 {rec} != {act}); use --force")
+                _refuse(f"{p.relative_to(REPO).as_posix()} carries hand or `--route --apply` edits (body-sha1 {rec} != "
+                        f"{act}) that a re-seed discards: route with `--route --class C [--apply]`, validate with "
+                        f"--check; --force only on a ruling")  # 9.2.1 T7: was "use --force"
     d = load(cfg_path)
     pin = d["pin"]
     st, drops = {}, Counter()
@@ -1062,8 +1066,9 @@ class Route:
     def stranded(self, u, lo, v):
         """9.1 T11: Ghidra entries f in [w, v) (w = max(anchor-gap lo, text_end of the ranged units.toml unit below v))
         that are retail-only (no proto_map row's candidateVA / hits-1 targetVA, no func pin at f) and referenced from
-        the unit's bytes [v, unit end): (a) the dword f in them (RegisterMe-style), or (b) f's body holds a dword D in a
-        non-exec XBE section whose consecutive exec pointer slots reach [v, unit end) (vtable). -> ['0x<f> (a|b)']."""
+        the unit's bytes [v, unit end): (a) the dword f in them (RegisterMe-style), or (b) f's body holds a dword D in
+        the XBE section named .rdata or .data (by name, not the exec flag) from which up to 64 consecutive dword slots
+        pointing into f's own section reach [v, unit end) (vtable). -> ['0x<f> (a|b)']."""
         below = [r["text_end"] for r in self.ranged if r["index"] != u["index"] and r["text_start"] < v]
         w = max([lo] + below[-1:])
         e = u["_range"][1]
@@ -1545,7 +1550,8 @@ def do_route(cfg_path, cls, apply, only=None):
             for _i, _s, w in dec["kept"]:
                 for x in w.split(" | "):
                     why_t[x] += 1
-            print(f"KEEP {_short(u)}: {_reason(dec['kept'])}")
+            stale = c.get("delink_reason") != _reason(dec["kept"])  # 9.2.1 T7 (cookbook/gen8/C0570): as RELEASE's `(units.toml already)`
+            print(f"KEEP {_short(u)}: {_reason(dec['kept'])}{' (reason text changes with --apply)' if stale else ''}")
         for n in dec["notes"]:
             print(f"  {n}")
         if apply:
@@ -1573,16 +1579,19 @@ ARGS_CFG = None
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(prog="units_seed.py", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="units_seed.py", description=__doc__,  # 9.2.1 T7: H (was the first line)
+                                 formatter_class=lambda prog: argparse.RawDescriptionHelpFormatter(prog, width=120))
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--write", action="store_true", help="seed both files, then check them")
     g.add_argument("--check", action="store_true", help="validate both files")
     g.add_argument("--route", action="store_true", help="T1 unit-edge route over one class (dry run unless --apply)")
     g.add_argument("--controls", action="store_true", help="run the route's teeth controls in memory (5.2 T2)")
-    ap.add_argument("--class", dest="cls", choices=ROUTE_CLASSES, help="route class (with --route)")
+    ap.add_argument("--class", dest="cls", choices=ROUTE_CLASSES, metavar="C",
+                    help="route class (with --route): " + ", ".join(ROUTE_CLASSES))
     ap.add_argument("--apply", action="store_true", help="--route: edit units.toml per unit block")
     ap.add_argument("--unit", type=int, help="--route: only the unit with this index (4.4 T6.1)")
-    ap.add_argument("--force", action="store_true", help="--write over hand-edited files")
+    ap.add_argument("--force", action="store_true", help="--write over hand or --route --apply edits, discarding them "
+                                                         "(re-seed from config; only on a ruling)")
     ap.add_argument("--config", help="config path (default config/local_paths.json)")
     args = ap.parse_args(argv)
     if args.route:

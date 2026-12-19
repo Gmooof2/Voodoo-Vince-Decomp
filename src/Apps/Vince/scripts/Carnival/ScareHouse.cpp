@@ -1475,14 +1475,11 @@ SwampScript* MonsterSpawnLocatorMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x000419CA
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: not run; pin wall: callee ??0ScareHouseMonsterMain@@QAE@PAVSwampSceneNode@@@Z 0x00041790 has no retail VA row (T16)
 SwampScript* ScareHouseMonsterMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\carnival\\scarehouse\\ScareHouse.h", 241) ScareHouseMonsterMain(node);
 }
-#endif
 
 // FUNCTION: USA 0x00041B79
 // PROTOTYPE: PREVIEW 0x0042FF81 identical

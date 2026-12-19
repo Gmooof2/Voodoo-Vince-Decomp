@@ -156,10 +156,17 @@ public:
         RegisterMe();
     };
     static RegisterMe registerMe;
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_V_DROPSIN = 0,
+        STATE_V_GETSUP = 1,
+        STATE_LAST = 2
+    };
 private:
+    virtual void SetState(int state);
     static SwampScript* creationFunc(SwampSceneNode* node);
 
-    char field_78[0x80 - 0x78];        // 0x78 (not reached)
+    Vince* _vince;                     // 0x78
+    char field_7C[0x80 - 0x7C];        // 0x7C (_wasWhammyReady; not reached)
 };
 DECOMP_SIZE_ASSERT(HannaPreludeCutscene, 0x80);
 
@@ -200,6 +207,22 @@ SwampScript* HannaPreludeCutscene::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("HurricaneHanna\\HannaCutscenes.cpp", 19) HannaPreludeCutscene(node);
+}
+
+// FUNCTION: USA 0x0002BB08
+// NAME: proto-pdb:default.pdb
+void HannaPreludeCutscene::SetState(int state)
+{
+    switch (state) {
+    case STATE_V_DROPSIN:
+        NewCamera("camera_hi01");
+        _vince->StartAnimation(g_swamp->GetAnimationManager().Load("vince_FR_HH_dropIn"), false, false);
+        break;
+    case STATE_V_GETSUP:
+        NewCamera("camera_hi02");
+        break;
+    }
+    _state = state;
 }
 
 // FUNCTION: USA 0x0002BE17

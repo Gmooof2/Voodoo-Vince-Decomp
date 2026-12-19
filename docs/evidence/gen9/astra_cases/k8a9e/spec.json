@@ -1,0 +1,15 @@
+{
+  "question": "Review stop: T5 committed re-cut t84r (e96fe5e1d) with T3's pin lines under its review: yes task, after the plain commit had been refused. The excerpt is the re-cut's record. Decide whether the landing stands as committed or is reverted.",
+  "rules": [
+    "M33",
+    "D140",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k8a9e/ev/docs/ops/validation/gen8.md:1-9"
+  ],
+  "options": [
+    "Accept the t84r landing as committed",
+    "Revert the t84r landing"
+  ]
+}

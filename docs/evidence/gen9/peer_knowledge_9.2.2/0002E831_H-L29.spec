@@ -1,0 +1,1 @@
+{'base': [], 'one_divide': [('        float recipWakeLife = 1.0f / wakeLife;\n', ''), ('            float t = segment._age * (recipWakeLife * (segment._atten * segment._atten));\n', '            float t = segment._age * ((segment._atten * segment._atten) / wakeLife);\n')]}

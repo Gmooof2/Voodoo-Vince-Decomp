@@ -1,0 +1,16 @@
+{
+  "question": "Re-cut t91r2 applied units_seed's route, which moved bakeryMain.obj#309's text_start from 0x0006FE84 to 0x0006FEC3 (edge_start near-pin). The proof is not clean on that unit's objects; the gate passes. Decide whether the moved start stays. Keep means 0x0006FEC3 stands; refuse means the start goes back to 0x0006FE84 in a later re-cut. Each ev/ file is a verbatim cut; its line 1 is original line: units.toml 2657, pin_pass_9.1.md 1142, T4.md 31.",
+  "rules": [
+    "M33",
+    "D125"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k4e10/ev/config/retail/units.toml:1-39",
+    "docs/evidence/gen9/astra_cases/k4e10/ev/docs/evidence/gen9/pin_pass_9.1.md:1-4",
+    "docs/evidence/gen9/astra_cases/k4e10/ev/phase-ends/current/tasks/T4.md:1-1"
+  ],
+  "options": [
+    "keep the moved start 0x0006FEC3",
+    "refuse the move: start back at 0x0006FE84"
+  ]
+}

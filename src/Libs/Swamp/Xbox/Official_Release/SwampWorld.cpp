@@ -346,6 +346,7 @@ public:
 		const_iterator& operator--() { _Ptr = _Prevnode(_Ptr); return (*this); }
 		bool operator==(const const_iterator& _Right) const { return (_Ptr == _Right._Ptr); }
 		bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
+		_Nodeptr _Mynode() const { return (_Ptr); }
 		_Nodeptr _Ptr;
 	};
 	class iterator : public const_iterator { // NAME: proto-pdb:default.pdb
@@ -373,7 +374,14 @@ public:
 				_First = erase(_First);
 		return (_Last);
 		}
-	void _Insert(iterator _Where, const T& _Val);
+	void _Insert(iterator _Where, const T& _Val)
+		{	// insert _Val at _Where
+		_Nodeptr _Pnode = _Where._Mynode();
+		_Nodeptr _Newnode = _Buynode(_Pnode, _Prevnode(_Pnode), _Val);
+		_Incsize(1);
+		_Prevnode(_Pnode) = _Newnode;
+		_Nextnode(_Prevnode(_Newnode)) = _Newnode;
+		}
 	void clear()
 		{	// erase all
 		_Nodeptr _Pnext;
@@ -390,6 +398,8 @@ public:
 		}
 
 protected:
+	_Nodeptr _Buynode(_Nodeptr _Narg, _Nodeptr _Parg, const T& _Val); // retail out of line (MirrorInfo 0x000C1B57)
+	void _Incsize(unsigned int _Count); // retail out of line (fold alias)
 	void _Tidy()
 		{	// free all storage
 		clear();
@@ -460,6 +470,7 @@ public:
 		const_iterator& operator--() { _Dec(); return (*this); }
 		bool operator==(const const_iterator& _Right) const { return (_Ptr == _Right._Ptr); }
 		bool operator!=(const const_iterator& _Right) const { return (!(*this == _Right)); }
+		_Node* _Mynode() const { return (_Ptr); }
 		void _Inc();
 		void _Dec()
 		{
@@ -490,10 +501,17 @@ public:
 	iterator begin() { return (iterator(_Myhead->_Left)); }
 	iterator end() { return (iterator(_Myhead)); }
 	_Pairib insert(const value_type& _Val);
-	iterator find(const key_type& _Keyval);
+	iterator find(const key_type& _Keyval)
+	{
+		iterator _Where = lower_bound(_Keyval);
+		return (_Where == end() || this->comp(_Keyval, _Key(_Where._Mynode())) ? end() : _Where);
+	}
+	iterator lower_bound(const key_type& _Keyval) { return (iterator(_Lbound(_Keyval))); }
 
 protected:
 	enum _Redbl { _Red, _Black };
+	static const key_type& _Key(_Node* _Pnode) { return (Traits::_Kfn(_Pnode->_Myval)); }
+	_Node* _Lbound(const key_type& _Keyval) const; // retail fold 0x000D7CEC, out of line
 	static _Node* _Max(_Node* _Pnode)
 	{
 		while (!_Pnode->_Right->_Isnil)
@@ -1861,6 +1879,10 @@ void DrawLevel::EndGatorMirrorProcessing(MirrorInfo* mi)
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tset_traits<LightManager::LightLocation, std::less<LightManager::LightLocation>, std::allocator<LightManager::LightLocation>, true> >::_Rrotate(_Node*);
 
+// FUNCTION: USA 0x000C1FFE
+// NAME: proto-pdb:default.pdb
+template std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::iterator std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::find(unsigned int const &);
+
 // FUNCTION: USA 0x000C2789
 // NAME: proto-pdb:default.pdb
 template std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::iterator std::_Tree<std::_Tmap_traits<unsigned int, ZoneNode*, std::less<unsigned int>, std::allocator<std::pair<const unsigned int, ZoneNode*> >, false> >::_Insert(bool, _Node*, const std::pair<const unsigned int, ZoneNode*>&);
@@ -2907,6 +2929,10 @@ template void std::vector<ResourceHandle<MaterialResource> >::push_back(const Re
 // FUNCTION: USA 0x000C1B40
 // NAME: proto-pdb:default.pdb
 template void std::list<SwampScriptManager::ScriptTimerEvent>::_Tidy();
+
+// FUNCTION: USA 0x000C399B
+// NAME: proto-pdb:default.pdb
+template void std::list<DrawLevel::MirrorInfo>::_Insert(std::list<DrawLevel::MirrorInfo>::iterator, DrawLevel::MirrorInfo const &);
 
 // FUNCTION: USA 0x000C1FC0
 // NAME: proto-pdb:default.pdb

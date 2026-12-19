@@ -1,0 +1,7 @@
+### VinceCarryHeavy +0x2C 0x00127088
+- name: `?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z` (the slot's single proto public, slots.triple)
+- size 0x3C (pin_size); D140 (i)-(iv) hold; body differs: 1 differing instructions over the extent (proto 19, retail 19); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 4 = args 4
+- pin_hand line: `0x00127088	?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:924 ### Hand pins (8.4 T3)`
+- compiler_pin.md:924:
+  - `?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z` 0x00127088 (size 0x3C, pin_size; D140): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 11 (+0x2C); slot counts proto 28 retail 28; vptr store by ??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z 0x00127519; (iv) own public, holds; body differs: 1 differing instructions over the extent (proto 19, retail 19); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 4 = args 4.
+- symbols_pin row: `0x00127088 func 0x3C ?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z proto-pdb-public+retail-disasm disasm-verified`; appended under the 8.4 T3 comment; the only row at the VA (the cut label, C0199)

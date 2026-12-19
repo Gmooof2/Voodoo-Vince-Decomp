@@ -593,6 +593,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(ClockPlatformMain, 0xDC);
 
+// ??_GClockFigureMain 0x000857EE unmatched, no draft (9.2.2 T5.c1): bytes match, objdiff None: the cut names the VA
+// ??_GClockFigureNightMain (ClockFigureDay/NightMain share the body; their ctors are not matched), so our emitted
+// ??_GClockFigureMain has no partner (cut-name wall). Lift: re-cut with the VA named ??_GClockFigureMain (recut.py).
 class ClockFigureMain : public SwampScript {
 public:
     enum States {

@@ -1,0 +1,1 @@
+0x0012CDE0 func 0x18 ?capacity@?$vector@UMapInfo@TrolleyScreen@@V?$allocator@UMapInfo@TrolleyScreen@@@std@@@std@@QBEIXZ proto-pdb-public+fold-alias+callee-bytes disasm-verified

@@ -25,7 +25,8 @@ public:
 
 enum {
     MESSAGE_VINCEDIED = 0x2,
-    MESSAGE_GAMESTART = 0x6
+    MESSAGE_GAMESTART = 0x6,
+    MESSAGE_READY = 0x8
 };
 
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
@@ -82,6 +83,7 @@ public:
         STATE_PATH3 = 3
     };
     TrainMain(SwampSceneNode* node);
+    virtual void AnimationFinished();
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     Critter* GetTrain() { return (Critter*)_node; }
@@ -370,6 +372,33 @@ TrainMain::TrainMain(SwampSceneNode* node) : CritterMain(node)
     GetTrain()->field_B4[0xC] = true;
     _state = -1;
     _hiddenTrainCount = 0;
+}
+#endif
+
+// FUNCTION: USA 0x00094DD2
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 88.06, extent 0xA6 != 0xA7 (T7.c1, 4 att): register choice only; retail holds the three 0 args
+// (_Tidy, Message data, SetState) in edi (xor edi,edi; push ebx) and p in ebx, ours pushes 0 thrice and keeps p in edi
+// (C0545 web weight); tried: p = 0 init, a shared int zero, default first (unchanged)
+void TrainMain::AnimationFinished()
+{
+    Critter* p;
+    switch (_state) {
+    case STATE_PATH1:
+        p = pManager->Find("trainSwitchA");
+        break;
+    case STATE_PATH2:
+        p = pManager->Find("trainSwitchB");
+        break;
+    case STATE_PATH3:
+        p = pManager->Find("trainSwitchC");
+        break;
+    default:
+        return;
+    }
+    p->GetScript()->Message(this, MESSAGE_READY, 0);
+    SetState(STATE_HIDDEN);
 }
 #endif
 

@@ -1207,6 +1207,7 @@ class VertexShaderResource; // NAME: proto-pdb:default.pdb
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (6.5 T12.c20, cut alias); relink: our ranges overlap at 0x001090EB (C0039)
+// 9.2.2 T6.c2 screen: still relink-refused (this guard), 0 att
 template <> std::_Tree<std::_Tmap_traits<SwampString, VertexShaderResource*, std::less<SwampString>, std::allocator<std::pair<const SwampString, VertexShaderResource*> >, true> >::const_iterator std::_Tree<std::_Tmap_traits<SwampString, VertexShaderResource*, std::less<SwampString>, std::allocator<std::pair<const SwampString, VertexShaderResource*> >, true> >::find(const SwampString& _Keyval) const
 {
     const_iterator _Where = lower_bound(_Keyval);

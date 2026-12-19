@@ -1,0 +1,1 @@
+- V9.1-P4 yield: matched 7 of 10 tried, 7 of 27 looked at; attempts 10; !FAKE 0 by every kind; 20-attempt stop 0; opt moves 0. Unmatched tried rows: 3 rule walls with pool_notes (0x0003932A, 0x00017FF8, 0x0002DE9D). Gate 4,194 vs phase floor 4,195: shortfall 1 (D8).

@@ -272,8 +272,16 @@ public:
     }
 
 protected:
-    void _Init();
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
     void _Tidy();
+    _Node* _Buynode(); // retail 0x00037B76 (map<string,string>), 0x00037BFE (map<string,void*>)
     _Node*& _Root() const { return (_Parent(_Myhead)); }
     _Node*& _Lmost() const { return (_Left(_Myhead)); }
     _Node*& _Rmost() const { return (_Right(_Myhead)); }
@@ -473,3 +481,11 @@ template std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampStr
 // FUNCTION: USA 0x000380F3
 // NAME: proto-pdb:default.pdb
 template std::pair<std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::iterator,bool> std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::insert(std::pair<SwampString const ,SwampString > const &);
+
+// FUNCTION: USA 0x00037C86
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<SwampString,SwampString,std::less<SwampString >,std::allocator<std::pair<SwampString const ,SwampString > >,0> >::_Init();
+
+// FUNCTION: USA 0x00037CAB
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<SwampString,void *,std::less<SwampString >,std::allocator<std::pair<SwampString const ,void *> >,0> >::_Init();

@@ -1,6 +1,10 @@
 """First-match candidate filter + idiom tags (T2, phase 1.6).
 
-CLI: candidates.py [--write | --check | --control member|library | --preflight | --attempts] [--config P]
+CLI: candidates.py [--write | --check | --control C | --preflight | --attempts] [--config P]
+  --control C: member, library, amb-outside, amb-site-corr, amb-shared, amb-fold, named-undelinked, named-fold,
+  named-boundary, pin-refused (plants; write nothing). Pins are accepted by status (accepted()) unless pin_rows
+  refuses the row (PIN_REFUSED: name-not-public, dup-name-two-vas; its own State, replanted onto SYMS_PIN): such a
+  pin's status reads `pin-refused:<fail>`, never accepted (9.2.1 T7.c8, C0511).
   --preflight (7.1 T2, C0197; writes nothing): one compute(); per unmatched identical/near lane row and per
   docs/evidence/tail_account_6.5.tsv row not a MATCHED [[function]] (dedupe symbol+va, source tags joined by +) one
   line `va symbol source: reasons`: fails(row) (a tail row in no lane: `not in lane pool (why_out)`), then
@@ -61,6 +65,7 @@ Exit: 0 ok; 1 --check differs or stale stamp, or an EXPECT* count differs, or a 
 """
 import argparse
 import bisect
+import copy
 import hashlib
 import json
 import os
@@ -82,6 +87,7 @@ import match_one  # noqa: E402  size BUCKETS (near lane, 3.4 T2)
 import pdb_info  # noqa: E402
 import name_sites  # noqa: E402
 import pe_info  # noqa: E402
+import pin_rows  # noqa: E402  9.2.1 T7.c8: its refusals PIN_REFUSED defer a pin (C0511)
 import proto_map  # noqa: E402
 import symbol_statuses  # noqa: E402
 import vv_inputs  # noqa: E402
@@ -103,7 +109,7 @@ CHECKS = ("sig", "reloc", "c0035", "bodymax", "library")
 TAGS = ("float", "switch", "bittest", "inlined", "vcall", "eh")
 EXCL = ("not identical", "targetVAs != 1", "no unit", "unit not game", "unit not delink", "tail", "fold", "no symbol", "boundary")
 RESIDUE = REPO / "docs" / "matching" / "delink_residue.md"  # 3.2 T8: undelinked game units, written with DOC
-EXPECT = dict(zip(EXCL, (5254, 0, 73, 1436, 473, 0, 28, 50, 5)))  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (5254, 0, 73, 1436, 473, 0, 28, 51, 5) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (5254, 0, 73, 1436, 473, 0, 28, 54, 5) 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was (5254, 0, 73, 1436, 473, 0, 28, 55, 5) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (5254, 0, 73, 1436, 473, 0, 28, 62, 6) 7.1 T22 re-cut t71t7b (6th unzip static pin); was (5254, 0, 73, 1436, 473, 0, 28, 63, 6) 7.1 T7 re-cut t71t7 (4 unzip static pins); was (5254, 0, 73, 1436, 473, 0, 28, 67, 6) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (5254, 0, 73, 1436, 473, 0, 28, 67, 7) 6.4 T14 re-cut t64b (T14 pins); was (5254, 0, 73, 1436, 473, 0, 28, 70, 4) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (5254, 0, 73, 1436, 758, 0, 24, 64, 4) 5.5 T26.c1 re-cut over the T7.c7 pinpending pins (1 row out of no symbol)
+EXPECT = dict(zip(EXCL, (5254, 0, 73, 1436, 470, 0, 28, 50, 5)))  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was (5254, 0, 73, 1436, 473, 0, 28, 50, 5) 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (5254, 0, 73, 1436, 473, 0, 28, 51, 5) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (5254, 0, 73, 1436, 473, 0, 28, 54, 5) 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was (5254, 0, 73, 1436, 473, 0, 28, 55, 5) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (5254, 0, 73, 1436, 473, 0, 28, 62, 6) 7.1 T22 re-cut t71t7b (6th unzip static pin); was (5254, 0, 73, 1436, 473, 0, 28, 63, 6) 7.1 T7 re-cut t71t7 (4 unzip static pins); was (5254, 0, 73, 1436, 473, 0, 28, 67, 6) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (5254, 0, 73, 1436, 473, 0, 28, 67, 7) 6.4 T14 re-cut t64b (T14 pins); was (5254, 0, 73, 1436, 473, 0, 28, 70, 4) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (5254, 0, 73, 1436, 758, 0, 24, 64, 4) 5.5 T26.c1 re-cut over the T7.c7 pinpending pins (1 row out of no symbol)
 # was (5254, 0, 73, 1436, 758, 0, 24, 65, 4) 5.5 T7.c6 re-cut over T7.c2-c5 pins (2 rows out of no symbol)
 # was (5254, 0, 73, 1436, 758, 0, 24, 67, 4) 5.4 T11.1.c3 re-cut 1 (Monster#448 cut: 34 rows out of not delink, 1 to no symbol)
 # was (5254, 0, 73, 1436, 792, 0, 24, 66, 4) 5.3 T13.2 re-cut 4 (28 rows out of no symbol)
@@ -115,7 +121,7 @@ EXPECT = dict(zip(EXCL, (5254, 0, 73, 1436, 473, 0, 28, 50, 5)))  # 9.1 T4 re-cu
 # was (5254, 0, 73, 1436, 955, 0, 24, 119, 5) 4.4 T8 B5 cut (HannaCutscenes, DoorPulleyBucket, Spring, bakeryMain, WallSwitch, MainTunnelCutscenes, PowerIcon, VinceWalkIn, Terradactyl: 30 rows out of not delink, 2 to no symbol, 2 to fold)
 # was (5254, 0, 73, 1436, 985, 0, 22, 117, 5) 4.4 T8 B4 cut (theSquare, GasPumps, MoleGatePuzzle, Bell: 116 rows out of not delink, 4 to no symbol, 1 to fold); was (5254, 0, 73, 1436, 1101, 0, 21, 113, 5) 4.4 T7.1 B3 cut (HouseOfMirrors, SwampDebugGeometry, SwampBSP, FontManager: 57 rows out of not delink, 4 to no symbol); was (5254, 0, 73, 1436, 1158, 0, 21, 109, 5) 4.4 T7.1 B2 cut (ZombieGuidanceCounselor, VoodooShop, FFlyController, SwampCollide, SwampSoundResource: 131 rows out of not delink, 13 to no symbol); was (5254, 0, 73, 1436, 1289, 0, 21, 96, 5) 4.4 T7.1 B1 cut (SwampWorld, SwampLight, Whammy, Critter, SwampFireFlyNode: 246 rows out of not delink, 18 to no symbol); was (5254, 0, 73, 1436, 1535, 0, 21, 78, 5) 4.4 T6.1; was (5254, 0, 73, 1436, 1576, 0, 18, 77, 5) 4.4 T4; was (5254, 0, 73, 1436, 1576, 0, 18, 81, 5) 4.3 T15; was (5254, 0, 73, 1436, 1576, 0, 18, 85, 2) 3.4 T1; was (5254, 0, 73, 1436, 1576, 0, 18, 120, 2) 3.3 T1; was (5254, 0, 73, 1436, 1724, 0, 18, 114, 2) 3.2 T8.c1; was (5254, 0, 73, 1436, 2392, 0, 0, 60, 2) 3.2 T3;
 # was 2417 not delink, 1.4
-EXPECT_POOL = 3069  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was 3068 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 3065 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was 3064 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 3056 7.1 T22 re-cut t71t7b (6th unzip static pin); was 3055 7.1 T7 re-cut t71t7 (4 unzip static pins); was 3051 6.5 T6.c4 re-cut t65a2 (T6 pins); was 3050 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 2775 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was 2774 (5.5 T7.c6 re-cut over T7.c2-c5 pins); was 2772 (5.4 T11.1.c3 re-cut 1); was 2739 (5.3 T13.2 re-cut 4); was 2711 (5.3 T4 re-cut over T4.c1 pins); was 2704 (5.2 T6 pin pass); was 2678 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 2669 (5.2 T4 B1 cut FanBoat+BogWallow); was 2618 (5.2 T3 LevelLoader+BasicDoor cut); was 2522 (4.4 T8 B5 cut); was 2496 (4.4 T8 B4 cut); was 2385 (4.4 T7.1 B3 cut); was 2332 (4.4 T7.1 B2 cut); was 2214 (4.4 T7.1 B1 cut); was 1986 (4.4 T6.1 ScareHouse cut + its name_sites pins); was 1949 (4.4 T4 vtable slot pins); was 1945 (4.3 T15, 0x000388BB hand pin); was 1944 (3.4 T1); was 1909 (3.3 T1); was 1767 (3.2 T8.c1); was 1171 (3.2 T3); was 1148 (1.4, compiler_pin.md:31-32)
+EXPECT_POOL = 3072  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was 3069 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was 3068 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 3065 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was 3064 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 3056 7.1 T22 re-cut t71t7b (6th unzip static pin); was 3055 7.1 T7 re-cut t71t7 (4 unzip static pins); was 3051 6.5 T6.c4 re-cut t65a2 (T6 pins); was 3050 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 2775 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was 2774 (5.5 T7.c6 re-cut over T7.c2-c5 pins); was 2772 (5.4 T11.1.c3 re-cut 1); was 2739 (5.3 T13.2 re-cut 4); was 2711 (5.3 T4 re-cut over T4.c1 pins); was 2704 (5.2 T6 pin pass); was 2678 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 2669 (5.2 T4 B1 cut FanBoat+BogWallow); was 2618 (5.2 T3 LevelLoader+BasicDoor cut); was 2522 (4.4 T8 B5 cut); was 2496 (4.4 T8 B4 cut); was 2385 (4.4 T7.1 B3 cut); was 2332 (4.4 T7.1 B2 cut); was 2214 (4.4 T7.1 B1 cut); was 1986 (4.4 T6.1 ScareHouse cut + its name_sites pins); was 1949 (4.4 T4 vtable slot pins); was 1945 (4.3 T15, 0x000388BB hand pin); was 1944 (3.4 T1); was 1909 (3.3 T1); was 1767 (3.2 T8.c1); was 1171 (3.2 T3); was 1148 (1.4, compiler_pin.md:31-32)
 NEAR_EXCL = ("no unit", "unit not game", "unit not delink", "tail", "fold", "no lane name")  # 3.4 T2 near lane
 NEAR_STATUSES = ("near-corr",) + PIN_STATUSES  # lane name statuses
 CALLEE_STATUSES = ("near-corr",)  # 4.2 T9 (D115): accepted for a func-table target only, never data or vtable
@@ -129,17 +135,46 @@ def accepted(status, target, funcs):
             or status in CALLEE_STATUSES and target in funcs)
 
 
-EXPECT_NEAR = dict(zip(NEAR_EXCL, (108, 0, 186, 0, 10, 380)))  # 8.4 T3 re-cut t84r (4 D140 slot hand lines named 4 near rows); was (108, 0, 186, 0, 10, 384) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (108, 0, 186, 0, 10, 390) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (108, 0, 186, 0, 10, 515) 7.2 T1 re-cut t72p (T1 pins; ?TimerEvent@HoldText named); was (108, 0, 186, 0, 10, 516) 6.5 T16.c2 re-cut t65b (T16 pins); was (108, 0, 186, 0, 10, 542) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (108, 0, 186, 0, 10, 543) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (142, 0, 331, 0, 9, 443) 5.5 T27.c2 re-cut over the sized registerme-twin pins; was (142, 0, 331, 0, 9, 598) 5.4 T11.1.c3 re-cut 1; was (143, 0, 334, 0, 9, 598) 5.3 T13.2 re-cut 4; was (143, 0, 334, 0, 9, 599) 5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was (148, 0, 339, 0, 9, 593) 5.2 T4 B1 cut FanBoat+BogWallow; was (150, 0, 375, 0, 9, 560) 5.2 T3 LevelLoader+BasicDoor cut; was (152, 0, 388, 0, 9, 549) 4.4 T8 after the T7.1+T8 cuts (27 units); was (167, 0, 598, 0, 6, 380) 4.4 T6.1 ScareHouse cut; was (167, 0, 615, 0, 5, 366) 3.4 T2 (1260 near rows, 238 near-corr pins); was 456 at 96 pins
+PIN_REFUSED = ("name-not-public", "dup-name-two-vas")  # 9.2.1 T7.c8: pin_rows fails a pin defers to
+
+
+def pin_refused(s):
+    """9.2.1 T7.c8: {(va, name): first PIN_REFUSED fail} over pin_rows State s's rows (pin_rows' own run_rows)."""
+    return {(r["va"], r["name"]): next(f for f in r["fails"] if f in PIN_REFUSED) for r in s.rows
+            if any(f in PIN_REFUSED for f in r["fails"])}
+
+
+def pin_state():
+    """9.2.1 T7.c8: pin_rows' State for ARGS.config, replanted onto SYMS_PIN when that is not pin_rows.PIN."""
+    try:
+        s = pin_rows.state(ARGS.config)
+        return s if SYMS_PIN.resolve() == s.pin.resolve() else s.replant(SYMS_PIN)
+    except pin_rows.Refuse as e:
+        raise Refuse(f"pin_rows: {e}")
+
+
+def demote(funcs, data, refused):
+    """9.2.1 T7.c8: -> (funcs, data) with each refused pin's status `pin-refused:<fail>` (outside accepted() and
+    NEAR_STATUSES): funcs entries with pin set, data rows of a pin_rows status."""
+    funcs = {va: dict(f, status=f"pin-refused:{refused[(va, f['name'])]}") if f["pin"] and (va, f["name"]) in refused
+             else f for va, f in funcs.items()}
+    data = [(va, end, f"pin-refused:{refused[(va, n)]}", n, sized)
+            if (va, n) in refused and st in pin_rows.STATUSES else (va, end, st, n, sized)
+            for va, end, st, n, sized in data]
+    return funcs, data
+
+
+EXPECT_NEAR = dict(zip(NEAR_EXCL, (103, 0, 185, 0, 10, 380)))  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was (108, 0, 186, 0, 10, 377) 9.2.2 T8.c3 baseline (T8.c2 pins, before re-cut t922p); was (108, 0, 186, 0, 10, 380) 8.4 T3 re-cut t84r (4 D140 slot hand lines named 4 near rows); was (108, 0, 186, 0, 10, 384) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (108, 0, 186, 0, 10, 390) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (108, 0, 186, 0, 10, 515) 7.2 T1 re-cut t72p (T1 pins; ?TimerEvent@HoldText named); was (108, 0, 186, 0, 10, 516) 6.5 T16.c2 re-cut t65b (T16 pins); was (108, 0, 186, 0, 10, 542) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (108, 0, 186, 0, 10, 543) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (142, 0, 331, 0, 9, 443) 5.5 T27.c2 re-cut over the sized registerme-twin pins; was (142, 0, 331, 0, 9, 598) 5.4 T11.1.c3 re-cut 1; was (143, 0, 334, 0, 9, 598) 5.3 T13.2 re-cut 4; was (143, 0, 334, 0, 9, 599) 5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was (148, 0, 339, 0, 9, 593) 5.2 T4 B1 cut FanBoat+BogWallow; was (150, 0, 375, 0, 9, 560) 5.2 T3 LevelLoader+BasicDoor cut; was (152, 0, 388, 0, 9, 549) 4.4 T8 after the T7.1+T8 cuts (27 units); was (167, 0, 598, 0, 6, 380) 4.4 T6.1 ScareHouse cut; was (167, 0, 615, 0, 5, 366) 3.4 T2 (1260 near rows, 238 near-corr pins); was 456 at 96 pins
 AMB_EXCL = ("no unit", "unit not game", "unit not delink", "tail", "fold", "boundary", "no pin", "pin outside targets",
             "pin not accepted", "shared body")  # 5.3 T3 ambiguous lane
-EXPECT_AMB = dict(zip(AMB_EXCL, (210, 135, 1065, 0, 0, 2, 355, 2, 100, 0)))  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (210, 135, 1066, 0, 0, 2, 357, 2, 99, 0) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (210, 135, 1066, 0, 0, 2, 362, 2, 94, 0) 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was (210, 135, 1069, 0, 0, 2, 392, 2, 92, 0) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (209, 135, 1070, 0, 0, 2, 400, 2, 92, 0) 6.5 T16.c2 re-cut t65b (T16 pins); was (209, 135, 1070, 0, 0, 2, 403, 2, 105, 0) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (209, 136, 1070, 0, 0, 2, 415, 2, 99, 0) 6.4 T14 re-cut t64b (T14 pins); was (211, 136, 1070, 0, 0, 2, 451, 1, 99, 0) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (316, 136, 1172, 0, 0, 2, 450, 1, 99, 0) 5.5 T27 retag 66 ctor pins site-corr -> +callee-bytes (66 out of pin not accepted, into the pool); was (316, 136, 1172, 0, 0, 2, 450, 1, 165, 0) 5.5 T27.c4 re-cut t27c over the c4 ctor pins (60 rows out of no pin: 63 to pin not accepted (site-corr), 1 to pin outside targets (??0BumperBlockMain, 30 hits), 4 out of no unit/not delink); was (317, 136, 1175, 0, 0, 2, 510, 0, 102, 0) 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was (317, 136, 1175, 0, 0, 2, 521, 0, 92, 0) 5.5 T7.c6 re-cut over T7.c2-c5 pins; was (311, 136, 1171, 0, 0, 2, 540, 0, 92, 0) 5.4 T16 after T25/T26 pins; was (311, 136, 1171, 0, 0, 2, 541, 0, 92, 0) 5.4 T11.1.c3 re-cut 1 (T11.1 pins)
+EXPECT_AMB = dict(zip(AMB_EXCL, (205, 135, 1065, 0, 0, 2, 355, 2, 99, 0)))  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was (210, 135, 1065, 0, 0, 2, 355, 2, 99, 0) 9.2.2 T8.c3 baseline (T8.c2 pins, before re-cut t922p); was (210, 135, 1065, 0, 0, 2, 355, 2, 100, 0) 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (210, 135, 1066, 0, 0, 2, 357, 2, 99, 0) 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was (210, 135, 1066, 0, 0, 2, 362, 2, 94, 0) 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was (210, 135, 1069, 0, 0, 2, 392, 2, 92, 0) 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was (209, 135, 1070, 0, 0, 2, 400, 2, 92, 0) 6.5 T16.c2 re-cut t65b (T16 pins); was (209, 135, 1070, 0, 0, 2, 403, 2, 105, 0) 6.5 T6.c4 re-cut t65a2 (T6 pins); was (209, 136, 1070, 0, 0, 2, 415, 2, 99, 0) 6.4 T14 re-cut t64b (T14 pins); was (211, 136, 1070, 0, 0, 2, 451, 1, 99, 0) 6.4 T6 re-cut t64a (53 pins, 29 units cut); was (316, 136, 1172, 0, 0, 2, 450, 1, 99, 0) 5.5 T27 retag 66 ctor pins site-corr -> +callee-bytes (66 out of pin not accepted, into the pool); was (316, 136, 1172, 0, 0, 2, 450, 1, 165, 0) 5.5 T27.c4 re-cut t27c over the c4 ctor pins (60 rows out of no pin: 63 to pin not accepted (site-corr), 1 to pin outside targets (??0BumperBlockMain, 30 hits), 4 out of no unit/not delink); was (317, 136, 1175, 0, 0, 2, 510, 0, 102, 0) 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was (317, 136, 1175, 0, 0, 2, 521, 0, 92, 0) 5.5 T7.c6 re-cut over T7.c2-c5 pins; was (311, 136, 1171, 0, 0, 2, 540, 0, 92, 0) 5.4 T16 after T25/T26 pins; was (311, 136, 1171, 0, 0, 2, 541, 0, 92, 0) 5.4 T11.1.c3 re-cut 1 (T11.1 pins)
 # was (143, 136, 1058, 0, 0, 2, 1275, 0, 105, 0) 5.3 T13.2 re-cut 4
 # was (134, 134, 1050, 0, 0, 2, 1673, 0, 11, 0) 5.3 T13.2 fold = true folds only; was (134, 134, 1050, 0, 2120, 0, 13, 0, 0, 0) 5.3 T4.c3 re-cut, _Buynode fold pair disabled; was (134, 134, 1049, 0, 2121, 0, 13, 0, 0, 0) 5.3 T4 re-cut over T4.c1 pins; was (137, 134, 1058, 0, 2124, 0, 19, 0, 0, 0) 5.3 T3: new
-EXPECT_AMB_POOL = 1774  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was 1772 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was 1741 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 1733 6.5 T16.c2 re-cut t65b (T16 pins); was 1717 6.5 T6.c4 re-cut t65a2 (T6 pins); was 1710 6.4 T14 re-cut t64b (T14 pins); was 1673 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 1467 5.5 T27 retag 66 ctor pins; was 1401 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was 1400 (5.5 T7.c6 re-cut over T7.c2-c5 pins); was 1391 (5.4 T16 after T25/T26 pins); was 1390 5.4 T11.1.c3 re-cut 1 (T11.1 pins); was 924 (5.3 T13.2 re-cut 4); was 639 (5.3 T13.2 fold = true folds only); was 192 5.3 T4.c3 re-cut, 5.3 T4 re-cut over T4.c1 pins; was 171 (5.3 T3: new)
-EXPECT_NEAR_POOL = 576  # 8.4 T3 re-cut t84r (4 D140 slot hand lines); was 572 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 566 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 441 7.2 T1 re-cut t72p (T1 pins); was 440 6.5 T16.c2 re-cut t65b (T16 pins); was 414 6.5 T6.c4 re-cut t65a2 (T6 pins); was 413 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 335 5.5 T27.c2 re-cut over the sized registerme-twin pins; was 180 (5.4 T11.1.c3 re-cut 1); was 176 (5.3 T13.2 re-cut 4); was 175 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 171 (5.2 T4 B1 cut FanBoat+BogWallow); was 166 (5.2 T3 LevelLoader+BasicDoor cut); was 162 (4.4 T8 after the T7.1+T8 cuts); was 109 4.4 T6.1; was 107 3.4 T2; was 17 at 96 pins
+EXPECT_AMB_POOL = 1780  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was 1775 9.2.2 T8.c3 baseline (T8.c2 pins, before re-cut t922p); was 1774 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was 1772 8.2 T8 pins before re-cut t82r (route pins, K13 hand lines); was 1741 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 1733 6.5 T16.c2 re-cut t65b (T16 pins); was 1717 6.5 T6.c4 re-cut t65a2 (T6 pins); was 1710 6.4 T14 re-cut t64b (T14 pins); was 1673 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 1467 5.5 T27 retag 66 ctor pins; was 1401 5.5 T26.c1 re-cut over the T7.c7 pinpending pins; was 1400 (5.5 T7.c6 re-cut over T7.c2-c5 pins); was 1391 (5.4 T16 after T25/T26 pins); was 1390 5.4 T11.1.c3 re-cut 1 (T11.1 pins); was 924 (5.3 T13.2 re-cut 4); was 639 (5.3 T13.2 fold = true folds only); was 192 5.3 T4.c3 re-cut, 5.3 T4 re-cut over T4.c1 pins; was 171 (5.3 T3: new)
+EXPECT_NEAR_POOL = 582  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was 579 9.2.2 T8.c3 baseline (T8.c2 pins, before re-cut t922p); was 576 8.4 T3 re-cut t84r (4 D140 slot hand lines); was 572 8.3 T10 pins before re-cut t83r (hand lines, routes, literal pins, class V rows); was 566 7.4 T16.c1 pins before re-cut t74r (K13/K14/K15/K18 names, K24 retag); was 441 7.2 T1 re-cut t72p (T1 pins); was 440 6.5 T16.c2 re-cut t65b (T16 pins); was 414 6.5 T6.c4 re-cut t65a2 (T6 pins); was 413 6.4 T6 re-cut t64a (53 pins, 29 units cut); was 335 5.5 T27.c2 re-cut over the sized registerme-twin pins; was 180 (5.4 T11.1.c3 re-cut 1); was 176 (5.3 T13.2 re-cut 4); was 175 (5.2 T5 B2 cut CarriedObject+HeavyObject+VinceCutScene+Boomerang; was 171 (5.2 T4 B1 cut FanBoat+BogWallow); was 166 (5.2 T3 LevelLoader+BasicDoor cut); was 162 (4.4 T8 after the T7.1+T8 cuts); was 109 4.4 T6.1; was 107 3.4 T2; was 17 at 96 pins
 NAMED_EXCL = ("not accepted", "no unit", "unit not game", "unit not delink", "in lane", "fold", "tail", "boundary",
               "no size")  # 9.1 T3 named lane
-EXPECT_NAMED = dict(zip(NAMED_EXCL, (318, 259, 1433, 754, 5417, 12, 0, 0, 1)))  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (315, 259, 1433, 754, 5414, 12, 0, 0, 1) 9.1 T3: new
+EXPECT_NAMED = dict(zip(NAMED_EXCL, (317, 255, 1433, 753, 5432, 12, 0, 0, 1)))  # 9.2.2 T8.c3 re-cut t922p (units 344, 346 cut); was (317, 263, 1433, 756, 5421, 12, 0, 0, 1) 9.2.2 T8.c3 baseline (T8.c2 pins, before re-cut t922p); was (318, 259, 1433, 754, 5417, 12, 0, 0, 1) 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was (315, 259, 1433, 754, 5414, 12, 0, 0, 1) 9.1 T3: new
 EXPECT_NAMED_POOL = 107  # 9.1 T4 re-cut t91r2 (route pins, K43 hand lines); was 106 9.1 T3: new
 PROTO_BASE, TAIL = 0x400400, (0x13BD4E, 0x13F2F4)
 # LF_PROCEDURE / LF_MFUNCTION, 16-bit-index (0x0008/0x0009) and 32-bit-index (0x1008/0x1009) forms (CodeView cvinfo.h)
@@ -490,7 +525,7 @@ def compute():
     units = sorted((u for u in tomllib.loads(need(UNITS).read_text(encoding="utf-8"))["unit"] if "text_start" in u),
                    key=lambda u: u["text_start"])  # units without a .text range hold no VA
     ustarts = [u["text_start"] for u in units]
-    funcs, data = load_symbols()
+    funcs, data = demote(*load_symbols(), pin_refused(pin_state()))  # 9.2.1 T7.c8: defer to pin_rows (C0511)
     pins = tomllib.loads(need(PINS).read_text(encoding="utf-8"))["function"]
     bodymax = {int(f["entry"], 16): int(f["bodyMax"], 16) for f in load_jsonl(fj)}
     try:
@@ -1118,6 +1153,47 @@ def control_amb(kind):
     return 0 if ok else 1
 
 
+def control_pin_refused():
+    """--control pin-refused (9.2.1 T7.c8, C0511): in a pin_rows State copy plant (a) a passing accepted func pin's name
+    at va+1 and (b) another's line renamed to a name with no PDB public; run_rows. Holds iff pin_refused() is exactly
+    {(a's two rows): dup-name-two-vas, (b): name-not-public}, each accepted() before demote() and not after. Writes
+    nothing; 0 iff all hold, else 1."""
+    s = pin_state()
+    rows, header = s.parse_rows()
+    ok = [r for r in s.rows if not r["fails"] and r["kind"] == "func" and r["status"] in PIN_STATUSES
+          and r["tag"].startswith("proto-pdb")]
+    a, b = ok[0], ok[1]
+    vas = {r["va"] for r in rows if r.get("va") is not None}
+    va2 = next(v for v in range(a["va"] + 1, a["va"] + 16) if v not in vas)
+    fake = f"pin_refused_control_{b['va']:08X}"
+    for va, n, src in ((va2, a["name"], a), (b["va"], fake, b)):
+        rows.append({"line": len(rows) + 1, "fails": [], "notes": [], "va": va, "kind": "func", "size": src["size"],
+                     "name": n, "tag": src["tag"], "status": src["status"]})
+    p = copy.copy(s)
+    p.rows, p.header, p.accepted = rows, header, s.load_accepted()
+    p.run_rows()
+    got = pin_refused(p)
+    want = {(a["va"], a["name"]): "dup-name-two-vas", (va2, a["name"]): "dup-name-two-vas", (b["va"], fake): "name-not-public"}
+    funcs, data = load_symbols()
+    for va, n in want:  # the planted lines as load_symbols reads a pin file (SYMS_PIN after SYMS)
+        funcs[va] = {"name": n, "source": a["tag"], "status": a["status"], "size": a["size"], "pin": True}
+    before = {k: accepted(funcs[k[0]]["status"], k[0], funcs) for k in want}
+    funcs, data = demote(funcs, data, got)
+    after = {k: accepted(funcs[k[0]]["status"], k[0], funcs) for k in want}
+    fails = 0
+    for k, why in sorted(want.items()):
+        held = got.get(k) == why and before[k] and not after[k]
+        fails += not held
+        print(f"0x{k[0]:08X} {pin_rows.mask(k[1])}: pin_rows {got.get(k)}, accepted {before[k]} -> {after[k]}: "
+              + ("refused" if held else "DID NOT REFUSE"))
+    extra = sorted(set(got) - set(want))
+    if extra:
+        fails += 1
+        print(f"{len(extra)} other pin row(s) refused: first 0x{extra[0][0]:08X}")
+    print(f"pin-refused: {len(want) - fails}/{len(want)} hold" if not extra else "pin-refused: FAIL")
+    return 1 if fails else 0
+
+
 def control_named(kind):
     """--control named-undelinked|named-fold|named-boundary (9.1 T3): plant in memory on the first named pool row (its
     unit delink false; its va a fold; its name boundary_<VA8>), re-run named_lane; 0 iff why[va] is the matching
@@ -1301,7 +1377,7 @@ def main(argv):
     g.add_argument("--write", action="store_true", help="write the doc + derived jsonl")
     g.add_argument("--check", action="store_true", help="fresh render vs committed doc; exit 1 if they differ")
     g.add_argument("--control", choices=["member", "library", "amb-outside", "amb-site-corr", "amb-shared", "amb-fold",
-                                         "named-undelinked", "named-fold", "named-boundary"],
+                                         "named-undelinked", "named-fold", "named-boundary", "pin-refused"],
                    help="member rule control (3.4 T16), library check plants (8.3 T17), ambiguous lane plants "
                         "(5.3 T3, amb-fold T13.2), named lane plants (9.1 T3); writes nothing")
     g.add_argument("--preflight", action="store_true", help="admission preflight per row (7.1 T2); writes nothing")
@@ -1328,6 +1404,8 @@ def main(argv):
         try:
             if ARGS.control.startswith("named-"):  # 9.1 T3
                 return control_named(ARGS.control)
+            if ARGS.control == "pin-refused":  # 9.2.1 T7.c8
+                return control_pin_refused()
             return control_member() if ARGS.control == "member" else control_amb(ARGS.control)
         except (Refuse, byte_compare.Refuse, match_one.Refuse, pdb_info.NotPdb, pe_info.NotPe, struct.error) as e:
             print(f"candidates: REFUSED {e}", file=sys.stderr)

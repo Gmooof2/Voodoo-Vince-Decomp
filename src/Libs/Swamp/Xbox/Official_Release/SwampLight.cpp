@@ -427,6 +427,8 @@ template <> void _Tree<_Tset_traits<LightManager::LightLocation,less<LightManage
 // insert<CachedII> (row below) calls size (fold 0x0012A4C0, another unit's) and _Insert_n (0x000CD3B0) out of line
 template <> vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size_type vector<LightManager::CachedII,allocator<LightManager::CachedII> >::size() const;
 template <> void vector<LightManager::CachedII,allocator<LightManager::CachedII> >::_Insert_n(iterator,size_type,const LightManager::CachedII&);
+// _Ucopy<CachedII*> (row below) calls _Uninitialized_copy<CachedII*> (0x000CC443) out of line
+template <> LightManager::CachedII* _Uninitialized_copy<LightManager::CachedII*,LightManager::CachedII*,allocator<LightManager::CachedII> >(LightManager::CachedII*,LightManager::CachedII*,LightManager::CachedII*,allocator<LightManager::CachedII>&);
 }
 #endif
 
@@ -821,6 +823,10 @@ IlluminationInfo& UberIlluminationInfo::GetLastII()
 // FUNCTION: USA 0x000CC5A7
 // NAME: proto-pdb:default.pdb
 template LightManager::CachedII * std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::_Ufill(LightManager::CachedII *,unsigned int,LightManager::CachedII const &);
+
+// FUNCTION: USA 0x000CC55F
+// NAME: proto-pdb:default.pdb
+template LightManager::CachedII * std::vector<LightManager::CachedII,std::allocator<LightManager::CachedII> >::_Ucopy<LightManager::CachedII *>(LightManager::CachedII *,LightManager::CachedII *,LightManager::CachedII *);
 
 // FUNCTION: USA 0x000CD613
 // NAME: proto-pdb:default.pdb

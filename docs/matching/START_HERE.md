@@ -22,7 +22,8 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
 
 ## 3. Work loop
 - Iterate with `PY tools/match_one.py --symbol <name> --task T<n>` (builds the unit alone; objdiff + bytes; not a
-  claim). `--task` is required, `T<n>` or dotted `T<n>.<k>` (5.4 T2); an invalid id is refused rc 2 with no ledger row;
+  claim). `--task` is required: the plan id `T<n>[.<k>]` or your own agent id `T<n>.c<k>` / `T<n>.b<k>`, stored as
+  given (9.2.1 T7); an invalid id is refused rc 2 with no ledger row;
   every other run, refusals too, appends one line to the attempt ledger
   `docs/matching/attempts-<phase>.jsonl` (4.4 T11: `attempts.jsonl` is the frozen base, read first; `--ledger P` for
   scratch runs; test runs never write the committed ledger).
@@ -70,18 +71,15 @@ Matched means the gate (D123, was D40; D26); nothing else is a claim.
     scaffold is removed, no declaration moved into a header (stage 2, reviewed batches).
 
 ## 4. Finish
-- One command runs the finish steps below in order (matched_set add, gate with N = the matched_set rows, progress,
-  commit, candidates `--write`/`--check`, commit of the list), stopping at the first failed step:
-  `bash tools/match_finish.sh T<n>.c<k> <symbols.txt name> <files of the match...>` (`--help`; 3.1 T2). Do not run
-  §2's `matched_set.py add` by hand before it.
-- Batch form, the expert runs it: `PY tools/match_finish_batch.py T<n> (--symbol S ... | --symbols-from FILE) --paths P ...`
+- Batch form (one `--symbol` is the one-row finish), the expert runs it: `PY tools/match_finish_batch.py T<n> (--symbol S ... | --symbols-from FILE) --paths P ...`
   (`--help`; 4.1 T7). Rows the full gate fails leave, guarded per CONVENTIONS §5, and the gate re-runs. Coders never run
   the gate: they stop at `match_one` and name their rows and files.
   A killed finish is recovered by the next run (5.5 T6): it restores `.run/<phase>/finish/<TaskId>/` first. After
   a batch, regenerate pool_buckets before wave_rows (wave_rows refuses a stale header).
 - Before the batch finish a coder may run `PY tools/precheck.py SYMS TAG [FILE ...]` on its wave (scratch, never a
-  claim): build, the gate's own `matched_set.check` and `annotations.check` (5.4 T2: a missing `// FUNCTION:` line and
-  a wrong `[[emitter]]` name now fail here as at the gate), `relink.gate_check`, provenance_lint; exit 0 iff all pass.
+  claim; SYMS is a file of symbols, one per line, or `--baseline TAG`). Its seven layers: the adds + list check, build,
+  the gate's own `matched_set.check` and `annotations.check` (5.4 T2: a missing `// FUNCTION:` line and a wrong
+  `[[emitter]]` name now fail here as at the gate), `relink.gate_check`, provenance_lint, pin_rows; exit 0 iff all pass.
   It runs beside a gate (own link folder, no lock since 5.5 T12 B1), refuses while the list differs from HEAD (5.5 T6),
   and refuses a TAG another live precheck holds (6.3 T2): one TAG per coder, e.g. its match_one workdir name.
 - Coders per batch, measured so far: 2 clean at 4.3 T4 (~50 matches/wall h, 12-50 B rows) and 4 clean at 4.3 T5

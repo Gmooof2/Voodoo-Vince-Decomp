@@ -761,11 +761,14 @@ def self_test():
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(description=__doc__,  # 9.2.1 T7: H (was the first line)
+                                 formatter_class=lambda prog: argparse.RawDescriptionHelpFormatter(prog, width=120))
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--target", choices=sorted(TARGETS), default="retail-xbe")
-    g.add_argument("--self-test", action="store_true")
-    ap.add_argument("--pair", choices=sorted(PAIRS), default="default")
+    g.add_argument("--target", choices=sorted(TARGETS), default="retail-xbe",
+                   help="image to map onto (default retail-xbe): writes derived/proto_map/<target>/")
+    g.add_argument("--self-test", action="store_true", help="synthetic checks only (no game bytes); writes nothing")
+    ap.add_argument("--pair", choices=sorted(PAIRS), default="default",
+                    help="prototype pair: default.exe/.pdb, or qa (Vince_qa; evidence only, never a pin)")
     a = ap.parse_args()
     return self_test() if a.self_test else run(a.target, a.pair)
 

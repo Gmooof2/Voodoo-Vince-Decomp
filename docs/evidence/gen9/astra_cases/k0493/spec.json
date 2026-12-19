@@ -1,0 +1,16 @@
+{
+  "question": "Packet item K44 (8.4 sitting): a proposed amendment of rule M41 (wall-note cause classes). M41 as it stands is rules/M41.md in the evidence; the amendment text is the packet item's \"text:\" part. The cause-class list stays as it is. Decide whether to adopt the amendment as written, or to leave M41 as it is.",
+  "rules": [
+    "D89",
+    "D8"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k0493/ev/rules/M41.md:1-8",
+    "docs/evidence/gen9/astra_cases/k0493/ev/docs/evidence/gen8/wall_classes_8.4.md:1-3",
+    "docs/evidence/gen9/astra_cases/k0493/ev/docs/evidence/gen8/packet_8.4.md:1-6"
+  ],
+  "options": [
+    "Adopt the M41 amendment as written",
+    "Leave M41 as it is: decline the amendment"
+  ]
+}

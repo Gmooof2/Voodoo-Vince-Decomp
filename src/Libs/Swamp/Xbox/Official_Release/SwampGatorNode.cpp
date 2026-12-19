@@ -1712,6 +1712,7 @@ template <> std::vector<bool,std::allocator<bool> >::iterator std::copy_backward
 // best: match_one objdiff None, bytes match (masked 0), 6.5 T12.c5; wall: fold-name, the delink cut names this VA
 // ?erase@?$vector@PBVCritter@@V?$allocator@PBVCritter@@@std@@@std@@QAE?AViterator@12@V312@0@Z (a fold alias), so objdiff finds no pair for this row's name
 // T12.c26: not claimed under that alias: Critter is a Vince app class this Swamp lib unit never names (D78)
+// 9.2.2 T6.c2 screen: wall unchanged, 0 att
 template <> std::vector<unsigned int,std::allocator<unsigned int> >::iterator std::vector<unsigned int,std::allocator<unsigned int> >::erase(iterator _First, iterator _Last)
 {
     if (_First != _Last) {

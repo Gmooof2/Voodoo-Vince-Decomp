@@ -315,7 +315,7 @@ bool TinToyTerrorRegionMain::DoProgressHint(int level, const SwampString& name)
 
 // FUNCTION: USA 0x0009C097
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x0009BEA5 ??0Switch_bathroomMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x0009BEA5 ??0Switch_bathroomMain is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* Switch_bathroomMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs

@@ -1,0 +1,16 @@
+{
+  "question": "Decide whether the 138 route-name rows written by the existing name_sites routes (default 135, --ambiguous bracket 1, --literal-content 2) stay in symbols_pin.txt for this re-cut. Three of the rows are shown as written; pin_pass_9.1.md records what was applied and what was not. Admit keeps the 138 rows; refuse takes them out. Each ev/ file is a verbatim cut; its line 1 is original line: pin_pass_9.1.md 1136, symbols_pin.txt 9538.",
+  "rules": [
+    "D43",
+    "D119",
+    "M25"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k265a/ev/docs/evidence/gen9/pin_pass_9.1.md:1-6",
+    "docs/evidence/gen9/astra_cases/k265a/ev/config/retail/symbols_pin.txt:1-3"
+  ],
+  "options": [
+    "admit the route-name rows",
+    "refuse the route-name rows"
+  ]
+}

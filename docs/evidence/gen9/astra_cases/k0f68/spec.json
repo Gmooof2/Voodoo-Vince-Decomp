@@ -1,0 +1,19 @@
+{
+  "question": "Review item: T3's five hand-pin lines for re-cut t84r, none of them proposed by any route: four D140 slot pins (0x001270C4, 0x00127088, 0x001274C8, 0x00108002) and one D103 fold alias (0x00051F8C), each with its pin_hand line, compiler_pin bullet and symbols_pin row. Decide whether the five lines land with the re-cut, or none of them does.",
+  "rules": [
+    "D140",
+    "D103",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k0f68/ev/docs/evidence/gen8/pins_8.4/t3_pins.md:1-18",
+    "docs/evidence/gen9/astra_cases/k0f68/ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md:1-7",
+    "docs/evidence/gen9/astra_cases/k0f68/ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md:1-7",
+    "docs/evidence/gen9/astra_cases/k0f68/ev/4/docs/evidence/gen8/pins_8.4/t3_pins.md:1-7",
+    "docs/evidence/gen9/astra_cases/k0f68/ev/5/docs/evidence/gen8/pins_8.4/t3_pins.md:1-6"
+  ],
+  "options": [
+    "Admit all five hand-pin lines",
+    "Hold all five: no hand-pin line lands"
+  ]
+}

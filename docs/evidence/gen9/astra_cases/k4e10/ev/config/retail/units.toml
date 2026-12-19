@@ -1,0 +1,39 @@
+text_start = 0x0006FD79
+text_end = 0x0006FE84
+edge_start = "anchor"
+edge_end = "pin"
+procs = 7
+procs_identical = 2
+procs_tail = 1
+delink = true
+# was: delink_reason = "edge end unpinned-ambiguous"
+language = "c++"
+machine = "pentium pro"
+security_checks = false
+fltcg = 0
+opt = "/O1 /Oy"  # was "unknown"; 3.3 T13: ?creationFunc@CourtyardRegionMain@@CAPAVSwampScript@@PAVSwampSceneNode@@@Z passes; /O2 control fails (87.7)
+
+[[unit]]
+name = "Xbox\\OfficialRelease\\bakeryMain.obj"
+index = 309
+lib = "scripts\\french_quarter\\Xbox\\OfficialRelease\\frenchQuarter.lib"
+objname = "d:\\beep\\Apps\\Vince\\scripts\\french_quarter\\Xbox\\OfficialRelease\\bakeryMain.obj"
+source = "proto-pdb:default.pdb"
+kind = "game"
+text_start = 0x0006FEC3
+text_end = 0x000702FF
+edge_start = "near-pin"
+edge_end = "neighbour"
+procs = 8
+procs_identical = 2
+procs_tail = 1
+delink = true
+# was: delink_reason = "edge start unpinned-near-identical; inconsistent: 3 procs outside range"
+# was: delink_reason = "edge start unpinned-near-identical; searched: anchor BakeryRegionMain::BakeryRegionMain 0x0007021B, 3 procs, BakeryRegionMain::EnteringRegion not masked-equal at 0x0006FF5B; fails: no pin, chain fails; inconsistent: 3 procs outside range; searched: not searched; fails: edges not fixed"
+# route: range 0x0006FE84-0x000702FF edges neighbour-fixed/neighbour
+# route: start neighbour-fixed: neighbour Courtyard.obj#300 end chain 0x0006FE84 (units.toml) in own anchor gap 0x0006FE48-0x0007021B; chain: anchor BakeryRegionMain::BakeryRegionMain 0x0007021B, 3 procs, BakeryRegionMain::EnteringRegion not masked-equal at 0x0006FF5B
+language = "c++"
+machine = "pentium pro"
+security_checks = false
+fltcg = 0
+opt = "/O1 /Oy" # was "unknown"; 5.4 T27 controls: ??0RegisterMe@BakeryRegionMain /O1 /Oy 100 + bytes, /O2 86.68

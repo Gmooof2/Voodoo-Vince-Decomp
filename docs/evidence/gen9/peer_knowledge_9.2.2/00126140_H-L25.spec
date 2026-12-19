@@ -1,0 +1,1 @@
+{'base': [], 'member_reads': [('        v *= gSettings.GetMiscBeadSmallVel();\n', '        v *= gSettings._miscBeadSmallVelocity;\n'), ('        v *= gSettings.GetMiscBeadMedVel();\n', '        v *= gSettings._miscBeadMedVelocity;\n'), ('        v *= gSettings.GetMiscBeadLargeVel();\n', '        v *= gSettings._miscBeadLargeVelocity;\n')]}

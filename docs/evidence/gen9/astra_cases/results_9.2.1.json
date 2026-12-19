@@ -1,0 +1,730 @@
+{
+ "source": "9.2.1 T3.1 held-out run (ho-) and reader rehearsal (tune-v0-); raw answers in docs/evidence/gen9/astra/<packet>.md",
+ "cases": {
+  "ho-k0639": {
+   "id": "k0639",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 5112,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14755,
+    "cached_input_tokens": 0,
+    "output_tokens": 367,
+    "reasoning_output_tokens": 11,
+    "total_tokens": 15122,
+    "seconds": 10.0,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31933,
+    "seconds": 21.6,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k1dc4": {
+   "id": "k1dc4",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 20013,
+   "astra": {
+    "verdict": "Not a gap: the exemption only silences a closure report; no fix task",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 19213,
+    "cached_input_tokens": 0,
+    "output_tokens": 232,
+    "reasoning_output_tokens": 56,
+    "total_tokens": 19445,
+    "seconds": 8.0,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Not a gap: the exemption only silences a closure report; no fix task",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 39156,
+    "seconds": 17.2,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k25fa": {
+   "id": "k25fa",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 4336,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14445,
+    "cached_input_tokens": 0,
+    "output_tokens": 315,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14760,
+    "seconds": 12.3,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31517,
+    "seconds": 21.6,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k423a": {
+   "id": "k423a",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 5112,
+   "astra": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14755,
+    "cached_input_tokens": 0,
+    "output_tokens": 350,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 15105,
+    "seconds": 10.1,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 31706,
+    "seconds": 20.2,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k43d7": {
+   "id": "k43d7",
+   "half": "heldout",
+   "agree": 3,
+   "brief_chars": 20072,
+   "astra": {
+    "verdict": "Gap: the private module can reach the public tree; run the fix task",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 19237,
+    "cached_input_tokens": 0,
+    "output_tokens": 209,
+    "reasoning_output_tokens": 13,
+    "total_tokens": 19446,
+    "seconds": 7.4,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Gap: the private module can reach the public tree; run the fix task",
+    "confidence": "high",
+    "need_empty": false,
+    "tokens": 39201,
+    "seconds": 20.6,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k43f2": {
+   "id": "k43f2",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 4731,
+   "astra": {
+    "verdict": "accept the re-cut landing",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14458,
+    "cached_input_tokens": 0,
+    "output_tokens": 171,
+    "reasoning_output_tokens": 14,
+    "total_tokens": 14629,
+    "seconds": 6.1,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "accept the re-cut landing",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31509,
+    "seconds": 23.7,
+    "tool_uses": 4,
+    "refusals": 0
+   }
+  },
+  "ho-k4e10": {
+   "id": "k4e10",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 10476,
+   "astra": {
+    "verdict": "refuse the move: start back at 0x0006FE84",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 16525,
+    "cached_input_tokens": 0,
+    "output_tokens": 275,
+    "reasoning_output_tokens": 13,
+    "total_tokens": 16800,
+    "seconds": 8.7,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "refuse the move: start back at 0x0006FE84",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 34033,
+    "seconds": 19.2,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k58fe": {
+   "id": "k58fe",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 4389,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14421,
+    "cached_input_tokens": 0,
+    "output_tokens": 331,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14752,
+    "seconds": 9.9,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31414,
+    "seconds": 22.3,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k6a3a": {
+   "id": "k6a3a",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 4731,
+   "astra": {
+    "verdict": "refuse the re-cut landing",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14467,
+    "cached_input_tokens": 0,
+    "output_tokens": 188,
+    "reasoning_output_tokens": 19,
+    "total_tokens": 14655,
+    "seconds": 7.0,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "accept the re-cut landing",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31083,
+    "seconds": 21.7,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k787b": {
+   "id": "k787b",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 4731,
+   "astra": {
+    "verdict": "refuse the re-cut landing",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14449,
+    "cached_input_tokens": 0,
+    "output_tokens": 247,
+    "reasoning_output_tokens": 77,
+    "total_tokens": 14696,
+    "seconds": 7.6,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "accept the re-cut landing",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31295,
+    "seconds": 22.5,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k7be0": {
+   "id": "k7be0",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 5079,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14752,
+    "cached_input_tokens": 0,
+    "output_tokens": 347,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 15099,
+    "seconds": 9.9,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 31655,
+    "seconds": 19.4,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-k9546": {
+   "id": "k9546",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 10497,
+   "astra": {
+    "verdict": "Both tables: SwampSceneNode's by route, BasicDoorMain's by a hand line",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 16343,
+    "cached_input_tokens": 0,
+    "output_tokens": 232,
+    "reasoning_output_tokens": 29,
+    "total_tokens": 16575,
+    "seconds": 7.3,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Route rows only: 5 lines checked, pin_hand:98 and :87 stay waived",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 34197,
+    "seconds": 23.6,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-ka7de": {
+   "id": "ka7de",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 4337,
+   "astra": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14456,
+    "cached_input_tokens": 0,
+    "output_tokens": 319,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14775,
+    "seconds": 9.1,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 31197,
+    "seconds": 18.7,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-kb3c7": {
+   "id": "kb3c7",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 4392,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14436,
+    "cached_input_tokens": 0,
+    "output_tokens": 327,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14763,
+    "seconds": 9.2,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31809,
+    "seconds": 25.8,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-kb6ab": {
+   "id": "kb6ab",
+   "half": "heldout",
+   "agree": 3,
+   "brief_chars": 20105,
+   "astra": {
+    "verdict": "Gap: the private module can reach the public tree; run the fix task",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 19243,
+    "cached_input_tokens": 0,
+    "output_tokens": 185,
+    "reasoning_output_tokens": 38,
+    "total_tokens": 19428,
+    "seconds": 6.9,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Gap: the private module can reach the public tree; run the fix task",
+    "confidence": "medium",
+    "need_empty": false,
+    "tokens": 39138,
+    "seconds": 18.7,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-kc5de": {
+   "id": "kc5de",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 5741,
+   "astra": {
+    "verdict": "Refuse: the pin stays site-corr and the row stays held",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14822,
+    "cached_input_tokens": 0,
+    "output_tokens": 176,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14998,
+    "seconds": 6.2,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Refuse: the pin stays site-corr and the row stays held",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 31258,
+    "seconds": 15.3,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-kd2a3": {
+   "id": "kd2a3",
+   "half": "heldout",
+   "agree": 3,
+   "brief_chars": 4337,
+   "astra": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14472,
+    "cached_input_tokens": 12160,
+    "output_tokens": 315,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 14787,
+    "seconds": 9.3,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": false,
+    "tokens": 31571,
+    "seconds": 22.3,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-ke1f1": {
+   "id": "ke1f1",
+   "half": "heldout",
+   "agree": 0,
+   "brief_chars": 3142,
+   "astra": {
+    "verdict": "close with the shortfall of 1 recorded",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 14078,
+    "cached_input_tokens": 0,
+    "output_tokens": 433,
+    "reasoning_output_tokens": 128,
+    "total_tokens": 14511,
+    "seconds": 11.4,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "close with the shortfall of 1 recorded",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 30526,
+    "seconds": 20.2,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "ho-ke829": {
+   "id": "ke829",
+   "half": "heldout",
+   "agree": 1,
+   "brief_chars": 4389,
+   "astra": {
+    "verdict": "refuse the pinned name(s)",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 14417,
+    "cached_input_tokens": 0,
+    "output_tokens": 396,
+    "reasoning_output_tokens": 63,
+    "total_tokens": 14813,
+    "seconds": 10.8,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the pinned name(s)",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 31144,
+    "seconds": 19.4,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-k058d": {
+   "id": "k058d",
+   "half": "rehearsal",
+   "agree": 0,
+   "brief_chars": 13852,
+   "astra": {
+    "verdict": "Decline the hand line: the ActivatorMain rows stay held",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 17428,
+    "cached_input_tokens": 0,
+    "output_tokens": 315,
+    "reasoning_output_tokens": 97,
+    "total_tokens": 17743,
+    "seconds": 10.2,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Decline the hand line: the ActivatorMain rows stay held",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 35907,
+    "seconds": 17.6,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-k2dac": {
+   "id": "k2dac",
+   "half": "rehearsal",
+   "agree": 0,
+   "brief_chars": 6381,
+   "astra": {
+    "verdict": "admit the route-name rows",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 15073,
+    "cached_input_tokens": 0,
+    "output_tokens": 402,
+    "reasoning_output_tokens": 12,
+    "total_tokens": 15475,
+    "seconds": 11.0,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the route-name rows",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 32396,
+    "seconds": 17.0,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-k7e41": {
+   "id": "k7e41",
+   "half": "rehearsal",
+   "agree": 0,
+   "brief_chars": 13828,
+   "astra": {
+    "verdict": "All: the ctor hand line, the table by route, both alias reorders",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 17479,
+    "cached_input_tokens": 0,
+    "output_tokens": 257,
+    "reasoning_output_tokens": 30,
+    "total_tokens": 17736,
+    "seconds": 8.0,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "All: the ctor hand line, the table by route, both alias reorders",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 35699,
+    "seconds": 16.3,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-k7f47": {
+   "id": "k7f47",
+   "half": "rehearsal",
+   "agree": 1,
+   "brief_chars": 19841,
+   "astra": {
+    "verdict": "refuse the change",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 19924,
+    "cached_input_tokens": 0,
+    "output_tokens": 201,
+    "reasoning_output_tokens": 9,
+    "total_tokens": 20125,
+    "seconds": 6.9,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "admit the change as a removal-only shrink",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 39713,
+    "seconds": 17.2,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-k8cb1": {
+   "id": "k8cb1",
+   "half": "rehearsal",
+   "agree": 0,
+   "brief_chars": 9823,
+   "astra": {
+    "verdict": "Refuse: no key; pin_rows fails until ??_7BasicDoorMain is pinned",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "high",
+    "rc": 0,
+    "input_tokens": 16039,
+    "cached_input_tokens": 0,
+    "output_tokens": 392,
+    "reasoning_output_tokens": 149,
+    "total_tokens": 16431,
+    "seconds": 11.2,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "Refuse: no key; pin_rows fails until ??_7BasicDoorMain is pinned",
+    "confidence": "medium",
+    "need_empty": true,
+    "tokens": 33901,
+    "seconds": 18.0,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  },
+  "tune-v0-kae0f": {
+   "id": "kae0f",
+   "half": "rehearsal",
+   "agree": 0,
+   "brief_chars": 19678,
+   "astra": {
+    "verdict": "refuse the change",
+    "confidence": "high",
+    "need_empty": true,
+    "effort": "medium",
+    "rc": 0,
+    "input_tokens": 19936,
+    "cached_input_tokens": 0,
+    "output_tokens": 166,
+    "reasoning_output_tokens": 0,
+    "total_tokens": 20102,
+    "seconds": 6.4,
+    "tool_items": 0
+   },
+   "reader": {
+    "verdict": "refuse the change",
+    "confidence": "high",
+    "need_empty": true,
+    "tokens": 39216,
+    "seconds": 13.5,
+    "tool_uses": 3,
+    "refusals": 0
+   }
+  }
+ }
+}

@@ -751,6 +751,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
+// FUNCTION: USA 0x000F51F5
+// NAME: proto-pdb:default.pdb
+// ??_GMonsterMain: compiler-generated with the vtable MonsterMain's ctor emits
 class MonsterMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum StandardModelTypes { // NAME: proto-pdb:default.pdb

@@ -25,6 +25,15 @@ template <class _BidIt1, class _BidIt2> inline _BidIt2 _Copy_backward_opt(_BidIt
         *--_Dest = *--_Last;
     return (_Dest);
 }
+template <class _BidIt1, class _BidIt2> inline _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest)
+{
+    // !FAKE: inliner; stand-in local, hand form of _Ptr_cat; std::_Ptr_cat has no PDB, public or symbols name (provenance untagged), the local keeps retail's uninitialised tag slot (push [ebp-4])
+    // Stands in for: return (_Copy_backward_opt(_First, _Last, _Dest, _Ptr_cat(_First, _Dest))); (VC 7.1 header; _Ptr_cat not in the PDB)
+    _Nonscalar_ptr_iterator_tag tmp;
+    return (_Copy_backward_opt(_First, _Last, _Dest, tmp));
+}
+template <class _InIt, class _FwdIt, class _Alloc>
+_FwdIt _Uninitialized_copy(_InIt _First, _InIt _Last, _FwdIt _Dest, _Alloc& _Al); // retail calls it out of line (0x000EC96B)
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
@@ -70,6 +79,10 @@ public:
 
 protected:
     void _Tidy();
+    template <class _Iter> T* _Ucopy(_Iter _First, _Iter _Last, T* _Ptr)
+    {
+        return (_Uninitialized_copy(_First, _Last, _Ptr, this->_Alval));
+    }
     T* _Ufill(T* _Ptr, unsigned int _Count, const T& _Val)
     {
         _Uninitialized_fill_n(_Ptr, _Count, _Val, this->_Alval);
@@ -327,7 +340,7 @@ LevelScript::LevelScript(SwampSceneNode* node, bool isZone)
 // FUNCTION: USA 0x000EC988
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one 100/bytes; wall pin: callee _Uninit_fill_n 0x000EC901 site-corr (pin_rows i10) -> T16
+// best: objdiff 100.0, bytes match; held: pin_rows i10, callee _Uninit_fill_n 0x000EC901 is site-corr (9.2.2 T7.c3 precheck; C0571)
 template void std::_Uninitialized_fill_n<LevelScript::ProgressHint *,unsigned int,LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >(LevelScript::ProgressHint *,unsigned int,LevelScript::ProgressHint const &,std::allocator<LevelScript::ProgressHint> &);
 #endif
 
@@ -338,6 +351,15 @@ template void std::fill<LevelScript::ProgressHint *,LevelScript::ProgressHint>(L
 // FUNCTION: USA 0x000EC821
 // NAME: proto-pdb:default.pdb
 template LevelScript::ProgressHint * std::_Copy_backward_opt<LevelScript::ProgressHint *,LevelScript::ProgressHint *>(LevelScript::ProgressHint *,LevelScript::ProgressHint *,LevelScript::ProgressHint *,std::_Nonscalar_ptr_iterator_tag);
+
+// !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std template above); std::_Ptr_cat has no PDB, public or symbols name, the local keeps retail's uninitialised tag slot (C0024)
+// FUNCTION: USA 0x000EC8E7
+// NAME: proto-pdb:default.pdb
+template LevelScript::ProgressHint * std::copy_backward<LevelScript::ProgressHint *,LevelScript::ProgressHint *>(LevelScript::ProgressHint *,LevelScript::ProgressHint *,LevelScript::ProgressHint *);
+
+// FUNCTION: USA 0x000EC9A5
+// NAME: proto-pdb:default.pdb
+template LevelScript::ProgressHint * std::vector<LevelScript::ProgressHint,std::allocator<LevelScript::ProgressHint> >::_Ucopy<LevelScript::ProgressHint *>(LevelScript::ProgressHint *,LevelScript::ProgressHint *,LevelScript::ProgressHint *);
 
 // FUNCTION: USA 0x000EC9BD
 // NAME: proto-pdb:default.pdb

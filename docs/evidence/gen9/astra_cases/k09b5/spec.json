@@ -1,0 +1,15 @@
+{
+  "question": "8.4's tidy-up, cookbook demote: under M44 as written, task summaries of the current and the previous generation count as live, so the cookbook index stays at 377 lines against the plan's target of under 360. Option A narrows M44 so that only the current generation's task summaries count as live, then demotes the freed rows (the 48 kept only by Gen 7 summaries, plus C0259) by the 8.2 method: each row folded word for word into its generation's archive and a stub left at its id, so older citations resolve through the stub. Decide whether to take option A or keep M44 as written.",
+  "rules": [
+    "X4",
+    "M12"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k09b5/ev/docs/evidence/gen8/tidy_8.4.md:1-10",
+    "docs/evidence/gen9/astra_cases/k09b5/ev/rules/M44.md:1-8"
+  ],
+  "options": [
+    "Option A: narrow M44 to current-generation summaries, demote the freed rows",
+    "Keep M44 as written: the index stays at 377 lines"
+  ]
+}

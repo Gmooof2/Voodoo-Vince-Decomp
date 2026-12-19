@@ -622,6 +622,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(BeadsUIMain, 0x9C);
 
+// FUNCTION: USA 0x000E2D89
+// NAME: proto-pdb:default.pdb
+// ??_GUIHealthMain (fold alias, calls ??1CritterMain): compiler-generated with the vtable UIHealthMain's ctor emits
 class UIHealthMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     UIHealthMain(SwampSceneNode* node);
@@ -2533,7 +2536,8 @@ SwampScript* UIBagIconMain::creationFunc(SwampSceneNode* node)
 // ~PauseUI (both store the vptr) and HealthUI() drafts un-guarded; each waits on its class's vtable slot pin.
 // ??_GVoodooShopVinceMain 0x000E2D89 unmatched, no draft: fold-name wall: the folded ??_G (calls ??1CritterMain) is
 // named for a class whose vtable is in VoodooShopVince.obj (match_one: not defined in HUDUI.obj). Lift: rename the
-// row to a HUDUI CritterMain-derived class and match that class's ctor.
+// row to a HUDUI CritterMain-derived class and match that class's ctor. 9.2.2 T5.c1: claimed as ??_GUIHealthMain
+// (fold-alias pin at the same VA) at UIHealthMain, whose ctor is matched.
 
 // !FAKE: c1xx front end; scaffold call; retail emits the implicit ??1SkullUI@@UAE@XZ in this unit (no vptr store, so
 // no declared dtor; no matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)

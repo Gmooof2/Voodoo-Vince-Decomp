@@ -1,0 +1,6 @@
+0x00051F8C func 0x3 ?TestActivate@CaptainBrusqueMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@DollyMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@GeneratorMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@CharmPageMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified
+0x00051F8C func 0x3 ?TestActivate@RidesCannonMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified

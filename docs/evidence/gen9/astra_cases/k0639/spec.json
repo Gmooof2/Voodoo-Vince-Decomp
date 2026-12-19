@@ -1,0 +1,15 @@
+{
+  "question": "Decide whether two symbols_pin.txt rows enter the pin list: ??_EVinceCarryHeavy@@UAEPAXI@Z and ??_GVinceCarryHeavy@@UAEPAXI@Z, both at retail 0x001276EA, as fold-alias rows with no pin_hand.txt line. The compiler_pin.md bullets are their hand evidence. Admit keeps both rows; refuse takes both out. Each ev/ file is a verbatim cut; its line 1 is original line: compiler_pin.md 929, symbols_pin.txt 9677.",
+  "rules": [
+    "D156",
+    "D103"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k0639/ev/docs/evidence/compiler_pin.md:1-4",
+    "docs/evidence/gen9/astra_cases/k0639/ev/config/retail/symbols_pin.txt:1-3"
+  ],
+  "options": [
+    "admit the pinned name(s)",
+    "refuse the pinned name(s)"
+  ]
+}

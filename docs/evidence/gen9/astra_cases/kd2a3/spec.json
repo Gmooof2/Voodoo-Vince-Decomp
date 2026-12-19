@@ -1,0 +1,16 @@
+{
+  "question": "Decide whether ?TestActivate@ActivatorMain@@UBE_NXZ enters at retail 0x00051F8C as an alias row: one symbols_pin.txt row plus one pin_hand.txt line, with the compiler_pin.md bullet as its evidence. The VA already carries other ?TestActivate rows. Admit keeps the row and the hand line; refuse takes both out. Each ev/ file is a verbatim cut; its line 1 is original line: compiler_pin.md 933, symbols_pin.txt 9092, pin_hand.txt 424.",
+  "rules": [
+    "D103",
+    "D43"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/kd2a3/ev/docs/evidence/compiler_pin.md:1-1",
+    "docs/evidence/gen9/astra_cases/kd2a3/ev/config/retail/symbols_pin.txt:1-6",
+    "docs/evidence/gen9/astra_cases/kd2a3/ev/config/pin_hand.txt:1-1"
+  ],
+  "options": [
+    "admit the pinned name(s)",
+    "refuse the pinned name(s)"
+  ]
+}

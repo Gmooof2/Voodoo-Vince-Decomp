@@ -122,7 +122,7 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 class SwampScript;
 
 class AABox;
-class Matrix;
+struct Matrix;
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
     Quaternion(float x, float y, float z) { Set(x, y, z); }
@@ -273,14 +273,26 @@ public:
 class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampRenderer { // NAME: proto-pdb:default.pdb
+public:
+    int GetScreenWidth() const { return _screenWidth; }
+    int GetScreenHeight() const { return _screenHeight; }
+
+    char field_0[0x2C];                // 0x00
+    int _screenWidth;                  // 0x2C
+    int _screenHeight;                 // 0x30
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
     SwampInput& GetInput() const { return *_input; }
     ModelManager& GetModelManager() const { return *_modelManager; }
+    SwampRenderer& GetRenderer() const { return *_renderer; }
 
     char field_0[0x4];                 // 0x00
     SwampInput* _input;                // 0x04
-    char field_8[0x28 - 0x8];          // 0x08 (not reached)
+    SwampRenderer* _renderer;          // 0x08
+    char field_C[0x28 - 0xC];          // 0x0C (not reached)
     ModelManager* _modelManager;       // 0x28
 };
 
@@ -815,12 +827,24 @@ void BarMain::SetState(int state)
     }
 }
 
+class CXBFont { // NAME: proto-pdb:default.pdb
+public:
+    long DrawText(float, float, unsigned long, const unsigned short*, unsigned long, float);
+};
+
+class LocalizedStrings { // NAME: proto-pdb:default.pdb
+public:
+    static LocalizedStrings& Instance();
+    const unsigned short* GetGameString(const SwampString& str);
+};
+
 class GatekeeperTryAgainMenu : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
     virtual void Update();
+    virtual void Render(const Matrix&) const;
 
     char field_4[0xA4 - 0x4];          // 0x04 (not reached)
-    void* _font;                       // 0xA4 (CXBFont*; not reached)
+    CXBFont* _font;                    // 0xA4
     SwampScript* _returnScript;        // 0xA8
 };
 DECOMP_SIZE_ASSERT(GatekeeperTryAgainMenu, 0xAC);
@@ -841,6 +865,15 @@ void GatekeeperTryAgainMenu::Update()
         _returnScript->Message(0, SkeletonJazzGuyCCMain::MESSAGE_MENU_EXIT, 0);
         Invalidate();
     }
+}
+
+// FUNCTION: USA 0x00060B93
+// NAME: proto-pdb:default.pdb
+// same code as RatRaceTryAgainMenu::Render (0x00064484)
+void GatekeeperTryAgainMenu::Render(const Matrix& m) const
+{
+    std::basic_string<unsigned short, std::char_traits<unsigned short>, std::allocator<unsigned short> > str = LocalizedStrings::Instance().GetGameString("gktryagain");
+    _font->DrawText(g_swamp->GetRenderer().GetScreenWidth() * 0.5f, g_swamp->GetRenderer().GetScreenHeight() * 0.5f, 0xFFFFFFFF, str.c_str(), 2, 0.0f);
 }
 
 // FUNCTION: USA 0x00060C24

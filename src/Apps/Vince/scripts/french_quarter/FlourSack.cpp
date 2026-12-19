@@ -468,6 +468,7 @@ inline void *__cdecl operator new(unsigned int, void *_Where)
 // .rdata: 0 VAs from its symbols by name` (??_7FlourSackMain 0x001DE3C0 unnamed; lift: pin it, match the ctor 0x796EC)
 // 5.4 wall (T6.c4): ??_7FlourSackMain refused on every vtable route: slot functions 0x00079887, 0x00079B36,
 // 0x00079EC5 are callee-bytes-differ; ??_GFlourSackMain 0x0007984C stays unclaimed
+// 9.2.2 T5.c1: ??_GFlourSackMain claimed at the class, emitted with the matched ctor 0x796EC's vtable
 // !FAKE: c1xx front end; scaffold copy construction; retail emits ??_7FlourSackMain and its ??_G here from the ctor
 // 0x796EC (not matched yet); the implicit copy ctor's vptr store emits them instead ([[emitter]] row)
 void pin_emit_FlourSackMain_vtable(void* p, FlourSackMain* s)

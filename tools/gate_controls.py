@@ -1,6 +1,7 @@
 """Gate self-test controls (moved out of tools/gate.py, 5.4 T5): CONTROLS, CFG_CONTROLS, LINE_GLOBALS, controls()
 and every control maker; their history and contract are in gate.py's docstring (--self-test).
-Imported only by gate.main on --self-test. Binding: controls(gate, config) gets the RUNNING gate module (gate.py runs as
+Imported by gate.main on --self-test and by tests/control_only.py (named controls, through _one).
+Binding: controls(gate, config) gets the RUNNING gate module (gate.py runs as
 __main__; `import gate` here would load a second copy: a new pycache prefix, separate globals, and every monkeypatch
 control would patch the wrong module). _bind copies GATE_NAMES from it into this module once per call; a control that
 patches a gate global (lock-imports `_tool`; gate-lock `RUN_LOCK`, `run`, `_positive_ok`) patches vars(G), the module
@@ -763,7 +764,16 @@ def _c_bytes_static_dup(d):  # 7.1 T6.c2: two class-3 function symbols of one na
 def _lock_repo(d):
     """-> scratch root d/repo: copies of the LISTED files + a fingerprint written for them (asserted to pass)."""
     r = d / "repo"
+    # 2026-12-19 9.2.2 T12.c5: in a public tree (config/PUBLIC_TREE) the PRIVATE_ONLY LISTED paths are absent: skip them
+    # and copy the marker so check() sets them aside as the real lock does. Was: copy every LISTED path
+    # (FileNotFoundError on a public clone, 18 lock controls errored).
+    absent = verifier_lock.private_absent(REPO)
+    if (REPO / "config" / "PUBLIC_TREE").is_file():
+        (r / "config").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO / "config" / "PUBLIC_TREE", r / "config" / "PUBLIC_TREE")
     for p in verifier_lock.LISTED:
+        if p in absent:
+            continue
         (r / p).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO / p, r / p)
     fp = r / verifier_lock.FP
@@ -3315,7 +3325,9 @@ def _pin_slotnames(pid, cut):
 
     def make(d, config=None):
         base = pin_rows.state(config)
-        r0 = next(r for r in sorted(base.rows, key=lambda r: r.get("va") or 0) if r.get("tag") == _PP + "site-corr"
+        # 9.2.2 T8 (C0452): the slot-names route took the last passing site-corr ??_7, so a row already retagged counts
+        r0 = next(r for r in sorted(base.rows, key=lambda r: r.get("va") or 0)  # was: tag == _PP + "site-corr" only
+                  if r.get("tag") in (_PP + "site-corr", tag)
                   and r["kind"] == "data" and r["name"].startswith("??_7") and len(r.get("protos", ())) == 1
                   and not base.slot_names(r["name"], r["protos"][0], r["va"])
                   and ((r.get("site") or (0,))[0] or (base.slot_own(r["name"], r["protos"][0], r["va"])  # 5.5 T4.c3
@@ -4514,6 +4526,7 @@ def _c_lane_recs_shared(d, config=None):  # kw `direct` (5.5 T12.c2, G5/I71): pd
         rc, _v, gl, _i = _core(FIX_SRC, FIX_LIST, config=config, bdir=d / "build", run_relink=False, run_audit=False,
                                run_lint=True, lint_accepted=FIX_ACC, run_annotations=False, run_pins=True)
         bad = [s for s in seen if not s[0] or s[1]]
+        g["pin_rows"] = gl.get("pin_rows")  # 9.2.1 T9.1.c4: for _one's red-pin_rows line only; the verdict is below
         print(f"control lane-recs-shared: gate rc {rc}; load_tpi calls {seen}; on a lane / under a live lane {bad}")
         return (bool(seen) and not bad and gl.get("provenance") == "pass" and gl.get("pin_rows") == "pass",
                 "pdb_types.recs loaded on the main thread before the lanes (provenance, pin_rows pass)")
@@ -5267,6 +5280,7 @@ LINE_GLOBALS = {"extra": "*objects* extra", "audit": "audit_public", "empty-list
                 "audit-line-pin": "audit_public", "audit-literal-pin": "audit_public",
                 "annotations-row": "annotations", "pin-literal-list": "pin_rows",
                 "lane-audit-missing": "audit_public"}  # control -> global on the count line
+PIN_GREEN = ("lane-recs-shared", "lane-proc-dead")  # 9.2.1 T9.1.c4: expects require a live pin_rows `pass` (C0560)
 
 
 # 5.4 T5.c2: the controls run in N worker processes (gate.py --ctl-worker SPEC), N = clamp((free - RESERVE_MB) //
@@ -5310,6 +5324,9 @@ def _one(name, make, root, config):
         good += ok
         print(f"control {name}: failed as expected at {at}" if ok else
               f"control {name}: DID NOT FAIL as expected at {at} (rc {rc})")
+        if not ok and name in PIN_GREEN and g.get("pin_rows") not in (None, "pass"):  # 9.2.1 T9.1.c4 (C0560)
+            print(f"control {name}: this control asserts a green live pin_rows; pin_rows is red: clear the "
+                  f"`FAIL pin-row` lines and re-run; do not edit the control")
     except (Exception, SystemExit) as e:  # a control that cannot run did not fail as expected; 3.5 T4:
         # SystemExit too (a vv_inputs refusal is exit 2); was: `except Exception` (one aborted the self-test)
         print(f"control {name}: DID NOT FAIL as expected: control error {type(e).__name__}: {e}")

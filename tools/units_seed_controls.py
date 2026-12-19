@@ -1,11 +1,16 @@
 #!/usr/bin/env python3
 """units_seed.py --controls: the unit-edge route's teeth controls (5.2 T2), run in memory on one Route.
 Moved from units_seed.py (6.3 T6); units_seed's main dispatches --controls here. Never writes a file."""
-import bisect
-import copy
 import sys
-import tomllib
-from pathlib import Path
+
+if __name__ == "__main__":  # 9.2.1 T7: run as a script it used to exit 0 silently, read as a pass
+    print("not a CLI: PY tools/units_seed.py --controls")
+    sys.exit(2)
+
+import bisect  # noqa: E402
+import copy  # noqa: E402
+import tomllib  # noqa: E402
+from pathlib import Path  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import pin_rows  # noqa: E402  (TAGS for near-pin-tag)

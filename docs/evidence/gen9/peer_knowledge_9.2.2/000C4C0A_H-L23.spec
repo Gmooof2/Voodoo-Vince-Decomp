@@ -1,0 +1,1 @@
+{'base': [], 'no_guard': [('    if (triCount == 0)\n        return;\n', '')], 'if_wrap': [('    if (triCount == 0)\n        return;\n    for (int i = 0; i < triCount; i++) {', '    if (triCount != 0)\n    for (int i = 0; i < triCount; i++) {')]}

@@ -1394,10 +1394,10 @@ def check_names(pdb, ls, rel, bs, row_name, emitters, fails, macros=frozenset(),
         if name_tagged(ls, at, ANY_NAME_TAG) or (ident and PLACE.search(ident)):
             continue
         if ident is None:
-            fails.append(f"FAIL proto-pdb {rel}:{s + 1}: no identifier found for the FUNCTION line (under the file's "
-                         f"NAMES line)")
+            fails.append(f"FAIL proto-pdb {rel}:{s + 1}: no identifier found for the FUNCTION line within the 7 lines "
+                         f"after it (blank, comment and # lines count; under the file's NAMES line)")  # 9.2.1 T9.1.c4
         elif not proto_resolves(pdb, ls, at, ident, va, row_name, emitters):
-            fails.append(f"FAIL proto-pdb {rel}:{at + 1}: `{ident}` {why}")
+            fails.append(f"FAIL proto-pdb {rel}:{at + 1}: `{ident}` {why} (the FUNCTION line {s + 1} binds this line)")
     cd = None
     for li, q in (FileParse(ls) if fp is None else fp).names:  # 6.3 T11.c2: fp, the run's shared parse; (2) namespace-scope heads, forward declarations, globals, functions
         if li in defs or name_tagged(ls, li, ANY_NAME_TAG) or PLACE.search(q) or q in macros:
@@ -1503,10 +1503,13 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
                         continue
                 if ident is None:
                     fails.append(f"FAIL {'proto-pdb' if tag.group(1) == 'proto-pdb' else 'name-retail'} {rel}:{i + 1}:"
-                                 f" no identifier found for the NAME tag")
+                                 f" no identifier found for the NAME tag "  # 9.2.1 T9.1.c4: says where it looked
+                                 + ("within the 7 lines after the tag (blank, comment and # lines count)"
+                                    if line.strip().startswith("//") else "in the code on its line"))
                 elif (tag.group(1) == "proto-pdb"  # 4.1 T4: own-line tags through name_resolves; was: pdb.resolves(ident)
                       and not proto_resolves(pdb, ls, at, ident, fva, row_name, emitters)):  # 6.2 T7: one helper
-                    fails.append(f"FAIL proto-pdb {rel}:{i + 1}: `{ident}` not in default.pdb names")
+                    fails.append(f"FAIL proto-pdb {rel}:{i + 1}: `{ident}` not in default.pdb names"
+                                 + ("" if at is None else f" (the tag bound to line {at + 1})"))  # 9.2.1 T9.1.c4
                 elif tag.group(1) == "retail" and not xbe.names(ident):
                     fails.append(f"FAIL name-retail {rel}:{i + 1}: `{ident}` has no retail string naming it")
             for m in PLACE.finditer(line):
@@ -1915,13 +1918,21 @@ def self_test(src, pdb, xbe, matched, list_path=MATCHED, accepted=ACCEPTED):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--src", default=str(REPO / "src"))
-    ap.add_argument("--list", default=str(MATCHED), metavar="TOML")
-    ap.add_argument("--accepted", default=str(ACCEPTED), metavar="TXT")
-    ap.add_argument("--diff", default="HEAD", metavar="REV")
-    ap.add_argument("--casts", action="store_true")
-    ap.add_argument("--self-test", action="store_true")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0],  # 9.2.1 T9.1.c4: help= and the exit epilog
+                                 epilog="Exit: 0 no failure (--casts: census written; --self-test: every control "
+                                        "failed as expected); 1 any failure; 2 refusal (missing src, input not equal "
+                                        "to its config/inputs.manifest.jsonl row, git).")
+    ap.add_argument("--src", default=str(REPO / "src"), help="source root to lint; default src")
+    ap.add_argument("--list", default=str(MATCHED), metavar="TOML",
+                    help="matched set: files holding a FUNCTION VA in it are linted; default config/matched_set.toml")
+    ap.add_argument("--accepted", default=str(ACCEPTED), metavar="TXT",
+                    help="hedge exceptions and baseline entries; default config/provenance_accepted.txt")
+    ap.add_argument("--diff", default="HEAD", metavar="REV",
+                    help="fake-diff check: each source file against its `git show REV:<path>`; default HEAD")
+    ap.add_argument("--casts", action="store_true",
+                    help="writes tracked docs/matching/cast_census.md (the cast census), then exits; no checks run")
+    ap.add_argument("--self-test", action="store_true",
+                    help="planted controls on a scratch copy of --src: each check must fail once")
     a = ap.parse_args(argv)
     t0 = time.time()
     src = Path(a.src).resolve()

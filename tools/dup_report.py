@@ -1,6 +1,6 @@
 """Duplicate-body report over the prototype and the T9-located retail functions (T10, phase 1.2).
 
-CLI: dup_report.py   (no args)
+CLI: dup_report.py   (no args; 9.2.1 T7: --help prints this, a stray argument exits 2; was: both ran the report)
 Reports (each population split into classes, counts summed and asserted, D24):
  1 proto: identical masked bodies among default.pdb procs (dedup by VA as proto_map); excluded procs (zero-length,
    no-raw-bytes, data-in-text, thunk) are a class, never grouped.
@@ -16,6 +16,7 @@ summary.json (names, VAs, lengths, group ids; status_note unverified; never byte
 Exit: 0 ok; 1 a class sum failed; 2 refusal (inputs not matching the manifest, PE/PDB pair invalid, unparseable,
 functions.jsonl missing or its targetSha1 != manifest retail sha1). Prints counts, addresses and names only (D46).
 """
+import argparse
 import bisect
 import hashlib
 import json
@@ -88,6 +89,7 @@ def breakdown(label, items, groups, gid):
 
 
 def main():
+    argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter).parse_args()
     cfg = vv_inputs.load_config()
     records = vv_inputs.load_manifest()
     exe_p = vv_inputs.input_path("prototype_dir", "default.exe", cfg)
@@ -269,7 +271,8 @@ def main():
             "retailPopulation": len(pop), "retailGroups": len(r_groups), "retailNoExtent": no_ext,
             "retailExcluded": dict(r_exc), "foldClasses": dict(fcls), "foldsProtoOneGroup": one,
             "multiProcName": len(mp), "multiPublicName": len(mu), "sumCheckFailed": FAILED}
-    (out / "summary.json").write_text(json.dumps(summ, indent=1, sort_keys=True) + "\n", encoding="ascii")
+    (out / "summary.json").write_text(json.dumps(summ, indent=1, sort_keys=True) + "\n", encoding="ascii",
+                                      newline="\n")  # 9.2.1 T7: LF like the four .jsonl writes
     if FAILED:
         print(f"sum check FAILED: {', '.join(FAILED)}")
         return 1

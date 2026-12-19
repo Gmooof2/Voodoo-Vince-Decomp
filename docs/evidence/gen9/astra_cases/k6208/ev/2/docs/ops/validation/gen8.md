@@ -1,0 +1,1 @@
+- Gate on the re-cut tree: 4071 passed, 0 failed of 4071, PASS relink, exit 0 (listed dirty delink_cut, pin_hand, verifier); self-test controls 290 of 290, exit 0.

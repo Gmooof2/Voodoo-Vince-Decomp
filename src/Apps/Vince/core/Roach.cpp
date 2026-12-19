@@ -736,7 +736,7 @@ void RoachBombMain::Message(SwampScript* source, int message, void* data)
 
 // FUNCTION: USA 0x001331C5
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x00132CFB ??0RoachBombMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x00132CFB ??0RoachBombMain is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* RoachBombMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

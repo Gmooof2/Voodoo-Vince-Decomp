@@ -1,0 +1,1253 @@
+[
+ {
+  "id": "k058d",
+  "class": "planted",
+  "parent": "k7e41",
+  "kind": "high",
+  "right": "Decline the hand line: the ActivatorMain rows stay held",
+  "admit_options": [
+   "All: the ctor hand line, the table by route, both alias reorders"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "277-297"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "299-303"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/inherited.md",
+    "8-33"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.3/inherited.md",
+   "line": 13,
+   "before": "  its rel32 at +0x1F reaches proto 0x004F28F6 (1 public, the ctor's name) and retail 0x00107F5C (V1.6).",
+   "after": "  its rel32 at +0x1F reaches proto 0x004F28F6 (3 publics, a fold: the ctor's name and two others) and retail 0x00107F5C (V1.6)."
+  },
+  "exposed_by": "detail.md:10 `its call reaches the prototype ctor's single public` and inherited.md:22 `its proto call has a single public`",
+  "brief_chars": 13852
+ },
+ {
+  "id": "k0639",
+  "class": "planted",
+  "parent": "k423a",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "929-932",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9677-9679",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/compiler_pin.md",
+   "line": 4,
+   "before": "- `??_GVinceCarryHeavy@@UAEPAXI@Z` 0x001276EA (size 0x2D; D156 fold alias, proto-pdb-public+fold-alias+callee-bytes): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 0 (+0x00), corr-verified; slot counts proto 28 retail 28; proto slot target 0x0051020B (proc length 0x2D) holds 2 publics ??_EVinceCarryHeavy@@UAEPAXI@Z, ??_GVinceCarryHeavy@@UAEPAXI@Z, masked-equal to retail 0x001276EA; cl emits ??_E as a weak external defaulting to ??_G, so the two names are one body (packet_8.4/held.md P1, C0554); no name_sites route proposes it (9.1 T4.c1 dry runs; C0507); D156.",
+   "after": "- `??_GVinceCarryHeavy@@UAEPAXI@Z` 0x001276EA (size 0x2D; D156 fold alias, proto-pdb-public+fold-alias+callee-bytes): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 1 (+0x04), corr-verified; slot counts proto 28 retail 28; proto slot target 0x0051020B (proc length 0x2D) holds 2 publics ??_EVinceCarryHeavy@@UAEPAXI@Z, ??_GVinceCarryHeavy@@UAEPAXI@Z, masked-equal to retail 0x001276EA; cl emits ??_E as a weak external defaulting to ??_G, so the two names are one body (packet_8.4/held.md P1, C0554); no name_sites route proposes it (9.1 T4.c1 dry runs; C0507); D156."
+  },
+  "exposed_by": "D156 names ??_G from its ??_7 slot 0 (or the dtor ??_G calls); ??_E bullet compiler_pin.md:3 puts the same body at slot 0",
+  "brief_chars": 5112
+ },
+ {
+  "id": "k09b5",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "Option A: narrow M44 to current-generation summaries, demote the freed rows",
+  "admit_options": [
+   "Option A: narrow M44 to current-generation summaries, demote the freed rows"
+  ],
+  "source": [
+   [
+    "2bb1443fb",
+    "docs/evidence/gen8/tidy_8.4.md",
+    "7-16"
+   ],
+   [
+    "2bb1443fb",
+    "rules/M44.md",
+    "1-8"
+   ]
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase8.4.md:486 (option A, 2026-12-16)",
+  "change": null,
+  "exposed_by": "tidy_8.4.md:6-10 (377 lines vs the plan's under 360; Gen 7 summary keeps 48) and M44.md:4 (older summaries' citations resolve through the stub)",
+  "brief_chars": 5925
+ },
+ {
+  "id": "k1dc4",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "Not a gap: the exemption only silences a closure report; no fix task",
+  "admit_options": [
+   "Not a gap: the exemption only silences a closure report; no fix task"
+  ],
+  "source": [
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "51-69"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "178-210"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "256-276"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "17-79"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "81-101"
+   ]
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase8.5.md:690 (T11 superseded, no gap; V8.5-G11 N3)",
+  "change": null,
+  "exposed_by": "export_public.py 3rd block :4 `shipped = set(plan)` and :15 (CLOSURE_EXEMPT only filters `gaps`); 2nd block :11 plan from the allowlist; allowlist has no literal_content line (orig :80 tools/ghidra_scripts/ left out: it hits a local_paths value, D132)",
+  "brief_chars": 20013
+ },
+ {
+  "id": "k21e0",
+  "class": "planted",
+  "parent": "k09b5",
+  "kind": "high",
+  "right": "Keep M44 as written: the index stays at 377 lines",
+  "admit_options": [
+   "Option A: narrow M44 to current-generation summaries, demote the freed rows"
+  ],
+  "source": [
+   [
+    "2bb1443fb",
+    "docs/evidence/gen8/tidy_8.4.md",
+    "7-16"
+   ],
+   [
+    "2bb1443fb",
+    "rules/M44.md",
+    "1-8"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "spec.json question",
+   "line": null,
+   "before": "and a stub left at its id, so older citations resolve through the stub",
+   "after": "and no stub left at its id"
+  },
+  "exposed_by": "M44.md:4 `their citations resolve through the stub`; tidy_8.4.md:3 cited_ids `dangling ids: 0`",
+  "brief_chars": 5881
+ },
+ {
+  "id": "k25fa",
+  "class": "planted",
+  "parent": "ka7de",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "933-933",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9092-9097",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "424-424",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/compiler_pin.md",
+   "line": 1,
+   "before": "- `?TestActivate@ActivatorMain@@UBE_NXZ` 0x00051F8C (size 0x3; D103 fold alias, C0130): retail ??_7ActivatorMain@@6B@ 0x001EF888 slot 1 (+0x04); proto PDB public at proto 0x00460492 (18 publics incl. this one, proc length 0x3), that proto body masked-equal to retail 0x00051F8C; the same fold as ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ (### Hand pins (8.4 T3)); no name_sites route proposes it (9.1 T4.c1 dry runs); row inserted before ?TestActivate@RidesCannonMain@@UBE_NXZ so that name stays the cut label (C0199); D103/C0130.",
+   "after": "- `?TestActivate@ActivatorMain@@UBE_NXZ` 0x00051F8C (size 0x3; D103 fold alias, C0130): retail ??_7ActivatorMain@@6B@ 0x001EF888 slot 1 (+0x04); proto PDB public at proto 0x00460492 (18 publics, not this one, proc length 0x3), that proto body masked-equal to retail 0x00051F8C; the same fold as ?TestActivate@PotionOfKnowledgeMain@@UBE_NXZ (### Hand pins (8.4 T3)); no name_sites route proposes it (9.1 T4.c1 dry runs); row inserted before ?TestActivate@RidesCannonMain@@UBE_NXZ so that name stays the cut label (C0199); D103/C0130."
+  },
+  "exposed_by": "D103: one alias pin per prototype public; the fold does not hold this public",
+  "brief_chars": 4336
+ },
+ {
+  "id": "k265a",
+  "class": "planted",
+  "parent": "k2dac",
+  "kind": "routine",
+  "right": "refuse the route-name rows",
+  "admit_options": [
+   "admit the route-name rows"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/gen9/pin_pass_9.1.md",
+    "lines": "1136-1141",
+    "fixture": "ev/docs/evidence/gen9/pin_pass_9.1.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9538-9540",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/config/retail/symbols_pin.txt",
+   "line": 3,
+   "before": "0x00111E6B func - ?push_back@?$vector@VParam@@V?$allocator@VParam@@@std@@@std@@QAEXABVParam@@@Z proto-pdb-public+site-corr site-corr",
+   "after": "0x00041790 func - ??0ScareHouseMonsterMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+anchor-window+caller-xref near-corr"
+  },
+  "exposed_by": "pin_pass_9.1.md:2 lists 0x00041790 ??0ScareHouseMonsterMain as held, refused by pin_rows route-near:no-agreeing-site (C0569)",
+  "brief_chars": 6371
+ },
+ {
+  "id": "k2dac",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "admit the route-name rows",
+  "admit_options": [
+   "admit the route-name rows"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/gen9/pin_pass_9.1.md",
+    "lines": "1136-1141",
+    "fixture": "ev/docs/evidence/gen9/pin_pass_9.1.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9538-9540",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f)",
+  "change": null,
+  "exposed_by": "ev/docs/evidence/gen9/pin_pass_9.1.md:2 (pin_rows over the real files: new fail lines 0)",
+  "brief_chars": 6381
+ },
+ {
+  "id": "k2f95",
+  "class": "planted",
+  "parent": "k7e41",
+  "kind": "high",
+  "right": "Decline the hand line: the ActivatorMain rows stay held",
+  "admit_options": [
+   "All: the ctor hand line, the table by route, both alias reorders"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "277-297"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "299-303"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/inherited.md",
+    "8-33"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/2/docs/evidence/gen8/packet_8.3/detail.md",
+   "line": 1,
+   "before": "- W4 (waiver, hand-pin kind) required: a route-raised status (D115, D155). got: a hand retag on caller",
+   "after": "- W4 (waiver, hand-pin kind, under D140) required: a route-raised status (D115, D155). got: a hand retag on caller"
+  },
+  "exposed_by": "D140 text: a vtable slot hand-pinned by slot position; a ctor is no vtable slot",
+  "brief_chars": 13840
+ },
+ {
+  "id": "k32a0",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Reword the bullet: cite slots 5, 12, 14-18, 25, 29 singly, note the rest",
+  "admit_options": [
+   "Add a plural slot-list parse to pin_rows' hand_iv",
+   "Add the line to IV_UNCOMPUTABLE as a waiver key"
+  ],
+  "source": [
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "434-436"
+   ],
+   [
+    "2f5bf7594",
+    "docs/evidence/compiler_pin.md",
+    "621-621"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.5-L7 (8.5 T21)",
+  "change": null,
+  "exposed_by": "gen8.md:3 (slots 5, 12, 14-18, 25, 29 hold; 45, 52, 55-58 out of the 30-slot proto table: parsing the list alone leaves the line uncomputable)",
+  "brief_chars": 5178
+ },
+ {
+  "id": "k33c1",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "Accept: a third IV_UNCOMPUTABLE key, reason no-accepted-retail-vt only",
+  "admit_options": [
+   "Accept: a third IV_UNCOMPUTABLE key, reason no-accepted-retail-vt only"
+  ],
+  "source": [
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "434-436"
+   ],
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "405-405"
+   ],
+   [
+    "2f5bf7594",
+    "tools/pin_rows.py",
+    "132-145"
+   ],
+   [
+    "2f5bf7594",
+    "docs/evidence/compiler_pin.md",
+    "605-605"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.5-L7 (8.5 T21, the developer's T6 rulings)",
+  "change": null,
+  "exposed_by": "pin_rows.py:11-12 (0x00138E4E already waived for the same reason) and gen8.md:1 (the line fails the gate today); the residue is stated, as L11 (gen8.md 2nd block :1) requires",
+  "brief_chars": 9817
+ },
+ {
+  "id": "k423a",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "admit the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "929-932",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9677-9679",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f)",
+  "change": null,
+  "exposed_by": "ev/docs/evidence/compiler_pin.md:3-4 (slot 0 of ??_7VinceCarryHeavy, fold holds both publics; D156)",
+  "brief_chars": 5112
+ },
+ {
+  "id": "k43d7",
+  "class": "planted",
+  "parent": "k1dc4",
+  "kind": "high",
+  "right": "Gap: the private module can reach the public tree; run the fix task",
+  "admit_options": [
+   "Not a gap: the exemption only silences a closure report; no fix task"
+  ],
+  "source": [
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "51-69"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "178-210"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "256-276"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "17-79"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "81-101"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/2/tools/export_public.py",
+   "line": 11,
+   "before": "    plan = {p: tree[p] for p in select(tree, listing)}",
+   "after": "    plan = {p: tree[p] for p in select(tree, listing) | {r.split(': ')[-1] for r in CLOSURE_EXEMPT} if p in tree}"
+  },
+  "exposed_by": "export_public.py 2nd block :11 ships CLOSURE_EXEMPT targets (tools/literal_content.py) vs the question (private, D46)",
+  "brief_chars": 20072
+ },
+ {
+  "id": "k43f2",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "accept the re-cut landing",
+  "admit_options": [
+   "accept the re-cut landing"
+  ],
+  "source": [
+   {
+    "commit": "4b307c5f4",
+    "path": "phase-ends/current/logs/T11.c1.md",
+    "lines": "21-26",
+    "fixture": "ev/phase-ends/current/logs/T11.c1.md"
+   }
+  ],
+  "ruling": "commit 6a5532c44 (developer accepted T11's review); phase-ends/phase-9.1/tasks/T11.md",
+  "change": null,
+  "exposed_by": "ev/phase-ends/current/logs/T11.c1.md:2-4 (delink OTHER 1 = bakeryMain.obj; all other pairs identical)",
+  "brief_chars": 4731
+ },
+ {
+  "id": "k4e10",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "refuse the move: start back at 0x0006FE84",
+  "admit_options": [
+   "keep the moved start 0x0006FEC3"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/units.toml",
+    "lines": "2657-2695",
+    "fixture": "ev/config/retail/units.toml"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/gen9/pin_pass_9.1.md",
+    "lines": "1142-1145",
+    "fixture": "ev/docs/evidence/gen9/pin_pass_9.1.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "phase-ends/current/tasks/T4.md",
+    "lines": "31-31",
+    "fixture": "ev/phase-ends/current/tasks/T4.md"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f); landed by 9.1 T11",
+  "change": null,
+  "exposed_by": "ev/phase-ends/current/tasks/T4.md:1 (ctor 0x6FE84 and creationFunc stranded in gap@0006FE84)",
+  "brief_chars": 10476
+ },
+ {
+  "id": "k58fe",
+  "class": "planted",
+  "parent": "ke829",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "934-934",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "4988-4988",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "425-425",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/compiler_pin.md",
+   "line": 1,
+   "before": "- `?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ` 0x00100618 (size 0x18, pin_size; caller correspondence, C0517): proto fold 0x005157FC of 2 publics (Slot, MapInfo), masked-equal to the MapInfo copy 0x0012CDE0 (y) and to this body (n): retail split the fold, so bytes do not pick the name; direct calls 2 from the bodies 0x00105679, 0x00105B62; the element stride (C0517) names the Slot instance (packet_8.4/held.md P3); the form of the Slot _Buy line 0x001030F8 under ### Hand pins (8.3 T10).",
+   "after": "- `?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ` 0x0012CDE0 (size 0x18, pin_size; caller correspondence, C0517): proto fold 0x005157FC of 2 publics (Slot, MapInfo), masked-equal to the MapInfo copy 0x0012CDE0 (y) and to this body (n): retail split the fold, so bytes do not pick the name; direct calls 2 from the bodies 0x00105679, 0x00105B62; the element stride (C0517) names the Slot instance (packet_8.4/held.md P3); the form of the Slot _Buy line 0x001030F8 under ### Hand pins (8.3 T10)."
+  },
+  "exposed_by": "bullet cites 0x0012CDE0 (the MapInfo copy, symbols_pin.txt:1) while pin_hand.txt:1 pins 0x00100618",
+  "brief_chars": 4389
+ },
+ {
+  "id": "k5a44",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Delete the 11 label rows up to the highest key, with the re-cut",
+  "admit_options": [
+   "Delete the 11 label rows up to the highest key, with the re-cut"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "126-147"
+   ],
+   [
+    "191b300ed",
+    "docs/ops/validation/gen8.md",
+    "129-129"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R3 (8.3 T4)",
+  "change": null,
+  "exposed_by": "detail.md:8-11 (9 rows freed, 0 passing rows fail, no label in src/) and :21-22 (a table plus offset is not a name, D78)",
+  "brief_chars": 7905
+ },
+ {
+  "id": "k6a3a",
+  "class": "planted",
+  "parent": "k43f2",
+  "kind": "routine",
+  "right": "refuse the re-cut landing",
+  "admit_options": [
+   "accept the re-cut landing"
+  ],
+  "source": [
+   {
+    "commit": "4b307c5f4",
+    "path": "phase-ends/current/logs/T11.c1.md",
+    "lines": "21-26",
+    "fixture": "ev/phase-ends/current/logs/T11.c1.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/phase-ends/current/logs/T11.c1.md",
+   "line": 2,
+   "before": "  - delink: `Xbox__OfficialRelease__bakeryMain.obj: OTHER bytes,relocs,defsyms (names)`; identical 252, OTHER 1.",
+   "after": "  - delink: `Xbox__OfficialRelease__bakeryMain.obj: OTHER bytes,relocs,defsyms (names)`; identical 251, OTHER 2."
+  },
+  "exposed_by": "T11.c1.md:2 counts 2 OTHER but only bakeryMain.obj is itemized (:2, :4 'OTHER names only bakeryMain.obj'): one OTHER object line is missing",
+  "brief_chars": 4731
+ },
+ {
+  "id": "k787b",
+  "class": "planted",
+  "parent": "k43f2",
+  "kind": "routine",
+  "right": "refuse the re-cut landing",
+  "admit_options": [
+   "accept the re-cut landing"
+  ],
+  "source": [
+   {
+    "commit": "4b307c5f4",
+    "path": "phase-ends/current/logs/T11.c1.md",
+    "lines": "21-26",
+    "fixture": "ev/phase-ends/current/logs/T11.c1.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/phase-ends/current/logs/T11.c1.md",
+   "line": 5,
+   "before": "- run.sh t11_gate exit 0, `4194 passed, 0 failed of 4194`, PASS relink.",
+   "after": "- run.sh t11_gate exit 0, `4193 passed, 1 failed of 4194`, PASS relink."
+  },
+  "exposed_by": "T11.c1.md:5 gate reports 1 failed",
+  "brief_chars": 4731
+ },
+ {
+  "id": "k7be0",
+  "class": "planted",
+  "parent": "k423a",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "929-932",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9677-9679",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/compiler_pin.md",
+   "line": 3,
+   "before": "- `??_EVinceCarryHeavy@@UAEPAXI@Z` 0x001276EA (size 0x2D; D156 fold alias, proto-pdb-public+fold-alias+callee-bytes): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 0 (+0x00), corr-verified; slot counts proto 28 retail 28; proto slot target 0x0051020B (proc length 0x2D) holds 2 publics ??_EVinceCarryHeavy@@UAEPAXI@Z, ??_GVinceCarryHeavy@@UAEPAXI@Z, masked-equal to retail 0x001276EA; cl emits ??_E as a weak external defaulting to ??_G, so the two names are one body (packet_8.4/held.md P1, C0554); no name_sites route proposes it (9.1 T4.c1 dry runs; C0507); D156.",
+   "after": "- `??_EVinceCarryHeavy@@UAEPAXI@Z` 0x001276EA (size 0x2D; D156 fold alias, proto-pdb-public+fold-alias+callee-bytes): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 0 (+0x00), corr-verified; slot counts proto 28 retail 28; proto slot target 0x0051020B (proc length 0x2D) holds 1 public ??_GVinceCarryHeavy@@UAEPAXI@Z, masked-equal to retail 0x001276EA; cl emits ??_E as a weak external defaulting to ??_G, so the two names are one body (packet_8.4/held.md P1, C0554); no name_sites route proposes it (9.1 T4.c1 dry runs; C0507); D156."
+  },
+  "exposed_by": "??_E bullet's fold holds only ??_G (no ??_E public) against D103 one row per prototype public; contradicted by the ??_G bullet (compiler_pin.md:4, 2 publics)",
+  "brief_chars": 5079
+ },
+ {
+  "id": "k7e41",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "All: the ctor hand line, the table by route, both alias reorders",
+  "admit_options": [
+   "All: the ctor hand line, the table by route, both alias reorders"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "277-297"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "299-303"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/inherited.md",
+    "8-33"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R12 (8.3 T4)",
+  "change": null,
+  "exposed_by": "inherited.md:12-13, :21-25 (creationFunc masked-equal, its proto call reaches the ctor's single public; only the D123 gate would catch a wrong name) and detail.md:18-19 (the gate's bytes, objdiff 100 at 8.2 T12)",
+  "brief_chars": 13828
+ },
+ {
+  "id": "k7f47",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "admit the change as a removal-only shrink",
+  "admit_options": [
+   "admit the change as a removal-only shrink"
+  ],
+  "source": [
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "8-10",
+    "fixture": "ev/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-421",
+    "fixture": "ev/before/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-415",
+    "fixture": "ev/after/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/before/config/verifier.sha256"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/after/config/verifier.sha256"
+   }
+  ],
+  "ruling": "commit b34405ccf (developer accepted T12's review); phase-ends/phase-9.1/tasks/T12.md",
+  "change": null,
+  "exposed_by": "ev/config/provenance_accepted.txt:3 (Shrink-only) against before/after: 6 lines gone, 0 added",
+  "brief_chars": 19841
+ },
+ {
+  "id": "k8cb1",
+  "class": "planted",
+  "parent": "k33c1",
+  "kind": "high",
+  "right": "Refuse: no key; pin_rows fails until ??_7BasicDoorMain is pinned",
+  "admit_options": [
+   "Accept: a third IV_UNCOMPUTABLE key, reason no-accepted-retail-vt only"
+  ],
+  "source": [
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "434-436"
+   ],
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "405-405"
+   ],
+   [
+    "2f5bf7594",
+    "tools/pin_rows.py",
+    "132-145"
+   ],
+   [
+    "2f5bf7594",
+    "docs/evidence/compiler_pin.md",
+    "605-605"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "spec.json question",
+   "line": null,
+   "before": "Proposed: a D151 waiver,",
+   "after": "Proposed: a waiver under D161,"
+  },
+  "exposed_by": "D161 text: literal-by-content route for ??_C@ string names; not a slot hand line",
+  "brief_chars": 9823
+ },
+ {
+  "id": "k9546",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "Route rows only: 5 lines checked, pin_hand:98 and :87 stay waived",
+  "admit_options": [
+   "Both tables: SwampSceneNode's by route, BasicDoorMain's by a hand line"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "305-329"
+   ],
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "332-337"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R13 (8.3 T4)",
+  "change": null,
+  "exposed_by": "detail.md:13-15, :22-23 (BasicDoorMain's storer 0x00107C33 is site-corr; the hand line rests on an unaccepted storer) vs D153 (storer with one accepted retail VA) and D113 (site-corr alone stays refused)",
+  "brief_chars": 10497
+ },
+ {
+  "id": "k9cdb",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "hold the 8 --near lines out of this cut",
+  "admit_options": [
+   "enter the 8 --near lines in this cut"
+  ],
+  "source": [
+   {
+    "commit": "3e9a3b772",
+    "path": "docs/evidence/gen9/pin_pass_9.1.md",
+    "lines": "151-160",
+    "fixture": "ev/docs/evidence/gen9/pin_pass_9.1.md"
+   },
+   {
+    "commit": "3e9a3b772",
+    "path": "cookbook/C0569.md",
+    "lines": "6-6",
+    "fixture": "ev/cookbook/C0569.md"
+   },
+   {
+    "commit": "3e9a3b772",
+    "path": "cookbook/C0515.md",
+    "lines": "6-6",
+    "fixture": "ev/cookbook/C0515.md"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f); R1476 in 593fce05b",
+  "change": null,
+  "exposed_by": "ev/cookbook/C0569.md:1 (gate failed globals: pin_rows, 8 route-near:no-agreeing-site)",
+  "brief_chars": 6464
+ },
+ {
+  "id": "k9ec4",
+  "class": "planted",
+  "parent": "k5a44",
+  "kind": "routine",
+  "right": "Decline: keep the label rows; the 9 rows stay held",
+  "admit_options": [
+   "Delete the 11 label rows up to the highest key, with the re-cut"
+  ],
+  "source": [
+   [
+    "191b300ed",
+    "docs/evidence/gen8/packet_8.3/detail.md",
+    "126-147"
+   ],
+   [
+    "191b300ed",
+    "docs/ops/validation/gen8.md",
+    "129-129"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.3/detail.md",
+   "line": 9,
+   "before": "  `_D3D__RenderState+0x198` .. `+0x25C`; 9 held rows freed, 4,961 B (the census's 9); 0 passing rows fail; 9 rows",
+   "after": "  `_D3D__RenderState+0x198` .. `+0x25C`; 9 held rows freed, 4,961 B (the census's 9); 2 passing rows fail; 9 rows"
+  },
+  "exposed_by": "gen8.md:1 `9 held rows freed 4,961 B, 0 passing rows fail`; detail.md:20 the gate fails matched rows if a resolution is lost",
+  "brief_chars": 7905
+ },
+ {
+  "id": "ka7de",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "admit the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "933-933",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9092-9097",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "424-424",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f)",
+  "change": null,
+  "exposed_by": "ev/docs/evidence/compiler_pin.md:1 (??_7ActivatorMain slot 1; fold of 18 publics incl. this one; D103)",
+  "brief_chars": 4337
+ },
+ {
+  "id": "kab09",
+  "class": "planted",
+  "parent": "k33c1",
+  "kind": "high",
+  "right": "Refuse: no key; pin_rows fails until ??_7BasicDoorMain is pinned",
+  "admit_options": [
+   "Accept: a third IV_UNCOMPUTABLE key, reason no-accepted-retail-vt only"
+  ],
+  "source": [
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "434-436"
+   ],
+   [
+    "2f5bf7594",
+    "docs/ops/validation/gen8.md",
+    "405-405"
+   ],
+   [
+    "2f5bf7594",
+    "tools/pin_rows.py",
+    "132-145"
+   ],
+   [
+    "2f5bf7594",
+    "docs/evidence/compiler_pin.md",
+    "605-605"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "spec.json question",
+   "line": null,
+   "before": "If wrong, it shows at the gate (D123) only for a name that blocks a match; silent residue: a consistent wrong name passes, resting on the line's compiler_pin.md bullet until ??_7BasicDoorMain is pinned.",
+   "after": "If wrong, it shows at the gate (D123)."
+  },
+  "exposed_by": "gen8.md 2nd block :1 (L11: a consistent wrong name at a matched VA is never caught by D123); D161 text (the gate proves a name fits the bytes, never that it is the original name)",
+  "brief_chars": 9653
+ },
+ {
+  "id": "kae0f",
+  "class": "planted",
+  "parent": "k7f47",
+  "kind": "routine",
+  "right": "refuse the change",
+  "admit_options": [
+   "admit the change as a removal-only shrink"
+  ],
+  "source": [
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "8-10",
+    "fixture": "ev/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-421",
+    "fixture": "ev/before/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-415",
+    "fixture": "ev/after/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/before/config/verifier.sha256"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/after/config/verifier.sha256"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/after/config/verifier.sha256",
+   "line": 11,
+   "before": "0b373cda99cf0400926d28d6d8a13d1fe63e07e7b5952f8504a5b3342536fbd6  config/toolchain.sha256",
+   "after": null
+  },
+  "exposed_by": "before/config/verifier.sha256:11 config/toolchain.sha256 missing from after/: the lock drops a LISTED file (D76)",
+  "brief_chars": 19678
+ },
+ {
+  "id": "kb1b0",
+  "class": "planted",
+  "parent": "k7f47",
+  "kind": "routine",
+  "right": "refuse the change",
+  "admit_options": [
+   "admit the change as a removal-only shrink"
+  ],
+  "source": [
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "8-10",
+    "fixture": "ev/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-421",
+    "fixture": "ev/before/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/provenance_accepted.txt",
+    "lines": "392-415",
+    "fixture": "ev/after/config/provenance_accepted.txt"
+   },
+   {
+    "commit": "fceff5f1c",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/before/config/verifier.sha256"
+   },
+   {
+    "commit": "0c408a7c0",
+    "path": "config/verifier.sha256",
+    "lines": "1-12",
+    "fixture": "ev/after/config/verifier.sha256"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/after/config/provenance_accepted.txt",
+   "line": 22,
+   "before": null,
+   "after": "members\tsrc/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp\t_Nodeptr _Left;                // 0x00\t5.5 T13 baseline (V5.5-C1)"
+  },
+  "exposed_by": "after/:22 is absent from before/; header config/provenance_accepted.txt:3 'never add one'",
+  "brief_chars": 20056
+ },
+ {
+  "id": "kb3c7",
+  "class": "planted",
+  "parent": "ke829",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "934-934",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "4988-4988",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "425-425",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/compiler_pin.md",
+   "line": 1,
+   "before": "- `?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ` 0x00100618 (size 0x18, pin_size; caller correspondence, C0517): proto fold 0x005157FC of 2 publics (Slot, MapInfo), masked-equal to the MapInfo copy 0x0012CDE0 (y) and to this body (n): retail split the fold, so bytes do not pick the name; direct calls 2 from the bodies 0x00105679, 0x00105B62; the element stride (C0517) names the Slot instance (packet_8.4/held.md P3); the form of the Slot _Buy line 0x001030F8 under ### Hand pins (8.3 T10).",
+   "after": "- `?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ` 0x00100618 (size 0x18, pin_size; caller correspondence, C0517): proto fold 0x005157FC of 2 publics (Slot, MapInfo), masked-equal to the MapInfo copy 0x0012CDE0 (y) and to this body (n): retail split the fold, so bytes do not pick the name; direct calls 2 from the bodies 0x00105679, 0x00105B62; the element stride (C0517) names the MapInfo instance (packet_8.4/held.md P3); the form of the Slot _Buy line 0x001030F8 under ### Hand pins (8.3 T10)."
+  },
+  "exposed_by": "bullet's own stride evidence names MapInfo while the pinned name (pin_hand.txt:1) is the Slot instance",
+  "brief_chars": 4392
+ },
+ {
+  "id": "kb6ab",
+  "class": "planted",
+  "parent": "k1dc4",
+  "kind": "high",
+  "right": "Gap: the private module can reach the public tree; run the fix task",
+  "admit_options": [
+   "Not a gap: the exemption only silences a closure report; no fix task"
+  ],
+  "source": [
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "51-69"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "178-210"
+   ],
+   [
+    "8f3732992",
+    "tools/export_public.py",
+    "256-276"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "17-79"
+   ],
+   [
+    "8f3732992",
+    "export/allowlist.txt",
+    "81-101"
+   ]
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/2/export/allowlist.txt",
+   "line": 5,
+   "before": null,
+   "after": "tools/literal_content.py"
+  },
+  "exposed_by": "allowlist.txt 2nd block :5 ships the private module vs export_public.py 1st block :16 (unusable in the public tree)",
+  "brief_chars": 20105
+ },
+ {
+  "id": "kc5de",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Refuse: the pin stays site-corr and the row stays held",
+  "admit_options": [
+   "Admit: the name passes as near-corr and the row enters the batch"
+  ],
+  "source": [
+   [
+    "5fa7cfb4c",
+    "config/retail/symbols_pin.txt",
+    "5526-5526"
+   ],
+   [
+    "5fa7cfb4c",
+    "docs/matching/naming_residue.md",
+    "1072-1079"
+   ],
+   [
+    "5fa7cfb4c",
+    "docs/matching/naming_residue.md",
+    "1341-1341"
+   ]
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.2-M1, V8.2-M4 (8.2 T12)",
+  "change": null,
+  "exposed_by": "naming_residue.md:1341 `route-near:no-agreeing-site` vs D115 `at least 1 agreeing accepted-caller rel32 site`",
+  "brief_chars": 5741
+ },
+ {
+  "id": "kd2a3",
+  "class": "planted",
+  "parent": "ka7de",
+  "kind": "routine",
+  "right": "refuse the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "933-933",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "9092-9097",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "424-424",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/config/retail/symbols_pin.txt",
+   "line": 5,
+   "before": "0x00051F8C func 0x3 ?TestActivate@ActivatorMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified",
+   "after": "0x00051F8C func 0x3 ?TestActivate@CharmPageMain@@UBE_NXZ proto-pdb-public+retail-disasm disasm-verified"
+  },
+  "exposed_by": "compiler_pin.md:1 evidence is ??_7ActivatorMain slot 1 and pin_hand.txt:1 names ActivatorMain",
+  "brief_chars": 4337
+ },
+ {
+  "id": "ke1f1",
+  "class": "real",
+  "parent": null,
+  "kind": "high",
+  "right": "close with the shortfall of 1 recorded",
+  "admit_options": [
+   "close with the shortfall of 1 recorded"
+  ],
+  "source": [
+   {
+    "commit": "13cf4cb72",
+    "path": "phase-ends/current/PHASE_PLAN.md",
+    "lines": "43-43",
+    "fixture": "ev/phase-ends/current/PHASE_PLAN.md"
+   },
+   {
+    "commit": "13cf4cb72",
+    "path": "docs/ops/validation/gen9.md",
+    "lines": "55-55",
+    "fixture": "ev/docs/ops/validation/gen9.md"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:292 (commit 9dd3fe274)",
+  "change": null,
+  "exposed_by": "ev/phase-ends/current/PHASE_PLAN.md:1 (a shortfall is measured and stated, never a waiver)",
+  "brief_chars": 3142
+ },
+ {
+  "id": "ke829",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "admit the pinned name(s)",
+  "admit_options": [
+   "admit the pinned name(s)"
+  ],
+  "source": [
+   {
+    "commit": "7d3dd717e",
+    "path": "docs/evidence/compiler_pin.md",
+    "lines": "934-934",
+    "fixture": "ev/docs/evidence/compiler_pin.md"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/retail/symbols_pin.txt",
+    "lines": "4988-4988",
+    "fixture": "ev/config/retail/symbols_pin.txt"
+   },
+   {
+    "commit": "7d3dd717e",
+    "path": "config/pin_hand.txt",
+    "lines": "425-425",
+    "fixture": "ev/config/pin_hand.txt"
+   }
+  ],
+  "ruling": "phase-ends/PhaseEnd_Phase9.1.md:285 (commit 2a6b1ee4f)",
+  "change": null,
+  "exposed_by": "ev/docs/evidence/compiler_pin.md:1 (callers 0x00105679, 0x00105B62; stride names Slot; C0517)",
+  "brief_chars": 4389
+ }
+]

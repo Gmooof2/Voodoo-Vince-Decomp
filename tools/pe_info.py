@@ -360,7 +360,8 @@ def self_test(force_fallback=False):
     bare = parse_pe(_synthetic(None, None, reloc=False))
     want("absent rich/reloc/debug", (bare["rich"], bare["relocSection"], bare["debug"], bare["rsds"]),
          (None, False, [], None))
-    tmp = REPO / ".run" / "1.2" / "pe_selftest"
+    import vv_inputs
+    tmp = vv_inputs.phase_run_dir() / "pe_selftest"  # was REPO / ".run" / "1.2" / ... (T9.1)
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         me = [sys.executable, str(Path(__file__).resolve())]

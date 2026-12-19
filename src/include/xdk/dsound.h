@@ -16,6 +16,7 @@ struct IDirectSoundStream {
 extern "C" long __stdcall IDirectSoundStream_SetPosition(IDirectSoundStream*, float, float, float, unsigned long);
 extern "C" void __stdcall DirectSoundDoWork();
 extern "C" long __stdcall IDirectSoundStream_Pause(IDirectSoundStream*, unsigned long);
+extern "C" long __stdcall IDirectSoundStream_SetVolume(IDirectSoundStream*, long);
 extern "C" long __stdcall IDirectSoundStream_FlushEx(IDirectSoundStream*, __int64, unsigned long);
 
 #endif

@@ -1,0 +1,3 @@
+0x000C0165 func 0x40 ?AddBundle@?$ResourceManager@VSoundResource@@@@QAEXABV?$Ptr@VBundleWrapper@@@@_N@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
+0x0010F7FA func - ?AnimationFinished@SwitchMain@@UAEXXZ proto-pdb-public+site-corr site-corr
+0x00111E6B func - ?push_back@?$vector@VParam@@V?$allocator@VParam@@@std@@@std@@QAEXABVParam@@@Z proto-pdb-public+site-corr site-corr

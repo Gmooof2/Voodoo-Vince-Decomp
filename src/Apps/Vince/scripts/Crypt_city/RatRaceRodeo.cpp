@@ -374,6 +374,9 @@ public:
     SwampScript* Create(const SwampString&, SwampSceneNode*) const;
 };
 
+// FUNCTION: USA 0x00067E78
+// NAME: proto-pdb:default.pdb
+// ??_GMrsGMain (alias ??_EMrsGMain): compiler-generated with the vtable MrsGMain's ctor emits
 // FUNCTION: USA 0x00067E94
 // NAME: proto-pdb:default.pdb
 class MrsGMain : public CritterMain { // NAME: proto-pdb:default.pdb
@@ -441,7 +444,9 @@ DECOMP_SIZE_ASSERT(MrsGMain, 0x114);
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
-    char field_0[0x1AC];               // 0x00
+    char field_0[0xF8];                // 0x00
+    bool _vinceImmortal;               // 0xF8
+    char field_F9[0x1AC - 0xF9];       // 0xF9
     SwampString _miscPostBossMusic;    // 0x1AC
     char field_1C8[0x3DC - 0x1C8];     // 0x1C8
     float _ratRaceRubbleGravity;       // 0x3DC
@@ -1016,8 +1021,28 @@ void RockChunkMain::SetState(int state)
     }
 }
 
+// FUNCTION: USA 0x0006606F
+// NAME: proto-pdb:default.pdb
+// ??_GVinceOnRatMain (alias ??_EVinceOnRatMain): compiler-generated with the vtable VinceOnRatMain's ctor emits
 class VinceOnRatMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_NULL = 0x0,
+        STATE_ATTACK = 0x1,
+        STATE_DAMAGE_BARRIER = 0x2,
+        STATE_DAMAGE_SOUND = 0x3,
+        STATE_FALL_DEATH = 0x4,
+        STATE_SOUND_DEATH = 0x5,
+        STATE_JUMP_FLOAT = 0x6,
+        STATE_JUMP_LAND = 0x7,
+        STATE_JUMP_START = 0x8,
+        STATE_RUN = 0x9,
+        STATE_SLOWDOWN = 0xA,
+        STATE_WEAK_JUMP_START = 0xB,
+        STATE_WEAK_JUMP_FLOAT = 0xC,
+        STATE_WEAK_JUMP_LAND = 0xD,
+        STATE_STAGGER = 0xE
+    };
     VinceOnRatMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void SetState(int state);
@@ -1062,6 +1087,55 @@ SwampScript* VinceOnRatMain::creationFunc(SwampSceneNode* node)
 VinceOnRatMain::RegisterMe::RegisterMe()
 {
     SwampScriptManager::Instance().Add("VinceOnRatMain", creationFunc);
+}
+
+// FUNCTION: USA 0x00063DF0
+// NAME: proto-pdb:default.pdb
+void VinceOnRatMain::SetState(int state)
+{
+    _state = state;
+    switch (state) {
+    case STATE_ATTACK:
+        ((GatorNode*)_node)->StartAnimation(_animAttack, false, false);
+        break;
+    case STATE_DAMAGE_BARRIER:
+        ((GatorNode*)_node)->StartAnimation(_animDamageBarrier, false, false);
+        break;
+    case STATE_DAMAGE_SOUND:
+        if (!gSettings._vinceImmortal)
+            ((GatorNode*)_node)->StartAnimation(_animDamageSound, false, false);
+        break;
+    case STATE_JUMP_FLOAT:
+        ((GatorNode*)_node)->StartAnimation(_animJumpFloat, true, false);
+        break;
+    case STATE_JUMP_LAND:
+        ((GatorNode*)_node)->StartAnimation(_animJumpLand, false, false);
+        break;
+    case STATE_JUMP_START:
+        ((GatorNode*)_node)->StartAnimation(_animJumpStart, false, false);
+        break;
+    case STATE_RUN:
+        ((GatorNode*)_node)->StartAnimation(_animRun, true, false);
+        break;
+    case STATE_SLOWDOWN:
+        ((GatorNode*)_node)->StartAnimation(_animSlowdown, false, false);
+        break;
+    case STATE_WEAK_JUMP_FLOAT:
+        ((GatorNode*)_node)->StartAnimation(_animWeakJumpFloat, true, false);
+        break;
+    case STATE_WEAK_JUMP_LAND:
+        ((GatorNode*)_node)->StartAnimation(_animWeakJumpLand, false, false);
+        break;
+    case STATE_WEAK_JUMP_START:
+        ((GatorNode*)_node)->StartAnimation(_animWeakJumpStart, false, false);
+        break;
+    case STATE_STAGGER:
+        ((GatorNode*)_node)->StartAnimation(_animStagger, true, false);
+        break;
+    case STATE_SOUND_DEATH:
+        ((GatorNode*)_node)->StartAnimation(_animScreamDeath, false, false);
+        break;
+    }
 }
 
 // 7.1 T8.c2: match_one 100 under /O1 /Oy /Ob1 but precheck gate_check failed the .rdata digest (??_7RockChunkMain and
@@ -1285,10 +1359,10 @@ void pin_emit_VinceOnRatMain_dtor(VinceOnRatMain* p)
     p->VinceOnRatMain::~VinceOnRatMain();
 }
 
-// ??_GRodeoRatMain 0x000649D0, ??_GVinceOnRatMain 0x0006606F, ??_GWeaponMain 0x00066B4C,
-// ??_GMrsGMain 0x00067E78 unmatched, no draft (5.3 T6.c13): companion wall: a virtual ??_G is emitted only with its
-// class vtable, i.e. the ctor; ??0 of RodeoRatMain (0x00064515), VinceOnRatMain (0x00065C84), WeaponMain (0x0012150E),
-// MrsGMain (0x00067C3F) are not passing rows. Lift: match the ctor. (??_GRockChunkMain claimed at its class, 7.2 T8.c2.)
+// ??_GRodeoRatMain 0x000649D0, ??_GWeaponMain 0x00066B4C unmatched, no draft (5.3 T6.c13): companion wall: a
+// virtual ??_G is emitted only with its class vtable, i.e. the ctor; ??0 of RodeoRatMain (0x00064515), WeaponMain
+// (0x0012150E) are not passing rows. Lift: match the ctor. (??_GRockChunkMain claimed at its class, 7.2 T8.c2;
+// ??_GVinceOnRatMain, ??_GMrsGMain at theirs, 9.2.2 T5.c1.)
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
 public:

@@ -121,7 +121,8 @@ def run(a):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(prog="compiler_pin.py", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="compiler_pin.py", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--control", action="store_true", help="flip each entry's control flag; expect mismatch")
     ap.add_argument("--only", metavar="NAME", help="only the [[function]] with this name")
     ap.add_argument("--self-test", action="store_true", help="append /Zq9 to the first entry; expect D4002")

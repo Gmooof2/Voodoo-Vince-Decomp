@@ -1,0 +1,16 @@
+{
+  "question": "Decide the 8 new lines name_sites --near proposed (all its new lines except 0x000DAA98): enter them in symbols_pin.txt for this phase's one re-cut, or hold them out for a later pin pass. A first cut with them applied was run (C0569.md). Each ev/ file is a verbatim cut; its line 1 is original line: pin_pass_9.1.md 151, C0569.md 6, C0515.md 6.",
+  "rules": [
+    "D119",
+    "M25"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k9cdb/ev/docs/evidence/gen9/pin_pass_9.1.md:1-10",
+    "docs/evidence/gen9/astra_cases/k9cdb/ev/cookbook/C0569.md:1-1",
+    "docs/evidence/gen9/astra_cases/k9cdb/ev/cookbook/C0515.md:1-1"
+  ],
+  "options": [
+    "enter the 8 --near lines in this cut",
+    "hold the 8 --near lines out of this cut"
+  ]
+}

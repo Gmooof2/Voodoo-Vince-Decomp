@@ -468,6 +468,9 @@ extern "C" int __cdecl _strnicmp(const char*, const char*, unsigned int); // src
 class SoundNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 };
 
+// FUNCTION: USA 0x000A22DD
+// NAME: proto-pdb:default.pdb
+// ??_GLaundryCarMain (alias ??_ELaundryCarMain): compiler-generated with the vtable LaundryCarMain's ctor emits
 class LaundryCarMain : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     enum States { // NAME: proto-pdb:default.pdb
@@ -886,7 +889,7 @@ bool LaundryCarMain::SetLine(int segment, int line, int transition)
 // FUNCTION: USA 0x000A179C
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1: vptr ??_7BasketCaseTryAgainMenu@@6B@ unpinned, retail 0x001E84F4)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7BasketCaseTryAgainMenu 0x001E84F4 is site-corr (9.2.2 T7.c3 precheck; C0571)
 BasketCaseTryAgainMenu::BasketCaseTryAgainMenu(SwampScript* script)
     : SwampSceneNode(9), _returnScript(script)
 {
@@ -1192,8 +1195,7 @@ SwampScript* LaundryCarMain::creationFunc(SwampSceneNode* node)
 }
 
 #ifdef NON_MATCHING
-// best: match_one 100.0 + bytes PASS, precheck green (7.3 T19.c2); wall: pin_rows I10 `?_tryagainmenu@VinceLaundryCar@@0_NA
-// 0x00236998 status site-corr` (still unsettled at 7.3 T19); ??_GVinceLaundryCar 0x000A27B2 waits on this ctor
+// best: objdiff 100.0, bytes match; held: pin_rows i10, data ?_tryagainmenu@VinceLaundryCar 0x00236998 is site-corr (9.2.2 T7.c3 precheck; C0571)
 // FUNCTION: USA 0x000A26B8
 // PROTOTYPE: PREVIEW 0x0048D7A5 near-identical
 // NAME: proto-pdb:default.pdb

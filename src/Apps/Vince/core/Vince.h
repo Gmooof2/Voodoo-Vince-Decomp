@@ -15,6 +15,8 @@ public:
     bool _inputEnabled;                // 0x2F5 proto 0x2E5
     char field_2F6[0x344 - 0x2F6];     // 0x2F6 (not reached)
     float _invincibleTimer;            // 0x344 proto 0x330
+    char field_348[0x448 - 0x348];     // 0x348 (not reached)
+    bool _whammyReady;                 // 0x448 proto 0x434
 };
 
 // src proto-pdb:default.pdb VinceMain base VinceShared, not modelled; only its Messages enum is reached

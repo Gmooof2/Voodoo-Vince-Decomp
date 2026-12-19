@@ -213,6 +213,7 @@ public:
     void SetOption(unsigned int option, bool value, bool recursive);
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     void SetScript(const SwampString& name);
+    void InvalidateAllSubScripts();
     const Quaternion& SetFacing(const Vector3&);
     unsigned int GetZone() const;
     class SwampScript* GetScript() const;
@@ -271,6 +272,7 @@ public:
     Critter* Create(const SwampString&, const SwampString&, const char*, ResourceHandle<ModelResource>, const Vector3&,
                     const Quaternion&, unsigned int);
     void Remove(const SwampString& s);
+    Vince* GetVince() const { return _vinceCache; }
 
     char field_0[0x28];                // 0x00
     Vince* _vinceCache;                // 0x28
@@ -587,6 +589,17 @@ VinceWindmillGibletsMain::VinceWindmillGibletsMain(SwampSceneNode* node) : Swamp
 {
     ((GatorNode*)node)->StartAnimation(g_swamp->GetAnimationManager().Load("vince_giblets_HH_windmillDeath"), false, false);
     ((GatorNode*)node)->SetAnimSpeed(0.25f);
+}
+
+// FUNCTION: USA 0x00028256
+// NAME: proto-pdb:default.pdb
+void VinceWindmillGibletsMain::AnimationFinished()
+{
+    Vince* v = pManager->GetVince();
+    v->InvalidateAllSubScripts();
+    v->SetScript("");
+    v->SetOption(SwampSceneNode::DontDraw, false, false);
+    InvalidateScript();
 }
 
 // FUNCTION: USA 0x000282AB

@@ -1,7 +1,7 @@
 """XBE reader (T6, phase 1.1): header, certificate, sections, library versions, InitFlags.
 
 CLI: xbe_info.py <xbe> [--json] [--config P] [--manifest P]
-     xbe_info.py --self-test     (synthetic header under .run/1.1/, refusals; deleted after)
+     xbe_info.py --self-test     (synthetic header under .run/<phase>/xbe_selftest/, refusals; deleted after)
 Exit: 0 parsed and every known-true check passed; 1 a check failed; 2 refusal
 (no config, no manifest, not an XBE). Prints hashes, header fields, names and digests only,
 never byte runs. Layouts: PHASE_PLAN Interfaces "XBE" (R1.1-034, R0-024, R0-010).
@@ -315,7 +315,8 @@ def _synthetic():
 
 def self_test():
     import shutil
-    tmp = REPO / ".run" / "1.1" / "xbe_selftest"
+    import vv_inputs
+    tmp = vv_inputs.phase_run_dir() / "xbe_selftest"  # was REPO / ".run" / "1.1" / ... (T9.1)
     tmp.mkdir(parents=True, exist_ok=True)
     fails = []
     def want(label, got, exp):

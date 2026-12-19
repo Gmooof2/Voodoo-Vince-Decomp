@@ -5,6 +5,7 @@ template <class E> struct char_traits;
 template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
+    basic_string(const E* _Ptr);
     basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
     bool empty() const { return (_Mysize == 0); }
@@ -35,7 +36,10 @@ basic_string<E, T, A> operator+(const basic_string<E, T, A>& _Left, const basic_
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
 const SwampString format(const char*, ...); // NAME: proto-pdb:default.pdb
 
-class BeepTDF;               // NAME: proto-pdb:default.pdb
+class BeepTDF { // NAME: proto-pdb:default.pdb
+public:
+    int GetIntRecord(const SwampString&, int) const;
+};
 class CollisionResultObject; // NAME: proto-pdb:default.pdb
 template <class T> class Ptr; // NAME: proto-pdb:default.pdb
 struct Vector3;              // NAME: proto-pdb:default.pdb
@@ -184,6 +188,7 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
     virtual void Message(SwampScript*, int, void*);
+    virtual void Load(const BeepTDF&);                             // vtable+0x54
     virtual SwampString Save();
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
@@ -359,6 +364,17 @@ void BasicDoorMain::SetState(int state)
         }
         break;
     }
+}
+
+// FUNCTION: USA 0x00107B84
+// NAME: proto-pdb:default.pdb
+void BasicDoorMain::Load(const BeepTDF& tdf)
+{
+    CritterMain::Load(tdf);
+    int state = GetDefaultState();
+    if (!field_10C[0])
+        state = tdf.GetIntRecord("state", state);
+    SetState(state);
 }
 
 // FUNCTION: USA 0x00107BDE

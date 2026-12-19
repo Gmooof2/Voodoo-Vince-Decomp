@@ -34,6 +34,7 @@ public:
     void Play();
     void Pause();
     void Stop();
+    void SetVolume(float vol);
     void UpdatePosition();
 
     static int _streamerCount;
@@ -55,18 +56,22 @@ public:
     unsigned int _nextPacket;          // 0x2C
     unsigned int _reqPos;              // 0x30
     SwampSceneNode* _node;             // 0x34
-    char field_38[0xDC - 0x38];        // 0x38
+    unsigned int _loadStateEx;         // 0x38
+    unsigned int _loadState[8];        // 0x3C
+    char field_5C[0xDC - 0x5C];        // 0x5C
     BeepFile _file;                    // 0xDC
     SwampString _name;                 // 0xFC
     tWAVEFORMATEX _format;             // 0x118
     float _pauseTime;                  // 0x12C
     SoundStreamer* _syncTarget;        // 0x130
     unsigned int _syncPacket;          // 0x134
+    // retail CancelRequests' _loadState loop bound; no PDB member
+    unsigned int field_138;            // 0x138
 private:
     void CancelRequests();
 };
 // Retail layout: the PDB record (0xC0) with its six packet fields 8 entries long (_file at 0xDC, read by Pause and
-// UpdatePosition); size 0x138.
-DECOMP_SIZE_ASSERT(SoundStreamer, 0x138);
+// UpdatePosition); CancelRequests reads 0x138, so at least 0x13C (was 0x138).
+DECOMP_SIZE_ASSERT(SoundStreamer, 0x13C);
 
 #endif

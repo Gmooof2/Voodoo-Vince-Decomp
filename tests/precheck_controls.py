@@ -4,15 +4,19 @@ Usage: PY tests/precheck_controls.py [--precheck PATH | --rev REV] [--cases NAME
   --precheck PATH  the precheck under test (default tools/precheck.py); --rev REV: REV's tools/precheck.py
   --cases          run only these cases (default all, in table order)
 Each case runs the precheck under test, copied to <wt>/tools/precheck.py, in a git worktree at a pinned rev
-(head = 1d0ba1b6a, pre = 9eb282e34: the 7.4 T19 finish's parent, src with its 53 rows unguarded, list without them),
+(9.2.1 T7.c8, on re-cut t91r3: head = cf4d4c7c4, pre = 0c408a7c0: the 9.1 T12 finish b29fbd14f's parent, list without
+its 4 rows; good-batch and R2 plant FINISH's src files and head's CUT_FILES (the cut derived/ holds); was head
+1d0ba1b6a, pre 9eb282e34, 7.4 T19's 53 rows),
 with config/local_paths.json copied in and derived/ as a junction. Plants are uncommitted edits in the worktree, passed
 as FILE args and restored after the case. A bad case fails as expected when rc == its rc and its named line is
 printed; a good case passes when rc == 0. 8.1 T6.c1: link-cleanup (good) runs the baseline twice, PRECHECK_KEEP=1
 first, and passes only when derived/relink/retail-*/link/all=pre_<TAG>/ is there after that run and gone after the
 plain one (the precheck removes its link folder; was: left for the next wipe). Prints per case `failed as expected` / `DID NOT FAIL as expected` /
 `known-good ok` / `known-good FAILED`, then `controls: K failed as expected of N`. Exit 0 iff every bad case failed as
-expected and every good case passed. Logs: <.run/phase>/precheck_controls/<label>/<case>.log. Worktrees, the junction
+expected and every good case passed; 1 otherwise; 2 an unknown --cases name. Logs:
+<.run/phase>/precheck_controls/<label>/<case>.log. Worktrees, the junction
 and the relink link folder of the TAG are removed at the end. Never commits; never touches the main tree's src/config.
+9.2.1 T7: case syms-not-file passes a symbol where the SYMS file goes (want rc 2, `REFUSED SYMS ... is not a file`).
 """
 import argparse
 import os
@@ -27,12 +31,13 @@ sys.path.insert(0, str(REPO / "tools"))
 import byte_compare  # noqa: E402
 
 PY = sys.executable
-REVS = {"head": "1d0ba1b6a", "pre": "9eb282e34"}
-FINISH = "9ec58943d"  # 7.4 T19 finish: the 53 rows its gate passed; re-guarded the VinceWalkOut ctor (pin_rows i10)
+REVS = {"head": "cf4d4c7c4", "pre": "0c408a7c0"}  # 9.2.1 T7.c8; was {"head": "1d0ba1b6a", "pre": "9eb282e34"} (7.4)
+FINISH = "b29fbd14f"  # 9.1 T12 finish: the 4 rows its gate passed, with its src; was "9ec58943d" (7.4 T19, 53 rows)
+CUT_FILES = ("config/retail/units.toml", "config/units_text.txt", "config/delink_cut.sha256")  # 9.2.1 T7.c8
 TAG = "precheck_ctl"
 NOSUCH = "?NoSuchSymbolForControl@@YAXXZ"  # not in symbols.txt: matched_set add refuses it
-LISTED = "?BackupState@GameOptions@@QAEXXZ"  # in 1d0ba1b6a's list (R1, 7.4 T7)
-GUARDED = "??0CryptBlockMain@@QAE@PAVSwampSceneNode@@@Z"  # guarded at 1d0ba1b6a; the add accepts it
+LISTED = "?BackupState@GameOptions@@QAEXXZ"  # in head's list (R1, 7.4 T7)
+GUARDED = "??0CryptBlockMain@@QAE@PAVSwampSceneNode@@@Z"  # guarded at head; the add accepts it
 CTOR = "??0VinceWalkOut@@QAE@PAVSwampSceneNode@@@Z"  # 0x00136386; calls ?PutOutFire@Vince (site-corr pin)
 WALKOUT = "src/Apps/Vince/core/VinceWalkOut.cpp"
 LOCATOR = "src/Apps/Vince/core/Locator.cpp"
@@ -73,17 +78,27 @@ def git(*a, cwd=REPO, check=True):
 
 
 def finish_rows():
-    """The symbols the 7.4 T19 finish added to the list (its gate passed them)."""
+    """The symbols the FINISH commit added to the list (its gate passed them)."""
     d = git("diff", f"{REVS['pre']}..{FINISH}", "--", "config/matched_set.toml")
     return re.findall(r'(?m)^\+symbol = "(.*)"$', d)
 
 
-# name, kind, worktree, request (list | BASE), --control, plant {path: fn(text) | rev}, expected rc, named line
+def finish_src():
+    """9.2.1 T7.c8: {src file FINISH changed: FINISH} (the batch's own src) plus {CUT_FILES: head} (today's cut,
+    re-cut t91r3 after FINISH: pre's own units.toml names an older cut, relink refuses `not the .text cut`)."""
+    return {**{f: FINISH for f in git("diff", "--name-only", f"{REVS['pre']}..{FINISH}", "--", "src").split()},
+            **{f: REVS["head"] for f in CUT_FILES}}
+
+
+# name, kind, worktree, request (list | BASE | str: passed as SYMS), --control, plant {path: fn(text) | rev},
+# expected rc, named line
 def cases():
-    batch = finish_rows()
-    assert len(batch) == 53, f"finish {FINISH} added {len(batch)} rows, expected 53"
+    batch, fsrc = finish_rows(), finish_src()
+    assert len(batch) == 4, f"finish {FINISH} added {len(batch)} rows, expected 4"  # was 53 (7.4 T19)
     return [
         ("empty", "bad", "head", [], None, {}, 2, r"precheck: REFUSED .*empty"),
+        # 9.2.1 T7: a str request is passed as SYMS itself (a symbol where the file goes); was a FileNotFoundError
+        ("syms-not-file", "bad", "head", NOSUCH, None, {}, 2, r"precheck: REFUSED SYMS .* is not a file"),
         ("duplicate", "bad", "head", [NOSUCH, NOSUCH], None, {}, 2, r"precheck: REFUSED .*twice"),
         ("already-listed-R1", "bad", "head", [LISTED], None, {}, 2, r"precheck: REFUSED .*already in HEAD's list"),
         ("add-fails", "bad", "head", [NOSUCH], None, {}, 1, r"ADD FAIL"),
@@ -92,10 +107,12 @@ def cases():
         ("list-renamed", "bad", "head", BASE, "list-renamed", {}, 1, r"LIST MISMATCH"),
         ("pin-rows-i10", "bad", "head", [CTOR], None, {WALKOUT: lambda t: unguard(t, "0x00136386")}, 1,
          r"(?m)^pin_rows rc 1"),
-        ("R2-pin-rows-i10", "bad", "pre", batch + [CTOR], None, {}, 1, r"(?m)^pin_rows rc 1"),
+        # 9.2.1 T7.c8: the ctor is guarded at pre now: unguarded by plant; was plants {} (unguarded at 9eb282e34)
+        ("R2-pin-rows-i10", "bad", "pre", batch + [CTOR], None,
+         {**fsrc, WALKOUT: lambda t: unguard(t, "0x00136386")}, 1, r"(?m)^pin_rows rc 1"),
         ("R3-lnk2005", "bad", "head", BASE, None, {LOCATOR: plant_r3}, 1, FAILED_LAYER),
         ("R4-rdata-digest", "bad", "head", BASE, None, {SHOOTCAM: plant_r4}, 1, FAILED_LAYER),
-        ("good-batch", "good", "pre", batch, None, {WALKOUT: FINISH}, 0, None),
+        ("good-batch", "good", "pre", batch, None, fsrc, 0, None),  # was {WALKOUT: FINISH} (7.4 T19)
         ("baseline", "good", "head", BASE, None, {}, 0, None),
         # 8.1 T6.c1: 9th field: run with PRECHECK_KEEP=1 then without; the link folder present after, then gone
         ("link-cleanup", "good", "head", BASE, None, {}, 0, None, "link"),
@@ -140,10 +157,12 @@ def run_case(c, wt, pc_text, logdir, i, n):
     link = len(c) > 8  # 8.1 T6.c1: the link-cleanup check
     saved = {f: (wt / f).read_bytes() for f in ["tools/precheck.py", *plants]}
     syms = logdir / f"{name}.syms"
-    syms.write_text("".join(s + "\n" for s in (req or [])), encoding="utf-8")
+    syms.write_text("".join(s + "\n" for s in (req if isinstance(req, list) else [])), encoding="utf-8")
     args = (["--control", control] if control else [])
     if req is BASE and "--baseline" in pc_text:
         args += ["--baseline", TAG]
+    elif isinstance(req, str):  # 9.2.1 T7: syms-not-file
+        args += [req, TAG]
     else:
         args += [str(syms), TAG]
     args += list(plants)  # FILE args: the plants
@@ -197,11 +216,11 @@ def run_case(c, wt, pc_text, logdir, i, n):
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     g = ap.add_mutually_exclusive_group()
-    g.add_argument("--precheck", default=str(REPO / "tools/precheck.py"))
-    g.add_argument("--rev")
-    ap.add_argument("--cases")
+    g.add_argument("--precheck", default=str(REPO / "tools/precheck.py"), help="the precheck under test")
+    g.add_argument("--rev", help="test REV's tools/precheck.py")
+    ap.add_argument("--cases", help="comma-separated case names (default all)")
     a = ap.parse_args()
     sys.stdout.reconfigure(errors="replace", line_buffering=True)
     pc_text = git("show", f"{a.rev}:tools/precheck.py") if a.rev else Path(a.precheck).read_text(encoding="utf-8")

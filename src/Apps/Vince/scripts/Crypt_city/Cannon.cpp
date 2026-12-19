@@ -6,8 +6,13 @@ template <class T> class allocator;
 template <class E, class T, class A> class basic_string {
 public:
     basic_string(const E* ptr);
+    basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
+    basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
+    basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
+    basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     int compare(const E* _Ptr) const;
+    static const unsigned int npos = (unsigned int)(-1);
 
 protected:
     void _Tidy(bool _Built = false, unsigned int _Newsize = 0);
@@ -25,6 +30,7 @@ template <class E, class T, class A> inline bool operator!=(const basic_string<E
 }
 }
 typedef std::basic_string<char, std::char_traits<char>, std::allocator<char> > SwampString;
+const SwampString format(const char* formatstring, ...); // NAME: proto-pdb:default.pdb
 
 class BeepTDF { // NAME: proto-pdb:default.pdb
 public:
@@ -431,6 +437,15 @@ void CannonMain::Load(const BeepTDF& tdf)
         ((GatorNode*)_node)->SetAnimSpeed(0.0f);
         SetState(STATE_TIPPED);
     }
+}
+
+// FUNCTION: USA 0x0005DE7D
+// NAME: proto-pdb:default.pdb
+SwampString CannonMain::Save()
+{
+    SwampString str = CritterMain::Save();
+    str += format("\tstate = %d;\n", _state);
+    return str;
 }
 
 // FUNCTION: USA 0x0005DEDB

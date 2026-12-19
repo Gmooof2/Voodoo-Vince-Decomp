@@ -333,7 +333,7 @@ void PlanGoesAwryCutscene::AnimationTrigger(unsigned int id, const std::basic_st
 // PROTOTYPE: PREVIEW 0x004932B8 ambiguous
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 45.83, bytes provisional (masked 2; wall: same instructions, ??_7LeavingRoachfortCutscene@@6B@ vptr store and ?Init@LeavingRoachfortCutscene@@MAEXXZ call target have no retail VA row, C0203)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7LeavingRoachfortCutscene 0x001EA008 and callee ?Init 0x000A82C5 are site-corr (9.2.2 T7.c3 precheck; C0571)
 LeavingRoachfortCutscene::LeavingRoachfortCutscene(SwampSceneNode* node) : CutsceneDriver(node), _vince(0)
 {
     Init();
@@ -503,7 +503,7 @@ PlanGoesAwryCutscene::PlanGoesAwryCutscene(SwampSceneNode* node)
 // PROTOTYPE: PREVIEW 0x004952C6 ambiguous
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 2; wall: same instructions, ??_7JaniceDefeatCutscene@@6B@ vptr store and ?Init@JaniceDefeatCutscene@@MAEXXZ call target have no retail VA row, C0203)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7JaniceDefeatCutscene 0x001EA830 and callee ?Init 0x000A9A43 are site-corr (9.2.2 T7.c3 precheck; C0571)
 JaniceDefeatCutscene::JaniceDefeatCutscene(SwampSceneNode* node) : CutsceneDriver(node), _vince(0), _janice(0), _debris(0)
 {
     Init();

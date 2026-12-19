@@ -1,0 +1,16 @@
+{
+  "question": "Packet item K40 (8.4 sitting): 31 D162 file-scope statics declared in src carry no `NAME: proto-pdb` tag, which CONVENTIONS :79-80 prescribes, because provenance_lint's name set holds no S_LDATA32 records. Proposed change to provenance_lint.py (LISTED): add the file-scope S_LDATA32 names of every module stream to its proto-pdb name set and tag the 31 statics (option \"lint\", measured on a scratch copy). The other way (option \"convention\") leaves the lint unchanged and records a plain-comment form in CONVENTIONS. Decide between the two.",
+  "rules": [
+    "D162",
+    "D42",
+    "M11"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/kf579/ev/docs/evidence/gen8/packet_8.4/statics.md:1-35",
+    "docs/evidence/gen9/astra_cases/kf579/ev/docs/matching/CONVENTIONS.md:1-3"
+  ],
+  "options": [
+    "Change provenance_lint as measured and tag the 31 statics",
+    "Leave provenance_lint unchanged; record the plain-comment form"
+  ]
+}

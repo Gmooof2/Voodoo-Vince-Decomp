@@ -229,6 +229,9 @@ struct _OVERLAPPED { // NAME: proto-pdb:default.pdb
     void* hEvent;                      // 0x10
 };
 
+extern "C" int __stdcall GetOverlappedResult(void* hFile, _OVERLAPPED* lpOverlapped, unsigned long* lpNumberOfBytesTransferred, int bWait); // NAME: proto-pdb:default.pdb
+extern "C" unsigned long __stdcall GetLastError(); // NAME: proto-pdb:default.pdb
+
 class AsyncFileHandler : public FileHandler { // NAME: proto-pdb:default.pdb
 public:
     AsyncFileHandler(unsigned int desiredsize);
@@ -236,6 +239,7 @@ public:
     virtual void Close();              // vtable+0x04
     virtual bool Read(void* data, unsigned int bytes); // vtable+0x08
     virtual bool Write(const void* data, unsigned int bytes); // vtable+0x0C
+    virtual bool IsOperationComplete() const; // vtable+0x10
     virtual unsigned int Size();       // vtable+0x14
     virtual int Pos();                 // vtable+0x18
     virtual void Seek(int pos);        // vtable+0x1C
@@ -454,6 +458,20 @@ bool AsyncFileHandler::Write(const void* data, unsigned int bytes)
     WriteAsync(_pos, data, bytes, 0);
     _pos += bytes;
     return true;
+}
+#endif
+
+// FUNCTION: USA 0x0003725B
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 74.17, bytes extent 0x39 != 0x36 (T7.c1): retail returns 0 (xor eax) / 1 / -1 (and 2; dec) in eax
+// with no bool normalization; the PDB's bool return adds setne and xor al,al; need: a retail return type other than the PDB's bool (D78)
+bool AsyncFileHandler::IsOperationComplete() const
+{
+    unsigned long tmp = 0;
+    if (GetOverlappedResult(_fh, (_OVERLAPPED*)&_overlappedInfo, &tmp, 0))
+        return false;
+    return GetLastError() == 996 ? -1 : 1;
 }
 #endif
 

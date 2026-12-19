@@ -1,0 +1,1 @@
+- `?AnimationFinished@CutsceneDriver@@UAEXI@Z` 0x000946F7: retail ??_7CutsceneDriver@@6B@ (0x001EFA08) slots 5, 12, 14-18, 25, 29, 45, 52, 55-58 = 0x000946F7; proto ??_7CutsceneDriver@@6B@ 0x005D85E8 same slots = proto 0x004FD174, whose 28 publics include it; proc length 3, masked-equal; same body as "Vtable slot pins at 0x000946F7 (4.4 T4.c1)".

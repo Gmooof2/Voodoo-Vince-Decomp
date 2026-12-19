@@ -790,8 +790,8 @@ switch_wheelOfMysteryMain::switch_wheelOfMysteryMain(SwampSceneNode* node) : Bas
 }
 
 #ifdef NON_MATCHING
-// best: match_one 100.0 + bytes PASS (7.3 T19.c2); wall: relink `our ranges overlap at 0x0003DEB9` beside ??0GateFrogMain
-// (one ??_G per fold VA); alone: `external ?SetState@CritterMain@@UAEXH@Z does not resolve` (access MAE, C0189)
+// best: objdiff 100.0, bytes match; held: relink `our ranges overlap at 0x0003DEB9`, its ??_GFrogOfMysteryMain beside
+// ??_GGateFrogMain (MainStreet.obj) at one fold VA (C0039), 9.2.2 T7.c3 precheck with pin_rows clear
 // FUNCTION: USA 0x0003C202
 // PROTOTYPE: PREVIEW 0x0042A94B near-identical
 // NAME: proto-pdb:default.pdb

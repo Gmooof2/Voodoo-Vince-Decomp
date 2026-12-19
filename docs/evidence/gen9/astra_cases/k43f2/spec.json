@@ -1,0 +1,14 @@
+{
+  "question": "Re-cut t91r3 sets bakeryMain.obj#309's text_start back from 0x0006FEC3 to 0x0006FE84; it is meant to change that unit's range and nothing else. Its proof is not clean, so it lands only on review. Decide whether the re-cut lands. Each ev/ file is a verbatim cut; its line 1 is original line: T11.c1.md 21.",
+  "rules": [
+    "M33",
+    "D125"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k43f2/ev/phase-ends/current/logs/T11.c1.md:1-6"
+  ],
+  "options": [
+    "accept the re-cut landing",
+    "refuse the re-cut landing"
+  ]
+}

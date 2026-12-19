@@ -29,7 +29,15 @@ Inputs added: derived/proto_map/retail-xbe/functions.jsonl, derived/dup_report/r
 config/retail/symbols.txt + symbols_pin.txt, derived/ghidra/retail-<pin8>/applied/functions.jsonl, qa_absent.md.
 A NOTES/NOTES_VA key no unmatched row uses fails (exit 1, `FAIL note key ...`): its row was matched, drop the key
 (5.5 T6; was a WARN line). Refused (2) when candidates.fresh() reports candidates.jsonl stale against its inputs.
+9.2.1 T7: `--offpool` without `--flag-census` is refused (2) when the offpool_census.md it would write has a filled
+V7.1-O6 section (not the `not run:` stub; was: rewritten to the stub, cookbook/gen8/C0567, cookbook/gen8/C0572).
 """
+EPILOG = """Exit 0 written; 1 a checked sum or note key fails (`pool_buckets: FAIL` lines); 2 refused: missing input,
+  candidates.jsonl stale, cut check, unit absent from units.toml or the cut, --flag-census without --offpool,
+  --offpool without --flag-census when the offpool_census.md it would write has a filled V7.1-O6 section.
+Writes: a plain run rewrites tracked docs/matching/pool_buckets.md and ambiguous_residue.md (beside --out);
+  --offpool writes only offpool_census.md beside --out (tracked docs/matching/offpool_census.md by default).
+Full contract: the module docstring of tools/pool_buckets.py."""
 import argparse
 import bisect
 import hashlib
@@ -663,8 +671,9 @@ def qa_bucket(ln):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(OUT))
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], epilog=EPILOG,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--out", default=str(OUT), help="default docs/matching/pool_buckets.md (tracked)")
     ap.add_argument("--offpool", action="store_true", help="7.2 T3: write only offpool_census.md (beside --out): one "
                     "verdict per off-pool row (tools/offpool_census.py); pool_buckets.md and ambiguous_residue.md "
                     "are not written")
@@ -677,6 +686,14 @@ def main(argv):
             refuse("--flag-census needs --offpool")
         import offpool_census
         o6_tsv = offpool_census.o6_census_tsv(a.flag_census)  # stops naming flag_census when missing
+    elif a.offpool:  # 9.2.1 T7: a plain --offpool run would drop the O6 section (cookbook/gen8/C0567, cookbook/gen8/C0572); was: dropped silently
+        import offpool_census
+        cp = Path(a.out).resolve().parent / offpool_census.OUT_NAME
+        o6 = cp.read_text(encoding="utf-8").partition(offpool_census.O6_HEAD) if cp.is_file() else ("", "", "")
+        if o6[1] and not o6[2].lstrip("\n").startswith("not run:"):  # a filled section; the `not run:` stub drops nothing
+            refuse(f"would drop section V7.1-O6 of {cp}: pass --flag-census DIR (census.tsv from `PY "
+                   "tools/flag_census.py --flag /Ob1 --out .run/<phase>/flag_census`, about 10 min under pa_guard), "
+                   "or --out a scratch path to preview")
     for p in (CAND, LEDGER, MATCHED, UNITS):
         if not p.is_file():
             refuse(f"missing input {p.relative_to(REPO)}")

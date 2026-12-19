@@ -562,7 +562,7 @@ void VinceCrossBow::SetState(int state)
 
 // FUNCTION: USA 0x0009CE79
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x0009CCAD ??0DynamiteMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x0009CCAD ??0DynamiteMain is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* DynamiteMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
@@ -572,7 +572,7 @@ SwampScript* DynamiteMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x0009CF0B
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x0009CEA3 ??0VinceCrossBow@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x0009CEA3 ??0VinceCrossBow is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* VinceCrossBow::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

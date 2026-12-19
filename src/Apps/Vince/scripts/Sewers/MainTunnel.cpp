@@ -809,8 +809,7 @@ DECOMP_SIZE_ASSERT(DoorRockBlockHintRegionMain, 0x68);
 // FUNCTION: USA 0x000A052A
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 2 = vptr store ??_7DoorRockBlockHintRegionMain 0x001E7F38,
-// literal "Target" 0x001E7F2C; neither has a retail name: data-pin wall, source is final; 5.3 T12.1.c2)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7DoorRockBlockHintRegionMain 0x001E7F38 is site-corr (9.2.2 T7.c3 precheck; C0571)
 DoorRockBlockHintRegionMain::DoorRockBlockHintRegionMain(SwampSceneNode* node) : SwampScript(node)
 {
     RegisterSaveLoadVar("Target", &_target, "");

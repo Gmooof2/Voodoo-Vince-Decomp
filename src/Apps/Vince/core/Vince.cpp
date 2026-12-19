@@ -217,6 +217,7 @@ protected:
 public:
     class const_iterator {
     public:
+        const_iterator(unsigned int _Off, const deque* _Pdeque) : _Mycont(_Pdeque), _Myoff(_Off) {}
         const T& operator*() const
         {
             unsigned int _Block = _Myoff / _DEQUESIZ;
@@ -229,6 +230,13 @@ public:
         const deque* _Mycont;          // 0x00
         unsigned int _Myoff;           // 0x04
     };
+    class iterator : public const_iterator {
+    public:
+        iterator(unsigned int _Off, const deque* _Pdeque) : const_iterator(_Off, _Pdeque) {}
+        T& operator*() const { return ((T&)**(const_iterator*)this); }
+    };
+    iterator begin() { return (iterator(_Myoff, this)); }
+    T& front() { return (*begin()); }
 
     T** _Map;                          // 0x04
     unsigned int _Mapsize;             // 0x08
@@ -563,6 +571,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(VinceShared, 0xE4);
 
+// FUNCTION: USA 0x000F89C0
+// NAME: proto-pdb:default.pdb
+// ??_GVinceMain (alias ??_EVinceMain): compiler-generated with the vtable VinceMain's ctor emits
 class VinceMain : public VinceShared {
 public:
     VinceMain(SwampSceneNode* node, int dummy);
@@ -783,6 +794,9 @@ void VinceMain::SecondaryAnimationFinished()
 // FUNCTION: USA 0x000F52F1
 template const Vince::Hint& std::deque<Vince::Hint>::const_iterator::operator*() const;
 
+// FUNCTION: USA 0x000F57AE
+template Vince::Hint& std::deque<Vince::Hint>::front();
+
 // !FAKE: inliner; stand-in local tmp in the instantiated body (hand form of _Ptr_cat, std templates above); std::_Ptr_cat has no PDB, public or symbols name (C0024)
 // FUNCTION: USA 0x000F8447
 template void std::deque<Vince::Hint>::_Growmap(unsigned int);
@@ -916,7 +930,7 @@ bool Vince::IsUsingEyeCam() const
 
 // FUNCTION: USA 0x000F594A
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x000F57E2 ??0VinceCelebrate@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x000F57E2 ??0VinceCelebrate is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* VinceCelebrate::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -942,7 +956,7 @@ VinceFallOfDoom::VinceFallOfDoom(SwampSceneNode* node) : CritterMain(node)
 
 // FUNCTION: USA 0x000F5974
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x000F58CA ??0VinceFallOfDoom@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x000F58CA ??0VinceFallOfDoom is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* VinceFallOfDoom::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

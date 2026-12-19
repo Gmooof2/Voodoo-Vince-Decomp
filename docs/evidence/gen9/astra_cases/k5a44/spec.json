@@ -1,0 +1,17 @@
+{
+  "question": "Packet item K29: five keys lie inside `_D3D__RenderState`, and unsized label rows in config/retail/symbols.txt cap the table's extent, so the reloc check refuses them. Decide what to do.",
+  "rules": [
+    "D78",
+    "D123",
+    "D119"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k5a44/ev/docs/evidence/gen8/packet_8.3/detail.md:1-22",
+    "docs/evidence/gen9/astra_cases/k5a44/ev/docs/ops/validation/gen8.md:1-1"
+  ],
+  "options": [
+    "Delete the 11 label rows up to the highest key, with the re-cut",
+    "Pin the 5 keys as hand lines",
+    "Decline: keep the label rows; the 9 rows stay held"
+  ]
+}

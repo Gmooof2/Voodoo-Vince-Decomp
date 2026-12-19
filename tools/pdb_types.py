@@ -380,7 +380,7 @@ def names():
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--pdb", help="PDB path (default: prototype_dir/default.pdb from the config)")
     ap.add_argument("--config", help="local paths config (vv_inputs)")
     sub = ap.add_subparsers(dest="cmd", required=True)

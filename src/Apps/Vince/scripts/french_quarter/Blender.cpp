@@ -1003,6 +1003,9 @@ BlenderWeaponMain::BlenderWeaponMain(SwampSceneNode* node) : WeaponMain(node)
     UnRegisterFrameTick();
 }
 
+// FUNCTION: USA 0x0007912F
+// NAME: proto-pdb:default.pdb
+// ??_GBlenderMain (alias ??_EBlenderMain): compiler-generated with the vtable BlenderMain's ctor emits
 // FUNCTION: USA 0x0007914B
 // PROTOTYPE: PREVIEW 0x0046515F ambiguous
 // NAME: proto-pdb:default.pdb
@@ -1055,6 +1058,9 @@ private:
 };
 DECOMP_SIZE_ASSERT(BlenderMain, 0xE4);
 
+// FUNCTION: USA 0x00077F62
+// NAME: proto-pdb:default.pdb
+// ??_GVinceShared (alias ??_EVinceShared): compiler-generated with the vtable VinceShared's ctor emits
 class VinceShared : public CritterMain { // NAME: proto-pdb:default.pdb
 public:
     VinceShared(SwampSceneNode* node);
@@ -1077,6 +1083,9 @@ VinceShared::VinceShared(SwampSceneNode* node) : CritterMain(node), _dropRespawn
 {
 }
 
+// ??_EVinceInBlender 0x0007823D unmatched, no draft (9.2.2 T5.c1): the cut names the VA ??_EVinceInBlender, our build
+// emits only ??_GVinceInBlender (fold-alias pin, same VA): match_one ??_E `not defined`, ??_G bytes match, objdiff
+// None (cut-name wall). Lift: re-cut with the VA named ??_GVinceInBlender (recut.py), then claim it here.
 // FUNCTION: USA 0x00078259
 // PROTOTYPE: PREVIEW 0x0046429D identical
 // NAME: proto-pdb:default.pdb

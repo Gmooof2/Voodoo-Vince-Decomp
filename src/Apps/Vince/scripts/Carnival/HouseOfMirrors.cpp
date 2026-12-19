@@ -494,8 +494,7 @@ DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 // FUNCTION: USA 0x00043A1F
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1 = vptr store ??_7Switch_GeneratorMain 0x001D0F68,
-// no retail name): data-pin wall, source is final; 5.3 T12.1.c2
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7Switch_GeneratorMain 0x001D0F68 is site-corr (9.2.2 T7.c3 precheck; C0571)
 Switch_GeneratorMain::Switch_GeneratorMain(SwampSceneNode* node) : BasicWallSwitchMain(node)
 {
     SetOnAnimName("SwitchCarnival_down");
@@ -525,8 +524,7 @@ void Switch_GeneratorMain::AnimationFinished()
 // FUNCTION: USA 0x00043F41
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 40.9, bytes provisional (masked 1 = vptr store ??_7HouseOMirrorsRegionMain 0x001D1158,
-// no retail name; va_dis no difference): data-pin wall, source is final; 5.3 T12.1.c2
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7HouseOMirrorsRegionMain 0x001D1158 is site-corr (9.2.2 T7.c3 precheck; C0571)
 HouseOMirrorsRegionMain::HouseOMirrorsRegionMain(SwampSceneNode* node) : LevelScript(node, true)
 {
 }

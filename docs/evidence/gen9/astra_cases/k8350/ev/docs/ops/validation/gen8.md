@@ -1,0 +1,6 @@
+- recut_cmp re-run by T11 (pins-pre = 777ae7d62^ symbols_pin.txt): delink rc 1 (identical 161, name-only 77, OTHER 3, relocs-added 12); cut/.text rc 1 (415, 87, 3, 11); same as T10.
+- OTHER causes (T10's reading, confirmed by blind reader T11.b1, brief logs/T11.blind.md): all 6 pairs, 0 bytes changed outside relocation fields, 0 relocations lost, every added relocation's field already encoded its target VA in PRE.
+  - TrainingFrog.obj: K35 pin 0x00075A65 ?Message@TrainingFrogBMain (0x214) only; LAB_ static -> external, FUN_00075a78 dropped inside the extent, +4 REL32 delink (0x00075AA2, 0x00075B73, 0x00075BF3, 0x00075C0D); ends at matched 0x00075C79, no overlap.
+  - HUDUI.obj: K35 pin 0x000E383B ?Message@HealthUIMain (0x2E7): +38/+36 relocs inside its extent (2 call matched 0x000E2FFE, 0x000E0C73, their own bytes now differ from PRE); +1 DIR32 0x000EADFC to literal pin 0x001E86F8; 7 retargets to K28 _VOL_INCREMENT 0x00238C4C; 8 to literal pins.
+  - SwampModelResource.obj: K29 deletion of 0x00167650: field 0x000BC076 retargets to xbsymdb name D3D8::D3DRS_FogEnable, same VA (crosscheck.jsonl), in no config file (C0518); +4 DIR32 and 3 retargets to literal pins 0x001EB254..0x001EB2B4.
+  - Difference from T10 settled: T10 wrote "no VA after the K29 deletion"; the reader found the same VA through xbsymdb, field bytes equal.

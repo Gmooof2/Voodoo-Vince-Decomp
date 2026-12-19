@@ -14,7 +14,8 @@ public:
     basic_string(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
     ~basic_string() { _Tidy(true); }
     const E* c_str() const { return (_Myptr()); }
-    const E* _Myptr() const { return (16 <= _Myres ? _Bx._Ptr : _Bx._Buf); }
+    // VC 7.1 _BUF_SIZE; was a literal 16, right only for E = char (retail wstring compares 8, 0x00060BCE)
+    const E* _Myptr() const { return ((16 / sizeof(E) < 1 ? 1 : 16 / sizeof(E)) <= _Myres ? _Bx._Ptr : _Bx._Buf); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, (unsigned int)-1); }
     basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);

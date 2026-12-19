@@ -1,0 +1,1 @@
+0x00100618	?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:934 ### Hand pins (9.1 T4)

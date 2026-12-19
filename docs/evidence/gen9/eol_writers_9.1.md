@@ -3,7 +3,8 @@
 Method: case file lists from research R9.1-012 (tidy_8.3.md:37-40, tidy_8.4.md:18-20, tidy_8.5.md:14-17,
 tidy_9.1.md:16-19) and today's `PY tools/eol_fix.py` dry run; each file's writing tool calls found in the Claude Code
 transcripts (`~/.claude/projects/J--Projects-Voodoo-Vince-Decompile/**/*.jsonl`, tool_use inputs naming the path,
-scan script kept in scratch only); probes of each candidate writer into `.run/9.1/t10/` with `\r` bytes counted.
+scan scripts `eol_writers_9.1/transcript_{grep,writers}.py`); probes of each candidate writer (scratch, not kept) with
+`\r` bytes counted.
 
 ## Probes (9.1 T10, Windows, Python 3.15.0)
 - Claude Code Write, new file: CR 0. Edit on an LF file: CR 0. (Edit keeps a file's existing endings: a carrier,

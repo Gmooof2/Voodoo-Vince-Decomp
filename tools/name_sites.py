@@ -27,12 +27,18 @@ Second pass (T6, always, all rows): each unnamed non-constant residue target blo
 --doc writes docs/matching/naming_residue.md (no bytes; ??_C@ names and string labels masked, D46).
 --check-cut: every pool site whose target is in symbols_pin.txt, resolved or not, has a cut relocation at its offset naming
   the pin (3.2 T4); every other unresolved site's target is in residue.jsonl or the site is in ACCEPTED_SITES (4.4 T18,
-  counted by reason); a listed site that no longer fails prints STALE; exit 0 all hold, 1 FAIL/STALE lines.
-Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; addresses, names, counts only (D46).
-  residue.jsonl always holds every pool row's residue, --unit included (3.4 T1, cookbook/gen3/C0139); names/pins follow --unit.
+  counted by reason); a listed site that no longer fails prints STALE; exit 0 all hold, 1 FAIL/STALE lines. After a
+  `neither pinned nor residue` FAIL one line names the route (a new lane until the pin pass; `t<phase>pending` key).
+  9.2.1 T7: refused (2) with --pins (a trial pin fails until a re-cut: C0511's pin_rows replant + candidates.compute),
+  and while fresh() reports derived/name_sites stale (stamp absent, an output or an input changed since it).
+Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt,stamp.json}, written only by a bare run
+  with none of --unit --pins --rows --min-rows (9.2.1 T7); such a run writes them to .run/<phase>/name_sites/ instead
+  and says so. stamp.json: sha256 of the inputs (stamp_inputs) and the three outputs; fresh() -> stale causes, read by
+  --check-cut, naming_levers and family_census. Addresses, names, counts only (D46). residue.jsonl always holds every
+  pool row's residue, --unit included (3.4 T1, cookbook/gen3/C0139); names/pins follow --unit.
 --apply appends pins.txt to config/retail/symbols_pin.txt. 5.5 T5 (C7): --pins FILE (a path under .run/ only, else
-  refused 2) reads and writes FILE instead, for scratch runs; config/ is never written then. The env NAME_SITES_SYMS_PIN
-  is no longer read: set, every run is refused (2).
+  refused 2) reads and writes FILE instead, for scratch runs; config/ is never written then; --doc with --pins is
+  refused (2). The env NAME_SITES_SYMS_PIN is no longer read: set, every run is refused (2).
   5.4 T1 (I65.2, C0372): --apply (also --near/--ambiguous --apply) first drops every line at a DISABLED VA (a commented
   `# 0x<hex> <kind> ...` line in the run right after a `# DISABLED:` line), printing `dropped DISABLED VA(s): ...`;
   --apply refuses (2, nothing written) while one remains at the write. --control disabled-apply (run alone):
@@ -64,8 +70,10 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   token similarity >= THRESHOLD, drift vs the row > 0.01 refused; 4 caller-xref C0059 over accepted, img.match()ed
   table callers: >= 1 agreeing site, no conflicting one), then fold, va-two-rows, already / named-differently,
   name-two-vas, inside-symbol, Ghidra extent (no-ghidra-function, ghidra-noncontiguous, extent-overlap). Writes
-  derived/name_sites/{near.jsonl,near_pins.txt}; --apply appends near_pins.txt (status near-corr) to symbols_pin.txt
-  and rewrites in place (`upgrade`) the one unsized site-corr func line of an admitted VA with the same name.
+  derived/name_sites/{near.jsonl,near_pins.txt} (dry too); --apply appends near_pins.txt (status near-corr) to
+  symbols_pin.txt and rewrites in place (`upgrade`) the one unsized site-corr func line of an admitted VA with the same
+  name. 9.2.1 T7 (C0569): every `new` line first goes through apply_replant (pin_rows); a line it fails is printed with
+  pin_rows' cause, kept out of near_pins.txt and --apply, and recorded reason `pin-rows`. Upgrades are not replanted.
   A candidates row with lane "near" has no identity in derive() (sites -> proto-mismatch); callee() agreement ignores
   near-corr names. --control positive excludes callee-moved disagreements (proto site target an identical row whose
   one target differs from the retail target), printed and counted.
@@ -90,17 +98,22 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   (class S), corr-verified; replanted through pin_rows (the locked checker, strict: no other row may change); the
   passing set replanted again alone (each must still pass). Prints counts per class and first fail reason; --apply
   rewrites the passing lines in place plus one `# <phase> <T<n>>` comment line. Writes no new rows (7.3 T16 does).
+  9.2.2 T8.c2: a ??_7 row tries +site-corr+slot-names corr-verified first (pin_rows slot_names); one that fails goes on
+  to class V; prints `slot-names: qualify N, not M` and the not-reasons. --control slotnames-planted: a passing
+  slot-names table whose slot's only accepted name is one pin row; that row retagged site-corr in a copy: the table
+  must be refused (route-slotnames:*). Writes nothing.
 --ambiguous CLS [--max N] [--apply] (5.3 T3, D128-D130): the recounted ambiguous rows (pool_buckets.ruled_state, C0366)
   settled by pool_buckets' bracket / fold_alias / fold_k1 predicate, in order unit of the body then VA; each pair through
   the writer's chain (fold-k1: at an already-named body; the publics not yet at the body; callee bytes, D114), then one
   pin_rows replant (a line whose row fails or moves an existing row at its VA is dropped: the disagreement count).
   Lines (bracket +unit-bracket+callee-bytes, fold-* +fold-alias+callee-bytes, one per public, C0130) to
-  .run/<phase>/t3/ambiguous_<CLS>.txt; --apply appends them to the pin file. --control bracket-positive|bracket-planted|
+  .run/<phase>/name_sites/ambiguous_<CLS>.txt (dry: one line says a VA absent from it needs a ruling, not --apply);
+  --apply appends them to the pin file. --control bracket-positive|bracket-planted|
   bracket-ambiguous|fold-alias-planted|fold-k1-planted: the writer's chain on one pair; planted exit 0 only when refused.
   T13.2, bracket only (check() unchanged): dtor-not-own (a ??_G/??_E public whose class has a table ??1<Class>@@ at X,
   no retail rel call/jmp out of the body reaching X), callee-down (a rel dest out of the body unnamed in the table whose
   proto dest at the same mask is unsized or not masked-equal). --ambiguous bracket also writes
-  .run/<phase>/t3/ambiguous_bracket_siblings.txt (kept bodies with masked-identical proto rows of the same module).
+  .run/<phase>/name_sites/ambiguous_bracket_siblings.txt (kept bodies with masked-identical proto rows of the same module).
   --control bracket-own-dtor: ??_GPropellerMain at 0x000A3EC9, its pin lines removed in memory; exit 0 when refused.
   T11.1.c1 (D133-D135): --ambiguous registerme (pool_buckets.cls_registerme: the one pushed literal equal to the
   prototype's and reading X; +literal+callee-bytes disasm-verified, pin_rows route registerme); --ambiguous abs-site
@@ -108,7 +121,7 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   lines are in the pin file; +site-corr+callee-bytes disasm-verified when check() passes, else +site-corr site-corr),
   plus D135 push starts: a pushed dest that is no Ghidra entry or gap, every site a `push imm32`, body masked-equal
   to the row (img.match), size the proto proc length; the kept ones listed with their push site VA in
-  .run/<phase>/t3/ambiguous_abs-site_push_starts.txt (gap_scan input). --control registerme-planted (a body with
+  .run/<phase>/name_sites/ambiguous_abs-site_push_starts.txt (gap_scan input). --control registerme-planted (a body with
   another class's literal), abs-site-planted (wrong body, else wrong proto), push-start-planted (a pushed non-entry
   dest that is no masked hit): exit 0 only when refused class-<cls>.
 --literal-content [--apply] [--pins FILE] (8.3 T9, D161): the literal-by-content route (tools/literal_content.py) over
@@ -116,7 +129,7 @@ Outputs (gitignored): derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}; a
   proto-pdb-public+site-corr+literal-bytes disasm-verified`; floats and other types never; a key passing A only by
   4-alignment with a printable byte before is held; refused: name chosen for two VAs, name in a table at another VA, VA
   already named. Backstop: pin_rows replant of a scratch copy until fail-free; candidates.compute on it vs the base copy
-  gives the rows freed. Dry: counts, .run/<phase>/t9/literal_content_proposals.txt (key, backstop, line, rows freed);
+  gives the rows freed. Dry: counts, .run/<phase>/name_sites/literal_content_proposals.txt (key, backstop, line, rows freed);
   --apply appends the admitted lines through apply_write (dup gate, replant). --control literal-content-planted
   [--tool PATH]: planted cases (A, B, C, D, a mid-string 4-aligned start, a literal one byte off, name at another VA,
   one name for two VAs, conflict key 0x001EF988, a strict float key, the backstop on a two-VA pair) all refused and one
@@ -126,6 +139,7 @@ Exit: 0 ok; 1 control or --check-cut failed; 2 refusal (missing input, retail sh
 """
 import argparse
 import bisect
+import hashlib
 import json
 import os
 import re
@@ -140,6 +154,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import byte_compare  # noqa: E402
+import coff_info  # noqa: E402  9.2.1 T7: the pin file in the stamp
 import pdb_info  # noqa: E402
 import pe_info  # noqa: E402
 import pin_rows  # noqa: E402  6.3 T5 (I77): Images base, target, safe
@@ -151,8 +166,12 @@ FUNCS = REPO / "derived" / "proto_map" / "retail-xbe" / "functions.jsonl"
 MATCHED = REPO / "config" / "matched_set.toml"
 SYMS = REPO / "config" / "retail" / "symbols.txt"
 SYMS_PIN = REPO / "config" / "retail" / "symbols_pin.txt"  # 5.5 T5 (C7): --pins FILE (under .run/) replaces env NAME_SITES_SYMS_PIN
-OUT = REPO / "derived" / "name_sites"
-DOC = REPO / "docs" / "matching" / "naming_residue.md"
+CANON = REPO / "derived" / "name_sites"  # 9.2.1 T7: only the canonical bare run writes the derive files here
+OUT = CANON  # rebound to SCRATCH by a bare run with --unit/--pins/--rows/--min-rows (main)
+SCRATCH = byte_compare._phase_run_dir() / "name_sites"  # 9.2.1 T7: non-canonical outputs, --ambiguous, --literal-content
+STAMP = CANON / "stamp.json"  # 9.2.1 T7: sha256 of the canonical derive's inputs and outputs (candidates.py stamp form)
+DERIVE_OUT = ("names.jsonl", "residue.jsonl", "pins.txt")
+DOC =REPO / "docs" / "matching" / "naming_residue.md"
 DUP_DOC = REPO / "docs" / "matching" / "dup_multi_public.md"  # 3.3 T9: D44 report on the multi-public residue
 FOLDS = REPO / "derived" / "dup_report" / "retail_folds.jsonl"
 MIN_ROWS = 3  # second pass: residue targets blocking at least this many distinct pool rows
@@ -175,6 +194,50 @@ def need(p):
     if not p.is_file() or p.stat().st_size == 0:
         raise Refuse(f"input missing or empty: {p}")
     return p
+
+
+def stamp_inputs():
+    """9.2.1 T7: [(key, path)] of every file the canonical bare run's derive opens (pool_rows, load_table, load,
+    second_pass); retail_folds.jsonl is --doc's only. The real pin file, whatever --pins says."""
+    pin = coff_info.pinned_sha() or ""
+    ps = [coff_info.PIN, CAND, MATCHED, SYMS, REPO / "config" / "retail" / "symbols_pin.txt", FUNCS,
+          REPO / "derived" / "ghidra" / f"retail-{pin[:8]}" / "applied" / "functions.jsonl",
+          byte_compare.cut_dir(pin) / "hashes.txt"]
+    cfg = vv_inputs.load_config()
+    return [(p.relative_to(REPO).as_posix(), p) for p in ps] + [
+        (f"prototype_dir/{n}", vv_inputs.input_path("prototype_dir", n, cfg)) for n in ("default.pdb", "default.exe")]
+
+
+def _sha256(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+
+
+def stamp_shas():
+    return {k: _sha256(p) for k, p in stamp_inputs()}
+
+
+def write_stamp(shas):
+    """9.2.1 T7: the canonical run's stamp: its input shas (taken before the derive) and its outputs' shas."""
+    st = {"inputs": shas, "outputs": {n: _sha256(CANON / n) for n in DERIVE_OUT}}
+    tmp = STAMP.with_name(STAMP.name + ".tmp")
+    tmp.write_text(json.dumps(st, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+    os.replace(tmp, STAMP)
+
+
+def fresh():
+    """9.2.1 T7: -> stale causes ([] = derived/name_sites is current): the stamp absent, an output changed since the
+    canonical run, or an input's sha256 != its stamp value. --check-cut, naming_levers and family_census refuse on any."""
+    if not STAMP.is_file():
+        return [f"{STAMP.relative_to(REPO).as_posix()} absent"]
+    st = json.loads(STAMP.read_text(encoding="utf-8"))
+    why = [f"{(CANON / n).relative_to(REPO).as_posix()} changed" for n in DERIVE_OUT
+           if _sha256(CANON / n) != st.get("outputs", {}).get(n)]
+    cur, old = stamp_shas(), st.get("inputs", {})
+    return why + [f"{k} changed" for k in sorted(set(cur) | set(old)) if cur.get(k) != old.get(k)]
+
+
+def stale_text(why):
+    return f"derived/name_sites is stale ({'; '.join(why)})"
 
 
 NEAR_CORR = set()  # 3.4 T2: (va, name) of table lines with status near-corr; callee() agreement ignores them
@@ -810,6 +873,12 @@ ACCEPTED_REASONS = {
     # 6.5 T16.c2: sites opened by re-cut t65b in the bodies the T16.c1 pins sized or named (C0428 cascade); each target
     # has a proposal in derived/name_sites/pins.txt, left for the next pin pass (T16 runs one re-cut).
     # 7.4 T21: the 7 check-cut FAILs re-cut t74r opened (accepted as a cascade at the T17 waiver, R1226), left for the next pin pass
+    # 9.2.2 T8.c3: the 12 check-cut FAILs re-cut t922p opened (units 344/346 cut by the route; 0x000F7625 callers in the
+    # StartFallOfDoom hand-pinned body and 2 Message bodies; push_back<Param>); each target has a proposal in
+    # derived/name_sites/pins.txt, left for the next pin pass and re-cut (T8 runs one re-cut; C0478)
+    "t922pending": ("new site opened by re-cut t922p (9.2.2 T8.c3: units 344/346 cut, T8.c2 pins; C0478 cascade);"
+                    " pin proposal in derived/name_sites/pins.txt, needs a further pin pass and re-cut",
+                    "130c44b3a", "docs/evidence/gen9/pin_pass_9.2.2.md", "## 6. Re-cut t922p"),
     "t82rpending": ("new site opened by re-cut t82r in a body the 8.2 T8 pins sized or named (C0478 cascade); accepted"
                     " at the T9 review (D2), to be pinned at the next pin pass and re-cut",
                     "59382696e", "docs/ops/validation/gen8.md", "## 8.2 Cut (T8"),
@@ -886,9 +955,23 @@ ACCEPTED_SITES = {
     # 9.1 T7 (2026-12-18): 3 t91pending keys (check-cut FAIL 3 after re-cut t91r2; target 0x000F82DF
     # ?StartFallOfDoom@Vince, call-site proposal only, held for 9.2's pin pass: gen9.md V9.1-P4,
     # docs/evidence/gen9/pin_pass_9.1.md:1146-1149); was 5 accepted sites, now 8
-    (0x0005D0CB, 0x2A9, 0x000F82DF): "t91pending",
-    (0x000654AE, 0x280, 0x000F82DF): "t91pending",
-    (0x000F9513, 0x5BA, 0x000F82DF): "t91pending",
+    # 9.2.2 T8.c2 (2026-12-19): the 3 t91pending keys STALE (target 0x000F82DF ?StartFallOfDoom@Vince now a hand pin,
+    # caller correspondence, compiler_pin.md ### Hand pins (9.2.2 T8); C0305); t91pending was 3 keys, now 0; was 8
+    # accepted sites, now 5
+    # 9.2.2 T8.c3 (2026-12-19): 12 t922pending keys (check-cut FAIL 12 after re-cut t922p; C0478 cascade,
+    # docs/evidence/gen9/pin_pass_9.2.2.md ## 6); was 5 accepted sites, now 17
+    (0x000923C4, 0x3, 0x001E45A0): "t922pending",
+    (0x000923EB, 0x6, 0x001E45A0): "t922pending",
+    (0x00092364, 0x12, 0x001E44B0): "t922pending",
+    (0x00092415, 0xA, 0x001E45C8): "t922pending",
+    (0x0009442E, 0x14, 0x001E4E10): "t922pending",
+    (0x00094451, 0x3, 0x001E4E88): "t922pending",
+    (0x0009457B, 0x1A, 0x001E4EAC): "t922pending",
+    (0x00094687, 0xA, 0x001E4EC8): "t922pending",
+    (0x000A3179, 0x1C2, 0x000F7625): "t922pending",
+    (0x000AADCA, 0x59, 0x000F7625): "t922pending",
+    (0x000F82DF, 0x72, 0x000F7625): "t922pending",
+    (0x00111E6B, 0x36, 0x00111E0A): "t922pending",
 }
 
 
@@ -940,6 +1023,9 @@ def check_cut(rows):
                   f" {ACCEPTED_REASONS[key][2]})")
     for ln in fails[:200]:
         print(f"  {ln}")
+    if any(ln.endswith("neither pinned nor residue") for ln in fails):  # 9.2.1 T7 (cookbook/gen8/C0567, cookbook/gen8/C0572)
+        print("  neither pinned nor residue: expected after a new candidates lane until the pin pass; a site deferred "
+              "past this phase goes in ACCEPTED_SITES as a `t<phase>pending` key")
     return 1 if fails else 0
 
 
@@ -1275,6 +1361,10 @@ def corr_replant(st, lines, texts, tag, strict=True):
     return by
 
 
+SITE_ONLY = ("site-only: not auto-applied (no byte check, 4.2 T10): hand line under a ruling, or a t<phase>pending "
+             "key")  # was "site-only (no byte check)" (9.2.1 T7)
+
+
 def apply_replant(pins, lines):
     """4.2 T10 (cookbook/gen4/C0193, cookbook/gen4/C0194): the new pin lines appended to a copy of the pin file, replanted through pin_rows (the
     locked checker decides). A line is kept when its row has no fails and, for a caller-xref pin, its byte check passed
@@ -1290,7 +1380,7 @@ def apply_replant(pins, lines):
     base = SYMS_PIN.read_bytes().decode("utf-8")
     base += "" if not base or base.endswith("\n") else "\n"
     nb = len(base.split("\n")) - 1  # the appended lines start at nb + 1
-    drop = {ln: "site-only (no byte check)" for e, ln in zip(pins, lines)
+    drop = {ln: SITE_ONLY for e, ln in zip(pins, lines)  # 9.2.1 T7 (cookbook/gen8/C0570): the message names the route
             if e.get("via") == "caller-xref" and e["evidence"] != "checked"}
     while True:
         keep = [ln for ln in lines if ln not in drop]
@@ -1365,7 +1455,8 @@ def run_promote_corr(bss, apply, task=None):
     return 0
 
 
-CLASS_SRC = {"vptr": "proto-pdb-public+site-corr+vptr-store corr-verified",  # 7.3 T10: D153 class V (pin_rows TAGS)
+CLASS_SRC = {"slotnames": "proto-pdb-public+site-corr+slot-names corr-verified",  # 9.2.2 T8.c2 (pin_rows TAGS :174)
+             "vptr": "proto-pdb-public+site-corr+vptr-store corr-verified",  # 7.3 T10: D153 class V (pin_rows TAGS)
              "single": "proto-pdb-public+site-corr+single-caller corr-verified"}  # 7.3 T10: D154 class S
 
 
@@ -1391,6 +1482,16 @@ def run_promote_class(apply, task=None):
             raise Refuse(f"--promote-class: pin line {r['line']} is not 0x{r['va']:08X} {r['name']}")
         route = "vptr" if r["name"].startswith("??_7") else "single"
         cands[r["line"]] = (route, " ".join(f[:4] + [CLASS_SRC[route]]), r)
+    # 9.2.2 T8.c2: a ??_7 row tries the slot-names route first (pin_rows slot_names); a fail goes on to class V as before
+    sn = {i: " ".join(c[1].split()[:4] + [CLASS_SRC["slotnames"]]) for i, c in cands.items() if c[0] == "vptr"}
+    by0 = corr_replant(st, lines, {**{i: c[1] for i, c in cands.items()}, **sn}, "promote_class_slotnames")
+    snr = {}
+    for i in sn:
+        if by0[i].get("va") != cands[i][2]["va"] or by0[i].get("name") != cands[i][2]["name"]:
+            raise Refuse(f"--promote-class: replanted line {i} is not 0x{cands[i][2]['va']:08X}")
+        snr[i] = by0[i]["fails"]
+        if not snr[i]:
+            cands[i] = ("slotnames", sn[i], cands[i][2])
     by = corr_replant(st, lines, {i: c[1] for i, c in cands.items()}, "promote_class")
     res = {}
     for i, (_route, _t, r) in cands.items():
@@ -1408,6 +1509,10 @@ def run_promote_class(apply, task=None):
     rc = Counter((cands[i][0], next((x for x in res[i] if x.startswith("route-")), res[i][0])) for i in cands if res[i])
     print(f"name_sites --promote-class: {len(cands)} candidate(s); pass {len(good)}, fail {len(cands) - len(good)}")
     print("  classes: " + ", ".join(f"{k} pass {rv[(k, 'pass')]} fail {rv[(k, 'fail')]}" for k in CLASS_SRC))
+    sw = Counter(next((x for x in f if x.startswith("route-slotnames:")), f[0]) for f in snr.values() if f)
+    print(f"  slot-names (??_7 first): qualify {sum(not f for f in snr.values())}, not {sum(sw.values())}")
+    for why, m in sorted(sw.items()):
+        print(f"  reason slotnames-not: {why} {m}")
     for (k, why), m in sorted(rc.items()):
         print(f"  reason {k}: {why} {m}")
     if apply and good:
@@ -1418,7 +1523,7 @@ def run_promote_class(apply, task=None):
         sep = "" if text.endswith("\n") else "\n"
         run = f"{byte_compare._phase_run_dir().name} {task}"
         text += (sep + f"# {run} name_sites --promote-class: {len(good)} lines retagged in place; checker "
-                 "tools/pin_rows.py class V +vptr-store (D153), class S +single-caller (D154)\n")
+                 "tools/pin_rows.py +slot-names (slot_names), class V +vptr-store (D153), class S +single-caller (D154)\n")
         SYMS_PIN.write_bytes(text.encode("utf-8"))
     print(f"  {'retagged' if apply else 'would retag (dry run)'} {len(good)} line(s) in place in {SYMS_PIN}")
     return 0
@@ -1427,7 +1532,8 @@ def run_promote_class(apply, task=None):
 NEAR_SRC ="proto-pdb-public+anchor-window+caller-xref"  # 3.4 T2 near-corr pin source
 NEAR_REASONS = ("new", "upgrade", "already", "no-public", "multi-public", "not-func", "outside-window", "similarity-below",
                 "similarity-drift", "no-xref", "xref-conflict", "fold", "va-two-rows", "named-differently",
-                "name-two-vas", "inside-symbol", "no-ghidra-function", "ghidra-noncontiguous", "extent-overlap")
+                "name-two-vas", "inside-symbol", "no-ghidra-function", "ghidra-noncontiguous", "extent-overlap",
+                "pin-rows")  # 9.2.1 T7: + pin-rows (a `new` line the pin_rows replant fails)
 UNITS = REPO / "config" / "retail" / "units.toml"
 
 
@@ -1607,6 +1713,14 @@ def run_near(img, pubs, procs, table, apply):
         recs.append({"protoVA": f"0x{pva:08X}", "va": f"0x{rva:08X}", "name": n, "unit": uof(rva), "size": size,
                      "sim": c["sim"], "verdict": "pass" if reason in ("new", "already", "upgrade") else "fail",
                      "reason": reason, "agree": c["agree"], "conflicts": c["conflicts"]})
+    if lines:  # 9.2.1 T7 (C0569): pin_rows judges every new line before near_pins.txt or --apply sees it
+        kept, dropped = apply_replant([{} for _ in lines], lines)
+        for x in recs:
+            ln = x["reason"] == "new" and f"{x['va']} func 0x{x['size']:X} {x['name']} {NEAR_SRC} near-corr"
+            if ln in dropped:
+                x.update(verdict="fail", reason="pin-rows", pin_rows=dropped[ln])
+                print(f"  pin_rows refuses {x['va']} {x['name']}: {dropped[ln]}")
+        lines = kept
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / "near.jsonl", "w", encoding="utf-8", newline="\n") as f:
         for x in recs:
@@ -1668,7 +1782,7 @@ AMB_VIA = {"bracket": "unit-bracket", "fold-alias": "fold-alias", "fold-k1": "fo
 AMB_NEW_CTL = ("k1-planted", "D115-planted", "D113-planted", "caller-xref-planted")  # T13.2.c3 --control
 AMB_T11_CTL = ("registerme-planted", "abs-site-planted", "push-start-planted")  # T11.1.c1 --control (amb_t11_control)
 AMB_T3 = ("bracket", "fold-alias", "fold-k1")  # --apply header `# 5.3 T3 ...`; others `# 5.3 T13.2 ...`
-AMB_OUT = byte_compare._phase_run_dir() / "t3"
+AMB_OUT = SCRATCH  # 9.2.1 T7 (C0568): was byte_compare._phase_run_dir() / "t3"
 
 
 def amb_state(img, pubs, procs):
@@ -1880,6 +1994,9 @@ def run_ambiguous(img, pubs, procs, cls, cap, apply):
           + (" (" + ", ".join(f"{k} {v}" for k, v in sorted(Counter(w for w in drop.values()).items())) + ")"
              if drop else ""))
     print(f"  wrote {len(kept)} line(s) to {out.relative_to(REPO).as_posix()}")
+    if not apply:  # 9.2.1 T7 (cookbook/gen8/C0507)
+        print(f"  dry: {out.relative_to(REPO).as_posix()} holds {len(kept)} line(s); a VA absent from it is not in this "
+              "class's pool: it needs a ruling, not --apply")
     if cls == "bracket":  # T13.2: kept bodies with masked-identical proto rows of the same module
         kva = {int(ln.split()[0], 16) for ln in kept}
         bp = list(dict.fromkeys((int(e["va"], 16), int(e["protoVA"], 16)) for e in pins if int(e["va"], 16) in kva))
@@ -1966,7 +2083,7 @@ def controls():
     return name_sites_controls
 
 
-LIT_OUT = byte_compare._phase_run_dir() / "t9"  # 8.3 T9 (D161): --literal-content's proposal list and trial copies
+LIT_OUT = SCRATCH  # 8.3 T9 (D161): --literal-content's proposal list and trial copies; was .run/<phase>/t9 (9.2.1 T7)
 
 
 def run_literal_content(apply):
@@ -2066,47 +2183,58 @@ def run_literal_content(apply):
                        what=f"{byte_compare._phase_run_dir().name} name_sites --literal-content (D161)")
 
 
+HELP = """Name unresolved reloc targets of pool rows by prototype site correspondence (T5, phase 3.1).
+Full reference: the module docstring (tools/name_sites.py:1) and docs/ops/tools.md "## name_sites".
+Forms: [--unit U] [--apply] [--doc] [--rows P] [--min-rows N] [--pins FILE] | --check-cut | --near [--apply]
+  | --promote-data [--unit U] [--apply] | --promote-corr [--bss] [--apply --task T<n>] | --promote-class [--apply
+  --task T<n>] | --ambiguous CLS [--max N] [--apply] | --literal-content [--apply] [--pins F] | --control C [--unit U]
+Writes, dry too: bare run -> derived/name_sites/{names.jsonl,residue.jsonl,pins.txt,stamp.json} only with none of
+  --unit --pins --rows --min-rows, else SCRATCH (.run/<phase>/name_sites/); --near, --promote-data, --promote-corr ->
+  derived/name_sites/; --ambiguous, --literal-content -> SCRATCH. Tracked: --apply appends to symbols_pin.txt (--pins:
+  FILE); --promote-* --apply rewrite its lines; --doc writes docs/matching/{naming_residue,dup_multi_public}.md.
+Refused (2): missing input, retail sha mismatch, bad args, --pins outside .run/, --doc or --check-cut with --pins,
+  --check-cut on an absent or stale derived/name_sites/stamp.json, --apply at a named or DISABLED VA, a replant that
+  moves an existing pin row. Exit: 0 ok; 1 a control or --check-cut failed; 2 refusal."""
+
+
 def main(argv):
-    global MIN_ROWS, SYMS_PIN
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    global MIN_ROWS, SYMS_PIN, OUT
+    ap = argparse.ArgumentParser(description=HELP, usage="%(prog)s FORM (see Forms)",  # 9.2.1 T7: H (was line 1 only)
+                                 formatter_class=lambda prog: argparse.RawDescriptionHelpFormatter(prog, width=120))
     ap.add_argument("--unit", help="one units.toml unit name (exact, or the .obj basename)")
-    ap.add_argument("--apply", action="store_true", help="append pins.txt lines to config/retail/symbols_pin.txt")
+    ap.add_argument("--apply", action="store_true", help="append the proposed lines to the pin file (symbols_pin.txt)")
     ap.add_argument("--rows", default=str(CAND), help="candidates jsonl (default derived/candidates/candidates.jsonl)")
-    ap.add_argument("--control", choices=("positive", "positive-planted", "planted", "planted-data", "near-positive",
-                                                 "near-planted",
-                                                 "near-callee-planted", "planted-corr", "bracket-positive",
-                                                 "bracket-planted", "bracket-ambiguous", "fold-alias-planted",
-                                                 "fold-k1-planted", "bracket-own-dtor", "disabled-apply",
-                                                 "literal-content-planted") + AMB_NEW_CTL + AMB_T11_CTL)
+    ap.add_argument("--control", metavar="C", choices=("positive", "positive-planted", "planted", "planted-data",
+                                                       "near-positive", "near-planted",
+                                                       "near-callee-planted", "planted-corr", "bracket-positive",
+                                                       "bracket-planted", "bracket-ambiguous", "fold-alias-planted",
+                                                       "fold-k1-planted", "bracket-own-dtor", "disabled-apply",
+                                                       "literal-content-planted", "slotnames-planted")
+                    + AMB_NEW_CTL + AMB_T11_CTL,  # 9.2.2 T8.c2: + slotnames-planted
+                    help="a known-answer control (names: the module docstring); writes nothing tracked")
     ap.add_argument("--literal-content", action="store_true",
-                    help="8.3 T9 (D161): literal-by-content route over the census C1 keys; dry by default (counts, "
-                         ".run/<phase>/t9/literal_content_proposals.txt); --apply appends the admitted lines")
-    ap.add_argument("--tool", metavar="PATH", help="--control literal-content-planted: load the route module from PATH "
-                                                   "(a mutant copy; default tools/literal_content.py)")
-    ap.add_argument("--ambiguous", choices=AMB_CLS,
-                    help="5.3 T3: dry writer over the ambiguous rows of one ruled class (D128-D130; T13.2.c3: k1, "
-                         "D115, D113, caller-xref; T11.1.c1: registerme, abs-site); lines to "
-                         ".run/<phase>/t3/ambiguous_<class>.txt; --apply appends them to the pin file")
+                    help="8.3 T9 (D161): literal-by-content route over the census C1 keys; dry: proposals to SCRATCH")
+    ap.add_argument("--tool", metavar="PATH", help="--control literal-content-planted: the route module from PATH")
+    ap.add_argument("--ambiguous", metavar="CLS", choices=AMB_CLS,
+                    help="5.3 T3: writer over one ruled class (" + "|".join(AMB_CLS) + "); lines to SCRATCH")
     ap.add_argument("--max", type=int, metavar="N", help="with --ambiguous: the first N bodies (unit, then VA)")
     ap.add_argument("--near", action="store_true",
-                    help="3.4 T2: name proto_map near-identical rows (near_check + gates); --apply appends near_pins.txt")
+                    help="3.4 T2: near-identical rows; writes derived/name_sites/{near.jsonl,near_pins.txt} even dry")
     ap.add_argument("--doc", action="store_true", help="also write docs/matching/naming_residue.md (all rows)")
     ap.add_argument("--check-cut", action="store_true",
-                    help="every pinned pool site: cut relocation at its offset names the pin; other unresolved: residue or"
-                         " ACCEPTED_SITES (STALE if a listed site no longer fails); exit 0/1")
+                    help="pinned pool sites cut-named, others residue or ACCEPTED_SITES; needs a fresh stamp; exit 0/1")
     ap.add_argument("--promote-data", action="store_true",
-                    help="3.3 T8 data byte route over site-corr data pins; --apply rewrites the passing lines in place")
+                    help="3.3 T8 data byte route; writes derived/name_sites/promote.jsonl even dry")
     ap.add_argument("--promote-corr", action="store_true",
-                    help="4.2 T7 site-corr pins through pin_rows' corr/callee routes; --apply rewrites passing lines")
+                    help="4.2 T7 site-corr pins through pin_rows; writes derived/name_sites/corr.jsonl even dry")
     ap.add_argument("--promote-class", action="store_true",
-                    help="7.3 T10 (D153, D154): existing site-corr data rows through pin_rows' class V/S routes; --apply "
-                         "rewrites passing lines")
-    ap.add_argument("--task", help="T<n>, required with --promote-corr/--promote-class --apply: names the run in the pin file's comment line (4.3 T15)")
-    ap.add_argument("--bss", action="store_true", help="--promote-corr, --control planted-corr: include bss data rows (off by default)")
+                    help="7.3 T10 (D153, D154): site-corr data rows through pin_rows' class V/S routes")
+    ap.add_argument("--task", help="T<n>, required with --promote-corr/--promote-class --apply (4.3 T15)")
+    ap.add_argument("--bss", action="store_true", help="--promote-corr, --control planted-corr: include bss data rows")
     ap.add_argument("--min-rows", type=int, default=MIN_ROWS, metavar="N",
                     help=f"4.2 T10: second pass over residue targets blocking >= N pool rows (default {MIN_ROWS})")
     ap.add_argument("--pins", metavar="FILE",
-                    help="5.5 T5: read (and with --apply write) FILE, a path under .run/, instead of symbols_pin.txt")
+                    help="5.5 T5: read (with --apply write) FILE, a path under .run/, instead of symbols_pin.txt")
     if "NAME_SITES_SYMS_PIN" in os.environ:
         print("name_sites: REFUSED env NAME_SITES_SYMS_PIN is no longer read (5.5 T5); use --pins FILE under .run/")
         return 2
@@ -2123,6 +2251,14 @@ def main(argv):
     if a.min_rows < 1:
         print("name_sites: REFUSED --min-rows takes N >= 1")
         return 2
+    if a.pins and a.doc:  # 9.2.1 T7 (C0568): the docs describe the real pin file only
+        print("name_sites: REFUSED --doc with --pins: the docs describe config/retail/symbols_pin.txt only")
+        return 2
+    if a.pins and a.check_cut:  # 9.2.1 T7 (C0511): a trial pin always fails --check-cut before a re-cut
+        print("name_sites: REFUSED --check-cut with --pins: the cut names a pin only after a re-cut; trial a pin with "
+              "pin_rows State.replant plus candidates.compute (C0511)")
+        return 2
+    canon = not (a.unit or a.pins or a.rows != str(CAND) or a.min_rows != MIN_ROWS)  # 9.2.1 T7: writes CANON
     MIN_ROWS = a.min_rows
     C = controls() if a.control else None  # 6.3 T5: the control bodies live in name_sites_controls.py
     if a.control == "disabled-apply":
@@ -2213,11 +2349,17 @@ def main(argv):
                 raise Refuse(f"--unit {a.unit}: {len(hit)} pool unit(s) match")
             unit = hit[0]
         if a.check_cut:
+            stale = fresh()  # 9.2.1 T7 (cookbook/gen8/C0567): residue.jsonl must be this tree's canonical derive
+            if stale:
+                print(f"name_sites: REFUSED {stale_text(stale)}: run PY tools/name_sites.py first")
+                return 2
             return check_cut(rows)
         if a.promote_corr:
             return run_promote_corr(a.bss, a.apply, a.task)
         if a.control == "planted-corr":
             return C.run_planted_corr(a.bss)
+        if a.control == "slotnames-planted":  # 9.2.2 T8.c2
+            return C.run_slotnames_planted()
         table = load_table()
         img, pubs, procs = load()
         if a.control in ("positive", "positive-planted"):
@@ -2236,6 +2378,11 @@ def main(argv):
             return run_near(img, pubs, procs, table, a.apply)
         if a.promote_data:
             return run_promote(img, pubs, rows, unit, a.apply)
+        shas = stamp_shas() if canon else None  # 9.2.1 T7: inputs as read, before the derive
+        if not canon:
+            OUT = SCRATCH
+            print(f"name_sites: --unit/--pins/--rows/--min-rows run: outputs to {OUT.relative_to(REPO).as_posix()}/; "
+                  f"{CANON.relative_to(REPO).as_posix()} untouched")
         cands, residue, _ps, pub_vas = derive(img, pubs, procs, table, rows)
         named = resolve(img, procs, pubs, pub_vas, table, cands, residue)
         examined, pinned2 = second_pass(img, pubs, procs, pub_vas, table, cands, residue, named)
@@ -2283,7 +2430,10 @@ def main(argv):
           f"pinned {pinned2} (caller-xref), kept {examined - pinned2}")
     print(f"  fold-alias (multi-public VAs): checked {len(aliases)}, pins {len(apins)}, "
           f"already-named {sum(e['already'] for es in aliases.values() for e in es)}, kept {akept}")
-    print(f"  wrote {OUT.relative_to(REPO).as_posix()}/{{names.jsonl,residue.jsonl,pins.txt}}")
+    if canon:
+        write_stamp(shas)
+    print(f"  wrote {OUT.relative_to(REPO).as_posix()}/{{names.jsonl,residue.jsonl,pins.txt}}"
+          + (f" and {STAMP.relative_to(REPO).as_posix()}" if canon else ""))
     if a.doc:
         write_doc(rows, residue, examined, pinned2, kept)
         print(f"  wrote {DOC.relative_to(REPO).as_posix()}")

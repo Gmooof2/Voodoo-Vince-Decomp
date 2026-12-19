@@ -1,0 +1,18 @@
+{
+  "question": "Gate review item (e): export_public.py exempts `tools/name_sites.py: import literal_content` and two related references from its closure check (CLOSURE_EXEMPT). tools/literal_content.py is a private module that must never reach the public tree (D46). Decide whether this exemption is a gap that needs a locked fix task for export_public.py, or not a gap.",
+  "rules": [
+    "D46",
+    "D149"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k43d7/ev/tools/export_public.py:1-19",
+    "docs/evidence/gen9/astra_cases/k43d7/ev/2/tools/export_public.py:1-33",
+    "docs/evidence/gen9/astra_cases/k43d7/ev/3/tools/export_public.py:1-21",
+    "docs/evidence/gen9/astra_cases/k43d7/ev/export/allowlist.txt:1-63",
+    "docs/evidence/gen9/astra_cases/k43d7/ev/2/export/allowlist.txt:1-21"
+  ],
+  "options": [
+    "Not a gap: the exemption only silences a closure report; no fix task",
+    "Gap: the private module can reach the public tree; run the fix task"
+  ]
+}

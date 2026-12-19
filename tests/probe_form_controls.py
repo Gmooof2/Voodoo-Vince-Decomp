@@ -4,7 +4,8 @@ CLI: probe_form_controls.py [--tool PATH]   (default tools/probe_form.py, loaded
 One control per change: each hidden class (imm, disp, ebp, target, reloc), each newly listed jump spelling, flip
 refusing a guard outside the target function's block, normdiff unchanged on a mask-only row; plus one live control:
 probe_form main on Critter::CanJorgeCollideWithMe (0x000ED7EA), whose hidden output must show the branch-target
-difference at +0x55 (C0400). Synthetic rows use invented bytes and VAs (D46); the live control prints no
+difference at +0x55 (C0400); and (9.2.1 T7) an `--opt` value Git Bash rewrote into a path is refused
+rc 2. Synthetic rows use invented bytes and VAs (D46); the live control prints no
 disassembly. Prints each control PASS/FAIL and `probe_form controls: P passed, F failed of K`; exit 0 only when all
 pass.
 """
@@ -126,6 +127,21 @@ def c_live(pf):
     return rc == 0 and bool(summary) and bool(hit)
 
 
+def c_opt_rewritten(pf):
+    """9.2.1 T7: an --opt value Git Bash rewrote into a path (no leading / or -) is refused rc 2, nothing compiled."""
+    err = io.StringIO()
+    try:
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()):
+            rc = pf.main(["src/Apps/Vince/core/Critter.cpp", "--symbol", "x", "--va", "0x000ED7EA",
+                          "--at", "bool Critter::CanJorgeCollideWithMe(", "--opt", "C:/Program Files/Git/O1 /Oy",
+                          "--out", str(__import__("byte_compare")._phase_run_dir() / "probe_form_controls")])
+    except SystemExit as e:
+        rc = e.code
+    hit = "MSYS_NO_PATHCONV=1" in err.getvalue()
+    print(f"    opt: rc {rc}, MSYS_NO_PATHCONV line {'present' if hit else 'absent'}")
+    return rc == 2 and hit
+
+
 def main(argv):
     ap = argparse.ArgumentParser(prog="probe_form_controls.py", description=__doc__.split("\n\n")[0])
     ap.add_argument("--tool", default=str(REPO / "tools/probe_form.py"))
@@ -138,7 +154,8 @@ def main(argv):
                 ("hidden target (function-relative)", c_target), ("hidden reloc (>> row only)", c_reloc)]
     controls += [(f"jump {j}", c_jump(j)) for j in NEW_JUMPS]
     controls += [("flip refuses foreign guard", c_flip), ("normdiff unchanged on mask-only row", c_mask_only),
-                 ("live CanJorgeCollideWithMe +0x55 target", c_live)]
+                 ("live CanJorgeCollideWithMe +0x55 target", c_live),
+                 ("--opt rewritten by Git Bash refused", c_opt_rewritten)]
     passed = 0
     for name, fn in controls:
         try:

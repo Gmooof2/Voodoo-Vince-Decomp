@@ -1,0 +1,16 @@
+{
+  "question": "Review: re-cut t82r's proof is not clean, OTHER in FrontEndUI.obj and MoleGatePuzzle.obj. Decide whether the two OTHER objects are accepted as a waiver so t82r lands, or t82r is held until its proof is clean.",
+  "rules": [
+    "M33",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k69c2/ev/docs/ops/validation/gen8.md:1-3",
+    "docs/evidence/gen9/astra_cases/k69c2/ev/2/docs/ops/validation/gen8.md:1-1",
+    "docs/evidence/gen9/astra_cases/k69c2/ev/3/docs/ops/validation/gen8.md:1-1"
+  ],
+  "options": [
+    "Accept the two OTHER objects; t82r lands",
+    "Hold t82r until its proof is clean"
+  ]
+}

@@ -2,9 +2,12 @@
 
 Reads config/local_paths.json (gitignored; template config/local_paths.example.json).
 Paths are absolute or relative to game_dir. Any refusal exits 2 with a message.
-CLI: vv_inputs.py [--config PATH]  -> prints each key and its resolved path, exit 0.
+CLI: vv_inputs.py [--config PATH]  -> prints each key as `key: ok` (set) or `key: null`, never a value; exit 0.
+  -h/--help prints this text, exit 0, before any load; any other argument exits 2 with the usage line (T9.1).
+Importable: phase_run_dir() -> .run/<phase> of the open plan, else .run (T9.1; was byte_compare._phase_run_dir).
 """
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -18,6 +21,17 @@ PATH_KEYS = ("game_dir", "retail_xbe", "retail_iso", "prototype_dir",
 NULLABLE = ("xbox_ip",)  # null, one address, or (identify only) a list of two (1.7 T3)
 OPTIONAL_PATHS = ("msvc71_dir", "xbdm_dll")  # may be absent or null; a string must exist (1.4 T3; xbdm_dll 1.7 T3)
 KEYS = PATH_KEYS + NULLABLE + OPTIONAL_PATHS
+
+
+def phase_run_dir():
+    """.run/<phase> for the open plan's `# Phase <id>` heading (as tools/run.sh), else .run. Reads no config."""
+    plan = REPO / "phase-ends" / "current" / "PHASE_PLAN.md"
+    if plan.is_file():
+        for line in plan.read_text(encoding="utf-8").splitlines():
+            m = re.match(r"# Phase (\S+)", line)
+            if m:
+                return REPO / ".run" / m.group(1)
+    return REPO / ".run"
 
 
 def _refuse(msg):
@@ -106,10 +120,20 @@ def load_manifest(path=None):
 
 
 def main(argv):
-    path = argv[argv.index("--config") + 1] if "--config" in argv else None
+    if "-h" in argv or "--help" in argv:
+        print(__doc__)
+        return 0
+    path, rest = None, list(argv)
+    while rest:
+        a = rest.pop(0)
+        if a == "--config" and rest and path is None:
+            path = rest.pop(0)
+            continue
+        print(f"vv_inputs: unknown argument {a}; usage: vv_inputs.py [--config PATH]", file=sys.stderr)
+        return 2
     cfg = load_config(path)
     for k in KEYS:
-        print(f"{k}: {cfg[k]}")
+        print(f"{k}: {'null' if cfg[k] is None else 'ok'}")
     return 0
 
 

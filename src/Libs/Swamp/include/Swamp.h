@@ -24,7 +24,8 @@ public:
     SwampInput* _input;                // 0x04
     char field_8[0xC - 0x8];           // 0x08 (_renderer; not reached)
     SwampScene* _scene;                // 0x0C
-    char field_10[0x18 - 0x10];        // 0x10
+    char field_10[0x14 - 0x10];        // 0x10
+    class DiskArbitrator* _diskArbitrator; // 0x14
     AnimationManager* _animationManager; // 0x18
     char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28

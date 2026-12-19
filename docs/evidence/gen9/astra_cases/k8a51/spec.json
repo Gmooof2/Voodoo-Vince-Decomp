@@ -1,0 +1,15 @@
+{
+  "question": "Packet item K30: C4 (72 .text keys) and C5 (17 .data keys) are held with no route that names them. Decide whether a naming class is ruled for them, or no ruling is made and they stay held.",
+  "rules": [
+    "D78",
+    "D113",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k8a51/ev/docs/evidence/gen8/packet_8.3/detail.md:1-8"
+  ],
+  "options": [
+    "Rule a class that names the C4 and C5 keys",
+    "No ruling: the C4 and C5 keys stay held"
+  ]
+}

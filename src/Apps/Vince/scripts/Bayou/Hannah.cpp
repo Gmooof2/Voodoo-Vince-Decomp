@@ -702,7 +702,7 @@ void HannahMain::SetAttackLevel(int level)
 // FUNCTION: USA 0x00028CCB
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1: vptr store ??_7HannahStartBattleRegionMain 0x001CC718 unnamed; code bytes equal)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7HannahStartBattleRegionMain 0x001CC718 is site-corr (9.2.2 T7.c3 precheck; C0571)
 HannahStartBattleRegionMain::HannahStartBattleRegionMain(SwampSceneNode* node)
     : SwampScript(node)
 {

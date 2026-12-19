@@ -151,16 +151,24 @@ class WhammyResultFrozenMain;
 // ??_GWhammyPropMain: compiler-generated with the vtable WhammyPropMain's ctor emits (C0024; 7.4 T19.c1)
 class WhammyPropMain;
 
-// ??_GVinceWhammyMain 0x00134E35, ??_GWhammyPropMain 0x00135F1E unmatched, no
+// FUNCTION: USA 0x00134E35
+// NAME: proto-pdb:default.pdb
+// ??_GVinceWhammyMain (alias ??_EVinceWhammyMain): compiler-generated with the vtable VinceWhammyMain's ctor emits
+class VinceWhammyMain;
+
+// ??_GWhammyPropMain 0x00135F1E was unmatched, no
 // draft (5.3 T6.c15): companion wall: a virtual ??_G is emitted only with its class vtable; the retail ??1 of each is
 // implicit (no vptr store) and the ctors (0x00134D1B, 0x00135939) are not passing rows. Lift: match the
-// class ctor. ??_GWhammyResultFrozenMain 0x001349BD (7.1 T15.c1) and ??_GWhammyProjectileMain 0x00133F3D (7.2 T9.c1):
+// class ctor (??_GVinceWhammyMain 0x00134E35 lifted so, 9.2.2 T5.c1). ??_GWhammyResultFrozenMain 0x001349BD (7.1 T15.c1) and ??_GWhammyProjectileMain 0x00133F3D (7.2 T9.c1):
 // lifted this way, emitted with the vtable of the matched ctor (0x0013469C, 0x00133E96); the dtor scaffolds are gone.
 // ??_GVinceFlat 0x001348F8 unmatched, no draft: unsized pin (size `-`, precheck ADD refuses) and fold-name wall
 // (VinceFlat/BasketStopper* live in other units; the fold also holds this unit's WhammyResult{Flatten,Poke,Jackhammer,
 // Toxic,Twister}Main, whose ctors are not rows). Lift: size the pin, pin a this-unit name, match that class's ctor.
 // 5.4 T6.c4: pin sized (0x1C), ??0VinceFlat 0x0012177A now matched in VinceFlat.cpp; ??_GVinceFlat still not claimable:
 // the cut gives 0x001348F8 to Whammy.obj, match_one objdiff 0.0 (fold-name wall as above)
+// 9.2.2 T5.c1: all five WhammyResult*Main ctors now matched here; ??_GWhammyResultFlattenMain (fold-alias pin) match_one
+// bytes match, objdiff None: the cut names the VA ??_GVinceFlat in Whammy.obj, which this unit cannot emit (cut-name
+// wall). Lift: re-cut with the VA named for a this-unit alias (recut.py), then claim it.
 
 // FUNCTION: USA 0x001338F3
 // PROTOTYPE: PREVIEW 0x0051DB07 identical

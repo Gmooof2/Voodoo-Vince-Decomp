@@ -4974,7 +4974,7 @@
 0x001E3818 data - ??_7ButlerResetRegionMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001E7928 data - ??_7BoxGateHintRegionMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001EC848 data - ??_7UIMain@@6B@ proto-pdb-public+site-corr site-corr
-0x001F85C8 data - ??_7VinceExitTrolley@@6B@ proto-pdb-public+site-corr site-corr
+0x001F85C8 data - ??_7VinceExitTrolley@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x0007C254 func 0x27 ??1LighthouseMain@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0007C254 func 0x27 ??1TerradactylMain@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0007C254 func 0x27 ??1WallSwitchMain@@UAE@XZ proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -5566,7 +5566,7 @@
 0x001D1158 data - ??_7HouseOMirrorsRegionMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001D1F20 data - ??_7BumperCarExitArea@@6B@ proto-pdb-public+site-corr site-corr
 0x001D23E0 data - ??_7Camera_elevatorMain@@6B@ proto-pdb-public+site-corr site-corr
-0x001D2448 data - ??_7OnBotRegionMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001D2448 data - ??_7OnBotRegionMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001D274C data - ??_C@_0BA@BKAACIHB@kosmobotmidriff?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001D71C0 data - ??_7DoorExitZGCMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001D7234 data - ??_C@_0BC@CDKIBAFG@doorAreaExit_open?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
@@ -5576,7 +5576,7 @@
 0x001DA368 data - ??_7RatRaceDeathCutscene@@6B@ proto-pdb-public+site-corr site-corr
 0x001DAA18 data - ??_7LightBeamMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001DAF08 data - ??_C@_0O@PNOPMFLL@doorexit_open?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
-0x001DAF18 data - ??_7DoorExitMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001DAF18 data - ??_7DoorExitMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001DB0AC data - ??_7FFlyControllerV3@@6B@ proto-pdb-public+site-corr site-corr
 0x001DB0DC data - ??_7FFlyLinearCurveCtrl@@6B@ proto-pdb-public+site-corr site-corr
 0x001DB0EC data - ??_7FFlyCubicCurveCtrl@@6B@ proto-pdb-public+site-corr site-corr
@@ -5596,11 +5596,11 @@
 0x001E7F2C data - ??_C@_06FGANPIPG@Target?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001E7F38 data - ??_7DoorRockBlockHintRegionMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001E8070 data - ??_7MainTunnelRegionMain@@6B@ proto-pdb-public+site-corr site-corr
-0x001E8330 data - ??_7VinceListeningToKosmoMT@@6B@ proto-pdb-public+site-corr site-corr
-0x001E84F4 data - ??_7BasketCaseTryAgainMenu@@6B@ proto-pdb-public+site-corr site-corr
+0x001E8330 data - ??_7VinceListeningToKosmoMT@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
+0x001E84F4 data - ??_7BasketCaseTryAgainMenu@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001E8518 data - ??_C@_0L@ELICBOBH@bctryagain?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001EA718 data - ??_7VinceDropsInCutscene@@6B@ proto-pdb-public+site-corr site-corr
-0x001ECCA8 data - ??_7UIBagIconMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001ECCA8 data - ??_7UIBagIconMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001F2270 data - ??_C@_08BLHKIHOM@landDust?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001F227C data - ??_C@_0N@KKAIPIH@monsterDeath?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001F2938 data - ??_C@_0CF@OBKOBJJE@d?3?2beep?2apps?2vince?2core?2FireRegi@ proto-pdb-public+site-corr+literal-bytes disasm-verified
@@ -5801,11 +5801,11 @@
 0x001E71C8 data - ??_7Airplane_RocketLabMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001E723C data - ??_C@_0P@GGAABNOM@ethelRocketLab?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001E7330 data - ??_7QuickCanisterMain@@6B@ proto-pdb-public+site-corr site-corr
-0x001E7550 data - ??_7RocketLabRegionMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001E7550 data - ??_7RocketLabRegionMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001E8DB0 data - ??_7Switch_ElevatorPropellorRoomMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001EB6C4 data - ??_C@_0O@GDHFNMEA@RegionTrigger?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001ECEA8 data - ??_C@_0P@JMHAJCMB@extraLife_idle?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
-0x001ECEB8 data - ??_7UIHeartIconMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001ECEB8 data - ??_7UIHeartIconMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001EFC38 data - ??_C@_0BE@BAMNBHGL@AreaLoadLocatorMain?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001F0890 data - ??_7MusicRegionMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001F2298 data - ??_C@_09FKINIELO@moledeath?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
@@ -7660,7 +7660,7 @@
 0x001E25EC data - ??_C@_0BH@LPAEAJNK@museum?2VinceZapHat?4cpp?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001E36F0 data - ??_7KosmoAppearsTumblerCutscene@@6B@ proto-pdb-public+site-corr site-corr
 0x001E3768 data - ??_C@_0CF@JPNHPDAJ@tumblerRoom?2TumblerRoomCutscenes@ proto-pdb-public+site-corr+literal-bytes disasm-verified
-0x001E3C00 data - ??_7CaptainsRoomRegionMain@@6B@ proto-pdb-public+site-corr site-corr
+0x001E3C00 data - ??_7CaptainsRoomRegionMain@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001E7870 data - ??_7EthelRocketLabCutscene@@6B@ proto-pdb-public+site-corr site-corr
 0x001E78E8 data - ??_C@_0CA@PAFGMIO@RocketLab?2RocketLabCutscene?4cpp?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001E83A8 data - ??_7KosmoAppearsMainTunnelCutscene@@6B@ proto-pdb-public+site-corr site-corr
@@ -8670,7 +8670,7 @@
 0x001D40C0 data - ??_C@_0L@EEOMFMGF@clr_ride07?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001D40D0 data - ??_7RoundAMain@@6B@ proto-pdb-public+site-corr site-corr
 0x001D4140 data - ??_C@_0L@DJJLKICA@clr_ride02?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
-0x001D4548 data - ??_7VinceListeningToKosmoLOR@@6B@ proto-pdb-public+site-corr site-corr
+0x001D4548 data - ??_7VinceListeningToKosmoLOR@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001D4668 data - ??_7VinceRidesChopperCutscene@@6B@ proto-pdb-public+site-corr site-corr
 0x001D46F8 data - ??_7KosmoAppearsLORCutscene@@6B@ proto-pdb-public+site-corr site-corr
 0x001D83D0 data - ??_7MoleTomb_BMain@@6B@ proto-pdb-public+site-corr site-corr
@@ -9523,7 +9523,7 @@
 0x001CCD58 data - ??_C@_0BD@HCHHIOJK@vince_FR_HH_dropIn?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001CCD6C data - ??_C@_0M@ELGHIIAC@camera_hi01?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001CCD78 data - ??_C@_0M@GAEKNLMB@camera_hi02?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
-0x001D8AB4 data - ??_7GatekeeperTryAgainMenu@@6B@ proto-pdb-public+site-corr site-corr
+0x001D8AB4 data - ??_7GatekeeperTryAgainMenu@@6B@ proto-pdb-public+site-corr+slot-names corr-verified
 0x001D8AD8 data - ??_C@_0L@CJACPCKB@gktryagain?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001EAA10 data - ??_7IrisCityMain@@6B@ proto-pdb-public+site-corr site-corr
 0x000D2F17 func 0x2A ??$_Copy_backward_opt@PAUFFlyCubicKey@@PAU1@@std@@YAPAUFFlyCubicKey@@PAU1@00U_Nonscalar_ptr_iterator_tag@0@@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -9537,7 +9537,7 @@
 0x00039878 func - _inflate_blocks proto-pdb-public+site-corr site-corr
 0x000C0165 func 0x40 ?AddBundle@?$ResourceManager@VSoundResource@@@@QAEXABV?$Ptr@VBundleWrapper@@@@_N@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x0010F7FA func - ?AnimationFinished@SwitchMain@@UAEXXZ proto-pdb-public+site-corr site-corr
-0x00111E6B func - ?push_back@?$vector@VParam@@V?$allocator@VParam@@@std@@@std@@QAEXABVParam@@@Z proto-pdb-public+site-corr site-corr
+0x00111E6B func 0x40 ?push_back@?$vector@VParam@@V?$allocator@VParam@@@std@@@std@@QAEXABVParam@@@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x001C8A48 data - ??_C@_09IFBKBNA@camera_05?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001CDDD0 data - ??_C@_0BA@MOKMMFOD@need?5dictionary?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
 0x001CDDE0 data - ??_C@_0BF@MEIGEHBE@incorrect?5data?5check?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
@@ -9678,3 +9678,16 @@
 0x001276EA func 0x2D ??_EVinceCarryHeavy@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x001276EA func 0x2D ??_GVinceCarryHeavy@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00100618 func 0x18 ?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ proto-pdb-public+retail-disasm disasm-verified
+# 9.2.2 T8.c2 (b): the 8 held near lines (phase-9.1 T4.md:16), C0515 hand form (pin_hand.txt; compiler_pin.md ### Hand pins (9.2.2 T8))
+0x00041790 func 0xAD ??0ScareHouseMonsterMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00062C09 func 0x21B ?Init@GatekeeperJamWelcomeCutscene@@MAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00075DDF func 0xDD ??0TrainingFrogMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00091464 func 0x148 ?Init@DollGivesMissionCutscene@@MAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00093E4A func 0x234 ??0ChicoryMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x000943CC func 0x62 ?Init@VinceArrivalFrontPorchCutscene@@MAEXXZ proto-pdb-public+retail-disasm disasm-verified
+0x00130F4B func 0x73 ??0MysteryBoxMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+0x00131537 func 0x6B ??0CharmPageMain@@QAE@PAVSwampSceneNode@@@Z proto-pdb-public+retail-disasm disasm-verified
+# 9.2.2 T8.c2 (c): caller correspondence hand line (pin_hand.txt; compiler_pin.md ### Hand pins (9.2.2 T8))
+0x000F82DF func 0xE4 ?StartFallOfDoom@Vince@@QAEXABV?$ResourceHandle@VAnimationResource@@@@@Z proto-pdb-public+retail-disasm disasm-verified
+# 9.2.2 T8 name_sites --promote-class: 11 lines retagged in place; checker tools/pin_rows.py +slot-names (slot_names), class V +vptr-store (D153), class S +single-caller (D154)
+# 9.2.2 T8 name_sites --promote-corr: 1 lines promoted in place; checker tools/pin_rows.py corr-verified / callee route (D113), near route (D115, 4.2 T9)

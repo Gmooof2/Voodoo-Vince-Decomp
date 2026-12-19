@@ -274,7 +274,7 @@ private:
 // FUNCTION: USA 0x00069E08
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes provisional (masked 1): ctor ??0Net@@QAE@XZ at 0x00069DE8 unpinned (needs pin + re-cut)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x00069DE8 ??0Net is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* Net::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

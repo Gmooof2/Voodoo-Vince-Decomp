@@ -1,0 +1,57 @@
+PROGRESS: steps 1/25
+[pip] rc=0 2s last: [notice] To update, run: python.exe -m pip install --upgrade pip
+PROGRESS: steps 2/25
+[hooks] rc=0 0s last: 
+PROGRESS: steps 3/25
+[vv_inputs] rc=0 0s last: xbdm_dll: None
+PROGRESS: steps 4/25
+[manifest] rc=0 7s last: verify: OK — 0 problem(s) among 410 records; not checked: xbdm_dll 1
+PROGRESS: steps 5/25
+[check_env] rc=0 0s last: ok objdiff_cli: objdiff_cli.sha256 holds
+PROGRESS: steps 6/25
+[proto_map] rc=0 21s last: wrote derived/proto_map/retail-xbe/functions.jsonl (10388 rows), near_identical.jsonl (1260), absent.jsonl (254), summary.json
+PROGRESS: steps 7/25
+[dup_report] rc=0 1s last:   classes: single 19071, procs only 0, publics only 181, both 431; sum 19683/19683 ok
+PROGRESS: steps 8/25
+[ingest] rc=0 82s last: agree size-equal 4201, size-differs 154
+PROGRESS: steps 9/25
+PROGRESS: stages 0/3
+PROGRESS: stages 1/3
+PROGRESS: stages 2/3
+PROGRESS: stages 3/3
+[delink] rc=0 153s last: marker <game_dir>\public-clone-9.1\derived\delink\retail-2953b782\cut.complete objects 253
+PROGRESS: steps 10/25
+[xdk_report] rc=0 1s last: sum checks: ok
+PROGRESS: steps 11/25
+[progress_selftest_early] rc=0 1s last: self-test: ok
+PROGRESS: steps 12/25
+[relink_cut] rc=0 115s last: cut derived/relink/retail-2953b782/cut: 10 sections, 525 objects, 114s; partition.tsv sha256 18014e7ef49088513d10864b20830b65c08e39390495fb8931ff30601fa60f8d; top hashes.
+PROGRESS: steps 13/25
+[candidates] rc=0 5s last: wrote docs/matching/next_candidates.md, docs/matching/delink_residue.md and derived/candidates/candidates.jsonl
+PROGRESS: steps 14/25
+[porcelain1] rc=0 0s last: 
+   status lines 0 []
+PROGRESS: steps 15/25
+[name_sites] rc=0 1s last:   wrote derived/name_sites/{names.jsonl,residue.jsonl,pins.txt}
+PROGRESS: steps 16/25
+[check_cut_early] rc=0 1s last:   accepted 1: site past the 0x6A pin of 0x000C7FA1 (<ghidra_project_dir> size; true length 0x7C), no relocation (5.3 T13.2) (commit e1f8466f5, config/retail/symbols_pin.t
+PROGRESS: steps 17/25
+[check_cut] rc=0 1s last:   accepted 1: site past the 0x6A pin of 0x000C7FA1 (<ghidra_project_dir> size; true length 0x7C), no relocation (5.3 T13.2) (commit e1f8466f5, config/retail/symbols_pin.t
+PROGRESS: steps 18/25
+[gate] rc=0 60s last: 4194 passed, 0 failed of 4194
+PROGRESS: steps 19/25
+[selftest] rc=0 124s last: controls: 294 failed as expected of 294
+PROGRESS: steps 20/25
+[relink_check] rc=0 38s last:   info .reloc: dir size ours 106072 (0x19E58) retail 113836 (0x1BCAC), diff -7764; HIGHLOW ours 50872, DIR32 in the linked cut sections 39801, diff 11071
+PROGRESS: steps 21/25
+[audit_clone] rc=0 6s last: audit_public: OK (0 hits); address NOT CHECKED; boot-folder NOT CHECKED; original-install NOT CHECKED
+PROGRESS: steps 22/25
+[annotations] rc=0 0s last: annotations: PASS 0 failure(s); 571 order line(s); 4194 matched row(s), 283 source file(s)
+PROGRESS: steps 23/25
+[match_one_help] rc=0 0s last:   --table          write docs/matching/attempts_by_size.md and exit
+PROGRESS: steps 24/25
+[porcelain2] rc=0 0s last: 
+   status lines 0 []
+PROGRESS: steps 25/25
+[progress_selftest] rc=0 1s last: self-test: ok
+walk end, tree e221377521d9207752752061de2d8daee3637905 mismatches 0

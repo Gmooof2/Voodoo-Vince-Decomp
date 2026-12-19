@@ -182,7 +182,7 @@ SwampScript* SwingHookTargetMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x000F2C1B
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x000FC462 ??0Vince@@QAE@XZ; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x000FC462 ??0Vince is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* Vince::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -192,7 +192,7 @@ SwampSceneNode* Vince::creationFunc()
 
 // FUNCTION: USA 0x000F2C3D
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x000FCBC3 ??0VinceMain@@QAE@PAVSwampSceneNode@@@Z; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x000FCBC3 ??0VinceMain is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* VinceMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
@@ -217,7 +217,7 @@ SwampScript* MusicRegionMain::creationFunc(SwampSceneNode* node)
 
 // FUNCTION: USA 0x000F2F2B
 #ifdef NON_MATCHING
-// i10: site-corr pin 0x0012C49A ??0DustMote@@QAE@XZ; retag (C0436) needs a pin pass + re-cut
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x0012C49A ??0DustMote is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* DustMote::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

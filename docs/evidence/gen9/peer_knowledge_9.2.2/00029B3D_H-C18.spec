@@ -1,0 +1,1 @@
+{'base': [], 'v2_first': [('        float v4 = camPos.z, v3 = camPos.y, v2 = camPos.x;\n', '        float v2 = camPos.x, v3 = camPos.y, v4 = camPos.z;\n')], 'view_first': [('        Matrix crapola;\n        Matrix view;\n', '        Matrix view;\n        Matrix crapola;\n')]}

@@ -534,7 +534,8 @@ def _check_fallback(want):
     if cc is None or ld is None:
         want("fallback: clang-cl and lld-link on PATH", (cc, ld), "both")
         return
-    tmp = REPO / ".run" / "1.2" / "pdb_fallback"
+    import vv_inputs
+    tmp = vv_inputs.phase_run_dir() / "pdb_fallback"  # was REPO / ".run" / "1.2" / ... (T9.1)
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         pairs = {}
@@ -579,7 +580,8 @@ def self_test(force_fallback=False):
         if got != exp:
             fails.append(f"{label}: got {got!r} want {exp!r}")
     _synthetic_checks(want)
-    tmp = REPO / ".run" / "1.2" / "pdb_selftest"
+    import vv_inputs
+    tmp = vv_inputs.phase_run_dir() / "pdb_selftest"  # was REPO / ".run" / "1.2" / ... (T9.1)
     tmp.mkdir(parents=True, exist_ok=True)
     try:
         me = [sys.executable, str(Path(__file__).resolve())]

@@ -15,6 +15,20 @@
 extern "C" void* __cdecl memset(void*, int, unsigned int);
 #pragma intrinsic(memset)
 
+class DiskQueue { // NAME: proto-pdb:default.pdb
+public:
+    void CancelRequest(unsigned int* resultLoc);
+
+    char field_0[0x7C];                // 0x00
+};
+
+// Retail layout: DiskQueue shrank 0x84 -> 0x7C, so _dvdQueue sits at 0x7C (proto 0x84), as MoviePlayer.cpp.
+class DiskArbitrator { // NAME: proto-pdb:default.pdb
+public:
+    DiskQueue _hardDriveQueue;         // 0x00
+    DiskQueue _dvdQueue;               // 0x7C
+};
+
 // FUNCTION: USA 0x000D8BBC
 // PROTOTYPE: PREVIEW 0x004C4143 identical
 template void RELEASE<IDirectSoundStream>(IDirectSoundStream*&);
@@ -39,6 +53,31 @@ void SoundStreamer::Pause()
     }
 }
 
+// FUNCTION: USA 0x000D8C2D
+#ifdef NON_MATCHING
+// best: match_one objdiff 100.0, bytes provisional (masked 1): va_dis obj no difference (T7.c1)
+// need: sized pin _IDirectSoundStream_SetVolume@8 at 0x00179AD0 (symbols.txt has only ghidra's undecorated name; as _IDirectSoundStream_Pause@8)
+void SoundStreamer::SetVolume(float vol)
+{
+    if (_stream) {
+        long v1 = -10000;
+        float v0;
+        if (_flags & MUSIC_OVERLAY)
+            v0 = g_swamp->_soundManager->GetMusicOverlayVolume();
+        else if (_flags & OVERLAY)
+            v0 = g_swamp->_soundManager->GetOverlayVolume();
+        else if (_flags & CINEMATIC)
+            v0 = g_swamp->_soundManager->GetCinematicVolume();
+        else
+            v0 = g_swamp->_soundManager->GetMusicVolume();
+        if (vol > 0.0f && v0 > 0.0f)
+            v1 = (long)((1.0f - v0 * vol) * -3000.0f);
+        IDirectSoundStream_SetVolume(_stream, v1);
+    }
+    _volume = vol;
+}
+#endif
+
 // FUNCTION: USA 0x000D8CD4
 // PROTOTYPE: PREVIEW 0x004C42D0 identical
 void SoundStreamer::UpdatePosition()
@@ -46,6 +85,25 @@ void SoundStreamer::UpdatePosition()
     if (_stream && (_flags & USE3D) && _node) {
         Vector3 pos = _node->GetWorldPosition();
         _stream->SetPosition(pos.x, pos.y, pos.z, 1);
+    }
+}
+
+// FUNCTION: USA 0x000D8D1D
+void SoundStreamer::CancelRequests()
+{
+    _reqSize = 0;
+    _reqDiff = 0;
+    // !FAKE: c2 register allocation; local; retail hoists the queue into ebx before the first CancelRequest (as
+    // MoviePlayer::Stop); the proto PDB lists no such local
+    // Stands in for: g_swamp->_diskArbitrator->_dvdQueue at each CancelRequest
+    DiskQueue& queue = g_swamp->_diskArbitrator->_dvdQueue;
+    if (_loadStateEx == 1)
+        queue.CancelRequest(&_loadStateEx);
+    _loadStateEx = 0x17;
+    for (unsigned int i = 0; i < field_138; i++) { // 0x138
+        if (_loadState[i] == 1)
+            queue.CancelRequest(&_loadState[i]);
+        _loadState[i] = 0x17;
     }
 }
 

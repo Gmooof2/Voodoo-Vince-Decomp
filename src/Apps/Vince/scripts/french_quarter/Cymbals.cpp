@@ -87,7 +87,15 @@ public:
 };
 extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
+class CarriedObject : public Critter { // NAME: proto-pdb:default.pdb
+};
+
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    char field_254[0x300 - 0x254];     // 0x254 (not reached)
+    CarriedObject* _carriedObject;     // 0x300 (proto 0x2F0)
+    char field_304[0x3DC - 0x304];     // 0x304 (not reached)
+    SwampString _critterToActivate;    // 0x3DC proto 0x3C8
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -156,7 +164,15 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 
 class CarriedObjectMain : public CritterMain {
 public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_PICKUP = 0x14,
+        MESSAGE_DROP = 0x15,
+        MESSAGE_USE = 0x16,
+        MESSAGE_CANCELUSE = 0x17,
+        MESSAGE_OBJECTSPECIFIC = 0x18
+    };
     virtual void FrameTick();
+    virtual void Message(SwampScript* source, int message, void* data);
 
     char field_BC[0xF8 - 0xBC];        // 0xBC (not reached)
 };
@@ -165,7 +181,9 @@ DECOMP_SIZE_ASSERT(CarriedObjectMain, 0xF8);
 class CymbalsMain : public CarriedObjectMain {
 public:
     CymbalsMain(SwampSceneNode* node);
+    virtual bool TestActivate() const;
     virtual void Activate();
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void FrameTick();
     virtual void AnimationTrigger(const SwampString& name, float value, float prev, unsigned int bone);
 private:
@@ -197,6 +215,41 @@ SwampScript* NocymbaldropRegionMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("docks\\Cymbals.cpp", 167) NocymbaldropRegionMain(node);
+}
+
+// FUNCTION: USA 0x0007DD6A
+// NAME: proto-pdb:default.pdb
+void CymbalsMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_DROP: {
+        CarriedObjectMain::Message(source, MESSAGE_DROP, data);
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail loads _node once into esi for all three uses
+        // Stands in for: g_swamp->GetRegionManager().CheckForRegionCrossings(_node, _node->GetWorldPosition(), _node->GetWorldPosition(), true)
+        SwampSceneNode* v1 = _node;
+        g_swamp->GetRegionManager().CheckForRegionCrossings(v1, v1->GetWorldPosition(), v1->GetWorldPosition(), true);
+        break;
+    }
+    case MESSAGE_USE: {
+        // !FAKE: c2 frame layout; neutral stand-in local (no PDB local); retail passes the address of a byte in a dead argument home ([ebp+0xf])
+        bool v0;
+        CarriedObjectMain::Message(this, MESSAGE_USE, &v0);
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail computes the name address into esi first
+        // Stands in for: *(bool*)data = (pManager->GetVince()->_critterToActivate.compare(_node->_Name) == 0) & v0
+        const SwampString& v2 = _node->_Name;
+        *(bool*)data = (pManager->GetVince()->_critterToActivate.compare(v2) == 0) & v0;
+        break;
+    }
+    case MESSAGE_CANCELUSE: {
+        // !FAKE: c2 register allocation; neutral stand-in local (no PDB local); retail computes the name address before pManager
+        // Stands in for: if (pManager->GetVince()->_critterToActivate.compare(_node->_Name) != 0) break;
+        const SwampString& v2 = _node->_Name;
+        if (pManager->GetVince()->_critterToActivate.compare(v2) != 0)
+            break;
+    }
+    default:
+        CarriedObjectMain::Message(source, message, data);
+    }
 }
 
 // FUNCTION: USA 0x0007E02E
@@ -258,6 +311,23 @@ void CymbalsMain::FrameTick()
     }
 }
 #endif
+
+// FUNCTION: USA 0x0007DF60
+// NAME: proto-pdb:default.pdb
+bool CymbalsMain::TestActivate() const
+{
+    if (pManager->GetVince()->_carriedObject == _node) {
+        Critter* v0 = pManager->Find("bigpig");
+        if (v0) {
+            // !FAKE: c2 frame layout; neutral stand-in local (no PDB local); retail passes the address of a byte frame slot ([ebp-1])
+            bool v1;
+            v0->GetScript()->Message((SwampScript*)this, 0x14, &v1); // BigPigMain::MESSAGE_QUERYSLEEPING
+            if (v1)
+                return true;
+        }
+    }
+    return false;
+}
 
 // FUNCTION: USA 0x0007DFD0
 // NAME: proto-pdb:default.pdb

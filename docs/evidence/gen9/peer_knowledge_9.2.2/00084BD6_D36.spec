@@ -1,0 +1,1 @@
+{'base': [], 'direct_fields': [('        Vector3 v1;\n        v1.x = v0.x - v2.x;\n        v1.y = v0.y - v2.y;\n        v1.z = v0.z - v2.z;\n        _orbitVector = v1;\n', '        _orbitVector.x = v0.x - v2.x;\n        _orbitVector.y = v0.y - v2.y;\n        _orbitVector.z = v0.z - v2.z;\n')]}

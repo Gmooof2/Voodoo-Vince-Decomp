@@ -7,9 +7,6 @@ CLI: delink.py ingest [--fresh] [--config P]
   boundary cross-check vs derived/proto_map/retail-xbe/functions.jsonl. Ghidra output: .run/<phase>/logs/delink_ingest*.log.
 Exit: 0 ok; 1 check failed (Ghidra rc, missing output, count mismatch, cross-check sums); 2 refusal (hash mismatch,
   project exists without --fresh, proto_map missing or for another target).
-CLI: delink.py pick [--config P]   (T6)
-  Applies the T6 selection rule to proto_map identical rows (see docs/ops/tools.md); prints the candidate count and
-  the lowest-VA pick (VA, size, PDB name, module, Ghidra name). Exit 1 if none; 2 refusal (sha1, T5 export missing).
 CLI: delink.py one <va> [--config P]   (T6)
   analyzeHeadless -process on the existing project (-noanalysis -readOnly) + DelinkProgram.java COFF export of the
   T5 body range to derived/delink_one/retail-<sha8>/<0xVA>.obj (outside the cut; T1, 2.1), then an objdiff-cli self-diff (read check) to
@@ -496,77 +493,6 @@ def _pinned_inputs(cfg):
     if not all((t5 / n).is_file() for n in ("functions.jsonl", "symbols.jsonl", "summary.json")):
         return refuse(f"T5 export missing: {t5} (run tools/delink.py ingest)")
     return want, data, xbe, t5
-
-
-def _game_module(m):
-    """Game module test for proto_map `modules`: they hold relative obj paths; the XDK libs sit under obj\\i386\\."""
-    low = m.lower()
-    return not (low.startswith("obj\\i386\\") or low.startswith("d:\\xboxfre-jun03\\") or "* linker *" in low)
-
-
-def pick(args):
-    from iced_x86 import Code, Decoder
-    import proto_map
-    import xbe_info
-    cfg = vv_inputs.load_config(args.config)
-    got = _pinned_inputs(cfg)
-    if isinstance(got, int):
-        return got
-    want, data, _xbe, t5 = got
-    if not PROTO_MAP.is_file():
-        return refuse(f"proto_map missing: {PROTO_MAP}")
-    rows = load_jsonl(PROTO_MAP)
-    dup = REPO / "derived" / "dup_report"
-    bad_r, bad_p = set(), set()
-    for r in load_jsonl(dup / "retail_groups.jsonl"):
-        bad_r |= {int(m["va"], 16) for m in r["members"]}
-    for r in load_jsonl(dup / "retail_folds.jsonl"):
-        bad_r.add(int(r["retailVA"], 16))
-    for r in load_jsonl(dup / "multi_name.jsonl"):
-        bad_p.add(int(r["va"], 16))  # multi_name va is a prototype VA (0x004xxxxx), not retail
-    for r in load_jsonl(dup / "proto_groups.jsonl"):
-        bad_p |= {int(m["va"], 16) for m in r["members"]}
-    funcs = {int(f["entry"], 16): f for f in load_jsonl(t5 / "functions.jsonl")}
-    x = xbe_info.parse_xbe(data)
-    lo = x["header"]["baseAddr"]
-    hi = lo + x["header"]["sizeOfImage"]
-    # data = no exec flag, or .rdata/.data: this XBE flags .rdata 0x6 and .data 0x7 executable
-    dsecs = [(s["virtualAddr"], s["virtualAddr"] + s["virtualSize"]) for s in x["sections"]
-             if not s["flags"] & proto_map.SEC_EXEC or s["name"] in (".rdata", ".data")]
-    ident = [r for r in rows if r.get("class") == "identical" and r.get("hits") == 1
-             and len(r.get("targetVAs") or []) == 1]
-    ident_va = Counter(int(r["targetVAs"][0], 16) for r in ident)
-    cands = []
-    for r in ident:
-        va = int(r["targetVAs"][0], 16)
-        mods = r.get("modules") or []
-        if not r.get("names") or not mods or not all(_game_module(m) for m in mods) or r["length"] < 64:
-            continue
-        if va in bad_r or int(r["protoVA"], 16) in bad_p:
-            continue
-        f = funcs.get(va)
-        if not f or f["size"] != r["length"]:
-            continue
-        off = xbe_info.va_to_off(x, va)
-        buf = data[off:off + r["length"]]
-        calls = 0
-        d = Decoder(32, buf, ip=va)
-        for ins in d:
-            if ins.code == Code.CALL_REL32_32:
-                t = ins.near_branch_target
-                calls += t != va and ident_va.get(t, 0) >= 1
-        masks, _err = proto_map.mask_proc(buf, va, lo, hi)
-        dabs = sum(1 for o, _n, k in masks if k == "abs"
-                   and any(a <= struct.unpack_from("<I", buf, o)[0] < b for a, b in dsecs))
-        if calls and dabs:
-            cands.append((va, r, f))
-    print(f"candidates {len(cands)} (game module: no modules path under obj\\i386\\, D:\\xboxfre-jun03\\, * Linker *; "
-          f"data: no exec flag or .rdata/.data)")
-    if not cands:
-        return fail("no candidate")
-    va, r, f = min(cands, key=lambda c: c[0])
-    print(f"pick 0x{va:08X} size {r['length']} name {r['names'][0]} module {r['modules'][0]} ghidra {f['name']}")
-    return 0
 
 
 def _find_percent(o, sym):
@@ -1250,9 +1176,8 @@ def main(argv):
     ap.add_argument("--config", help="config path (default config/local_paths.json)")
     sub = ap.add_subparsers(dest="cmd")
     p = sub.add_parser("ingest", help="headless Ghidra ingest + export of the pinned retail XBE")
-    p.add_argument("--fresh", action="store_true", help="delete and recreate the retail-<sha8> project")
-    p.add_argument("--config", help="config path (default config/local_paths.json)")
-    p = sub.add_parser("pick", help="apply the T6 selection rule; print candidate count and the lowest-VA pick")
+    p.add_argument("--fresh", action="store_true", help="ingest only: delete and recreate the Ghidra "
+                   "project, no cut (full cut: top-level --fresh; a re-cut: tools/recut.py)")
     p.add_argument("--config", help="config path (default config/local_paths.json)")
     p = sub.add_parser("relocscan", help="list functions >= 64 B whose delinked object has no code relocation (C0034); "
                        "intra-section rel32 census; Ghidra bodies that end early")
@@ -1276,7 +1201,7 @@ def main(argv):
             rec.rc = ingest(args) if args.cmd else fresh(args)
         return rec.rc
     if args.cmd:
-        return {"ingest": ingest, "pick": pick, "one": one, "relocscan": relocscan}[args.cmd](args)
+        return {"ingest": ingest, "one": one, "relocscan": relocscan}[args.cmd](args)
     if args.repro:
         return repro(args)
     if args.fresh:

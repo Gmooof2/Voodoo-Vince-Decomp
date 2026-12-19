@@ -204,11 +204,10 @@ public:
 };
 DECOMP_SIZE_ASSERT(KosmoEnter, 0x58);
 
-// T19.c7 (7.4): wall-vtable-relink; slot +0x18 0x000760BA has no ?AnimationFinished@KosmoEnter@@UAEXXZ pin
 // FUNCTION: USA 0x000773A4
 #ifdef NON_MATCHING
-// best: match_one PASS 100 + bytes (T19.c7); precheck relink: external ?AnimationFinished@KosmoEnter@@UAEXXZ does not resolve by name (undeclared: .rdata digest); slot 0 ??_G fold 0x00025012 no longer overlaps (K18)
-// need: pin ?AnimationFinished@KosmoEnter@@UAEXXZ at 0x000760BA (mov eax,[ecx]; jmp [eax+0x60] = InvalidateScript)
+// best: objdiff 100.0, bytes match; held: relink `external ?AnimationFinished@KosmoEnter@@UAEXXZ does not resolve by name`
+// (vtable slot +0x18 0x000760BA has no pin; C0039), 9.2.2 T7.c3 precheck with pin_rows clear
 KosmoEnter::KosmoEnter(SwampSceneNode* node)
     : SwampScript(node), _currAlpha(0.0f), _deltaAlpha(0.26666668f), _targetAlpha(0.8f)
 {

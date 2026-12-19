@@ -5,6 +5,12 @@ name_sites' (see its docstring and docs/ops/tools.md "## name_sites"). `import n
 name_sites.main registers itself as sys.modules["name_sites"] before the import, so `name_sites.SYMS_PIN` (--pins) and
 `name_sites.drop_disabled` (the disabled-apply mutation) are the live ones.
 """
+import sys
+
+if __name__ == "__main__":  # 9.2.1 T7: run as a script it used to exit 0 silently, read as a pass
+    print("not a CLI: PY tools/name_sites.py --control <name>")
+    sys.exit(2)
+
 import bisect
 import contextlib
 import io
@@ -194,6 +200,59 @@ def run_planted_corr(bss=False):
     ok = leaks == 0
     print(f"name_sites --control planted-corr: {len(plants)} planted row(s), {leaks} not refused -> "
           f"{'PASS' if ok else 'FAIL'}")
+    return 0 if ok else 1
+
+
+def run_slotnames_planted():
+    """9.2.2 T8.c2: --promote-class's slot-names stage, known answer. Tables passing +site-corr+slot-names (the site-corr
+    ??_7 rows retagged, plus rows already so tagged); the first with a slot whose only accepted name is one pin row (no
+    symbols.txt name of the slot target there) gets that row retagged site-corr in a copy: the table must fail
+    route-slotnames:*. Writes nothing."""
+    import pin_rows
+    try:
+        st = pin_rows.state()
+        if name_sites.SYMS_PIN.resolve() != pin_rows.PIN.resolve():
+            st = st.replant(name_sites.SYMS_PIN)
+    except pin_rows.Refuse as e:
+        raise name_sites.Refuse(f"pin_rows: {e}")
+    lines = name_sites.SYMS_PIN.read_bytes().decode("utf-8").split("\n")
+    src = name_sites.CLASS_SRC["slotnames"]
+    texts = {}
+    for r in st.rows:
+        if (r["kind"] == "data" and r["status"] == "site-corr" and r["tag"] == "proto-pdb-public+site-corr"
+                and r["name"].startswith("??_7")):
+            f = lines[r["line"] - 1].split()
+            if len(f) == 6 and int(f[0], 16) == r["va"] and f[3] == r["name"]:
+                texts[r["line"]] = " ".join(f[:4] + [src])
+    by = corr_replant(st, lines, texts, "slotnames-base") if texts else {}
+    tables = [by[i] for i in texts if not by[i]["fails"]]
+    tables += [r for r in st.rows if f"{r.get('tag')} {r.get('status')}" == src and not r["fails"]]
+    print(f"  {len(tables)} passing slot-names table(s) ({len(texts)} site-corr ??_7 retagged)")
+    plant = None
+    for t in tables:
+        for pv, rv in st.vt_slots(t["protos"][0], t["va"]) if len(t["protos"]) == 1 else ():
+            want = set(st.pubs.get(pv, ()))
+            want |= {pin_rows.undecorated(x) for x in want} - {None}
+            if set(st.sy_va.get(rv, ())) & want:
+                continue
+            acc = [x for x in st.by_row_va.get(rv, ()) if x["name"] in want
+                   and x["status"] in pin_rows.ACCEPTED_STATUS and not x["fails"]]
+            f = lines[acc[0]["line"] - 1].split() if len(acc) == 1 else []
+            if len(f) == 6 and int(f[0], 16) == rv and f[3] == acc[0]["name"] and acc[0]["line"] not in texts:
+                plant = (t, acc[0], " ".join(f[:4] + ["proto-pdb-public+site-corr", "site-corr"]))
+                break
+        if plant:
+            break
+    if not plant:
+        print("name_sites --control slotnames-planted: no table with a pin-row-only slot name to plant -> FAIL")
+        return 1
+    t, x, txt = plant
+    by2 = corr_replant(st, lines, {**texts, x["line"]: txt}, "slotnames-planted", strict=False)
+    why = [w for w in by2[t["line"]]["fails"] if w.startswith("route-slotnames:")]
+    print(f"  table 0x{t['va']:08X} ({safe(t['name'])}): slot 0x{x['va']:08X} ({safe(x['name'])}) planted site-corr: "
+          + (";".join(why) or "NOT REFUSED (fails: " + ";".join(by2[t["line"]]["fails"]) + ")"))
+    ok = bool(why)
+    print(f"name_sites --control slotnames-planted: {'PASS' if ok else 'FAIL'}")
     return 0 if ok else 1
 
 

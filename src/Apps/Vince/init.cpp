@@ -431,7 +431,7 @@ template std::basic_string<char,std::char_traits<char>,std::allocator<char> > & 
 // FUNCTION: USA 0x00011DEC
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): callee ScriptTree::_Erase at retail 0x00011DB1 has no symbol; needs that pin (also emits _Erase here, C0132)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, callee _Erase 0x00011DB1 is site-corr (9.2.2 T7.c3 precheck; C0571)
 template void std::_Tree<std::_Tmap_traits<std::string, SwampScriptManager::CreationFunc, std::less<std::string>, std::allocator<std::pair<const std::string, SwampScriptManager::CreationFunc> >, false> >::clear();
 #endif
 

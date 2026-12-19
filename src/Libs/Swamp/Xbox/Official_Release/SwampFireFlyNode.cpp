@@ -898,6 +898,10 @@ template void std::allocator<std::vector<ResourceHandle<TextureResource>,std::al
 // NAME: proto-pdb:default.pdb
 template ResourceHandle<TextureResource> * std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Ucopy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::const_iterator,ResourceHandle<TextureResource> *);
 
+// FUNCTION: USA 0x000C78B3
+// NAME: proto-pdb:default.pdb
+template ResourceHandle<TextureResource> * std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >::_Ucopy<ResourceHandle<TextureResource> *>(ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *,ResourceHandle<TextureResource> *);
+
 // FUNCTION: USA 0x000C836B
 // NAME: proto-pdb:default.pdb
 template std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > * std::vector<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > >,std::allocator<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > > >::_Ucopy<std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *>(std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *,std::vector<ResourceHandle<TextureResource>,std::allocator<ResourceHandle<TextureResource> > > *);

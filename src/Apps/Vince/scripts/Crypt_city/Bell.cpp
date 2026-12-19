@@ -174,6 +174,7 @@ public:
     CritterMain(SwampSceneNode* node);
     Critter* GetCritter() { return (Critter*)_node; }
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);                // vtable+0x34
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
     virtual void Load(const BeepTDF&);                             // vtable+0x54
     virtual SwampString Save();                                    // vtable+0x58
@@ -264,7 +265,11 @@ public:
         STATE_CLOSED = 0x0,
         STATE_OPEN = 0x1
     };
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_OPEN = 0x14
+    };
     DoorExitMain(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
@@ -277,6 +282,23 @@ private:
     ResourceHandle<AnimationResource> _open; // 0xBC
 };
 DECOMP_SIZE_ASSERT(DoorExitMain, 0xC0);
+
+// FUNCTION: USA 0x0006C015
+// NAME: proto-pdb:default.pdb
+void DoorExitMain::Message(SwampScript* source, int message, void* data)
+{
+    switch (message) {
+    case MESSAGE_OPEN:
+        GetDoor()->StartAnimation(_open, false, false);
+        SetState(STATE_OPEN);
+        break;
+    case 0x15:
+        *(bool*)data = _state == STATE_OPEN;
+        break;
+    default:
+        CritterMain::Message(source, message, data);
+    }
+}
 
 // FUNCTION: USA 0x0006C065
 // PROTOTYPE: PREVIEW 0x0045833E identical

@@ -5,6 +5,8 @@ CLI: verifier_lock.py write|check
          CRLF line endings (3.1 T4: a w/crlf pin, C0052), naming the file(s); else writes config/verifier.sha256.
   check  exit 0 pass, 1 fail (each cause printed as `FAIL lock: <cause>`).
 FP: config/verifier.sha256, lines `<sha256>  <repo-relative path>`, sorted by path; exactly the LISTED files.
+Private only (9.2.2 T8 I175): PRIVATE_ONLY paths absent in a tree holding config/PUBLIC_TREE are not checked there and
+  keep their FP line on write (private_absent(root)); anywhere else an absent LISTED file fails.
 Bytecode (3.5 T4, C0158): the lock hashes sources, so check also fails when a LISTED module loaded in this process has
   its `__spec__.cached` in a `__pycache__` under root, or sys.pycache_prefix is unset while one is loaded; gate.py sets
   a fresh prefix under .run/<phase>/gate/ before its tools imports and passes it to child Pythons.
@@ -38,7 +40,9 @@ LISTED = tuple(sorted([
     "config/retail/symbols.txt",  # 3.5 T4 F3: the name -> VA table the gate compares by (symbols_pin.txt not listed)
     "config/toolchain.sha256",
     "config/units_text.txt",  # 2026-11-10 5.5 T28.c4 G7: pin_rows' unit ranges (units.toml: not listed)
-    "githooks/pre-commit",  # 5.5 T14.c2: the hooks ship; commit-msg does not (export/allowlist.txt)
+    "export/release_list.txt",  # 9.2.2 T8 I175 (private only: PRIVATE_ONLY)
+    "githooks/commit-msg",  # 9.2.2 T8 I175 (private only: PRIVATE_ONLY)
+    "githooks/pre-commit",  # 5.5 T14.c2: pre-commit and pre-push ship; commit-msg does not (export/allowlist.txt)
     "githooks/pre-push",
     "tools/annotations.py",
     "tools/audit_public.py",
@@ -62,6 +66,17 @@ LISTED = tuple(sorted([
     "tools/xbe_info.py",
     "tools/xbe_write.py",
 ]))
+# 9.2.2 T8 I175: LISTED paths that never ship (export/allowlist.txt; export_public DENY "export"). Set aside only in a
+# public tree (config/PUBLIC_TREE) where the file is absent; a private tree missing one fails `listed file missing`.
+PRIVATE_ONLY = frozenset({"export/release_list.txt", "githooks/commit-msg"})
+
+
+def private_absent(root=REPO):
+    """-> PRIVATE_ONLY paths set aside at root: absent files in a tree holding config/PUBLIC_TREE, else empty."""
+    root = Path(root)
+    if not (root / "config" / "PUBLIC_TREE").is_file():
+        return set()
+    return {p for p in PRIVATE_ONLY if not (root / p).is_file()}
 
 
 def _rel(path, root):
@@ -83,8 +98,16 @@ def _rel(path, root):
 
 
 def fingerprint(root=REPO):
+    """9.2.2 T8: a private_absent path keeps its line from root's existing FP (the commit's pin, so the export re-pin
+    leaves it unchanged), or has none when the FP lacks it."""
     root = Path(root)
-    return "".join(f"{hashlib.sha256((root / p).read_bytes()).hexdigest()}  {p}\n" for p in LISTED)
+    skip = private_absent(root)
+    old = {}
+    if skip and (root / FP).is_file():
+        old = {q[1]: q[0] for q in (ln.split("  ", 1) for ln in (root / FP).read_text(encoding="ascii").splitlines())
+               if len(q) == 2}
+    return "".join(f"{old[p]}  {p}\n" if p in skip else f"{hashlib.sha256((root / p).read_bytes()).hexdigest()}  {p}\n"
+                   for p in LISTED if p not in skip or p in old)
 
 
 def crlf(root=REPO):
@@ -144,8 +167,11 @@ def check(root=REPO, fp=None, modules=None, names=None):
         if not lines:
             causes.append(f"fingerprint empty {fp}")
         got = {p[1]: p[0] for p in lines if len(p) == 2}
+        skip = private_absent(root)  # 9.2.2 T8: public tree only, never a private one
         for p in LISTED:
             f = root / p
+            if p in skip:
+                continue
             if not f.is_file():
                 causes.append(f"listed file missing {p}")
             elif lines and p not in got:

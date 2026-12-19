@@ -1326,6 +1326,7 @@ public:
     void InvalidateMatching(const char* s, unsigned int zone);
     DamageInfo GetDamageInfo(const SwampString& critterType, const SwampString& attackType);
     Critter* Find(const SwampString& s);
+    Critter* Add(const SwampString& s, Critter* p);
     void SetSleepMatching(const SwampString& s, bool sleep, unsigned int zone);
     void ActivateMatching(const SwampString& s, unsigned int zone);
     void FindAllMatching(std::vector<Critter*>& v, const SwampString& s, unsigned int zone);
@@ -1672,6 +1673,15 @@ void CritterManager::ActivateMatching(const SwampString& s, unsigned int zone)
             }
         }
     }
+}
+
+// FUNCTION: USA 0x000F0E50
+// NAME: proto-pdb:default.pdb
+Critter* CritterManager::Add(const SwampString& s, Critter* p)
+{
+    SwampString lookup = BeepLib::MakeLower(s);
+    _Critters.insert(NameMap::value_type(lookup, p));
+    return p;
 }
 
 // FUNCTION: USA 0x000F0EA9

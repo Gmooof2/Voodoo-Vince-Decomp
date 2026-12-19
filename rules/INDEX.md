@@ -197,10 +197,31 @@ T11 | M41 extension (I156): class assigned mechanically by RULE v2; merged tail 
 
 T12 | a ruling packet's premise (where a datum lies, what produces a sequence) is read from the primary artifact by a blind reader before the item is sized. | - | active | phase 8.5 plan
 
-M47 | A locked change is one review stop: the review task commits, then stops; yes closes it | review,landing,listed,partner,ratified | active | phase 8.5 (developer, 2026-12-17)
+M47 | A locked change is one review stop: the review task commits, then stops; yes closes it | review,landing,listed,partner,ratified | superseded-by:M51 | phase 8.5 (developer, 2026-12-17)
 
 M48 | A step only Claude can take is a question stop, never only a Next task needs line | partner,handoff,planning,ratified | active | phase 8.5 (developer, 2026-12-17)
 
 M49 | Side projects over about 10 tool calls go to a coder or retriever; Claude calls topic at subject changes | partner,context,ratified | active | phase 8.5 (developer, 2026-12-17)
 
-M50 | Gen 9 plans flag review: yes only where the developer's ruling is the content | review,planning,partner,ratified | active | phase 8.5 (developer, 2026-12-17)
+M50 | Gen 9 plans flag review: yes only where the developer's ruling is the content | review,planning,partner,ratified | superseded-by:M52 | phase 8.5 (developer, 2026-12-17)
+
+T1 | a task that moves captured output into tracked files writes it LF and runs the eol_fix dry check before its commit (else the developer's `--apply` is needed at every tidy-up). | - | active | phase 9.2.1 plan
+
+T10 | Python text writes to tracked files pass newline="\n" (C0573). | - | active | phase 9.2.1 plan
+
+M51 | M47 (amended) — A routine locked change (LISTED or release-list file) is committed by its review task and read blind by Astra (tools/astra_review.py) and by a blind Claude reader from one packet. When both agree and the gate and self-test are green, Claude closes the stop and records the landing. A disagreement goes to the deep-thinker, then to the developer. A change that only removes lines from a named exception list lands without a review task (commit-msg proves it), and the same task then runs the gate and self-test. Every such landing is listed at the close with its undo command. This applies only while Astra's calibration (T3) stands. | - | active | phase 9.2.1 plan
+
+M52 | M50 (amended) — Every task that will touch a LISTED or release-list file carries review: yes in the plan from the start, with explicit deps for its order (R1482, R1488). The developer's own stops are plan approval, public cuts and pushes, days at the box, the close, reader disagreements, and any stop while Astra is uncalibrated or failed. Names, locked changes and waivers go to the readers, at high effort for every kind; waivers go to the developer until a waiver calibration passes. Rules are still ratified at plan approval. | - | active | phase 9.2.1 plan
+
+M53 | R1293 clause (amended, now R1493) — An agent may run eol_fix --apply only when the dry run shows every file differs only in line endings and none is LISTED, then re-runs the dry check to 0. Otherwise the developer runs it. | - | active | phase 9.2.1 plan
+
+
+
+
+
+M54 | a planted fault that either reader admits goes to a stop only if the other flags it; Astra's confidence is never used to skip the second reader. | - | active | phase 9.2.2 plan (filed as T3.1; re-filed 9.2.2 T1)
+
+M55 | a blind question is asked at most twice on one change; a second disagreement goes up, never a third re-wording. | - | active | phase 9.2.2 plan (filed as T4.1; re-filed 9.2.2 T1)
+
+M56 | tool-trap practice: (a) a tool-trap entry is banked with a fix item and marked misread or misbehaved; (b) a recurring misread gets a refusal message or a brief change, not another entry; (c) a fixed multi-step order becomes one command; (d) a PA3-tool trap goes to pa3_issues.md. | - | active | phase 9.2.2 plan (filed as R1516; re-filed 9.2.2 T1)
+gen9 | Generation 9 entries | see rules/gen9/INDEX.md

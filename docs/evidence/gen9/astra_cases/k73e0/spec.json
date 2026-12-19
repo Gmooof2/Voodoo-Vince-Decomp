@@ -1,0 +1,16 @@
+{
+  "question": "Packet item K39 (8.4 sitting): 3 held rows (0x000DF1C5, 0x000DF2B5, 0x000FFE20) reference D162 statics that lie in retail .data's zero-filled tail, where the linker put .bss. Their plain source form reaches 100 and bytes, but relink.py (LISTED) refuses our .bss at a retail .data VA. Proposed change to relink.py: `_placed` admits our .bss at or past .data's raw end and within its virtual size (the scratch copy in the evidence). Decide whether to land this relink.py change now, or to keep relink.py unchanged until a scratch run clears one of the rows.",
+  "rules": [
+    "D116",
+    "D78",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k73e0/ev/docs/evidence/gen8/packet_8.4.md:1-9",
+    "docs/evidence/gen9/astra_cases/k73e0/ev/docs/evidence/gen8/packet_8.4/statics.md:1-21"
+  ],
+  "options": [
+    "Land the relink.py .bss admit now",
+    "Keep relink.py unchanged until a scratch run clears a row"
+  ]
+}

@@ -1,6 +1,6 @@
 """match_one (1.6 T3): build one function's unit alone and run gate's objdiff + bytes layers on it. NOT a match claim.
 
-CLI: match_one.py --symbol S --task T<n>[.<k>...] [--src DIR (default src)] [--config P] [--ledger P] [--control "<flags>"]
+CLI: match_one.py --symbol S --task T<n>[.<k>...][.c<k>|.b<k>] [--src DIR (default src)] [--config P] [--ledger P] [--control "<flags>"]
   [--listing] [--workdir NAME]  |  match_one.py --table [--ledger P]
   S: exact mangled name from a func line of gate.SYMTABS, else a unique MSVC qualified name (`Class::Method`,
   `Class::~Class`, `std::fill`, a C name without its `_`). Qualified names of `?` symbols come from the pinned
@@ -11,9 +11,12 @@ Target: derived/delink/retail-<pin[:8]>/<gate._tname(unit)>, sha256 == its hashe
 delink.cut_check passes (valid cut.complete, T1 2.1). objdiff via gate._objdiff;
 bytes via byte_compare.setup + compare. Never writes derived/gate/last.json.
 Output: header `<symbol> unit <unit> va 0x.. size 0x..`; `PASS|FAIL objdiff: <pct>`; `PASS|FAIL bytes: <verdict>
-(masked <n>)[ first differing byte +0x<HEX>]`; `flags: <unit flags>`; last line `not a match claim: run PY tools/gate.py`.
+(masked <n>)[ first differing byte +0x<HEX>]` (9.2.1 T7: compare gets the listed size as gate.py does; an extent
+!= listed size prints `FAIL bytes: REFUSED extent ...`, rc 1); `flags: <unit flags>`; last line `not a match claim: pin_rows and relink are not run here; the gate
+decides (coders: precheck first)` (9.2.1 T7; was: `run PY tools/gate.py`).
 Exit: 0 objdiff 100.0 and bytes `match`; 1 any failure; 2 refusal (symbol absent/ambiguous, no unit/source,
-build.Refuse, byte_compare.Refuse, --task missing). W removed on pass, kept (path printed) on fail or --listing.
+build.Refuse, byte_compare.Refuse, --task missing; 9.2.1 T7: a build failing C1083 (--src not a full copy), not counted;
+--control not starting with / or - (Git Bash path rewrite), no row). W removed on pass, kept (path printed) on fail or --listing.
 Ledger (2.2 T2): every run, refusals too (except an invalid --task, refused rc 2 with no row, 5.4 T2), appends one JSON line to --ledger (default docs/matching/attempts-<phase>.jsonl,
 4.4 T11: attempts.jsonl is the frozen base; readers take it first, then the phase files by phase; relative to the repo): keys ts (UTC ISO seconds), phase (byte_compare._phase_run_dir().name), task, symbol, va
 ("0x%08X"), size (int), insns (iced Decoder(32) count over retail bytes [va, va+size)), unit, opt (flags built with),
@@ -33,7 +36,7 @@ whenever match_one runs may overlap (coders in parallel), one NAME per coder (C0
 5.5 T6: a run holds an OS byte lock on `<W>.lock` (beside W) from before the wipe until its row is written; a second
 run on the same W refuses `workdir busy` (rc 2 row, which is_attempt never counts) and touches nothing.
 --table: writes docs/matching/attempts_by_size.md from the ledger + config/matched_set.toml (definitions in its
-header; deterministic, no timestamp) and exits 0.
+header; deterministic, no timestamp); exit 0; 1 a matched symbol has no passing attempt row; 2 refused inputs.
 """
 import argparse
 import contextlib
@@ -256,6 +259,12 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
         except build.BuildFailed as e:
             for f in e.failures:
                 print(f"FAIL build: {f['source']} {f['codes']}")
+                for ln in (f.get("text") or "").splitlines()[-15:]:  # 9.2.1 T7 (cookbook/gen8/C0519): cl's own output
+                    print(f"  {ln}")
+            if any("C1083" in f["codes"] for f in e.failures):  # 9.2.1 T7: a tree mistake, no object built
+                print("match_one: REFUSED build: C1083: --src must be a full copy of src/ (headers too); not counted, "
+                      "the same source may be re-run", file=sys.stderr)
+                rc = 2
             raise _Done
         except build.Refuse as e:
             print(f"match_one: REFUSED build: {e}", file=sys.stderr)
@@ -294,15 +303,24 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
                 symbols=[str(p) for p in gate.SYMTABS], xbe=None, config=config))
             cap = io.StringIO()
             with contextlib.redirect_stdout(cap):
-                bv, nmask, _n = byte_compare.compare(obj, mangled, va, byname, xb, x)
+                bv, nmask, _n = byte_compare.compare(obj, mangled, va, byname, xb, x, size)  # 9.2.1 T7: size as gate.py
         except byte_compare.Refuse as e:
-            print(f"match_one: REFUSED bytes: {e}", file=sys.stderr)
-            rc = 2
-            raise _Done
+            if not str(e).startswith("extent of "):
+                hint = ("; row still under #ifdef NON_MATCHING? un-guard it in a --src copy" if "not defined in" in str(e)
+                        else "")  # 9.2.1 T7
+                print(f"match_one: REFUSED bytes: {e}{hint}", file=sys.stderr)
+                rc = 2
+                raise _Done
+            # 9.2.1 T7: the gate's extent refusal is a failed bytes verdict there (gate.py bytes layer), so here too: rc 1, a
+            # counted attempt, never a pass (C0571: _inflate passed here and failed the gate)
+            bv, nmask, cap = f"REFUSED {e}", None, io.StringIO()
         rec["bytes"] = bv
         first = re.search(r"first at \+0x([0-9A-Fa-f]+)", cap.getvalue())  # 5.2 T7: first differing byte offset
-        print(f"{'PASS' if bv == 'match' else 'FAIL'} bytes: {bv} (masked {nmask})"
-              + (f" first differing byte +0x{first.group(1).upper()}" if first else ""))
+        if nmask is None:
+            print(f"FAIL bytes: {bv}; if the build is right: a trailing jump table in the cut symbol (C0070)")
+        else:
+            print(f"{'PASS' if bv == 'match' else 'FAIL'} bytes: {bv} (masked {nmask})"
+                  + (f" first differing byte +0x{first.group(1).upper()}" if first else ""))
         print(f"flags: {' '.join(built[u]['flags']) if isinstance(built[u]['flags'], list) else built[u]['flags']}")
         rc = 0 if ok_o and bv == "match" else 1
     except _Done:
@@ -313,7 +331,7 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
         print(f"workdir kept: {w}")
     if control is not None:
         print("control run: no claim")
-    print("not a match claim: run PY tools/gate.py")
+    print("not a match claim: pin_rows and relink are not run here; the gate decides (coders: precheck first)")
     return rc
 
 
@@ -447,7 +465,8 @@ def table(ledger):
         for s in missing:
             print(f"match_one: matched without a passing attempt row (kind attempt or listing, rc 0): {s}", file=sys.stderr)
         print(f"match_one: FAIL {len(missing)} of {len(matched)} matched symbols unledgered in {' + '.join(_rel(x) for x in ledger)};"
-              " table not written", file=sys.stderr)
+              " table not written; after a re-cut rename: match_one --symbol <new name> --task T<n> per name listed",
+              file=sys.stderr)  # 9.2.1 T7 (C0558)
         return 1
     out = ["# Match attempts by function size",
            "",
@@ -549,12 +568,28 @@ def _unlock_workdirs():
         fh.close()
 
 
+EPILOG = """\
+forms: --symbol S --task ID [--src DIR] [--control FLAGS] [--listing] [--workdir NAME]  |  --table [--ledger P]
+exit (run): 0 objdiff 100.0 and bytes match; 1 a failure (extent != listed size too); 2 refused.
+  --table: 0 written; 1 a matched symbol has no passing attempt row (table not written); 2 refused inputs.
+writes: one ledger row per run (default tracked docs/matching/attempts-<phase>.jsonl); workdir W =
+  <.run/phase>/match_one[.NAME], wiped on pass, kept on fail or with --listing; --table: tracked
+  docs/matching/attempts_by_size.md.
+refused rc 2 with a row: cut not complete; symbol absent or ambiguous; no unit or source; resubmission (symbol,
+  source sha256, opt and kind equal an rc 0/1 row: change the source); workdir busy; build or bytes refusals (symbol not
+  defined: still guarded?); C1083 (--src not a full copy; not counted). With no row: a bad --task; a --control value not
+  starting with / or - (Git Bash rewrote it: MSYS_NO_PATHCONV=1).
+Not a match claim: the gate decides. Full contract: the module docstring.
+"""
+
+
 def main(argv):
-    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--symbol")
-    ap.add_argument("--task", help="T<n> or dotted T<n>.<k>[.<m>...], required for a run")
-    ap.add_argument("--src", default=str(REPO / "src"))
-    ap.add_argument("--config")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0], epilog=EPILOG,  # 9.2.1 T7: help form H
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--symbol", help="mangled func name, or a unique qualified name (Class::Method)")
+    ap.add_argument("--task", help="plan id T<n>[.<k>...] or agent id T<n>[.<k>...].c<k>/.b<k>, stored as given")
+    ap.add_argument("--src", default=str(REPO / "src"), help="a full copy of src/ to build from (default src)")
+    ap.add_argument("--config", help="local paths config (default config/local_paths.json)")
     ap.add_argument("--ledger", help="ledger file (default: a run appends to docs/matching/attempts-<phase>.jsonl; "
                     "--table reads attempts.jsonl then every attempts-<phase>.jsonl, 4.4 T11)")
     ap.add_argument("--control", metavar="FLAGS", help='build the unit with opt = FLAGS, e.g. "/O1 /Oy-"')
@@ -572,8 +607,14 @@ def main(argv):
         ap.error("--symbol is required (or --table)")
     # 5.4 T2: validated before the row, so a refused id writes no ledger row; dotted ids (T12.1) accepted
     # was: inside the try, re.fullmatch(r"T\d+", a.task), the refusal row appended in `finally`
-    if not (a.task and re.fullmatch(r"T\d+(\.\d+)*", a.task)):
-        print(f"match_one: REFUSED --task T<n> or T<n>.<k> required (got {a.task!r})", file=sys.stderr)
+    # 9.2.1 T7: agent ids (T7.c1, T7.b2) accepted and stored as given; was: r"T\d+(\.\d+)*"
+    if not (a.task and re.fullmatch(r"T\d+(\.\d+)*(\.[cb]\d+)?", a.task)):
+        print(f"match_one: REFUSED --task: plan id T<n>[.<k>...] or agent id T<n>[.<k>...].c<k>/.b<k> required "
+              f"(got {a.task!r})", file=sys.stderr)
+        return 2
+    if a.control is not None and not a.control.startswith(("/", "-")):  # 9.2.1 T7: no row, as --task
+        print(f"match_one: REFUSED --control {a.control!r}: Git Bash rewrote the flags: prefix this command with "
+              "MSYS_NO_PATHCONV=1", file=sys.stderr)
         return 2
     rec = dict.fromkeys(KEYS)
     rec.update(ts=datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),

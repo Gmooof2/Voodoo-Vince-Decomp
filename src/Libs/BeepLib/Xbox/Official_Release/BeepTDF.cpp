@@ -172,9 +172,8 @@ public:
     typedef pair<const _Kty, _Ty> value_type;
 };
 
-template <class _Traits> class _Tree {
-public:
-    typedef typename _Traits::key_type key_type;
+template <class _Traits> class _Tree_nod : public _Traits { // VC 7.1 <xtree>
+protected:
     typedef typename _Traits::value_type value_type;
 
     struct _Node {
@@ -182,7 +181,16 @@ public:
         _Node* _Parent;                // 0x04
         _Node* _Right;                 // 0x08
         value_type _Myval;             // 0x0C
+        char _Color;                   // 0x2C
+        char _Isnil;                   // 0x2D
     };
+};
+
+template <class _Traits> class _Tree : public _Tree_nod<_Traits> {
+public:
+    typedef typename _Traits::key_type key_type;
+    typedef typename _Traits::value_type value_type;
+    typedef typename _Tree_nod<_Traits>::_Node _Node;
     typedef _Node* _Nodeptr;
 
     class const_iterator {
@@ -209,8 +217,23 @@ public:
     void clear();
 
 protected:
-    void _Init();
+    static char& _Isnil(_Nodeptr _Pnode) { return ((char&)(*_Pnode)._Isnil); }
+    static _Nodeptr& _Left(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Left); }
+    static _Nodeptr& _Parent(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Parent); }
+    static _Nodeptr& _Right(_Nodeptr _Pnode) { return ((_Nodeptr&)(*_Pnode)._Right); }
+    void _Init()
+    {
+        _Myhead = _Buynode();
+        _Isnil(_Myhead) = true;
+        _Root() = _Myhead;
+        _Lmost() = _Myhead, _Rmost() = _Myhead;
+        _Mysize = 0;
+    }
     void _Tidy();
+    _Nodeptr _Buynode();
+    _Nodeptr& _Root() const { return (_Parent(_Myhead)); }
+    _Nodeptr& _Lmost() const { return (_Left(_Myhead)); }
+    _Nodeptr& _Rmost() const { return (_Right(_Myhead)); }
 
 private:
     char _Alval;                       // 0x00
@@ -679,11 +702,13 @@ template unsigned int std::basic_string<char,std::char_traits<char>,std::allocat
 // mangled return type needs it) and the VC 7.1 xtree accessors _Buynode, _Isnil, _Root, _Lmost, _Rmost, _Left, _Parent,
 // _Right; reverted: moving _Node stales config/provenance_accepted.txt `members` entries (outside this task's files)
 // and the VC 7.1 xtree _Init body verbatim as an out-of-class template definition above this instantiation
+// 9.2.2 T6.c1 (1 att): alias _Init<map<BeepString,BeepTDF*>> with _Node in a _Tree_nod base (member lines textually
+// unchanged, nested value_type typedef) and the in-class VC 7.1 _Init: match_one objdiff 100.0, bytes match (masked 0);
+// precheck provenance: the 4 `members` baseline lines (provenance_accepted.txt:378-381) go stale -> locked-change: T12
+// old guard (6.5 T12.c5): match_one objdiff None, bytes match (masked 0); wall: fold-name, the delink cut names this VA
+// the _Init of _Tree<_Tmap_traits<BeepString,BeepTDF*,...> > (a fold alias), so objdiff finds no pair for the Record* name
+// T12.c26: alias _Init<map<BeepString,BeepTDF*>> gives C4661 (no _Init body in the shell); needs _Tree_nod layout
+// 9.2.2 T6.c2: claimed under the cut's alias with the 4 stale lines removed (removal-only list change, M51)
 // FUNCTION: USA 0x0003437C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff None, bytes match (masked 0), 6.5 T12.c5; wall: fold-name, the delink cut names this VA
-// the _Init of _Tree<_Tmap_traits<BeepString,BeepTDF*,...> > (a fold alias), so objdiff finds no pair for this row's name
-// T12.c26: alias _Init<map<BeepString,BeepTDF*>> gives C4661 (no _Init body in the shell); needs _Tree_nod layout; accepted-line shrink is LISTED -> T17
-template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,BeepTDF::Record *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,BeepTDF::Record *> >,0> >::_Init();
-#endif
+template void std::_Tree<std::_Tmap_traits<BeepString,BeepTDF *,std::less<BeepString >,std::allocator<std::pair<BeepString const ,BeepTDF *> >,0> >::_Init();

@@ -174,16 +174,28 @@ public:
         iterator& operator++() { _Ptr = _Ptr->_Next; return (*this); }
         bool operator==(const iterator& _Right) const { return (_Ptr == _Right._Ptr); }
         bool operator!=(const iterator& _Right) const { return (!(*this == _Right)); }
+        _Nodeptr _Mynode() const { return (_Ptr); }
         _Nodeptr _Ptr;
     };
     list() : _Myhead(_Buynode()), _Mysize(0) {}
+    static _Nodeptr& _Nextnode(_Nodeptr _Pnode) { return (_Pnode->_Next); }
+    static _Nodeptr& _Prevnode(_Nodeptr _Pnode) { return (_Pnode->_Prev); }
     iterator begin() { return (iterator(_Myhead->_Next)); }
     iterator end() { return (iterator(_Myhead)); }
     void push_back(const T& _Val) { _Insert(end(), _Val); }
-    void _Insert(iterator _Where, const T& _Val);
+    void _Insert(iterator _Where, const T& _Val)
+    {
+        _Nodeptr _Pnode = _Where._Mynode();
+        _Nodeptr _Newnode = _Buynode(_Pnode, _Prevnode(_Pnode), _Val);
+        _Incsize(1);
+        _Prevnode(_Pnode) = _Newnode;
+        _Nextnode(_Prevnode(_Newnode)) = _Newnode;
+    }
 
 protected:
     _Nodeptr _Buynode(); // retail ?_Buynode@...IDirectSoundBuffer...@IAEPAU_Node@...@XZ 0x000B937C
+    _Nodeptr _Buynode(_Nodeptr _Narg, _Nodeptr _Parg, const T& _Val); // retail 0x000B9318, out of line
+    void _Incsize(unsigned int _Count); // retail fold 0x000B481E, out of line
 
 private:
     char _Alval;                       // 0x00
@@ -694,6 +706,10 @@ template void std::_Tree<std::_Tset_traits<SoundStreamer *,std::less<SoundStream
 // FUNCTION: USA 0x000B9F2D
 // NAME: proto-pdb:default.pdb
 template std::list<IDirectSoundBuffer *,std::allocator<IDirectSoundBuffer *> >::list();
+
+// FUNCTION: USA 0x000BA3AC
+// NAME: proto-pdb:default.pdb
+template void std::list<IDirectSoundBuffer *,std::allocator<IDirectSoundBuffer *> >::_Insert(std::list<IDirectSoundBuffer *,std::allocator<IDirectSoundBuffer *> >::iterator,IDirectSoundBuffer * const &);
 
 // FUNCTION: USA 0x000B9F40
 // PROTOTYPE: PREVIEW 0x004A4C60 identical

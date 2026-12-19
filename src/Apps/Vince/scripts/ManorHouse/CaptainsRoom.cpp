@@ -452,6 +452,9 @@ public:
 };
 DECOMP_SIZE_ASSERT(MultiAnimation, 0x14);
 
+// FUNCTION: USA 0x0008F6B0
+// NAME: proto-pdb:default.pdb
+// ??_GDollyMain (alias ??_EDollyMain): compiler-generated with the vtable DollyMain's ctor emits
 // FUNCTION: USA 0x0008F6CC
 // NAME: proto-pdb:default.pdb
 class DollyMain : public CritterMain { // NAME: proto-pdb:default.pdb

@@ -33,18 +33,12 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import coff_info  # noqa: E402
+import vv_inputs  # noqa: E402
 import xbe_info  # noqa: E402
 
 REPO = coff_info.REPO
-def _phase_run_dir():
-    """.run/<phase> for the open plan's `# Phase <id>` heading (as tools/run.sh, msvc_fixtures), else .run."""
-    plan = REPO / "phase-ends" / "current" / "PHASE_PLAN.md"
-    if plan.is_file():
-        for line in plan.read_text(encoding="utf-8").splitlines():
-            m = re.match(r"# Phase (\S+)", line)
-            if m:
-                return REPO / ".run" / m.group(1)
-    return REPO / ".run"
+_phase_run_dir = vv_inputs.phase_run_dir  # T9.1: body moved to vv_inputs; name kept (gate.py patches it; gate,
+# gate_controls, compiler_pin call it)
 
 
 SCRATCH = _phase_run_dir() / "byte_compare_selfcheck"  # was REPO / ".run" / "1.3" / ... (T13, 1.3)
@@ -360,7 +354,7 @@ def self_check(a):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(prog="byte_compare.py", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="byte_compare.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--obj")
     ap.add_argument("--symbol")
     ap.add_argument("--va")

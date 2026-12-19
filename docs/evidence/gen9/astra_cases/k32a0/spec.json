@@ -1,0 +1,16 @@
+{
+  "question": "compiler_pin.md's bullet for ?AnimationFinished@CutsceneDriver@@UAEXI@Z 0x000946F7 cites its slots as a plural list, which pin_rows' hand_iv does not parse, so the line fails `hand-va-iv-unparsed`. Decide how to clear it.",
+  "rules": [
+    "D140",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k32a0/ev/docs/ops/validation/gen8.md:1-3",
+    "docs/evidence/gen9/astra_cases/k32a0/ev/docs/evidence/compiler_pin.md:1-1"
+  ],
+  "options": [
+    "Add a plural slot-list parse to pin_rows' hand_iv",
+    "Reword the bullet: cite slots 5, 12, 14-18, 25, 29 singly, note the rest",
+    "Add the line to IV_UNCOMPUTABLE as a waiver key"
+  ]
+}

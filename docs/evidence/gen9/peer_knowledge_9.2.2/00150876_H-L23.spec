@@ -1,0 +1,1 @@
+{'base': [], 'add_guard': [('    for (unsigned int i = 0; i < numBits; i++) {\n        bits[i].pos.Set(', '    if (numBits > 0)\n    for (unsigned int i = 0; i < numBits; i++) {\n        bits[i].pos.Set(')]}

@@ -1,0 +1,3 @@
+# 5.5 T13 baseline: <check><TAB><path><TAB><verbatim line, surrounding whitespace ignored><TAB><reason>; check in
+# provenance_lint.BASELINE_CHECKS; each entry waives one hit of that check on a line of that text; an unused entry
+# fails `accepted` (stale). Shrink-only: fix a site and delete its entry; never add one for new code.

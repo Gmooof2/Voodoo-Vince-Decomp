@@ -10,7 +10,7 @@ CLI: coff_info.py <obj> [--check-xbe] [--config P]
   its _<8 hex> suffix, counted separately; A = the in-place addend in the obj field). Then proto_map.mask_proc over each
   function body lists reloc sites that are not the start of a decoded 4-byte field.
 Exit: 0 ok; 1 a parse error, or (--check-xbe) any mismatch, unresolved symbol, type other than DIR32 0x0006 /
-  REL32 0x0014, or off-field site; 2 refusal (retail sha1 != config/check.retail_xbe.sha, T5 export missing).
+  REL32 0x0014, or off-field site; 2 refusal (obj missing or unreadable; retail sha1 != config/check.retail_xbe.sha, T5 export missing).
 Prints counts, offsets, VAs, types and names only (D46).
 """
 import argparse
@@ -254,12 +254,16 @@ def check_xbe(c, data, cfg):
 
 
 def main(argv):
-    ap = argparse.ArgumentParser(prog="coff_info.py", description=__doc__.splitlines()[0])
+    ap = argparse.ArgumentParser(prog="coff_info.py", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("obj")
     ap.add_argument("--check-xbe", action="store_true", help="verify every reloc against the retail XBE")
     ap.add_argument("--config", help="config path (default config/local_paths.json)")
     a = ap.parse_args(argv)
-    data = Path(a.obj).read_bytes()
+    try:
+        data = Path(a.obj).read_bytes()
+    except OSError:  # T9.1: missing or unreadable obj is a refusal, not a traceback
+        print(f"coff_info: REFUSED obj not found: {a.obj}", file=sys.stderr)
+        return 2
     try:
         c = parse(data)
     except (BadCoff, struct.error, ValueError) as e:

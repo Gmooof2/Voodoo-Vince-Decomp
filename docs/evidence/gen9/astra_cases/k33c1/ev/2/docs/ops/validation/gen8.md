@@ -1,0 +1,1 @@
+  - L11 a consistent wrong name at a matched VA is never caught by D123 (R1365); symbols.txt names and the OTHER objects of t82r (2; 8.2 T10's D1) and t83r (3; W-T11) rest on review alone; both readers.

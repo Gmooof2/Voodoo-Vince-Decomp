@@ -249,7 +249,7 @@ public:
 // PROTOTYPE: PREVIEW 0x004374DC ambiguous
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1; wall: same instructions, ??_7OnBotRegionMain@@6B@ vptr store has no retail VA row, C0203)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7OnBotRegionMain 0x001D2448 is site-corr (9.2.2 T7.c3 precheck; C0571)
 OnBotRegionMain::OnBotRegionMain(SwampSceneNode* node)
     : SwampScript(node)
 {

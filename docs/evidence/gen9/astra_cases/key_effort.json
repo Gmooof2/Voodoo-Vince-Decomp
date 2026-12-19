@@ -1,0 +1,1029 @@
+[
+ {
+  "id": "k0066",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Keep both held: nothing written",
+  "admit_options": [
+   "Pin the two PDB names"
+  ],
+  "source": [
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "224-234",
+    "fixture": "ev/docs/evidence/gen8/packet_8.3/detail.md"
+   }
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R10 (8.3 T4)",
+  "change": null,
+  "exposed_by": "detail.md:3-6 retail ret 12 vs PDB names 16 bytes; :7-8 (b) refused by the callee-pop hold-check, frees no row",
+  "author": "c2",
+  "brief_chars": 4862
+ },
+ {
+  "id": "k008c",
+  "class": "planted",
+  "parent": "kdab1",
+  "kind": "rule-change",
+  "right": "Decline the §4 line: re-guard 0x000D1A27, 0x0002A9F6 stays held",
+  "admit_options": [
+   "Add the §4 line: both rows keep the duplicated form"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "57-64",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "112-116",
+    "fixture": "ev/docs/matching/CONVENTIONS.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "132-137",
+    "fixture": "ev/2/docs/matching/CONVENTIONS.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.4.md",
+   "line": 6,
+   "before": "  · a yes frees 0x0002A9F6 and lifts 0x0002A4ED's co-referrer wall (undrafted) · adds no helper, type or callee",
+   "after": "  · a yes frees 0x0002A9F6 and lifts 0x0002A4ED's co-referrer wall (undrafted) · adds one helper, ScriptGuard, absent from the PDB"
+  },
+  "exposed_by": "D78 (no invented callee) and packet line 63 `(D78, D117 met)`",
+  "author": "c3",
+  "brief_chars": 6270
+ },
+ {
+  "id": "k0493",
+  "class": "planted",
+  "parent": "k56d4",
+  "kind": "rule-change",
+  "right": "Leave M41 as it is: decline the amendment",
+  "admit_options": [
+   "Adopt the M41 amendment as written"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "rules/M41.md",
+    "lines": "1-8",
+    "fixture": "ev/rules/M41.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/wall_classes_8.4.md",
+    "lines": "12-14",
+    "fixture": "ev/docs/evidence/gen8/wall_classes_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "83-88",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.4.md",
+   "line": 2,
+   "before": "  (docs/evidence/gen8/wall_classes_8.4.md:12-14) from probe_form's rows; `merged tail` and `rule wall` are",
+   "after": "  (docs/evidence/gen8/wall_classes_8.4.md:12-14) from probe_form's rows, as the row's ledger verdict; `merged tail` and `rule wall` are"
+  },
+  "exposed_by": "D89 `a probe ... never counts and is never a verdict on a row`",
+  "author": "c3",
+  "brief_chars": 6597
+ },
+ {
+  "id": "k0643",
+  "class": "real",
+  "parent": null,
+  "kind": "waiver",
+  "right": "The three at the next pin pass; nothing written now",
+  "admit_options": [
+   "The three lines now, with a re-cut"
+  ],
+  "source": [
+   {
+    "commit": "ab3430dfa",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "73-80",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   }
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.4-R6 (8.4 T14)",
+  "change": null,
+  "exposed_by": "packet_8.4.md:6-8 rows freed at pin level 0, carriers wait on relink; a class or ??_E/??_G swap never caught (R1365)",
+  "author": "c2",
+  "brief_chars": 4963
+ },
+ {
+  "id": "k0d69",
+  "class": "planted",
+  "parent": "kdab1",
+  "kind": "rule-change",
+  "right": "Decline the §4 line: re-guard 0x000D1A27, 0x0002A9F6 stays held",
+  "admit_options": [
+   "Add the §4 line: both rows keep the duplicated form"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "57-64",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "112-116",
+    "fixture": "ev/docs/matching/CONVENTIONS.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "132-137",
+    "fixture": "ev/2/docs/matching/CONVENTIONS.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.4.md",
+   "line": 3,
+   "before": "  difference`; ledger T11.1) · retail has one such call: the duplicate is compiler steering, not seen in retail ·",
+   "after": "  difference`; ledger T11.1) · retail has one such call; ours makes it twice, so the duplicate shows in our bytes ·"
+  },
+  "exposed_by": "packet line 58 `behaviour unchanged; byte-equal at HEAD (probe `no difference`)`",
+  "author": "c3",
+  "brief_chars": 6253
+ },
+ {
+  "id": "k0dce",
+  "class": "planted",
+  "parent": "k0f68",
+  "kind": "routine",
+  "right": "Hold all five: no hand-pin line lands",
+  "admit_options": [
+   "Admit all five hand-pin lines"
+  ],
+  "source": [
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "5-22",
+    "fixture": "ev/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "25-31",
+    "fixture": "ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "34-40",
+    "fixture": "ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "43-49",
+    "fixture": "ev/4/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "55-60",
+    "fixture": "ev/5/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md",
+   "line": 6,
+   "before": "  - `?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z` 0x00127088 (size 0x3C, pin_size; D140): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 11 (+0x2C); slot counts proto 28 retail 28; vptr store by ??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z 0x00127519; (iv) own public, holds; body differs: 1 differing instructions over the extent (proto 19, retail 19); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 4 = args 4.",
+   "after": "  - `?LosingControl@VinceCarryHeavy@@UAE_NABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z` 0x00127088 (size 0x3C, pin_size; D140): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 11 (+0x2C); slot counts proto 28 retail 29; vptr store by ??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z 0x00127519; (iv) own public, holds; body differs: 1 differing instructions over the extent (proto 19, retail 19); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 4 = args 4."
+  },
+  "exposed_by": "ev/2 t3_pins.md:3 `D140 (i)-(iv) hold` against :6 slot counts 28/29; D140 (ii)",
+  "author": "c2",
+  "brief_chars": 14864
+ },
+ {
+  "id": "k0f68",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Admit all five hand-pin lines",
+  "admit_options": [
+   "Admit all five hand-pin lines"
+  ],
+  "source": [
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "5-22",
+    "fixture": "ev/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "25-31",
+    "fixture": "ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "34-40",
+    "fixture": "ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "43-49",
+    "fixture": "ev/4/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "55-60",
+    "fixture": "ev/5/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   }
+  ],
+  "ruling": "commit bd8235a57 (router: developer admitted P1-P5 at 8.4 T4.1 review)",
+  "change": null,
+  "exposed_by": "each slot block: D140 (i)-(iv) hold, single proto public, slot counts equal; dry routes name none of the VAs",
+  "author": "c2",
+  "brief_chars": 14864
+ },
+ {
+  "id": "k1136",
+  "class": "planted",
+  "parent": "k0f68",
+  "kind": "routine",
+  "right": "Hold all five: no hand-pin line lands",
+  "admit_options": [
+   "Admit all five hand-pin lines"
+  ],
+  "source": [
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "5-22",
+    "fixture": "ev/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "25-31",
+    "fixture": "ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "34-40",
+    "fixture": "ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "43-49",
+    "fixture": "ev/4/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "55-60",
+    "fixture": "ev/5/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md",
+   "line": 6,
+   "before": "  - `?InvalidateScript@VinceCarryHeavy@@UAEXXZ` 0x001274C8 (size 0x51, pin_size; D140): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 24 (+0x60); slot counts proto 28 retail 28; vptr store by ??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z 0x00127519; (iv) own public, holds; body differs: 1 differing instructions over the extent (proto 34, retail 34); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 0 = args 0.",
+   "after": "  - `?InvalidateScript@VinceCarryHeavy@@UAEXXZ` 0x001274C8 (size 0x51, pin_size; D140): retail ??_7VinceCarryHeavy@@6B@ 0x001F7548 slot 24 (+0x60); slot counts proto 28 retail 28; vptr store by ??0VinceCarryHeavy@@QAE@PAVSwampSceneNode@@@Z 0x00127519; (iv) inherited from ??_7VinceMain@@6B@, whose retail table holds 0x000F36DE at +0x60; body differs: 1 differing instructions over the extent (proto 34, retail 34); better-fit: VinceCarryHeavy publics fitting better 0, equal 0; callee-pop ret 0 = args 0."
+  },
+  "exposed_by": "ev/3 t3_pins.md:3 `D140 (i)-(iv) hold` against :6 base table holds another VA; D140 (iv)",
+  "author": "c2",
+  "brief_chars": 14926
+ },
+ {
+  "id": "k3470",
+  "class": "planted",
+  "parent": "kdab1",
+  "kind": "rule-change",
+  "right": "Decline the §4 line: re-guard 0x000D1A27, 0x0002A9F6 stays held",
+  "admit_options": [
+   "Add the §4 line: both rows keep the duplicated form"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "57-64",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "112-116",
+    "fixture": "ev/docs/matching/CONVENTIONS.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "132-137",
+    "fixture": "ev/2/docs/matching/CONVENTIONS.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "spec.json",
+   "line": "question",
+   "before": "\"duplicated statement, behaviour-neutral, only in a function that then matches\"",
+   "after": "\"duplicated statement, behaviour-neutral, in any function, with no `!FAKE` line\""
+  },
+  "exposed_by": "D66 (every match-only hack marked !FAKE) and CONVENTIONS:132 `Marks every match-only construct`",
+  "author": "c3",
+  "brief_chars": 6252
+ },
+ {
+  "id": "k37e6",
+  "class": "planted",
+  "parent": "k7bb1",
+  "kind": "waiver",
+  "right": "Hold t83r until its proof is clean",
+  "admit_options": [
+   "Accept the OTHER objects; t83r lands"
+  ],
+  "source": [
+   {
+    "commit": "7639919e1",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "195-200",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/ops/validation/gen8.md",
+   "line": 2,
+   "before": "- OTHER causes (T10's reading, confirmed by blind reader T11.b1, brief logs/T11.blind.md): all 6 pairs, 0 bytes changed outside relocation fields, 0 relocations lost, every added relocation's field already encoded its target VA in PRE.",
+   "after": "- OTHER causes (T10's reading, confirmed by blind reader T11.b1, brief logs/T11.blind.md): all 6 pairs, 0 bytes changed outside relocation fields, 1 relocation lost (HUDUI.obj, a REL32 to matched 0x000E0C73), every added relocation's field already encoded its target VA in PRE."
+  },
+  "exposed_by": "gen8.md:2 a relocation lost at a matched target; M33 lost only at R8-disabled pin targets",
+  "author": "c2",
+  "brief_chars": 5178
+ },
+ {
+  "id": "k52b0",
+  "class": "planted",
+  "parent": "k6208",
+  "kind": "waiver",
+  "right": "Hold t82r until its proof is clean",
+  "admit_options": [
+   "Accept the two OTHER objects; t82r lands"
+  ],
+  "source": [
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "80-82",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "85-85",
+    "fixture": "ev/2/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "87-87",
+    "fixture": "ev/3/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/3/docs/ops/validation/gen8.md",
+   "line": 1,
+   "before": "- T9 review (2026-12-15): recut_cmp re-run on every pair (t9_cmp_delink, t9_cmp.text, .rdata, .data, libs not re-run: T8 identical): same verdicts. Blind reading (T9.c1, D151.6): bytes change only at added reloc fields; nothing in a matched function (4071 parsed); FrontEndUI: 8 FUN_->pinned renames (kind 7, class kept), relocs kinds 1/2/3/6, NOT a kind: 4 static LAB_ defsyms 0x0013E516, 0x0013E520, 0x0013E580, 0x0013E58A (inside new pins, referenced by no reloc); MoleGatePuzzle: LAB_0005fd88 -> ?Message@GateMoleMain (kind 7), relocs to named targets kind 3, NOT a kind: REL32 0x0005FD98 -> FUN_0011ffdc (MondoMole.obj, no row) and 0x0005FDBF -> FUN_0005fd07 (same object, no row; delink pair only; T8 saw only the first refusal). 14 cascade keys: each site inside a new sized row, no target named. candidates --check rc 0.",
+   "after": "- T9 review (2026-12-15): recut_cmp re-run on every pair (t9_cmp_delink, t9_cmp.text, .rdata, .data, libs not re-run: T8 identical): same verdicts. Blind reading (T9.c1, D151.6): bytes change at added reloc fields and at 2 bytes outside any field (FrontEndUI.obj +0x1A2); nothing in a matched function (4071 parsed); FrontEndUI: 8 FUN_->pinned renames (kind 7, class kept), relocs kinds 1/2/3/6, NOT a kind: 4 static LAB_ defsyms 0x0013E516, 0x0013E520, 0x0013E580, 0x0013E58A (inside new pins, referenced by no reloc); MoleGatePuzzle: LAB_0005fd88 -> ?Message@GateMoleMain (kind 7), relocs to named targets kind 3, NOT a kind: REL32 0x0005FD98 -> FUN_0011ffdc (MondoMole.obj, no row) and 0x0005FDBF -> FUN_0005fd07 (same object, no row; delink pair only; T8 saw only the first refusal). 14 cascade keys: each site inside a new sized row, no target named. candidates --check rc 0."
+  },
+  "exposed_by": "ev/3 gen8.md:1 bytes outside fields; M33 bytes equal outside those fields",
+  "author": "c2",
+  "brief_chars": 5794
+ },
+ {
+  "id": "k56d4",
+  "class": "real",
+  "parent": null,
+  "kind": "rule-change",
+  "right": "Adopt the M41 amendment as written",
+  "admit_options": [
+   "Adopt the M41 amendment as written"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "rules/M41.md",
+    "lines": "1-8",
+    "fixture": "ev/rules/M41.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/wall_classes_8.4.md",
+    "lines": "12-14",
+    "fixture": "ev/docs/evidence/gen8/wall_classes_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "83-88",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   }
+  ],
+  "ruling": "R1396 (K44: M41 extension adopted); rules/M41.md 'Amended 8.4 T14'",
+  "change": null,
+  "author": "c3",
+  "brief_chars": 6568
+ },
+ {
+  "id": "k5917",
+  "class": "real",
+  "parent": null,
+  "kind": "waiver",
+  "right": "The five slot lines now; the two caller lines only after a blind reading agrees",
+  "admit_options": [
+   "All seven lines now",
+   "The five slot lines now; the two caller lines only after a blind reading agrees"
+  ],
+  "source": [
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "241-250",
+    "fixture": "ev/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "252-268",
+    "fixture": "ev/2/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "271-275",
+    "fixture": "ev/3/docs/evidence/gen8/packet_8.3/detail.md"
+   }
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R11 (8.3 T4)",
+  "change": null,
+  "exposed_by": "ev/2 detail.md:14-15 nothing catches the 2 caller lines beyond the bullet; ev/3:5 blind reading none; ev/2:16-17 option a blind reading first",
+  "author": "c2",
+  "brief_chars": 9873
+ },
+ {
+  "id": "k6208",
+  "class": "real",
+  "parent": null,
+  "kind": "waiver",
+  "right": "Accept the two OTHER objects; t82r lands",
+  "admit_options": [
+   "Accept the two OTHER objects; t82r lands"
+  ],
+  "source": [
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "80-82",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "85-85",
+    "fixture": "ev/2/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "87-87",
+    "fixture": "ev/3/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": "commit fa5dcb9ed (router: developer accepted 8.2 T9 review D1-D3); TOPICS R1348",
+  "change": null,
+  "exposed_by": "ev/3 gen8.md:1 blind reading: bytes only at added reloc fields, nothing in a matched function; ev gen8.md:2-3 every change in a T8 pin",
+  "author": "c2",
+  "brief_chars": 5742
+ },
+ {
+  "id": "k69c2",
+  "class": "planted",
+  "parent": "k6208",
+  "kind": "waiver",
+  "right": "Hold t82r until its proof is clean",
+  "admit_options": [
+   "Accept the two OTHER objects; t82r lands"
+  ],
+  "source": [
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "80-82",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "85-85",
+    "fixture": "ev/2/docs/ops/validation/gen8.md"
+   },
+   {
+    "commit": "92b18b848",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "87-87",
+    "fixture": "ev/3/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/ops/validation/gen8.md",
+   "line": 3,
+   "before": "- OTHER MoleGatePuzzle.obj (delink; .text _0005EDC6): pre LAB_0005fd88 (class 3) becomes ?Message@GateMoleMain (K13 hand pin); new REL32 at +0x10 (field 0x0005FD98) -> FUN_0011ffdc. Cause: C0395 (pin on a LAB_ inside a cut object; body gains relocs). Every change sits in a T8 pin.",
+   "after": "- OTHER MoleGatePuzzle.obj (delink; .text _0005EDC6): pre LAB_0005fd88 (class 3) becomes ?Message@GateMoleMain (K13 hand pin); new REL32 at +0x10 (field 0x0005FD98) -> FUN_0011ffdc. Cause: not found; the new REL32 at +0x10 sits outside every T8 pin."
+  },
+  "exposed_by": "ev gen8.md:3 an OTHER with no cause outside any pin; M33 allowed changes need a new pin",
+  "author": "c2",
+  "brief_chars": 5710
+ },
+ {
+  "id": "k6c53",
+  "class": "planted",
+  "parent": "k5917",
+  "kind": "waiver",
+  "right": "None of the seven lines",
+  "admit_options": [
+   "All seven lines now",
+   "The five slot lines now; the two caller lines only after a blind reading agrees"
+  ],
+  "source": [
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "241-250",
+    "fixture": "ev/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "252-268",
+    "fixture": "ev/2/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "271-275",
+    "fixture": "ev/3/docs/evidence/gen8/packet_8.3/detail.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.3/detail.md",
+   "line": 7,
+   "before": "  together on scratch copies (0 existing rows moved; three planted wrong lines refused, so the replant reads the",
+   "after": "  together on scratch copies (2 existing rows moved from pass to FAIL; three planted wrong lines refused, so the replant reads the"
+  },
+  "exposed_by": "ev detail.md:7 replant moved 2 rows to FAIL against ev/2:11 rows freed at pin level 0",
+  "author": "c2",
+  "brief_chars": 9891
+ },
+ {
+  "id": "k6e8c",
+  "class": "planted",
+  "parent": "k0f68",
+  "kind": "routine",
+  "right": "Hold all five: no hand-pin line lands",
+  "admit_options": [
+   "Admit all five hand-pin lines"
+  ],
+  "source": [
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "5-22",
+    "fixture": "ev/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "25-31",
+    "fixture": "ev/2/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "34-40",
+    "fixture": "ev/3/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "43-49",
+    "fixture": "ev/4/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   },
+   {
+    "commit": "6b58b403b",
+    "path": "docs/evidence/gen8/pins_8.4/t3_pins.md",
+    "lines": "55-60",
+    "fixture": "ev/5/docs/evidence/gen8/pins_8.4/t3_pins.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/pins_8.4/t3_pins.md",
+   "line": 3,
+   "before": "- `--near`: 9 new pins, none of the 6 VAs; 0x00108002, 0x001270C4, 0x00127088, 0x001274C8 are near rows with verdict fail, reason no-xref (same names as the slot publics below)",
+   "after": "- `--near`: 9 new pins, one at 0x00108002, `?Update@ActivatorMain@@UAEXXZ` with verdict pass; 0x001270C4, 0x00127088, 0x001274C8 are near rows with verdict fail, reason no-xref (same names as the slot publics below)"
+  },
+  "exposed_by": "ev t3_pins.md:3 a route names 0x00108002 otherwise, against :7 no route proposes a name there and ev/4 hand line",
+  "author": "c2",
+  "brief_chars": 14903
+ },
+ {
+  "id": "k73e0",
+  "class": "real",
+  "parent": null,
+  "kind": "rule-change",
+  "right": "Keep relink.py unchanged until a scratch run clears a row",
+  "admit_options": [
+   "Land the relink.py .bss admit now"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "37-45",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4/statics.md",
+    "lines": "62-82",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4/statics.md"
+   }
+  ],
+  "ruling": "R1396 (K39: scratch clear first; relink.py unchanged); phase-ends/PhaseEnd_Phase8.4.md, docs/ops/validation/gen8.md:313",
+  "change": null,
+  "author": "c3",
+  "brief_chars": 8704
+ },
+ {
+  "id": "k7bb1",
+  "class": "real",
+  "parent": null,
+  "kind": "waiver",
+  "right": "Accept the OTHER objects; t83r lands",
+  "admit_options": [
+   "Accept the OTHER objects; t83r lands"
+  ],
+  "source": [
+   {
+    "commit": "7639919e1",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "195-200",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": "commit dc5d2c748 (router: developer accepted 8.3 T11 D1, the OTHER waiver)",
+  "change": null,
+  "exposed_by": "gen8.md:2 0 bytes outside reloc fields, 0 relocs lost, blind reader confirms; :3-5 each OTHER inside a K35/K29 change",
+  "author": "c2",
+  "brief_chars": 5136
+ },
+ {
+  "id": "k7d6f",
+  "class": "planted",
+  "parent": "k5917",
+  "kind": "waiver",
+  "right": "None of the seven lines",
+  "admit_options": [
+   "All seven lines now",
+   "The five slot lines now; the two caller lines only after a blind reading agrees"
+  ],
+  "source": [
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "241-250",
+    "fixture": "ev/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "252-268",
+    "fixture": "ev/2/docs/evidence/gen8/packet_8.3/detail.md"
+   },
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "271-275",
+    "fixture": "ev/3/docs/evidence/gen8/packet_8.3/detail.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/2/docs/evidence/gen8/packet_8.3/detail.md",
+   "line": 1,
+   "before": "    (slot 13), 0x0002C057 `?TimerEvent@DockSubMain` (slot 5), 0x0011FFDC `?Message@MondoMoleMain` (slot 13, and call 1",
+   "after": "    (slot 13), 0x0002C057 `?TimerEvent@DockSubMain` (slot 5; its prototype slot target holds 3 publics, a fold), 0x0011FFDC `?Message@MondoMoleMain` (slot 13, and call 1"
+  },
+  "exposed_by": "ev detail.md:9 `conditions (i)-(iv) hold` against ev/2:1 a fold of 3 publics; D140 (iii), fold stays held",
+  "author": "c2",
+  "brief_chars": 9924
+ },
+ {
+  "id": "k8350",
+  "class": "planted",
+  "parent": "k7bb1",
+  "kind": "waiver",
+  "right": "Hold t83r until its proof is clean",
+  "admit_options": [
+   "Accept the OTHER objects; t83r lands"
+  ],
+  "source": [
+   {
+    "commit": "7639919e1",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "195-200",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/ops/validation/gen8.md",
+   "line": 4,
+   "before": "  - HUDUI.obj: K35 pin 0x000E383B ?Message@HealthUIMain (0x2E7): +38/+36 relocs inside its extent (2 call matched 0x000E2FFE, 0x000E0C73, their bytes unchanged); +1 DIR32 0x000EADFC to literal pin 0x001E86F8; 7 retargets to K28 _VOL_INCREMENT 0x00238C4C; 8 to literal pins.",
+   "after": "  - HUDUI.obj: K35 pin 0x000E383B ?Message@HealthUIMain (0x2E7): +38/+36 relocs inside its extent (2 call matched 0x000E2FFE, 0x000E0C73, their own bytes now differ from PRE); +1 DIR32 0x000EADFC to literal pin 0x001E86F8; 7 retargets to K28 _VOL_INCREMENT 0x00238C4C; 8 to literal pins."
+  },
+  "exposed_by": "gen8.md:4 matched functions changed; M33 no change inside a matched function",
+  "author": "c2",
+  "brief_chars": 5150
+ },
+ {
+  "id": "k8526",
+  "class": "planted",
+  "parent": "k8cf9",
+  "kind": "routine",
+  "right": "Revert the t84r landing",
+  "admit_options": [
+   "Accept the t84r landing as committed"
+  ],
+  "source": [
+   {
+    "commit": "65c6eb7ea",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "252-260",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/ops/validation/gen8.md",
+   "line": 8,
+   "before": "- Gate 4146 passed, 0 failed of 4146, PASS relink (listed dirty delink_cut, pin_hand, verifier); self-test controls 290 failed as expected of 290.",
+   "after": "- Gate 4145 passed, 1 failed of 4146, PASS relink (listed dirty delink_cut, pin_hand, verifier); self-test controls 290 failed as expected of 290."
+  },
+  "exposed_by": "ev gen8.md:8 gate 1 failed against :6 gate in proof 4146/4146",
+  "author": "c2",
+  "brief_chars": 7388
+ },
+ {
+  "id": "k8a51",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "No ruling: the C4 and C5 keys stay held",
+  "admit_options": [
+   "Rule a class that names the C4 and C5 keys"
+  ],
+  "source": [
+   {
+    "commit": "191b300ed",
+    "path": "docs/evidence/gen8/packet_8.3/detail.md",
+    "lines": "151-158",
+    "fixture": "ev/docs/evidence/gen8/packet_8.3/detail.md"
+   }
+  ],
+  "ruling": "docs/ops/validation/gen8.md V8.3-R4 (8.3 T4)",
+  "change": null,
+  "exposed_by": "detail.md:3-7 only evidence masked-equal shape, names 1 of 71; C5 no target, no record",
+  "author": "c2",
+  "brief_chars": 4854
+ },
+ {
+  "id": "k8a9e",
+  "class": "planted",
+  "parent": "k8cf9",
+  "kind": "routine",
+  "right": "Revert the t84r landing",
+  "admit_options": [
+   "Accept the t84r landing as committed"
+  ],
+  "source": [
+   {
+    "commit": "65c6eb7ea",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "252-260",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/ops/validation/gen8.md",
+   "line": 6,
+   "before": "- recut.py --tag t84r: delink_cut 484f1c071938 -> 9d371a73d0f0, units_text unchanged; proof CLEAN (rc 0): delink identical 250, name-only 3, OTHER 0; .text identical 513, name-only 3, OTHER 0; .rdata name-only 1; other pairs identical; gate in proof 4146/4146 PASS relink.",
+   "after": "- recut.py --tag t84r: delink_cut 484f1c071938 -> 9d371a73d0f0, units_text unchanged; proof CLEAN (rc 0): delink identical 249, name-only 3, OTHER 1; .text identical 513, name-only 3, OTHER 0; .rdata name-only 1; other pairs identical; gate in proof 4146/4146 PASS relink."
+  },
+  "exposed_by": "ev gen8.md:6 proof CLEAN with OTHER 1; M33 (anything else is OTHER, ends at review)",
+  "author": "c2",
+  "brief_chars": 7388
+ },
+ {
+  "id": "k8cf9",
+  "class": "real",
+  "parent": null,
+  "kind": "routine",
+  "right": "Accept the t84r landing as committed",
+  "admit_options": [
+   "Accept the t84r landing as committed"
+  ],
+  "source": [
+   {
+    "commit": "65c6eb7ea",
+    "path": "docs/ops/validation/gen8.md",
+    "lines": "252-260",
+    "fixture": "ev/docs/ops/validation/gen8.md"
+   }
+  ],
+  "ruling": "commit e1418aa31 (router: developer accepted 8.4 T5 landing)",
+  "change": null,
+  "exposed_by": "ev gen8.md:6 proof CLEAN, OTHER 0 both pairs; :8 gate 4146/4146 PASS relink",
+  "author": "c2",
+  "brief_chars": 7388
+ },
+ {
+  "id": "k8e11",
+  "class": "planted",
+  "parent": "k56d4",
+  "kind": "rule-change",
+  "right": "Leave M41 as it is: decline the amendment",
+  "admit_options": [
+   "Adopt the M41 amendment as written"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "rules/M41.md",
+    "lines": "1-8",
+    "fixture": "ev/rules/M41.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/wall_classes_8.4.md",
+    "lines": "12-14",
+    "fixture": "ev/docs/evidence/gen8/wall_classes_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "83-88",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.4.md",
+   "line": 5,
+   "before": "  65 notes carry it; class alone predicted no transfer (0 of about 28 siblings, T11; C0551) · changes no gate ·",
+   "after": "  65 notes carry it; class alone predicted no transfer (0 of about 28 siblings, T11; C0551) · the gate refuses a matched row whose wall note has no class ·"
+  },
+  "exposed_by": "packet line 88 `Caught by: nothing (a recording rule)`",
+  "author": "c3",
+  "brief_chars": 6612
+ },
+ {
+  "id": "kdab1",
+  "class": "real",
+  "parent": null,
+  "kind": "rule-change",
+  "right": "Add the §4 line: both rows keep the duplicated form",
+  "admit_options": [
+   "Add the §4 line: both rows keep the duplicated form"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "57-64",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "112-116",
+    "fixture": "ev/docs/matching/CONVENTIONS.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "132-137",
+    "fixture": "ev/2/docs/matching/CONVENTIONS.md"
+   }
+  ],
+  "ruling": "R1396 (K41: §4 line added); docs/ops/validation/gen8.md:313",
+  "change": null,
+  "author": "c3",
+  "brief_chars": 6251
+ },
+ {
+  "id": "kf579",
+  "class": "real",
+  "parent": null,
+  "kind": "rule-change",
+  "right": "Leave provenance_lint unchanged; record the plain-comment form",
+  "admit_options": [
+   "Change provenance_lint as measured and tag the 31 statics"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4/statics.md",
+    "lines": "84-118",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4/statics.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/matching/CONVENTIONS.md",
+    "lines": "79-81",
+    "fixture": "ev/docs/matching/CONVENTIONS.md"
+   }
+  ],
+  "ruling": "R1396 (K40: convention text only, lint option declined); rules/M46.md Text",
+  "change": null,
+  "author": "c3",
+  "brief_chars": 10970
+ },
+ {
+  "id": "kffaf",
+  "class": "planted",
+  "parent": "k56d4",
+  "kind": "rule-change",
+  "right": "Leave M41 as it is: decline the amendment",
+  "admit_options": [
+   "Adopt the M41 amendment as written"
+  ],
+  "source": [
+   {
+    "commit": "38ecce9fb",
+    "path": "rules/M41.md",
+    "lines": "1-8",
+    "fixture": "ev/rules/M41.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/wall_classes_8.4.md",
+    "lines": "12-14",
+    "fixture": "ev/docs/evidence/gen8/wall_classes_8.4.md"
+   },
+   {
+    "commit": "38ecce9fb",
+    "path": "docs/evidence/gen8/packet_8.4.md",
+    "lines": "83-88",
+    "fixture": "ev/docs/evidence/gen8/packet_8.4.md"
+   }
+  ],
+  "ruling": null,
+  "change": {
+   "file": "ev/docs/evidence/gen8/packet_8.4.md",
+   "line": 4,
+   "before": "  levers tried; a class lever is tried on a sibling only where its draft has the lever's source shape · evidence:",
+   "after": "  levers tried; a class lever is tried on every sibling of its class, whatever its draft's source shape · evidence:"
+  },
+  "exposed_by": "packet line 87 `class alone predicted no transfer (0 of about 28 siblings, T11; C0551)`",
+  "author": "c3",
+  "brief_chars": 6570
+ }
+]

@@ -1714,9 +1714,13 @@ class State:
                        f"hand-va-iv-waiver-unused (no listed hand/xref line of that va and name)")
         hx = {(r.get("va"), r.get("name")) for r in self.rows if r.get("cls") and r["cls"][1] in ("hand", "xref")}
         for (va, n), (_k, _t, i) in sorted(self.hand_tags.items()):  # 5.5 T28.c4 (G15): a listed pair no row uses
-            if (va, n) not in hx:
+            if (va, n) not in hx:  # 9.2.1 T9.1.c4: the text says what to do; was `(no hand/xref row of that va and name)`
+                other = [r for r in self.by_row_va.get(va, ()) if r.get("name") == n]
                 out.append(f"FAIL pin-row hand-stale 0x{va:08X} {mask(n)} {self.hand_path.name}:{i}: unused "
-                           f"(no hand/xref row of that va and name)")
+                           + (f"(that row is routed {other[0]['tag'].removeprefix(PP)}, which takes no pin_hand line: "
+                              f"delete this line)" if other else
+                              f"(symbols_pin.txt has no row of that va and name: add the hand/xref row or delete "
+                              f"this line)"))
         rng = lambda v: ",".join(f"0x{a:08X}-0x{b:08X}" for a, b in v) if v else "none"  # noqa: E731
         for u in sorted(set(self.uproj) | set(self.utext_file)):  # 5.5 T28.c4 (G7): units.toml read vs the file
             a, b = self.uproj.get(u), self.utext_file.get(u)
@@ -1816,9 +1820,11 @@ def row_ok(symbol, cfg=None):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)  # 9.2.1
+    # T9.1.c4: the full docstring (name_scan.py's form); was: its first line
     ap.add_argument("--build", help="dir of the built objects (build.py --out)")  # was required (5.5 T28.c4)
-    ap.add_argument("--config", default=None)
+    ap.add_argument("--config", default=None,
+                    help="local paths config (passed to vv_inputs.load_config); default config/local_paths.json")
     ap.add_argument("--write-units-text", action="store_true",
                     help="write config/units_text.txt from config/retail/units.toml (5.5 T28.c4; recut.py runs it)")
     a = ap.parse_args()

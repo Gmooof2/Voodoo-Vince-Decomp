@@ -1,0 +1,18 @@
+{
+  "question": "Packet item K35 with waiver W3 (hand-pin kind): seven hand-pin lines for the re-cut, five D140 slot lines and two caller-correspondence lines (0x0005FD07, 0x001030F8). Decide which of them land with the re-cut.",
+  "rules": [
+    "D140",
+    "D102",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k5917/ev/docs/evidence/gen8/packet_8.3/detail.md:1-10",
+    "docs/evidence/gen9/astra_cases/k5917/ev/2/docs/evidence/gen8/packet_8.3/detail.md:1-17",
+    "docs/evidence/gen9/astra_cases/k5917/ev/3/docs/evidence/gen8/packet_8.3/detail.md:1-5"
+  ],
+  "options": [
+    "All seven lines now",
+    "The five slot lines now; the two caller lines only after a blind reading agrees",
+    "None of the seven lines"
+  ]
+}

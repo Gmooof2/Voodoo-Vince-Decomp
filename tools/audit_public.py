@@ -1,7 +1,7 @@
 """Public firewall audit (T8, phase 1.1): five content classes over tracked, staged and historical blobs.
 
 CLI: audit_public.py [--worktree|--staged|--history|--range OLD..NEW|--paths P...]   default: worktree, staged, history
-     audit_public.py --self-test   (scratch repos under .run/1.1/audit_selftest/; deleted after)
+     audit_public.py --self-test   (scratch repos under .run/<phase>/audit_selftest/, no plan: .run/audit_selftest/; deleted after)
 Classes: forbidden-hash (content sha1 in manifest + config/check.*.sha), magic (offset 0), oversize
 (not for paths under .claude-state/journal/), toolchain (name or magic),
 text-run (x86 disassembly / hex-dump line runs in text blobs). Rules: docs/ops/INDEX.md.
@@ -65,7 +65,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import vv_inputs  # noqa: E402
 
-SELFTEST_DIR = REPO / ".run" / "1.1" / "audit_selftest"
+SELFTEST_DIR = vv_inputs.phase_run_dir() / "audit_selftest"  # was REPO / ".run" / "1.1" / ... (T9.1)
 CLASSES = ("forbidden-hash", "magic", "oversize", "toolchain", "text-run", "address", "boot-folder",
            "original-install", "user-path", "binary")  # 7.4 T10.c2: + binary (marker tree only, as user-path)
 ACCEPT = REPO / "config" / "audit_address_accepted.txt"  # address class: accepted blob ids (T7 phase 2.1)

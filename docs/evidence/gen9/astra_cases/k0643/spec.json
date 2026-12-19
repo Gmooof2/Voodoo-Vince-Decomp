@@ -1,0 +1,15 @@
+{
+  "question": "Packet item K43 with waiver W2 (hand-pin kind): three held pin lines, 0x001276EA as ??_E/??_G VinceCarryHeavy, ?TestActivate@ActivatorMain at 0x00051F8C, and Slot capacity 0x00100618. Decide whether they are written now with a re-cut, or at the next pin pass with nothing written now.",
+  "rules": [
+    "D156",
+    "D103",
+    "D123"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/k0643/ev/docs/evidence/gen8/packet_8.4.md:1-8"
+  ],
+  "options": [
+    "The three lines now, with a re-cut",
+    "The three at the next pin pass; nothing written now"
+  ]
+}

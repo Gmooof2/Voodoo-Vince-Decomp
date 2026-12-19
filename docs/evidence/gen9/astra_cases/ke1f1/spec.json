@@ -1,0 +1,15 @@
+{
+  "question": "Phase 9.1 closes with the gate at 4,194 matched functions; the plan's floor was 4,195. Decide whether the close stands with the shortfall recorded, or is held until the gate reaches the floor. Each ev/ file is a verbatim cut; its line 1 is original line: PHASE_PLAN.md 43, gen9.md 55.",
+  "rules": [
+    "D8",
+    "D29"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/ke1f1/ev/phase-ends/current/PHASE_PLAN.md:1-1",
+    "docs/evidence/gen9/astra_cases/ke1f1/ev/docs/ops/validation/gen9.md:1-1"
+  ],
+  "options": [
+    "close with the shortfall of 1 recorded",
+    "hold the close until the gate reaches 4,195"
+  ]
+}

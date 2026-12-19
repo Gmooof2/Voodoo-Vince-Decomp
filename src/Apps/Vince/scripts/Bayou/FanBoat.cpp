@@ -751,10 +751,8 @@ DECOMP_SIZE_ASSERT(FanBoatMain, 0x210);
 // FUNCTION: USA 0x0002DE9D
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one PASS 100 (6.5 T11.c2); gate relink REFUSED our ranges overlap at 0x0002DE9D (fold of 12 ctor names, C0012 overlap class);
-// 7.3 T20.c7: match_one 100 again, precheck relink still `our ranges overlap at 0x0002DE9D`; need: fold-alias pin sitting
-// 9.1 T6.c2: match_one 100 + bytes (1 att); batch gate relink again `our ranges overlap at 0x0002DE9D` (our FanBoat.obj
-// also emits COMDAT ??0Vector3 and ??0WakeVertex, pinned there); cause: rule wall
+// best: objdiff 100.0, bytes match; held: relink `our ranges overlap at 0x0002DE9D` (fold of 12 ctor names; FanBoat.obj also
+// emits COMDAT ??0Vector3/??0WakeVertex pinned there; C0039), 9.2.2 T7.c3 precheck with pin_rows clear
 Decal::DecalVertex::DecalVertex()
 {
 }
@@ -1138,9 +1136,7 @@ void VinceEnterBoat::AnimationFinished()
 // PROTOTYPE: PREVIEW 0x0041EB31 ambiguous
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 2); wall-vtable-relink (C0203): the vptr store's
-// retail vtable (Ghidra PTR_??_GUIClusterMain@@UAEPAXI@Z_*, named for its first slot) and the "noscript" literal (s_noscript_001c9b1c)
-// have no symbols.txt/symbols_pin.txt name
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7FanBoatExitArea 0x001CD7C0 is site-corr (9.2.2 T7.c3 precheck; C0571)
 FanBoatExitArea::FanBoatExitArea(SwampSceneNode* node) : SwampScript(node)
 {
     _qend.Set(0.0f, 0.0f, 1.0f);
@@ -1495,7 +1491,7 @@ public:
 // FUNCTION: USA 0x00033B8D
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes provisional (masked 1; wall: ctor ??0FanBoat@@QAE@XZ jmp target 0x00032F86 has no retail VA row: needs a ctor pin + re-cut) (5.5 T27.c7)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x00032F86 ??0FanBoat is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* FanBoat::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs

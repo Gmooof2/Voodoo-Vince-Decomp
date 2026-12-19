@@ -824,7 +824,7 @@ typedef std::_Tmap_traits<SwampString, SwampString, std::less<SwampString>,
 // FUNCTION: USA 0x00018E1A
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): callee ??_G_Node (destroy) at retail 0x000186CC has no symbol; needs that pin (our build also emits ??_G_Node here)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, callee ??_G_Node 0x000186CC is site-corr (9.2.2 T7.c3 precheck; C0571)
 template void std::_Tree<TexRemapTraits>::_Erase(std::_Tree_nod<TexRemapTraits>::_Node*);
 #endif
 

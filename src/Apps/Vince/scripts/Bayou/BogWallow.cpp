@@ -765,7 +765,7 @@ void CrawdadTrapMain::TimerEvent(unsigned int timerId)
 // FUNCTION: USA 0x0002D9BC
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 40.9, bytes provisional (masked 1: vptr store ??_7TheBogWallowRegionMain 0x001CD510 unnamed; code bytes equal)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7TheBogWallowRegionMain 0x001CD510 is site-corr (9.2.2 T7.c3 precheck; C0571)
 TheBogWallowRegionMain::TheBogWallowRegionMain(SwampSceneNode* node)
     : LevelScript(node, true)
 {
@@ -838,8 +838,7 @@ void* operator new(unsigned int size, const char* file, int line); // retail ??2
 // FUNCTION: USA 0x0002C027
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 38.3, bytes provisional (masked 1): inline ctor stores ??_7Crawdaddy@@6B@ (0x001CCE78),
-// no retail VA in symbols (needs vtable pin + re-cut)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, inline-ctor vptr ??_7Crawdaddy 0x001CCE78 and ??0Critter 0x000EDA8A are site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampSceneNode* Crawdaddy::creationFunc()
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs

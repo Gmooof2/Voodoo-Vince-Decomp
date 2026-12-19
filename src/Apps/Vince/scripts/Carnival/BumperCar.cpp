@@ -592,9 +592,7 @@ DECOMP_SIZE_ASSERT(BumperCarExitArea, 0x88);
 // PROTOTYPE: PREVIEW 0x00435404 ambiguous
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 2); wall-vtable-relink (C0203): the vptr store's
-// retail vtable (Ghidra PTR_??_GUIClusterMain@@UAEPAXI@Z_*, named for its first slot) and the "noscript" literal (s_noscript_001c9b1c)
-// have no symbols.txt/symbols_pin.txt name
+// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7BumperCarExitArea 0x001D1F20 is site-corr (9.2.2 T7.c3 precheck; C0571)
 BumperCarExitArea::BumperCarExitArea(SwampSceneNode* node) : SwampScript(node)
 {
     _qend.Set(0.0f, 0.0f, 1.0f);
@@ -824,7 +822,7 @@ SwampScript* BumperCarExitArea::creationFunc(SwampSceneNode* node)
 // FUNCTION: USA 0x00048C09
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100, bytes provisional (masked 1; wall: ctor ??0BumperSwitchMain@@QAE@PAVSwampSceneNode@@@Z call target 0x00047D19 has no retail VA row: needs a ctor pin + re-cut) (5.5 T27.c7)
+// best: objdiff 100.0, bytes match; held: pin_rows i10, ctor 0x00047D19 ??0BumperSwitchMain is site-corr (9.2.2 T7.c3 precheck; C0571)
 SwampScript* BumperSwitchMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs

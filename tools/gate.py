@@ -6,7 +6,7 @@ CLI: gate.py [--self-test | --warm-audit] [--config P]
   --warm-audit as no args, the audit also reading that cache (audit_public --warm); refused with --self-test.
   --self-test  tests/gate/src + tests/gate/matched_set.toml (the gate fixture, NOT the matched set); banner first;
                never writes last.json; the positive run passes on rc 0 AND its global key set == POSITIVE_GLOBALS + `target <unit>`
-               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then 287 controls (7.5 T13: +lock-shadow-pkg,
+               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then the controls (7.5 T13: +lock-shadow-pkg,
                -audit-lazy-pkg, -pyc (G2), last-red-global (G1), pin-single-scan, pin-vptr-claimed (C1); 281 before;
                159 after 5.3 T2.c4: +pin-slotnames-
                unnamed, -site-corr, -count (a `??_7` row retagged `+slot-names` passes, then a slot stripped of names,
@@ -161,7 +161,7 @@ lock-imports (verifier_lock.unlisted again: no tools/ module outside the lock wa
 Output: `PASS|FAIL <symbol>: <check> <verdict>; ...` per function (build target xbe_sha1 size body_sha1 defined asm
 objdiff bytes), `PASS|FAIL <global>: <verdict>` per global check, `gate: audit classes not checked: <list or none>` and (5.5 T12.c2,
 I73 F2) `gate: audit history cache: cold|warm, <H of N (key S)>` (the audit child's stats line; `not used (no stats
-line)` without --cache; masked in gate_golden) when the audit ran, `gate: layer seconds: <layer> <s>, ...; total <s>`
+line)` without --cache) when the audit ran, `gate: layer seconds: <layer> <s>, ...; total <s>`
 (lock check_env list cut build target xbe matched_set
 objdiff bytes relink audit provenance annotations pins lock-imports report; a layer not run is absent; an early return prints neither;
 4.1 T3.1), `gate: tree head <sha12> dirty <n> list <sha12> fp <sha12> listed_dirty <n|none>` then one `gate: listed
@@ -948,7 +948,7 @@ def _core(src_root, list_path, config=None, write_last=False, units_path=None, s
     mark("report")
     if run_audit:  # 4.1 T3.1: before the count line, which stays the last line of a green run
         print(f"gate: audit classes not checked: {', '.join(info['audit_not_checked']) or 'none'}")
-        print(f"gate: audit history cache: {info['audit_cache']}")  # 5.5 T12.c2 (I73 F2); masked in gate_golden
+        print(f"gate: audit history cache: {info['audit_cache']}")  # 5.5 T12.c2 (I73 F2)
     print("gate: layer seconds: " + ", ".join(f"{k} {s:.2f}" for k, s in secs.items())
           + f"; total {time.perf_counter() - start:.2f}")
     if tree or write_last:  # 4.5 T16.2.c5 (G16): the tree the verdict is of, before the count line

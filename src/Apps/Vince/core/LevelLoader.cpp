@@ -672,8 +672,12 @@ template <> std::pair<std::_Tree<std::_Tmap_traits<std::basic_string<char,std::c
 template <> void _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,0> >::_Init();
 // the callees of rows instantiated below, called out of line as retail does; their header bodies would emit
 // __ehhandler$ funclets (relink refusal): _Uninit_copy<AreaStats> 0x00102523, _Uninit_fill_n<LevelStats> 0x00104EB4,
-// map<string,SwampSceneNode*>::_Buynode 0x00100A5A (6.5 T12.c1)
+// map<string,SwampSceneNode*>::_Buynode 0x00100A5A (6.5 T12.c1); _Uninit_copy<LevelStats> 0x00104C03 (9.2.2 T6.c1)
 template <> AreaStats * _Uninit_copy<AreaStats *,AreaStats *,std::allocator<AreaStats> >(AreaStats *,AreaStats *,AreaStats *,std::allocator<AreaStats> &,std::_Nonscalar_ptr_iterator_tag);
+template <> LevelStats * _Uninit_copy<LevelStats *,LevelStats *,std::allocator<LevelStats> >(LevelStats *,LevelStats *,LevelStats *,std::allocator<LevelStats> &,std::_Nonscalar_ptr_iterator_tag);
+// _Ucopy<const_iterator> (row below) calls _Uninitialized_copy<const_iterator> out of line (fold 0x00103754, pinned);
+// its header body would emit it here with _Uninit_copy<const_iterator> 0x00103768, which has no retail name (9.2.2 T6.c1)
+template <> pair<SwampString, SwampString>* _Uninitialized_copy<vector<pair<SwampString, SwampString> >::const_iterator, pair<SwampString, SwampString>*, allocator<pair<SwampString, SwampString> > >(vector<pair<SwampString, SwampString> >::const_iterator, vector<pair<SwampString, SwampString> >::const_iterator, pair<SwampString, SwampString>*, allocator<pair<SwampString, SwampString> >&);
 template <> void _Uninit_fill_n<LevelStats *,unsigned int,LevelStats,std::allocator<LevelStats> >(LevelStats *,unsigned int,LevelStats const &,std::allocator<LevelStats> &,std::_Nonscalar_ptr_iterator_tag);
 template <> std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampSceneNode *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampSceneNode *> >,0> >::_Node * _Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,SwampSceneNode *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,SwampSceneNode *> >,0> >::_Buynode();
 }
@@ -1296,8 +1300,8 @@ AreaStats* LevelLoader::GetAreaStats(const SwampString& levelname, const SwampSt
 // PROTOTYPE: PREVIEW 0x004F0743 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): vector<Slot>::_Buy 0x001030F8 is in no symbol file
-// (reloc-code); frees when it is pinned (5.2 T3.c5)
+// best: objdiff 100.0, bytes match; held: relink `our objects and a cut object both define ??$_Destroy_range@USlot@LevelLoader`
+// (this ctor's build emits the COMDAT a cut object also defines; C0039), 9.2.2 T7.c3 precheck with pin_rows clear
 LevelLoader::LevelLoader()
     : _hudUI(0), _curLevel(0), _currentSavegameSlot(-1), _requestPending(false), _savePending(false),
       _loadingFromVoodooShop(false), _newGameFlag(false), _loadScreen(0)
@@ -1609,6 +1613,10 @@ template std::_Tree<std::_Tset_traits<std::basic_string<char,std::char_traits<ch
 // NAME: proto-pdb:default.pdb
 template bool std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Buy(unsigned int);
 
+// FUNCTION: USA 0x001030F8
+// NAME: proto-pdb:default.pdb
+template bool std::vector<LevelLoader::Slot,std::allocator<LevelLoader::Slot> >::_Buy(unsigned int);
+
 // FUNCTION: USA 0x00103141
 // PROTOTYPE: PREVIEW 0x004EDB6B identical
 // NAME: proto-pdb:default.pdb
@@ -1868,11 +1876,7 @@ template AreaStats * std::vector<AreaStats,std::allocator<AreaStats> >::_Ucopy<A
 
 // FUNCTION: USA 0x00103BB9
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: cut alias _Ucopy<const_iterator> match_one objdiff 100.0, bytes match (T12.c26); wall: pin, its callee
-// _Uninit_copy<const_iterator> 0x00103768 has no retail name (relink: does not resolve by name) -> T16
 template std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > * std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::_Ucopy<std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::const_iterator>(std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::const_iterator,std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::const_iterator,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > *);
-#endif
 
 // FUNCTION: USA 0x00103CD1
 // NAME: proto-pdb:default.pdb
@@ -1905,12 +1909,25 @@ template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_trai
 // NAME: proto-pdb:default.pdb
 template LevelStats * std::_Copy_backward_opt<LevelStats *,LevelStats *>(LevelStats *,LevelStats *,LevelStats *,std::_Nonscalar_ptr_iterator_tag);
 
+// FUNCTION: USA 0x00104AF2
+// NAME: proto-pdb:default.pdb
+template LevelStats * std::copy_backward<LevelStats *,LevelStats *>(LevelStats *,LevelStats *,LevelStats *);
+
+// FUNCTION: USA 0x00104F3B
+// NAME: proto-pdb:default.pdb
+template LevelStats * std::_Uninitialized_copy<LevelStats *,LevelStats *,std::allocator<LevelStats> >(LevelStats *,LevelStats *,LevelStats *,std::allocator<LevelStats> &);
+
+// FUNCTION: USA 0x0010561A
+// NAME: proto-pdb:default.pdb
+template LevelStats * std::vector<LevelStats,std::allocator<LevelStats> >::_Ucopy<LevelStats *>(LevelStats *,LevelStats *,LevelStats *);
+
 // FUNCTION: USA 0x0010489C
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one objdiff 100.0, bytes match (masked 0) (6.5 T12.c1); wall: relink overlap at 0x000E9769, the inline
 // _Construct emits the implicit ??0LevelStats copy ctor HUDUI.obj matches there (C0039); its header body also needs
 // a decl-only vector<AreaStats> copy ctor (0x000E96C2) or emits an __ehhandler$ funclet
+// 9.2.2 T6.c1 screen: the HUDUI ??0LevelStats row still holds 0x000E9769; not re-drafted
 template void std::allocator<LevelStats>::construct(LevelStats *,LevelStats const &);
 #endif
 

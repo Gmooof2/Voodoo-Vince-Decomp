@@ -22,6 +22,13 @@ DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
 
 class Critter : public GatorNode { // (GatorNode .. SwampSceneNode chain; not reached)
+public:
+    void SetLoadedNames(const SwampString& base, const SwampString& instance);
+
+    char field_200[0x28C - 0x200];     // 0x200 (not reached)
+    SwampString _baseName;             // 0x28C proto 0x27C
+    SwampString _instanceName;         // 0x2A8 proto 0x298
+    bool _shouldBeSaved;               // 0x2C4 proto 0x2B4
 };
 
 class Vince : public Critter {
@@ -283,6 +290,15 @@ SwampScript* RewardReggiePrimoMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("mainstreet\\ReggiePrimoCutscenes.cpp", 75) RewardReggiePrimoMain(node);
+}
+
+// FUNCTION: USA 0x00082F83
+// NAME: proto-pdb:default.pdb
+void Critter::SetLoadedNames(const SwampString& base, const SwampString& instance)
+{
+    _shouldBeSaved = true;
+    _baseName = base;
+    _instanceName = instance;
 }
 
 // FUNCTION: USA 0x00083CA9

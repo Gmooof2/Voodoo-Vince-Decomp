@@ -408,11 +408,11 @@ MuseumUpperDeckCam::MuseumUpperDeckCam()
     _center = p->GetLocation();
 }
 
-// T19.c1 (7.3): wall-vtable-relink; slot 0 fold 0x000223AC has no ??_GMuseumUpperDeckRegionMain pin
 // FUNCTION: USA 0x0007548C
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one PASS 100 + bytes (T19.c1); precheck relink: our ranges overlap at 0x000223AC
+// best: objdiff 100.0, bytes match; held: relink .rdata digest FAIL (3 differing byte offsets) with this row alone, pin_rows
+// clear (9.2.2 T7.c3 precheck); earlier wall: vtable slot 0 is fold 0x000223AC (T19.c1, C0039)
 MuseumUpperDeckRegionMain::MuseumUpperDeckRegionMain(SwampSceneNode* node) : SwampScript(node)
 {
     // !FAKE: provenance; stand-in local; the PDB proc records no local for the new camera (no before/after recorded)

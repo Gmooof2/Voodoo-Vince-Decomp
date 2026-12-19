@@ -1,0 +1,16 @@
+{
+  "question": "Decide whether ?capacity@?$vector@USlot@LevelLoader@@V?$allocator@USlot@LevelLoader@@@std@@@std@@QBEIXZ enters at retail 0x00100618 as a hand-pinned row (pin_hand.txt line, compiler_pin.md bullet as its evidence). The MapInfo instance of the same template is already pinned. Admit keeps the row and the hand line; refuse takes both out. Each ev/ file is a verbatim cut; its line 1 is original line: compiler_pin.md 934, symbols_pin.txt 4988, pin_hand.txt 425.",
+  "rules": [
+    "D43",
+    "D119"
+  ],
+  "evidence": [
+    "docs/evidence/gen9/astra_cases/ke829/ev/docs/evidence/compiler_pin.md:1-1",
+    "docs/evidence/gen9/astra_cases/ke829/ev/config/retail/symbols_pin.txt:1-1",
+    "docs/evidence/gen9/astra_cases/ke829/ev/config/pin_hand.txt:1-1"
+  ],
+  "options": [
+    "admit the pinned name(s)",
+    "refuse the pinned name(s)"
+  ]
+}

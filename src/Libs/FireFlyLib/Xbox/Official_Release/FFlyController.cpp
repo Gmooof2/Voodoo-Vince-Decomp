@@ -154,8 +154,11 @@ DECOMP_SIZE_ASSERT(FFlyCubicCurveCtrlV3, 0x40);
 namespace std {
 template <> void vector<FFlyCtrlData::Key,std::allocator<FFlyCtrlData::Key> >::_Xlen()const;
 template <> void vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::reserve(size_type);
-template <> void vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::push_back(const FFlyCubicKey&);
 template <> FFlyCtrlData::Key* _Uninitialized_copy<FFlyCtrlData::Key*,FFlyCtrlData::Key*,allocator<FFlyCtrlData::Key> >(FFlyCtrlData::Key*,FFlyCtrlData::Key*,FFlyCtrlData::Key*,allocator<FFlyCtrlData::Key>&);
+// 9.2.2 T6.c1: callees of the rows below, unmatched (0x0006E814, fold 0x000D2F17, 0x0006E92E)
+template <> FFlyCubicKey* _Uninitialized_copy<FFlyCubicKey*,FFlyCubicKey*,allocator<FFlyCubicKey> >(FFlyCubicKey*,FFlyCubicKey*,FFlyCubicKey*,allocator<FFlyCubicKey>&);
+template <> DiskQueue::Request* _Copy_backward_opt<DiskQueue::Request*,DiskQueue::Request*>(DiskQueue::Request*,DiskQueue::Request*,DiskQueue::Request*,_Nonscalar_ptr_iterator_tag);
+template <> void vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Insert_n(iterator,size_type,const FFlyCubicKey&);
 template <> FFlyCubicKey* _Uninit_copy<vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,FFlyCubicKey*,allocator<FFlyCubicKey> >(vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,vector<FFlyCubicKey,allocator<FFlyCubicKey> >::iterator,FFlyCubicKey*,allocator<FFlyCubicKey>&,_Nonscalar_ptr_iterator_tag);
 template <> void _Uninit_fill_n<FFlyCubicKey*,unsigned int,FFlyCubicKey,allocator<FFlyCubicKey> >(FFlyCubicKey*,unsigned int,const FFlyCubicKey&,allocator<FFlyCubicKey>&,_Nonscalar_ptr_iterator_tag);
 }
@@ -499,12 +502,25 @@ template FFlyCubicKey * std::_Uninitialized_copy<std::vector<FFlyCubicKey,std::a
 // NAME: proto-pdb:default.pdb
 template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Ucopy<std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator>(std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,FFlyCubicKey *);
 
+// FUNCTION: USA 0x0006E8B8
+// NAME: proto-pdb:default.pdb
+template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::_Ucopy<FFlyCubicKey *>(FFlyCubicKey *,FFlyCubicKey *,FFlyCubicKey *);
+
 // FUNCTION: USA 0x0006E8D0
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
 // best: match_one bytes match (masked 0), objdiff 92.31: the cut extent runs on over the 5-byte jmp stub at 0x0006E8ED (to 0x000AD5F9), no boundary there
+// 9.2.2 T6.c1 (1 att): unchanged 92.31; the cut's LAB_0006e8ed label at +0x1D is no objdiff boundary; needs a re-cut
 template FFlyCtrlData::Key * std::_Uninitialized_copy<FFlyCtrlData::Key *,FFlyCtrlData::Key *,std::allocator<FFlyCtrlData::Key> >(FFlyCtrlData::Key *,FFlyCtrlData::Key *,FFlyCtrlData::Key *,std::allocator<FFlyCtrlData::Key> &);
 #endif
+
+// FUNCTION: USA 0x0006E053
+// NAME: proto-pdb:default.pdb
+template DiskQueue::Request * std::copy_backward<DiskQueue::Request *,DiskQueue::Request *>(DiskQueue::Request *,DiskQueue::Request *,DiskQueue::Request *);
+
+// FUNCTION: USA 0x0006EC11
+// NAME: proto-pdb:default.pdb
+template std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::insert(std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::iterator,const FFlyCubicKey &);
 
 // FUNCTION: USA 0x0006E8F2
 // NAME: proto-pdb:default.pdb
@@ -512,11 +528,7 @@ template FFlyCubicKey * std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >:
 
 // FUNCTION: USA 0x0006ED46
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one 100, bytes match (7.3 T19.c6) with decl-only size/capacity/insert<FFlyCubicKey> for the push_back
-// spec; wall: the size spec moves size out of line in matched Evaluate@FFlyCubicCurveCtrlV3 (relink size), C0061
 template void std::vector<FFlyCubicKey,std::allocator<FFlyCubicKey> >::push_back(FFlyCubicKey const &);
-#endif
 
 // FUNCTION: USA 0x0006EBCA
 // PROTOTYPE: PREVIEW 0x0045AE77 identical

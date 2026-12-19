@@ -78,11 +78,8 @@ relative to `game_dir`. A value in this file never goes in a tracked file, a log
   keeps out of every tracked file. Without one, leave these three `null`, with no made-up values: the audit prints
   `not checked` for them and the gate stays green, because the public tree holds `config/PUBLIC_TREE`.
 
-`config/xbox_retail_pubkey.json` (gitignored) is optional and read only by `tools/xbe_pristine.py`; absent, that tool
-prints `not checked (no sourced retail key)` for its signature check. The gate does not need it.
-
-Check: `PY tools/vv_inputs.py > /dev/null`. Exit 0 ok; exit 2 names the missing file, missing key or nonexistent path. Its
-stdout prints every value, so do not log it.
+Check: `PY tools/vv_inputs.py`. Exit 0 ok; exit 2 names the missing file, missing key or nonexistent path. It prints
+`key: ok` or `key: null` per key, never a value.
 
 ## 5. Inputs
 
@@ -106,9 +103,9 @@ Each step refuses without the previous one's output. If a run stops with no outp
 1. `PY tools/proto_map.py --target retail-xbe`, about 20 s. Last line `wrote derived/proto_map/retail-xbe/functions.jsonl (10388 rows), ...`.
 2. `PY tools/dup_report.py`, about 3 s. Last line `classes: ... sum 19683/19683 ok`.
 3. `PY tools/delink.py ingest --fresh`, about 90 seconds. Exit 0.
-4. `PY tools/delink.py --fresh`, about 150 seconds. Last line `marker <path> objects 253`.
+4. `PY tools/delink.py --fresh`, about 150 seconds. Last line `marker <path> objects 255`.
 5. `PY tools/xdk_report.py`, about 2 s. Prints `functions (applied): 9523 ...`, last line `sum checks: ok`.
-6. `PY tools/relink.py cut`, about 2 minutes. Last line `cut derived/relink/retail-<sha8>/cut: 10 sections, 525 objects, ...`.
+6. `PY tools/relink.py cut`, about 2 minutes. Last line `cut derived/relink/retail-<sha8>/cut: 10 sections, 523 objects, ...`.
    Without it the gate prints `FAIL relink: fail: REFUSED ...`.
 
 Steps 1, 3, 4 and 6 are what the gate reads. Step 5 and the next two feed the other tools:
@@ -120,7 +117,7 @@ Steps 1, 3, 4 and 6 are what the gate reads. Step 5 and the next two feed the ot
 ## 8. The gate
 
 - `bash tools/run.sh gate -- PY tools/gate.py`, up to about 2 minutes. Green is exit 0, every global line `PASS`, and the bare
-  line `4194 passed, 0 failed of 4194` (N is the `[[function]]` rows of `config/matched_set.toml`). A failed global adds
+  line `4253 passed, 0 failed of 4253` (N is the `[[function]]` rows of `config/matched_set.toml`). A failed global adds
   `; FAIL globals: <names>` and exits 1; a refusal exits 2. The exit code and that line are the only claim of a match.
 - `bash tools/run.sh selftest -- PY tools/gate.py --self-test`, up to about 3 minutes: plants known errors and proves the gate
   catches each one. Last line `controls: 294 failed as expected of 294`, exit 0. The public tree skips `hook-commitmsg-audit`
