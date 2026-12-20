@@ -4,7 +4,7 @@
 #include <xstring>
 
 #ifndef NON_MATCHING
-// !FAKE: c1xx front end; declaration-only explicit specializations (C0090, cookbook/gen5/C0302); erase's out_of_range throw calls the string ctor,
+// !FAKE: c1xx front end; declaration-only explicit specializations (C0090, cookbook/C0650); erase's out_of_range throw calls the string ctor,
 // copy ctor and _Tidy out of line in retail; their header bodies would emit other units' string rows here
 template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(const char*);
 template <> std::basic_string<char, std::char_traits<char>, std::allocator<char> >::basic_string(

@@ -1,0 +1,60 @@
+// K38 scratch trial 9.3 T4.c2, row 0x000B1D39 GetBoundingSphere (SwampCollide.cpp), unguarded in scratch only.
+// match_one (scratch src, /O1 /Oy, attempt 7 of 7): PASS objdiff: 100.0, PASS bytes: match (masked 0).
+// Levers: forced core-A ApproxLength (pass 1, 92.10 at att 2 once the body shape was right); pass 2: CollidableInfo&
+// stand-in (frame 0x30, &sphere in the param slot), node local (edi), Zero hand body through a Vector3& (stores via eax),
+// ref locals a/b for the y/z sum terms only (operand kind, C0219: gives retail's high-first fadd on y/z; x stays direct).
+// Source only: no retail bytes or disassembly (D46). Helper goes in the unit's local Vector3; static at file scope.
+
+// in struct Vector3:
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
+
+// FUNCTION: USA 0x000B1D39
+// NAME: proto-pdb:default.pdb
+static const float SPHERE_ERROR_FACTOR = 1.2f; // D162 static, retail 0x001EAFA4
+const Sphere& GetBoundingSphere(const CollidableInfo& info)
+{
+    // !FAKE: c1xx front end; stand-in local; retail writes the cached sphere through a const reference
+    CollidableInfo& ci = const_cast<CollidableInfo&>(info);
+    if (ci.sphere.center.x == 3.4028235e38f) {
+        // !FAKE: stand-in local; retail keeps the node in a register across the virtual call
+        const CollidableNode* node = ci.node;
+        const AABox& bounds = node->_BoundingBox;
+        if (!bounds.Empty()) {
+            // !FAKE: stand-in for the low + high sum temp
+            const Vector3& a = bounds.low;
+            const Vector3& b = bounds.high;
+            const Vector3& sum = Vector3(bounds.low.x + bounds.high.x, a.y + b.y, a.z + b.z);
+            Vector3 center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
+            Vector3 v0(center.x - bounds.high.x, center.y - bounds.high.y, center.z - bounds.high.z);
+            ci.sphere.radius = v0.ApproxLength() * SPHERE_ERROR_FACTOR;
+            Quaternion q = node->GetWorldRotation();
+            Vector3 v2;
+            q.Apply(center, v2);
+            ci.sphere.center = v2;
+        } else {
+            // !FAKE: hand body of the TPI-recorded Vector3::Zero
+            Vector3& c = ci.sphere.center;
+            c.x = 0.0f;
+            c.y = 0.0f;
+            c.z = 0.0f;
+        }
+    }
+    return info.sphere;
+}

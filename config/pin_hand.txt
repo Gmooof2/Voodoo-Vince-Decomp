@@ -434,3 +434,5 @@
 0x00131537	??0CharmPageMain@@QAE@PAVSwampSceneNode@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:945 ### Hand pins (9.2.2 T8)
 # 9.2.2 T8.c2 (c): ?StartFallOfDoom@Vince, caller correspondence (compiler_pin.md ### Hand pins (9.2.2 T8))
 0x000F82DF	?StartFallOfDoom@Vince@@QAEXABV?$ResourceHandle@VAnimationResource@@@@@Z	func	proto-pdb-public+retail-disasm	evidence-found	compiler_pin.md:946 ### Hand pins (9.2.2 T8)
+# 9.3 T2.c2 (a): ??_7DollThanksVinceCutscene, layout evidence (compiler_pin.md ### Hand pins (9.3 T2))
+0x001E4528	??_7DollThanksVinceCutscene@@6B@	data	proto-pdb-public+retail-data	evidence-found	compiler_pin.md:950 ### Hand pins (9.3 T2)

@@ -1,0 +1,75 @@
+// 9.3 T4.c1 best draft (scratch only; unguarded there). match_one: objdiff 99.937065, bytes mismatch, first differing
+// byte +0x65; length 856 = retail. Residue: two stack slots swapped, loop counter i at ebp+0x68 / facing at +0x6c in
+// ours vs facing +0x68 / i +0x74 in retail (13 operand lines). Both core-A asm sites, control flow and every other
+// slot equal retail. Pass 2 levers tried, all inert on the swap: i at function scope (before bone, after bones),
+// renamed counter, named pointer to bones[i], block around the facing users, if-body instead of continue, prototype
+// PDB local names (pdb_types.py locals: pipe, flagMasks, pipeNames, i, flameDist, flameRadius, facing...), one shared
+// dot; facing at function scope (assigned) breaks the frame (0x1a8), ref-bound facing temp keeps the swap.
+// Prototype PDB S_BPREL32 has i at +0x74 and facing at +0x68 (= retail), i in the outer scope, no dot/q/e locals.
+// Needs (scratch unit RocketLab.cpp): Vector3 forced ApproxLength (asm_sqrt.md §f); Vector4 `operator Vector3()` hand
+// body; basic_string operator=/assign(const basic_string&, unsigned, unsigned); SwampSceneNode::GetFacing() const
+// (retail ?GetFacing@SwampSceneNode@@QBE?AUVector3@@XZ); fabs intrinsic + float overload (as SignTrolley.cpp);
+// Globals 0x97C-0x988; Vince::SetOnFire(float, bool). Strings pipeR/pipeM/pipeL from retail .rdata.
+void FlamePipesMain::FrameTick()
+{
+    SwampString pipe;
+    const int flagMasks[3] = { FLAME_A, FLAME_B, FLAME_C };
+    const SwampString pipeNames[3] = { "pipeR", "pipeM", "pipeL" };
+    for (int i = 0; i < 3; i++) {
+        if (!(_flameFlags & flagMasks[i]))
+            continue;
+        pipe = pipeNames[i];
+        float flameDist = gSettings._rocketLabPipeFlameDist;
+        float flameRadius = gSettings._rocketLabPipeFlameRadius;
+        // !FAKE: c2 register allocation; stand-in local; retail holds the node in ebx
+        GatorNode* node = (GatorNode*)_node;
+        Matrix flameBone = node->GetBoneOrientation(pipe);
+        Vector3 flameStart;
+        {
+            // !FAKE: inliner; one full expression keeps the GetWorldRotation and GetWorldPosition temporaries live
+            // together, as the inline Apply + operator+ expression does (FlameWall draft)
+            Vector3 b;
+            Vector3 r;
+            Vector3 v;
+            const Quaternion* rot;
+            const Vector3* p;
+            (b = flameBone.row[3], rot = &node->GetWorldRotation(), rot->Apply(b, r), v = r,
+             p = &node->GetWorldPosition(),
+             flameStart.x = v.x + p->x, flameStart.y = v.y + p->y, flameStart.z = v.z + p->z);
+        }
+        Critter* canister = pManager->Find("gascanister");
+        Vector3 tocanister;
+        {
+            const Vector3* p = &canister->GetWorldPosition();
+            tocanister.x = p->x - flameStart.x;
+            tocanister.y = p->y - flameStart.y;
+            tocanister.z = p->z - flameStart.z;
+        }
+        Vector3 facing = node->GetFacing();
+        float dot = tocanister.x * facing.x + tocanister.y * facing.y + tocanister.z * facing.z;
+        if (dot > 0.0f && dot <= flameDist) {
+            Vector3 q(facing.x * dot, facing.y * dot, facing.z * dot);
+            Vector3 e(tocanister.x - q.x, tocanister.y - q.y, tocanister.z - q.z);
+            if (e.ApproxLength() < flameRadius)
+                canister->GetScript()->Message(this, 0x19, 0);
+        }
+        Vince* vince = pManager->_vinceCache;
+        Vector3 tovince;
+        {
+            const Vector3* p = &vince->GetWorldPosition();
+            tovince.x = p->x - flameStart.x;
+            tovince.y = p->y - flameStart.y;
+            tovince.z = p->z - flameStart.z;
+        }
+        if (fabs(tovince.y) < vince->GetHeight()) {
+            tovince.y = 0.0f;
+            dot = tovince.x * facing.x + tovince.y * facing.y + tovince.z * facing.z;
+            if (dot > 0.0f && dot <= flameDist) {
+                Vector3 q(facing.x * dot, facing.y * dot, facing.z * dot);
+                Vector3 e(tovince.x - q.x, tovince.y - q.y, tovince.z - q.z);
+                if (e.ApproxLength() < flameRadius)
+                    vince->SetOnFire(5.0f, false);
+            }
+        }
+    }
+}

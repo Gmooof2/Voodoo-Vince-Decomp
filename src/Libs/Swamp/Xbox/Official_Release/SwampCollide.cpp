@@ -160,6 +160,24 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
     float LengthSquared() const { return x * x + y * y + z * z; }
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
 
     float x;                           // 0x00
     float y;                           // 0x04
@@ -357,36 +375,43 @@ CollidableNode::CollidableNode(int nodeType) : SwampSceneNode(nodeType), _sphere
     SetOption(IsACollidableType, true, false);
 }
 
+static const float SPHERE_ERROR_FACTOR = 1.2f; // proto-pdb:default.pdb S_LDATA32 record SPHERE_ERROR_FACTOR (D162: no NAME: tag); pin _SPHERE_ERROR_FACTOR
+
 // FUNCTION: USA 0x000B1D39
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 0.0, bytes mismatch +0x3 (frame 0x28 vs 0x30); wall: retail's square root is inline asm
-// (rsqrtss + fcompi/fcmovbe/ffree, no `and esp,-16`), D116 bars __asm (C0324, SwampLight ConsiderLight)
-// retail multiplies by the D162 static pinned at 0x001EAFA4 (1.2f; docs/evidence/compiler_pin.md:895); the draft uses the
-// literal: the static's name is not in the lint's name set and the row is guarded anyway
 const Sphere& GetBoundingSphere(const CollidableInfo& info)
 {
-    if (info.sphere.center.x == 3.4028235e38f) {
-        // !FAKE: c1xx front end; stand-in local; retail writes the cached sphere through a const reference
-        Sphere& p = const_cast<Sphere&>(info.sphere);
-        const AABox& bounds = info.node->_BoundingBox;
-        if (bounds.Empty()) {
-            p.center.x = p.center.y = p.center.z = 0.0f;
-        } else {
-            Vector3 center((bounds.low.x + bounds.high.x) * 0.5f, (bounds.low.y + bounds.high.y) * 0.5f,
-                           (bounds.low.z + bounds.high.z) * 0.5f);
+    // !FAKE: c1xx front end; stand-in local; retail writes the cached sphere through a const reference
+    CollidableInfo& ci = const_cast<CollidableInfo&>(info);
+    if (ci.sphere.center.x == 3.4028235e38f) {
+        // !FAKE: c2 register allocation; stand-in local; retail keeps the node in a register across the virtual call, no before/after recorded
+        const CollidableNode* node = ci.node;
+        const AABox& bounds = node->_BoundingBox;
+        if (!bounds.Empty()) {
+            // !FAKE: inliner; reference locals and per-term operand kind; stand-in for the low + high sum temp (pass 1 92.10 -> 100.0, k38_9.3)
+            // Stands in for: bounds.low + bounds.high (no operator+ member on the PDB's Vector3)
+            const Vector3& a = bounds.low;
+            const Vector3& b = bounds.high;
+            const Vector3& sum = Vector3(bounds.low.x + bounds.high.x, a.y + b.y, a.z + b.z);
+            Vector3 center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
             Vector3 v0(center.x - bounds.high.x, center.y - bounds.high.y, center.z - bounds.high.z);
-            float v1 = v0.LengthSquared();
-            p.radius = v1 * FastReciprocalSquareRoot(v1) * 1.2f;
-            Quaternion q = info.node->GetWorldRotation();
+            ci.sphere.radius = v0.ApproxLength() * SPHERE_ERROR_FACTOR;
+            Quaternion q = node->GetWorldRotation();
+            // !FAKE: provenance; neutral local; Apply's output, no PDB local of the proc holds it (no before/after recorded)
             Vector3 v2;
             q.Apply(center, v2);
-            p.center = v2;
+            ci.sphere.center = v2;
+        } else {
+            // !FAKE: inliner; hand body through a Vector3& local; stands in for the TPI-recorded Vector3::Zero (k38_9.3 lever)
+            // Stands in for: ci.sphere.center.Zero();
+            Vector3& c = ci.sphere.center;
+            c.x = 0.0f;
+            c.y = 0.0f;
+            c.z = 0.0f;
         }
     }
     return info.sphere;
 }
-#endif
 
 // FUNCTION: USA 0x000B1E39
 // NAME: proto-pdb:default.pdb

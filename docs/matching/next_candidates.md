@@ -22,10 +22,10 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - Tag values: `y` found; `-` not found; `?` not found but the body had decode errors (inlined always `?`).
 
 ## Denominators
-- functions.jsonl rows 10388. Excluded in order: not identical 5254; targetVAs != 1 0; no unit 73; unit not game 1436; unit not delink 470; tail 0; fold 28; no symbol 50; boundary 5. Pool 3072.
-- Pass 2417; fail 655. Rows failing each check (a row may fail several): sig 0; reloc 210; c0035 0; bodymax 1; library 512.
+- functions.jsonl rows 10388. Excluded in order: not identical 5254; targetVAs != 1 0; no unit 71; unit not game 1436; unit not delink 470; tail 0; fold 28; no symbol 52; boundary 5. Pool 3072.
+- Pass 2420; fail 652. Rows failing each check (a row may fail several): sig 0; reloc 207; c0035 0; bodymax 1; library 512.
 - Tags `y` in the pool: float 869; switch 2; bittest 170; inlined 0; vcall 622; eh 78.
-- done: `y` iff (symbol, va) is a `[[function]]` row of config/matched_set.toml (every row gate-verified, D40). Done 2660 in the pool of 4253 matched.
+- done: `y` iff (symbol, va) is a `[[function]]` row of config/matched_set.toml (every row gate-verified, D40). Done 2667 in the pool of 4276 matched.
 
 ## Pins (config/compiler_pin.toml)
 - 0x00044995 std::fill<Vector3 *,Vector3> (rank 521, size 33): fail
@@ -856,6 +856,8 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x0008F769 PassageExitMain::creationFunc
 - 0x0008F790 DollyMain::creationFunc
 - 0x0008FF42 PathHiddenMain::creationFunc
+- 0x000923C4 DollGivesMissionCutscene::creationFunc
+- 0x00094451 VinceArrivalFrontPorchCutscene::creationFunc
 - 0x0009C070 Switch_diningRoomMain::creationFunc
 - 0x0009C498 LeverTNTMain::creationFunc
 - 0x0009E5FA GasCanisterMain::creationFunc
@@ -1622,6 +1624,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x000ABF23 std::list<DrawLevel::MirrorInfo,std::allocator<DrawLevel::MirrorInfo> >::_Incsize; std::list<SwampScriptManager::ScriptTimerEvent,std::allocator<SwampScriptManager::ScriptTimerEvent> >::_Incsize
 - 0x000ADDDA SwampGamePad::AdjustForDeadzone
 - 0x000CB5FD PotentialLights::PlaceLight
+- 0x000DF1C5 operator<
 - 0x000E6BCF std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Incsize
 - 0x000E6C1F std::list<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Incsize
 - 0x00131605 GoldenJuneBugMain::Message
@@ -1799,6 +1802,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x00066A90 FloorHoleMain::SetState
 - 0x0006C22D BellMain::ReadyToOpenDoor
 - 0x0007C3F4 WallSwitchMain::AnimationFinished
+- 0x0009457B VinceArrivalFrontPorchCutscene::AnimationFinished
 - 0x0009DAEE ShortcutHatchMain::Message
 - 0x0009F998 ReverseElevatorMain::SetState
 - 0x000CD90C LightNode::SetBallFactor
@@ -2002,6 +2006,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x00037558 StandardFileHandler::GenericOpen
 - 0x0003DC8D TrailerFrogsMain::TimerEvent
 - 0x000D2FF2 std::_Adjust_heap<std::vector<DiskQueue::Request,std::allocator<DiskQueue::Request> >::iterator,int,DiskQueue::Request>
+- 0x000DF2B5 HottieBundle::GetFileInfo
 - 0x00108B62 CutsceneRegionMain::CutsceneRegionMain
 - 0x0002B465 FanHurricaneMain::FanHurricaneMain
 - 0x000370A7 ZipFileHandler::Open
@@ -2380,9 +2385,11 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 - 0x0008BEBA TeslaCoilUpperMain::Message
 - 0x0007F430 GasPumpMain::SetState
 - 0x000D1B35 RumbleResource::RumbleResource
+- 0x000DE394 Frustum::IsVisible
 - 0x001045A6 std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::operator=
 - 0x0013DF1E std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::operator=
 - 0x0012177A VinceFlat::VinceFlat
+- 0x000B1D39 GetBoundingSphere
 - 0x0003A9F4 inflate_trees_dynamic
 - 0x0009FDAF ArmorDilloChuteMain::ArmorDilloChuteMain
 - 0x0010F945 MultiAnimation::Load
@@ -3358,6 +3365,8 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 836 | 0x0008F769 | 39 | PassageExitMain::creationFunc | Xbox\OfficialRelease\CaptainsRoom.obj | - | - | - | ? | - | - | y |
 | 837 | 0x0008F790 | 39 | DollyMain::creationFunc | Xbox\OfficialRelease\CaptainsRoom.obj | - | - | - | ? | - | - | y |
 | 838 | 0x0008FF42 | 39 | PathHiddenMain::creationFunc | Xbox\OfficialRelease\PathHidden.obj | - | - | - | ? | - | - | y |
+| 839 | 0x000923C4 | 39 | DollGivesMissionCutscene::creationFunc | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | y |
+| 840 | 0x00094451 | 39 | VinceArrivalFrontPorchCutscene::creationFunc | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | y |
 | 841 | 0x0009C070 | 39 | Switch_diningRoomMain::creationFunc | Xbox\OfficialRelease\UnwantedGuests.obj | - | - | - | ? | - | - | y |
 | 842 | 0x0009C498 | 39 | LeverTNTMain::creationFunc | Xbox\OfficialRelease\TrophyRoom.obj | - | - | - | ? | - | - | y |
 | 843 | 0x0009E5FA | 39 | GasCanisterMain::creationFunc | Xbox\OfficialRelease\RocketLab.obj | - | - | - | ? | - | - | y |
@@ -4005,7 +4014,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 1659 | 0x000A42A7 | 80 | Switch_PropellerMain::Switch_PropellerMain | Xbox\OfficialRelease\PropellerRoom.obj | - | - | - | ? | - | - | y |
 | 1662 | 0x000ADDDA | 80 | SwampGamePad::AdjustForDeadzone | Xbox\Official_Release\SwampInput.obj | y | - | - | ? | - | - | y |
 | 1663 | 0x000CB5FD | 80 | PotentialLights::PlaceLight | Xbox\Official_Release\SwampLight.obj | y | - | - | ? | - | - | y |
-| 1664 | 0x000DF1C5 | 80 | operator< | Xbox\Official_Release\SwampHottie.obj | - | - | - | ? | - | - | - |
+| 1664 | 0x000DF1C5 | 80 | operator< | Xbox\Official_Release\SwampHottie.obj | - | - | - | ? | - | - | y |
 | 1667 | 0x00131605 | 80 | GoldenJuneBugMain::Message | core\XBox\OfficialRelease\GoldJuneBug.obj | - | - | - | ? | y | - | y |
 | 1668 | 0x0013D44D | 80 | FrontEndMenu::Update | Xbox\OfficialRelease\FrontEndUI.obj | - | - | - | ? | - | - | y |
 | 1669 | 0x00022B1D | 81 | Switch_DoorOuthouseMain::TimerEvent | Xbox\OfficialRelease\Outhouse.obj | - | - | - | ? | - | - | y |
@@ -4154,6 +4163,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 1868 | 0x00066A90 | 99 | FloorHoleMain::SetState | Xbox\OfficialRelease\RatRaceRodeo.obj | y | - | - | ? | - | - | y |
 | 1869 | 0x0006C22D | 99 | BellMain::ReadyToOpenDoor | Xbox\OfficialRelease\Bell.obj | - | - | - | ? | y | - | y |
 | 1870 | 0x0007C3F4 | 99 | WallSwitchMain::AnimationFinished | Xbox\OfficialRelease\WallSwitch.obj | - | - | - | ? | y | - | y |
+| 1871 | 0x0009457B | 99 | VinceArrivalFrontPorchCutscene::AnimationFinished | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | y |
 | 1872 | 0x0009DAEE | 99 | ShortcutHatchMain::Message | Xbox\OfficialRelease\RocketLab.obj | - | - | - | ? | y | - | y |
 | 1873 | 0x0009F998 | 99 | ReverseElevatorMain::SetState | Xbox\OfficialRelease\MainTunnel.obj | y | - | - | ? | y | - | y |
 | 1874 | 0x000CD90C | 99 | LightNode::SetBallFactor | Xbox\Official_Release\SwampLight.obj | y | - | - | ? | - | - | y |
@@ -4356,7 +4366,7 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 2128 | 0x0002B5BB | 130 | FanHurricaneMain::Message | Xbox\OfficialRelease\FanHurricane.obj | - | - | - | ? | y | - | y |
 | 2129 | 0x00037558 | 130 | StandardFileHandler::GenericOpen | Xbox\Official_Release\BeepFile.obj | - | - | - | ? | y | - | y |
 | 2130 | 0x0003DC8D | 130 | TrailerFrogsMain::TimerEvent | Xbox\OfficialRelease\TrailerFrogs.obj | y | - | - | ? | - | - | y |
-| 2132 | 0x000DF2B5 | 130 | HottieBundle::GetFileInfo | Xbox\Official_Release\SwampHottie.obj | - | - | - | ? | - | - | - |
+| 2132 | 0x000DF2B5 | 130 | HottieBundle::GetFileInfo | Xbox\Official_Release\SwampHottie.obj | - | - | - | ? | - | - | y |
 | 2133 | 0x00108B62 | 130 | CutsceneRegionMain::CutsceneRegionMain | core\XBox\OfficialRelease\Cutscene.obj | - | - | - | ? | - | - | y |
 | 2134 | 0x0002B465 | 131 | FanHurricaneMain::FanHurricaneMain | Xbox\OfficialRelease\FanHurricane.obj | y | - | - | ? | - | - | y |
 | 2135 | 0x000370A7 | 131 | ZipFileHandler::Open | Xbox\Official_Release\BeepFile.obj | - | - | - | ? | y | - | y |
@@ -4760,9 +4770,9 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 2593 | 0x0008BEBA | 251 | TeslaCoilUpperMain::Message | Xbox\OfficialRelease\TeslaCoils.obj | y | - | - | ? | y | - | y |
 | 2594 | 0x0007F430 | 252 | GasPumpMain::SetState | Xbox\OfficialRelease\GasPumps.obj | y | - | - | ? | - | - | y |
 | 2595 | 0x000D1B35 | 253 | RumbleResource::RumbleResource | Xbox\Official_Release\RumbleResource.obj | y | - | - | ? | - | - | y |
-| 2596 | 0x000DE394 | 253 | Frustum::IsVisible | Xbox\Official_Release\SwampGeometry.obj | y | - | y | ? | - | - | - |
+| 2596 | 0x000DE394 | 253 | Frustum::IsVisible | Xbox\Official_Release\SwampGeometry.obj | y | - | y | ? | - | - | y |
 | 2600 | 0x0012177A | 255 | VinceFlat::VinceFlat | core\XBox\OfficialRelease\VinceFlat.obj | y | - | - | ? | - | - | y |
-| 2601 | 0x000B1D39 | 256 | GetBoundingSphere | Xbox\Official_Release\SwampCollide.obj | y | - | - | ? | y | - | - |
+| 2601 | 0x000B1D39 | 256 | GetBoundingSphere | Xbox\Official_Release\SwampCollide.obj | y | - | - | ? | y | - | y |
 | 2602 | 0x0003A9F4 | 259 | inflate_trees_dynamic | Xbox\Official_Release\inftrees.obj | - | - | - | ? | y | - | y |
 | 2603 | 0x0009FDAF | 259 | ArmorDilloChuteMain::ArmorDilloChuteMain | Xbox\OfficialRelease\MainTunnel.obj | y | - | - | ? | - | - | y |
 | 2604 | 0x000CB7AC | 259 | PotentialLights::ConsiderLight | Xbox\Official_Release\SwampLight.obj | y | - | y | ? | - | - | - |
@@ -5324,8 +5334,6 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 769 | 0x0005C577 | 39 | std::deque<VinceSpring::HeightSample,std::allocator<VinceSpring::HeightSample> >::pop_front | Xbox\OfficialRelease\VinceSpring.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 802 | 0x00078D38 | 39 | std::vector<Matrix,std::allocator<Matrix> >::resize | Xbox\OfficialRelease\Blender.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 803 | 0x00078D5F | 39 | std::vector<VinceGiblets::Giblet,std::allocator<VinceGiblets::Giblet> >::resize | Xbox\OfficialRelease\Blender.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
-| 839 | 0x000923C4 | 39 | DollGivesMissionCutscene::creationFunc | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E45A0 |
-| 840 | 0x00094451 | 39 | VinceArrivalFrontPorchCutscene::creationFunc | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E4E88 |
 | 853 | 0x000AB43C | 39 | AreaLoad_WrathOfJaniceTURegionMain::LeavingRegion | Xbox\OfficialRelease\ThrottleUp.obj | - | - | - | ? | y | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 855 | 0x000B013D | 39 | std::vector<SwampDeformation,std::allocator<SwampDeformation> >::resize | Xbox\Official_Release\SwampGatorNode.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 856 | 0x000B7ED0 | 39 | std::vector<FireFlyNode *,std::allocator<FireFlyNode *> >::erase | Xbox\Official_Release\ParticleManager.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
@@ -5560,7 +5568,6 @@ Retail `default.xbe` sha1 `2953b78229018a34e7f53e85bd34f124d51ef210`. Inputs: `d
 | 1852 | 0x000B26D4 | 97 | std::vector<BSP *,std::allocator<BSP *> >::_Construct_n | Xbox\Official_Release\SwampCollide.obj | - | - | - | ? | - | y | - | fail | reloc: 3 unresolved target(s): 0xC7D46, 0x136C52, 0x152D58; library: std:: name |
 | 1855 | 0x00044159 | 98 | BrackishCrabMain::StartAnimation | Xbox\OfficialRelease\HouseOfMirrors.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x1D0C34 |
 | 1867 | 0x00019DB8 | 99 | CrawdadJimmyMain::ResetAmbients | Xbox\OfficialRelease\CrawdadJimmys.obj | y | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1C8330 |
-| 1871 | 0x0009457B | 99 | VinceArrivalFrontPorchCutscene::AnimationFinished | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E4EAC |
 | 1882 | 0x00044A0E | 101 | std::list<EvilVinceMain::EvilWhammy,std::allocator<EvilVinceMain::EvilWhammy> >::_Buynode | Xbox\OfficialRelease\EvilVince.obj | - | - | - | ? | - | y | - | fail | reloc: 1 unresolved target(s): 0x152BBE; library: std:: name |
 | 1884 | 0x000AC17E | 101 | std::list<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Buynode | Xbox\Official_Release\SwampScript.obj | - | - | - | ? | - | y | - | fail | reloc: 1 unresolved target(s): 0x152CCC; library: std:: name |
 | 1886 | 0x000E2ED7 | 101 | std::list<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Buynode | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | y | - | fail | reloc: 1 unresolved target(s): 0x15312C; library: std:: name |
@@ -5805,7 +5812,7 @@ None.
 - Near rows 1260. Excluded in order: no unit 103; unit not game 0; unit not delink 185; tail 0; fold 10; no lane name 380. Pool 582.
 - Pass 399; fail 183. Rows failing each check (a row may fail several): sig 0; reloc 183; c0035 0; bodymax 0; library 0.
 - By size bucket (match_one.BUCKETS), pool/passing: 1-8 1/1; 9-16 3/3; 17-32 16/13; 33-64 251/188; 65-128 62/46; 129+ 249/148.
-- Done 351.
+- Done 352.
 
 ### Near passing rows
 
@@ -6193,7 +6200,7 @@ None.
 | 526 | 0x0005CB52 | 687 | 99.0 | VinceSpring::VinceSpring | Xbox\OfficialRelease\VinceSpring.obj | y | - | - | ? | y | - | y |
 | 527 | 0x00129E56 | 695 | 99.56 | VinceCarryLight::VinceCarryLight | core\XBox\OfficialRelease\VinceCarryLight.obj | - | - | - | ? | - | - | y |
 | 530 | 0x0002A4ED | 729 | 99.58 | HannahMain::SetState | Xbox\OfficialRelease\Hannah.obj | y | - | - | ? | y | - | y |
-| 531 | 0x00116013 | 732 | 99.62 | PitFrogMain::TimerEvent | core\XBox\OfficialRelease\PitFrog.obj | y | - | y | ? | y | - | - |
+| 531 | 0x00116013 | 732 | 99.62 | PitFrogMain::TimerEvent | core\XBox\OfficialRelease\PitFrog.obj | y | - | y | ? | y | - | y |
 | 533 | 0x0001A090 | 758 | 99.64 | CrawdadJimmyMain::SetState | Xbox\OfficialRelease\CrawdadJimmys.obj | y | - | - | ? | y | - | y |
 | 537 | 0x0009DFC9 | 856 | 99.65 | FlamePipesMain::FrameTick | Xbox\OfficialRelease\RocketLab.obj | y | - | - | ? | y | - | - |
 | 541 | 0x000E34AC | 911 | 99.6 | HealthUI::Update | core\XBox\OfficialRelease\HUDUI.obj | y | - | y | ? | - | - | y |
@@ -6242,7 +6249,7 @@ None.
 | 109 | 0x00057A8E | 41 | 90.91 | ZGCImpMain::ZGCImpMain | Xbox\OfficialRelease\ZombieGuidanceCounselor.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 135 | 0x00048C09 | 42 | 84.62 | BumperSwitchMain::creationFunc | Xbox\OfficialRelease\BumperCar.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 153 | 0x000501E3 | 42 | 84.62 | SlingShotMain::creationFunc | Xbox\OfficialRelease\LandORides.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
-| 171 | 0x000923EB | 42 | 92.31 | DollThanksVinceCutscene::creationFunc | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 2 unresolved target(s): 0x92391, 0x1E45A0 |
+| 171 | 0x000923EB | 42 | 92.31 | DollThanksVinceCutscene::creationFunc | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x92391 |
 | 177 | 0x0009CE79 | 42 | 92.31 | DynamiteMain::creationFunc | Xbox\OfficialRelease\TrophyRoom.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 204 | 0x000F2C3D | 42 | 92.31 | VinceMain::creationFunc | core\XBox\OfficialRelease\RegisterMe.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 205 | 0x000F594A | 42 | 92.31 | VinceCelebrate::creationFunc | core\XBox\OfficialRelease\Vince.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
@@ -6308,7 +6315,7 @@ None.
 | 382 | 0x000E0421 | 207 | 98.48 | ReadErrorHalt | core\XBox\OfficialRelease\Main.obj | y | - | - | ? | - | - | - | fail | reloc: 3 unresolved target(s): 0xFFC12, 0x1EC730, 0x238C28 |
 | 388 | 0x00136386 | 220 | 97.1 | VinceWalkOut::VinceWalkOut | core\XBox\OfficialRelease\VinceWalkOut.obj | y | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 389 | 0x00075DDF | 221 | 96.97 | TrainingFrogMain::TrainingFrogMain | Xbox\OfficialRelease\TrainingFrog.obj | y | - | - | ? | - | - | - | fail | reloc: 3 unresolved target(s): 0x1DD5E8, 0x1DD5F8, 0x1DD610 |
-| 395 | 0x000F82DF | 228 | 98.82 | Vince::StartFallOfDoom | core\XBox\OfficialRelease\Vince.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0xF7625 |
+| 395 | 0x000F82DF | 228 | 98.82 | Vince::StartFallOfDoom | core\XBox\OfficialRelease\Vince.obj | y | - | - | ? | y | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 399 | 0x00075142 | 241 | 80.0 | MuseumUpperDeckCam::Update | Xbox\OfficialRelease\Museum.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x1DD1FC |
 | 400 | 0x0008686C | 245 | 98.77 | StatueHorseMain::StatueHorseMain | Xbox\OfficialRelease\HorseStatue.obj | y | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 403 | 0x000A26B8 | 250 | 98.7 | VinceLaundryCar::VinceLaundryCar | Xbox\OfficialRelease\BasketCase.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
@@ -6360,11 +6367,11 @@ None.
 | 515 | 0x0013742A | 627 | 96.36 | EyeCam::Update | core\XBox\OfficialRelease\Eyecam.obj | y | - | - | ? | y | - | - | fail | reloc: 2 unresolved target(s): 0x902BD, 0x239908 |
 | 517 | 0x0009C741 | 637 | 85.86 | VinceCrossBow::StartAiming | Xbox\OfficialRelease\TrophyRoom.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x11D394 |
 | 521 | 0x0005D93B | 659 | 84.29 | CannonMain::StartAiming | Xbox\OfficialRelease\Cannon.obj | y | - | - | ? | y | - | - | fail | reloc: 2 unresolved target(s): 0x5D802, 0x11D394 |
-| 524 | 0x000AADCA | 673 | 98.62 | ThrottleUpAirplaneMain::Message | Xbox\OfficialRelease\ThrottleUp.obj | y | - | - | ? | y | - | - | fail | reloc: 2 unresolved target(s): 0x3F9C7, 0xF7625 |
+| 524 | 0x000AADCA | 673 | 98.62 | ThrottleUpAirplaneMain::Message | Xbox\OfficialRelease\ThrottleUp.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x3F9C7 |
 | 528 | 0x0011FFDC | 709 | 99.16 | MondoMoleMain::Message | core\XBox\OfficialRelease\MondoMole.obj | - | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0xF549E |
 | 529 | 0x001298F2 | 716 | 99.15 | VinceSwing::VinceSwing | core\XBox\OfficialRelease\VinceSwing.obj | y | - | - | ? | y | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 532 | 0x000E383B | 743 | 99.14 | HealthUIMain::Message | core\XBox\OfficialRelease\HUDUI.obj | y | - | - | ? | y | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
-| 534 | 0x000A3179 | 764 | 98.0 | VinceLaundryCar::Message | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | y | - | - | fail | reloc: 3 unresolved target(s): 0x3F9C7, 0xF7625, 0x1E8890 |
+| 534 | 0x000A3179 | 764 | 98.0 | VinceLaundryCar::Message | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | y | - | - | fail | reloc: 2 unresolved target(s): 0x3F9C7, 0x1E8890 |
 | 535 | 0x0004D5E1 | 792 | 83.69 | KosmoBotHeadMain::Message | Xbox\OfficialRelease\Kosmo.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x4CA1E |
 | 536 | 0x000E0887 | 809 | 92.34 | handledMain | core\XBox\OfficialRelease\Main.obj | y | - | - | ? | - | - | - | fail | reloc: 17 unresolved target(s): 0xBA155, 0xE03D1, 0xE0518, 0x100000 +13 more |
 | 538 | 0x0001ABDE | 878 | 99.29 | CrawdadJimmyMain::Message | Xbox\OfficialRelease\CrawdadJimmys.obj | y | - | - | ? | y | - | - | fail | reloc: 1 unresolved target(s): 0x1C8910 |
@@ -6405,10 +6412,10 @@ None.
 - Excluded in order: no unit, unit not game, unit not delink, tail (as the pool rule, at va); fold (a true fold: a retail_folds retailVA that another proto row has as its sole identical target, so two rows claim the body; a va listed only as ambiguous hits is no fold; 5.3 T13.2); boundary (as the pool rule); no pin; pin outside targets; pin not accepted (accepted() false or status site-corr); shared body (a va claimed by two ambiguous rows, or by one and an identical pool row: every ambiguous claimant).
 - Same checks and tags as the identical lane (name_sites.Images.match constants included); rank (size, VA) ascending within the lane. class = the pin's source tag middle field (unit-bracket bracket, anchor-window D115, site-corr+callee-bytes caller-xref, D113 tags D113; symbols.txt symbols).
 
-- Ambiguous rows 3643. Excluded in order: no unit 205; unit not game 135; unit not delink 1065; tail 0; fold 0; boundary 2; no pin 355; pin outside targets 2; pin not accepted 99; shared body 0. Pool 1780.
+- Ambiguous rows 3643. Excluded in order: no unit 205; unit not game 135; unit not delink 1065; tail 0; fold 0; boundary 2; no pin 354; pin outside targets 2; pin not accepted 100; shared body 0. Pool 1780.
 - By class: D115 27; bracket 245; caller-xref 796; fold-alias 140; literal 541; proto-neighbour 22; retail-disasm 9.
-- Pass 816; fail 964. Rows failing each check (a row may fail several): sig 0; reloc 502; c0035 1; bodymax 1; library 660.
-- Done 1201.
+- Pass 818; fail 962. Rows failing each check (a row may fail several): sig 0; reloc 500; c0035 1; bodymax 1; library 660.
+- Done 1215.
 
 ### Ambiguous passing rows
 
@@ -6420,7 +6427,7 @@ None.
 | 5 | 0x00037178 | 5 | retail-disasm | MemoryFileHandler::Open; MemoryFileHandler::Write; ZipFileHandler::Write | Xbox\Official_Release\BeepFile.obj | - | - | - | ? | - | - | y |
 | 6 | 0x0006972D | 5 | retail-disasm | NetMain::AnimationInterrupted | Xbox\OfficialRelease\Net.obj | - | - | - | ? | - | - | y |
 | 7 | 0x00078E59 | 5 | retail-disasm | CollidableNode::CanJorgeCollideWithMe; CollidableNode::DoesJorgeRepelMe; CourtyardRegionMain::DoProgressHint | Xbox\OfficialRelease\Blender.obj | - | - | - | ? | - | - | y |
-| 8 | 0x00085F5C | 5 | retail-disasm | VinceBoardTrolley::LosingControl; VinceDeath::LosingControl; VinceDrinkjug::LosingControl; VinceEnterBoat::LosingControl; VinceEnterBumperCar::LosingControl; VinceEnterSub::LosingControl; VinceExitBoat::LosingControl; VinceExitBumperCar::LosingControl; VinceExitSub::LosingControl; VinceKickedByHorse::LosingControl; VinceWalkIn::LosingControl; VinceWalkOut::LosingControl | Xbox\OfficialRelease\ClockPlatform.obj | - | - | - | ? | - | - | - |
+| 8 | 0x00085F5C | 5 | retail-disasm | VinceBoardTrolley::LosingControl; VinceDeath::LosingControl; VinceDrinkjug::LosingControl; VinceEnterBoat::LosingControl; VinceEnterBumperCar::LosingControl; VinceEnterSub::LosingControl; VinceExitBoat::LosingControl; VinceExitBumperCar::LosingControl; VinceExitSub::LosingControl; VinceKickedByHorse::LosingControl; VinceWalkIn::LosingControl; VinceWalkOut::LosingControl | Xbox\OfficialRelease\ClockPlatform.obj | - | - | - | ? | - | - | y |
 | 9 | 0x000180E1 | 7 | retail-disasm | Critter::GetGravity | Xbox\OfficialRelease\Onion.obj | y | - | - | ? | - | - | y |
 | 10 | 0x000198FE | 7 | proto-neighbour | MonsterMain::GetAttackVectorTolerance | Xbox\OfficialRelease\Onion.obj | y | - | - | ? | - | - | y |
 | 11 | 0x0002E161 | 8 | caller-xref | FanBoatMain::TestActivate | Xbox\OfficialRelease\FanBoat.obj | - | - | - | ? | - | - | y |
@@ -6428,7 +6435,7 @@ None.
 | 13 | 0x000843C3 | 8 | caller-xref | MondoMoundMain::Load; PterybombMain::TimerEvent; Sky_TheSquare_DayNightSkyMain::Load; WalkwayDebrisMain::TimerEvent | Xbox\OfficialRelease\ClockPlatform.obj | - | - | - | ? | y | - | y |
 | 14 | 0x000E439F | 8 | proto-neighbour | PagesUIMain::AnimationFinished | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | - | y |
 | 15 | 0x001138C8 | 8 | caller-xref | MusicManager::LeavingLevel | core\XBox\OfficialRelease\Music.obj | - | - | - | ? | - | - | y |
-| 16 | 0x00132407 | 8 | caller-xref | RoachBombMain::AnimationFinished; TerradactylMain::Activate | core\XBox\OfficialRelease\FanCeiling.obj | - | - | - | ? | y | - | - |
+| 16 | 0x00132407 | 8 | caller-xref | RoachBombMain::AnimationFinished; TerradactylMain::Activate | core\XBox\OfficialRelease\FanCeiling.obj | - | - | - | ? | y | - | y |
 | 18 | 0x000CCA3B | 10 | proto-neighbour | LightManager::ClearCache | Xbox\Official_Release\SwampLight.obj | - | - | - | ? | - | - | y |
 | 21 | 0x00083FB4 | 11 | caller-xref | DigitalClockHud::~DigitalClockHud | Xbox\OfficialRelease\ClockPlatform.obj | - | - | - | ? | - | - | y |
 | 22 | 0x001086AE | 11 | caller-xref | CutsceneDriver::StopStream | core\XBox\OfficialRelease\Cutscene.obj | - | - | - | ? | - | - | y |
@@ -6453,12 +6460,12 @@ None.
 | 68 | 0x0010B016 | 23 | bracket | LocatorManager::~LocatorManager | core\XBox\OfficialRelease\Locator.obj | - | - | - | ? | - | - | y |
 | 69 | 0x001219BE | 23 | proto-neighbour | FireRegionMain::LeavingRegion | core\XBox\OfficialRelease\FireRegion.obj | - | - | - | ? | - | - | y |
 | 75 | 0x000194FB | 24 | caller-xref | LevelStats::~LevelStats | Xbox\OfficialRelease\Onion.obj | - | - | - | ? | - | - | y |
-| 96 | 0x00049BD5 | 24 | bracket | OnBotRegionMain::OnBotRegionMain | Xbox\OfficialRelease\Kosmo.obj | - | - | - | ? | - | - | - |
-| 224 | 0x00130426 | 24 | caller-xref | VinceExitTrolley::VinceExitTrolley | core\XBox\OfficialRelease\Trolley.obj | - | - | - | ? | - | - | - |
+| 96 | 0x00049BD5 | 24 | bracket | OnBotRegionMain::OnBotRegionMain | Xbox\OfficialRelease\Kosmo.obj | - | - | - | ? | - | - | y |
+| 224 | 0x00130426 | 24 | caller-xref | VinceExitTrolley::VinceExitTrolley | core\XBox\OfficialRelease\Trolley.obj | - | - | - | ? | - | - | y |
 | 249 | 0x0013E21E | 24 | caller-xref | ChaptersMenu::LevelEntry::~LevelEntry | Xbox\OfficialRelease\FrontEndUI.obj | - | - | - | ? | - | - | y |
 | 253 | 0x00121879 | 25 | fold-alias | BasketStopperMain::~BasketStopperMain; VinceFlat::~VinceFlat; WhammyResultFlattenMain::~WhammyResultFlattenMain; WhammyResultJackhammerMain::~WhammyResultJackhammerMain; WhammyResultPokeMain::~WhammyResultPokeMain; WhammyResultToxicMain::~WhammyResultToxicMain; WhammyResultTwisterMain::~WhammyResultTwisterMain | core\XBox\OfficialRelease\VinceFlat.obj | - | - | - | ? | - | - | y |
-| 285 | 0x0008F7B7 | 26 | caller-xref | CaptainsRoomRegionMain::CaptainsRoomRegionMain | Xbox\OfficialRelease\CaptainsRoom.obj | - | - | - | ? | - | - | - |
-| 290 | 0x0009EC00 | 26 | caller-xref | RocketLabRegionMain::RocketLabRegionMain | Xbox\OfficialRelease\RocketLab.obj | - | - | - | ? | - | - | - |
+| 285 | 0x0008F7B7 | 26 | caller-xref | CaptainsRoomRegionMain::CaptainsRoomRegionMain | Xbox\OfficialRelease\CaptainsRoom.obj | - | - | - | ? | - | - | y |
+| 290 | 0x0009EC00 | 26 | caller-xref | RocketLabRegionMain::RocketLabRegionMain | Xbox\OfficialRelease\RocketLab.obj | - | - | - | ? | - | - | y |
 | 341 | 0x00079390 | 27 | fold-alias | DoorExitMain::Save; DoorStorageRoomMain::Save; FlourSackMain::Save; LanternMain::Save; MoleTombMain::Save | Xbox\OfficialRelease\DoorStorageRoom.obj | - | - | - | ? | - | - | - |
 | 344 | 0x00138EA1 | 27 | fold-alias | FrontEndMenu::CaptionLine::CaptionLine; HUDUI::Subtitle::Subtitle | Xbox\OfficialRelease\VoodooShop.obj | - | - | - | ? | - | - | - |
 | 347 | 0x00019905 | 28 | bracket | OnionMain::`scalar deleting destructor' | Xbox\OfficialRelease\Onion.obj | - | - | y | ? | - | - | - |
@@ -7010,7 +7017,9 @@ None.
 | 1275 | 0x0008F984 | 60 | literal | DollyMain::RegisterMe::RegisterMe | Xbox\OfficialRelease\CaptainsRoom.obj | - | - | - | ? | - | - | y |
 | 1276 | 0x00090204 | 60 | literal | PathHidden::RegisterMe::RegisterMe | Xbox\OfficialRelease\PathHidden.obj | - | - | - | ? | - | - | y |
 | 1277 | 0x00090240 | 60 | literal | PathHiddenMain::RegisterMe::RegisterMe | Xbox\OfficialRelease\PathHidden.obj | - | - | - | ? | - | - | y |
+| 1278 | 0x00092415 | 60 | literal | DollGivesMissionCutscene::RegisterMe::RegisterMe | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | y |
 | 1279 | 0x00092451 | 60 | literal | DollThanksVinceCutscene::RegisterMe::RegisterMe | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | y |
+| 1280 | 0x00094687 | 60 | literal | VinceArrivalFrontPorchCutscene::RegisterMe::RegisterMe | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | y |
 | 1281 | 0x00095C08 | 60 | literal | BoltroidBattleRegionMain::RegisterMe::RegisterMe | Xbox\OfficialRelease\BoltroidBattle.obj | - | - | - | ? | - | - | y |
 | 1282 | 0x00095C44 | 60 | literal | EntryHatchMain::RegisterMe::RegisterMe | Xbox\OfficialRelease\BoltroidBattle.obj | - | - | - | ? | - | - | y |
 | 1283 | 0x00095C80 | 60 | literal | Train_AaMain::RegisterMe::RegisterMe | Xbox\OfficialRelease\BoltroidBattle.obj | - | - | - | ? | - | - | y |
@@ -7218,13 +7227,13 @@ None.
 | 1601 | 0x00130C3D | 91 | bracket | VinceExitTrolley::Message | core\XBox\OfficialRelease\Trolley.obj | - | - | - | ? | - | - | y |
 | 1602 | 0x0005DE7D | 94 | caller-xref | CannonMain::Save; CircusCannonMain::Save | Xbox\OfficialRelease\Cannon.obj | - | - | - | ? | - | - | y |
 | 1603 | 0x00066E90 | 94 | bracket | EntranceRampMain::Save; ExitRampMain::Save | Xbox\OfficialRelease\RatRaceRodeo.obj | - | - | - | ? | - | - | y |
-| 1667 | 0x0006C614 | 109 | D115 | DoorExitMain::DoorExitMain | Xbox\OfficialRelease\Bell.obj | - | - | - | ? | - | - | - |
+| 1667 | 0x0006C614 | 109 | D115 | DoorExitMain::DoorExitMain | Xbox\OfficialRelease\Bell.obj | - | - | - | ? | - | - | y |
 | 1677 | 0x001309B0 | 112 | bracket | TrolleyMain::Save | core\XBox\OfficialRelease\Trolley.obj | - | - | - | ? | - | - | y |
 | 1678 | 0x00131C1C | 112 | bracket | GoldenJuneBugMain::Save | core\XBox\OfficialRelease\GoldJuneBug.obj | - | - | - | ? | - | - | y |
-| 1685 | 0x00060A56 | 117 | bracket | GatekeeperTryAgainMenu::GatekeeperTryAgainMenu | Xbox\OfficialRelease\GatekeeperJam.obj | y | - | - | ? | - | - | - |
-| 1688 | 0x000A179C | 117 | bracket | BasketCaseTryAgainMenu::BasketCaseTryAgainMenu | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | - | - | - |
-| 1694 | 0x000E3DB9 | 130 | caller-xref | UIBagIconMain::UIBagIconMain | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | - | - |
-| 1697 | 0x000E43A7 | 130 | bracket | UIHeartIconMain::UIHeartIconMain | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | - | - |
+| 1685 | 0x00060A56 | 117 | bracket | GatekeeperTryAgainMenu::GatekeeperTryAgainMenu | Xbox\OfficialRelease\GatekeeperJam.obj | y | - | - | ? | - | - | y |
+| 1688 | 0x000A179C | 117 | bracket | BasketCaseTryAgainMenu::BasketCaseTryAgainMenu | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | - | - | y |
+| 1694 | 0x000E3DB9 | 130 | caller-xref | UIBagIconMain::UIBagIconMain | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | - | y |
+| 1697 | 0x000E43A7 | 130 | bracket | UIHeartIconMain::UIHeartIconMain | core\XBox\OfficialRelease\HUDUI.obj | - | - | - | ? | - | - | y |
 | 1724 | 0x00060B93 | 145 | bracket | GatekeeperTryAgainMenu::Render | Xbox\OfficialRelease\GatekeeperJam.obj | y | - | - | ? | - | - | y |
 | 1725 | 0x00064484 | 145 | bracket | RatRaceTryAgainMenu::Render | Xbox\OfficialRelease\RatRaceRodeo.obj | y | - | - | ? | - | - | y |
 | 1726 | 0x000A18D9 | 145 | bracket | BasketCaseTryAgainMenu::Render | Xbox\OfficialRelease\BasketCase.obj | y | - | - | ? | - | - | y |
@@ -7235,7 +7244,7 @@ None.
 
 | rank | VA | size | class | name | unit | float | switch | bittest | inlined | vcall | eh | done | verdict | reasons |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 3 | 0x00138E4E | 3 | retail-disasm | BasicDoorMain::GetDefaultState; ClockDoorMain::GetDefaultState; PictureFrameAMain::GetSlotNumber; _matherr | Xbox\OfficialRelease\VoodooShop.obj | - | - | - | ? | - | - | - | fail | library: XDK module path |
+| 3 | 0x00138E4E | 3 | retail-disasm | BasicDoorMain::GetDefaultState; ClockDoorMain::GetDefaultState; PictureFrameAMain::GetSlotNumber; _matherr | Xbox\OfficialRelease\VoodooShop.obj | - | - | - | ? | - | - | y | fail | library: XDK module path |
 | 17 | 0x0008437E | 10 | caller-xref | FigureTimeInfo::~FigureTimeInfo; std::basic_string<char,std::char_traits<char>,std::allocator<char> >::~basic_string<char,std::char_traits<char>,std::allocator<char> > | Xbox\OfficialRelease\ClockPlatform.obj | - | - | - | ? | - | - | - | fail | library: std:: name |
 | 19 | 0x00011A70 | 11 | proto-neighbour | std::out_of_range::~out_of_range | Xbox\OfficialRelease\Init.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 20 | 0x00018796 | 11 | proto-neighbour | std::length_error::~length_error | Xbox\OfficialRelease\Onion.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
@@ -7689,7 +7698,7 @@ None.
 | 622 | 0x0003564A | 35 | caller-xref | std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_first_of | Xbox\Official_Release\BeepLib.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 623 | 0x0003566D | 35 | caller-xref | std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find_last_of | Xbox\Official_Release\BeepLib.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 624 | 0x00037ACF | 35 | caller-xref | std::basic_string<char,std::char_traits<char>,std::allocator<char> >::find | Xbox\Official_Release\BeepFileSystem.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
-| 625 | 0x0009442E | 35 | caller-xref | VinceArrivalFrontPorchCutscene::VinceArrivalFrontPorchCutscene | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E4E10 |
+| 625 | 0x0009442E | 35 | caller-xref | VinceArrivalFrontPorchCutscene::VinceArrivalFrontPorchCutscene | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 626 | 0x000A83B8 | 35 | caller-xref | LeavingRoachfortCutscene::LeavingRoachfortCutscene | Xbox\OfficialRelease\JaniceCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 627 | 0x000ABA08 | 35 | caller-xref | std::_List_nod<SwampScript::QueuedMessage,std::allocator<SwampScript::QueuedMessage> >::_Node::`scalar deleting destructor' | Xbox\Official_Release\SwampScript.obj | - | - | y | ? | - | - | y | fail | library: std:: name |
 | 628 | 0x000E2CBE | 35 | fold-alias | std::_List_nod<HUDUI::QuickMessage,std::allocator<HUDUI::QuickMessage> >::_Node::`scalar deleting destructor'; std::_List_nod<HUDUI::Subtitle,std::allocator<HUDUI::Subtitle> >::_Node::`scalar deleting destructor' | core\XBox\OfficialRelease\HUDUI.obj | - | - | y | ? | - | - | y | fail | library: std:: name |
@@ -7858,7 +7867,7 @@ None.
 | 850 | 0x0001C690 | 45 | caller-xref | JimmyChallengeCutscene::JimmyChallengeCutscene | Xbox\OfficialRelease\JimmyCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 851 | 0x00051E68 | 45 | caller-xref | KosmoAppearsLORCutscene::KosmoAppearsLORCutscene | Xbox\OfficialRelease\LandORidesCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 852 | 0x0008EC47 | 45 | caller-xref | KosmoAppearsTumblerCutscene::KosmoAppearsTumblerCutscene | Xbox\OfficialRelease\TumblerRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x8E82E |
-| 853 | 0x00092364 | 45 | caller-xref | DollGivesMissionCutscene::DollGivesMissionCutscene | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E44B0 |
+| 853 | 0x00092364 | 45 | caller-xref | DollGivesMissionCutscene::DollGivesMissionCutscene | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES |
 | 854 | 0x000AA499 | 45 | caller-xref | JaniceDefeatCutscene::JaniceDefeatCutscene | Xbox\OfficialRelease\JaniceCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 2 target(s) with status outside STATUSES |
 | 855 | 0x000AC865 | 45 | fold-alias | std::vector<MusicManager::Overlay,std::allocator<MusicManager::Overlay> >::_Tidy; std::vector<SwampScript::SaveLoadVar,std::allocator<SwampScript::SaveLoadVar> >::_Tidy | Xbox\Official_Release\SwampScript.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 856 | 0x000AF71C | 45 | caller-xref | std::vector<TextureOverrides::Override,std::allocator<TextureOverrides::Override> >::_Tidy | Xbox\Official_Release\SwampGatorNode.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
@@ -7916,8 +7925,6 @@ None.
 | 914 | 0x000F22C0 | 59 | caller-xref | std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,DamageInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,DamageInfo> > > > >,0> >::_Erase | core\XBox\OfficialRelease\Critter.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 915 | 0x000FE3FF | 59 | D115 | std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> >,0> >::_Erase | core\XBox\OfficialRelease\FontManager.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 916 | 0x000FF242 | 59 | bracket | std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > >,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,std::map<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FontManager::LangInfo,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FontManager::LangInfo> > > > >,0> >::_Erase | core\XBox\OfficialRelease\FontManager.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
-| 1278 | 0x00092415 | 60 | literal | DollGivesMissionCutscene::RegisterMe::RegisterMe | Xbox\OfficialRelease\CaptainsRoomCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E45C8 |
-| 1280 | 0x00094687 | 60 | literal | VinceArrivalFrontPorchCutscene::RegisterMe::RegisterMe | Xbox\OfficialRelease\FrontPorchCutscenes.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x1E4EC8 |
 | 1462 | 0x000C4386 | 61 | caller-xref | std::vector<ResourceHandle<MaterialResource>,std::allocator<ResourceHandle<MaterialResource> > >::insert | Xbox\Official_Release\SwampWorld.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 1463 | 0x000C43C3 | 61 | caller-xref | std::vector<LightNode *,std::allocator<LightNode *> >::insert | Xbox\Official_Release\SwampWorld.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 1464 | 0x000C4455 | 61 | caller-xref | std::vector<FloodChunk *,std::allocator<FloodChunk *> >::insert | Xbox\Official_Release\SwampWorld.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
@@ -7963,7 +7970,7 @@ None.
 | 1505 | 0x001046ED | 64 | caller-xref | std::vector<AreaStats,std::allocator<AreaStats> >::push_back | core\XBox\OfficialRelease\LevelLoader.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 1506 | 0x0010472D | 64 | caller-xref | std::vector<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > >::push_back | core\XBox\OfficialRelease\LevelLoader.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
 | 1507 | 0x00105BA2 | 64 | D115 | std::vector<LevelStats,std::allocator<LevelStats> >::push_back | core\XBox\OfficialRelease\LevelLoader.obj | - | - | - | ? | - | - | y | fail | library: std:: name |
-| 1508 | 0x00111E6B | 64 | caller-xref | std::vector<Param,std::allocator<Param> >::push_back | core\XBox\OfficialRelease\Settings.obj | - | - | - | ? | - | - | - | fail | reloc: 1 unresolved target(s): 0x111E0A; library: std:: name |
+| 1508 | 0x00111E6B | 64 | caller-xref | std::vector<Param,std::allocator<Param> >::push_back | core\XBox\OfficialRelease\Settings.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES; library: std:: name |
 | 1509 | 0x00114F87 | 64 | caller-xref | std::vector<MusicManager::Overlay,std::allocator<MusicManager::Overlay> >::push_back | core\XBox\OfficialRelease\Music.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES; library: std:: name |
 | 1510 | 0x001157A4 | 64 | caller-xref | std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >::push_back | core\XBox\OfficialRelease\WalkSounds.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES; library: std:: name |
 | 1511 | 0x0012BCC2 | 64 | caller-xref | std::vector<PuddleRegionMain::Splasher,std::allocator<PuddleRegionMain::Splasher> >::push_back | core\XBox\OfficialRelease\WaterRegion.obj | - | - | - | ? | - | - | - | fail | reloc: provisional: 1 target(s) with status outside STATUSES; library: std:: name |
@@ -8206,10 +8213,10 @@ None.
 - protoVA = the functions.jsonl row that names the pin (the pin name is a PDB public at its protoVA or one of its names), preferring rows that claim va (va in targetVAs, or a near-identical candidateVA == va), tie lowest protoVA; none: protoVA empty, no modules. names = that row's names plus the accepted name (undname 0x1000 of a decorated pin, else the pin name). size = the table size; rank (size, VA) ascending within the lane.
 - Same checks and tags as the identical lane (name_sites.Images.match constants when the row has a protoVA); sig fails `no prototype row` for an undecorated pin with no protoVA.
 
-- Named rows 8310. Excluded in order: not accepted 317; no unit 255; unit not game 1433; unit not delink 753; in lane 5432; fold 12; tail 0; boundary 0; no size 1. Pool 107.
+- Named rows 8312. Excluded in order: not accepted 319; no unit 255; unit not game 1433; unit not delink 753; in lane 5432; fold 12; tail 0; boundary 0; no size 1. Pool 107.
 - Pass 41; fail 66. Rows failing each check (a row may fail several): sig 0; reloc 64; c0035 0; bodymax 0; library 2.
 - By size bucket (match_one.BUCKETS), pool/passing: 1-8 11/10; 9-16 1/1; 17-32 2/1; 33-64 19/16; 65-128 11/5; 129+ 63/8.
-- Done 33.
+- Done 34.
 
 ### Named passing rows
 
@@ -8249,7 +8256,7 @@ None.
 | 40 | 0x000D8D1D | 94 | SoundStreamer::CancelRequests | Xbox\Official_Release\SoundStreamer.obj | - | - | - | ? | - | - | y |
 | 42 | 0x0007DF60 | 112 | CymbalsMain::TestActivate | Xbox\OfficialRelease\Cymbals.obj | - | - | - | ? | y | - | y |
 | 49 | 0x00094DD2 | 167 | TrainMain::AnimationFinished | Xbox\OfficialRelease\BoltroidBattle.obj | - | - | - | ? | y | - | - |
-| 51 | 0x000D8C2D | 167 | SoundStreamer::SetVolume | Xbox\Official_Release\SoundStreamer.obj | y | - | y | ? | - | - | - |
+| 51 | 0x000D8C2D | 167 | SoundStreamer::SetVolume | Xbox\Official_Release\SoundStreamer.obj | y | - | y | ? | - | - | y |
 | 56 | 0x0007DD6A | 199 | CymbalsMain::Message | Xbox\OfficialRelease\Cymbals.obj | - | - | - | ? | y | - | y |
 | 61 | 0x00086739 | 232 | VinceKickedByHorse::AnimationFinished | Xbox\OfficialRelease\HorseStatue.obj | y | - | - | ? | y | - | y |
 | 63 | 0x00063DF0 | 264 | VinceOnRatMain::SetState | Xbox\OfficialRelease\RatRaceRodeo.obj | ? | y | ? | ? | ? | ? | y |

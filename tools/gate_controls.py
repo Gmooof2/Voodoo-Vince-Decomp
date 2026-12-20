@@ -247,6 +247,35 @@ def _c_asm(d):
         f"{LOC_SYM} asm (build pass)")
 
 
+HELPER_ASM = ("        __asm {\n            rsqrtss xmm0, f\n            fld f\n            movss r, xmm0\n            fld r\n"
+              "            fmul st, st(1)\n            fldz\n            fxch st(2)\n            fcomip st, st(2)\n"
+              "            fcmovbe st, st(1)\n            ffree st(1)\n")  # 9.3 T6.c2 (K38): matched_set.PINNED's block
+
+
+def _helper_struct(extra_asm="", extra_member=""):  # 9.3 T6.c2 (K38): the pinned helper in a file-scope struct
+    return ("struct ZzGateVector3 {\n    // !FAKE: inliner; gate control\n    __forceinline float ApproxLength() const\n"
+            "    {\n        float f = x * x + y * y + z * z;\n        float r;\n" + HELPER_ASM + extra_asm
+            + "        }\n    }\n" + extra_member + "    float x;\n    float y;\n    float z;\n};\n")
+
+
+def _c_asm_helper(d, extra_asm, tail, what):  # 9.3 T6.c2 (K38, V8.4-R1)
+    s = _src_copy(d)
+    _edit_text(s / LOC_SRC, TAIL, TAIL + _helper_struct(extra_asm) + tail)
+    print(f"control {what}: pinned ApproxLength helper planted in {LOC_SRC.as_posix()}; {what} beside it")
+    return {"src_root": s}, lambda r, v, g, i: (
+        v[LOC_SYM]["build"] == "pass" and v[LOC_SYM]["asm"].startswith("fail: __asm/_asm in preprocessed"),
+        f"{LOC_SYM} asm (build pass)")
+
+
+def _c_asm_helper_nop(d):  # one extra `nop` in the pinned block: the pin no longer matches, the block stays
+    return _c_asm_helper(d, "            nop\n", "", "asm-helper-nop")
+
+
+def _c_asm_helper_second(d):  # the exact pinned helper plus a second asm block elsewhere in the unit
+    return _c_asm_helper(d, "", "int zz_gate_asm_second()\n{\n    __asm { nop }\n    return 0;\n}\n",
+                         "asm-helper-second")
+
+
 def _c_audit(d):
     p = d / "probe.obj"
     p.write_bytes(b"MZ" + bytes(62))
@@ -1133,6 +1162,16 @@ def _c_relink_fold(d):  # 4.3 T3: the fold-VA accept (cookbook/gen4/C0198) must 
 def _c_relink_alias(d):  # 5.4 T3 (G8): the fold-alias external resolve must need both func pins (fpins)
     return _relink_refused("alias", "our ", "an external at a matched row's start, pinned but not a fold alias",
                            ("external ?pa_control_alias@@3HA 0x", " lies in a replaced range"))
+
+
+def _c_relink_bss_straddle(d):  # 9.3 T6.c1 (K39, C0587): the .data zero-tail admit must not take a raw-end straddle
+    return _relink_refused("bss-straddle", "bss_control.obj: .bss at 0x", "a synthetic 8 B .bss straddling .data's XBE raw end",
+                           (" lies in retail .data",))
+
+
+def _c_relink_bss_stored(d):  # 9.3 T6.c1 (K39, C0587): nor a .bss over stored zero bytes below the raw end
+    return _relink_refused("bss-stored", "bss_control.obj: .bss at 0x", "a synthetic 8 B .bss over stored zero .data bytes",
+                           (" lies in retail .data",))
 
 
 def _c_relink_samename(d):  # 4.4 T3 (C0215): the same-name row merge must not swallow a differing copy
@@ -2193,6 +2232,12 @@ def _c_prov_forceinline(d):  # 4.2 T5 (D116, D117): refused even under a `// !FA
     return _prov_plant(d, TAIL, TAIL + "struct ZzGateForceinline {\n    // !FAKE: inliner; gate control\n"
                        "    __forceinline int zz_gate_forceinline() const { return 0; }\n};\n", ("forceinline",),
                        {"forceinline": "__forceinline int zz_gate_forceinline"})
+
+
+def _c_forceinline_other(d):  # 9.3 T6.c2 (K38, V8.4-R1): a non-pinned `__forceinline` beside the pinned helper fails
+    return _prov_plant(d, TAIL, TAIL + _helper_struct(extra_member="    __forceinline int zz_gate_other() const "
+                                                                    "{ return 0; }\n"), ("forceinline",),
+                       {"forceinline": "__forceinline int zz_gate_other"})
 
 
 def _c_prov_pragma(d):  # 4.5 T16.2 G9 (D116): an in-body `#pragma` is refused even under a `// !FAKE:` line
@@ -5082,7 +5127,8 @@ def _c_selftest_parallel_pass(d):  # kw `direct` (5.4 T5.c2, D26): main --self-t
 CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_target), ("cut-marker", _c_cut_marker),
             ("body_sha1", _c_body),
             ("xbe_sha1", _c_xbe), ("empty-list", _c_empty), ("missing-list", _c_missing), ("extra", _c_extra),
-            ("marker", _c_marker), ("asm", _c_asm), ("audit", _c_audit), ("clean-build", _c_clean), ("d26", _c_d26),
+            ("marker", _c_marker), ("asm", _c_asm), ("asm-helper-nop", _c_asm_helper_nop),  # 9.3 T6.c2 (K38)
+            ("asm-helper-second", _c_asm_helper_second), ("audit", _c_audit), ("clean-build", _c_clean), ("d26", _c_d26),
             ("lock-edit", _c_lock_edit), ("lock-missing", _c_lock_missing), ("lock-fp-missing", _c_lock_fp_missing),
             ("lock-fp-empty", _c_lock_fp_empty), ("lock-unlisted", _c_lock_unlisted), ("lock-crlf", _c_lock_crlf),
             ("lock-pyc", _c_lock_pyc), ("lock-pyc-prefix-reuse", _c_lock_pyc_prefix_reuse),  # 6.6 T8
@@ -5096,7 +5142,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("prov-hedge", _c_prov_hedge), ("prov-proto-pdb", _c_prov_proto), ("prov-name-retail", _c_prov_name),
             ("prov-placeholder", _c_prov_place), ("prov-src", _c_prov_src), ("prov-fake-diff", _c_prov_fake),
             ("prov-locals", _c_prov_locals), ("prov-d66", _c_prov_d66), ("prov-accepted", _c_prov_accepted),
-            ("prov-forceinline", _c_prov_forceinline),
+            ("prov-forceinline", _c_prov_forceinline), ("prov-forceinline-other", _c_forceinline_other),  # 9.3 T6.c2
             ("prov-pragma", _c_prov_pragma), ("prov-noinline", _c_prov_noinline),  # 4.5 T16.2.c2
             ("prov-include-body", _c_prov_include_body),
             ("build-include-root", _c_build_include_root), ("prov-file-macro", _c_prov_file_macro),  # 6.2 T8
@@ -5166,6 +5212,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("pin-twin-wrong", _c_pin_twin_wrong),
             ("matched-twin-rowok", _c_matched_twin_rowok),  # 5.5 T27 (D137)
             ("relink-alias", _c_relink_alias),  # 5.4 T3 (G8)
+            ("relink-bss-straddle", _c_relink_bss_straddle), ("relink-bss-stored", _c_relink_bss_stored),  # 9.3 T6.c1
             ("selftest-parallel-pass", _c_selftest_parallel_pass),  # 5.4 T5.c2
             ("lane-audit-missing", _c_lane_audit_missing), ("lane-raise", _c_lane_raise),  # 5.4 T5.c3
             ("build-pool", _c_build_pool),  # 5.4 T5.c4

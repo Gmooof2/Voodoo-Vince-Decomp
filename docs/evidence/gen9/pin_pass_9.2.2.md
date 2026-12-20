@@ -135,7 +135,7 @@ scratch near_check per line with its agreeing caller (name_sites.near_ctx).
 
 ## Verification
 
-- After each part: `PY tools/build.py --src src --out .run/9.2.2/build` 251 units, then `pin_rows --build`: 9189 ->
+- After each part: `PY tools/build.py --src src --out .run/<phase>/build` 251 units, then `pin_rows --build`: 9189 ->
   9189 -> 9197 -> 9198 rows, all pass, fails 0.
 - `tools/verifier_lock.py write` after the pin_hand.txt rows (LISTED): 37 files.
 - `PY tools/gate.py`: exit 0, `4250 passed, 0 failed of 4250`, PASS relink.

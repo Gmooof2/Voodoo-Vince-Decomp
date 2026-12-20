@@ -103,6 +103,7 @@ DECOMP_SIZE_ASSERT(MonsterMain, 0x240);
 
 class PitFrogMain : public MonsterMain {
 public:
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual SwampString Save();
 
     char field_240[0x39C - 0x240];     // 0x240 (not reached)
@@ -111,9 +112,21 @@ DECOMP_SIZE_ASSERT(PitFrogMain, 0x39C);
 
 class TrainingFrogMain : public PitFrogMain {
 public:
+    virtual void Message(SwampScript* source, int message, void* data);
     virtual SwampString Save();
 };
 DECOMP_SIZE_ASSERT(TrainingFrogMain, 0x39C);
+
+// FUNCTION: USA 0x00075945
+#ifdef NON_MATCHING
+// best: match_one objdiff 25.0, bytes match (masked 0) (9.3 T8.c3, 1 att); va_dis obj: no difference
+// need: a re-cut with a boundary at 0x0007594A: the cut symbol runs 0x14 B over four jmp stubs to FUN_00075959
+// (0x0007594A, 0x0007594F, 0x00075954 unnamed); cause: cut extent
+void TrainingFrogMain::Message(SwampScript* source, int message, void* data)
+{
+    PitFrogMain::Message(source, message, data);
+}
+#endif
 
 class TrainingFrogBMain : public TrainingFrogMain {
 public:

@@ -121,7 +121,7 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 class SwampScript;
 
-class AABox;
+struct AABox;                // NAME: proto-pdb:default.pdb
 struct Matrix;
 struct Quaternion { // NAME: proto-pdb:default.pdb
     Quaternion() {}
@@ -137,15 +137,18 @@ public:
     enum NodeOptions { // NAME: proto-pdb:default.pdb
         DontDraw = 0x2
     };
+    SwampSceneNode(int);
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
     virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
     virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
     virtual void Invalidate();                                     // vtable+0x14
-    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+protected:
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18 (protected: pin ?UpdateAnimation@SwampSceneNode@@MAEXI@Z)
     virtual void Update();                                         // vtable+0x1C
     virtual void Render(const Matrix&) const;                      // vtable+0x20
+public:
     SwampScript* GetScript() const;
     const Quaternion& SetFacing(const Vector3& facing);
     void SetOption(unsigned int option, bool value, bool recursive);
@@ -838,8 +841,16 @@ public:
     const unsigned short* GetGameString(const SwampString& str);
 };
 
+class FontManager { // NAME: proto-pdb:default.pdb
+public:
+    CXBFont* Load(const char*);
+};
+
+FontManager& GetFontManager(); // NAME: proto-pdb:default.pdb
+
 class GatekeeperTryAgainMenu : public SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
+    GatekeeperTryAgainMenu(SwampScript* script);
     virtual void Update();
     virtual void Render(const Matrix&) const;
 
@@ -848,6 +859,16 @@ public:
     SwampScript* _returnScript;        // 0xA8
 };
 DECOMP_SIZE_ASSERT(GatekeeperTryAgainMenu, 0xAC);
+
+// FUNCTION: USA 0x00060A56
+// PROTOTYPE: PREVIEW 0x0044D03F ambiguous
+// NAME: proto-pdb:default.pdb
+GatekeeperTryAgainMenu::GatekeeperTryAgainMenu(SwampScript* script)
+    : SwampSceneNode(9), _returnScript(script)
+{
+    _font = GetFontManager().Load("pauseCounters");
+    SoundManager::PlaySound("frontdialog", 0, 0, false, 0.0f, 0.0f);
+}
 
 // FUNCTION: USA 0x00060ACB
 // NAME: proto-pdb:default.pdb

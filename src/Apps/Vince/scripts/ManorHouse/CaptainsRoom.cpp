@@ -229,6 +229,16 @@ extern CritterManager* pManager; // NAME: proto-pdb:default.pdb
 void* operator new(unsigned int size, const char* file, int line);
 
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    LevelScript(SwampSceneNode* node, bool isZone);
+    virtual ~LevelScript();
+    virtual void TimerEvent(unsigned int timerId);
+    virtual void EnteringRegion(SwampSceneNode* node);
+    virtual void LeavingRegion(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
 
     char field_4C[0x64 - 0x4C];        // 0x4C (not reached)
 };
@@ -242,6 +252,7 @@ public:
     static RegisterMe registerMe;
 public:
     CaptainsRoomRegionMain(SwampSceneNode* node);
+    virtual void EnteringRegion(SwampSceneNode* node);
 private:
     static SwampScript* creationFunc(SwampSceneNode* node);
 };
@@ -670,6 +681,13 @@ SwampScript* DollyMain::creationFunc(SwampSceneNode* node)
 {
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (header path), ours differs
     return new("d:\\beep\\apps\\vince\\scripts\\manorhouse\\captainsroom\\CaptainsRoom.h", 111) DollyMain(node);
+}
+
+// FUNCTION: USA 0x0008F7B7
+// NAME: proto-pdb:default.pdb
+CaptainsRoomRegionMain::CaptainsRoomRegionMain(SwampSceneNode* node)
+    : LevelScript(node, true)
+{
 }
 
 // FUNCTION: USA 0x0008F7D1

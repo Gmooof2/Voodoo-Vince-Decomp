@@ -960,18 +960,8 @@ ACCEPTED_SITES = {
     # accepted sites, now 5
     # 9.2.2 T8.c3 (2026-12-19): 12 t922pending keys (check-cut FAIL 12 after re-cut t922p; C0478 cascade,
     # docs/evidence/gen9/pin_pass_9.2.2.md ## 6); was 5 accepted sites, now 17
-    (0x000923C4, 0x3, 0x001E45A0): "t922pending",
-    (0x000923EB, 0x6, 0x001E45A0): "t922pending",
-    (0x00092364, 0x12, 0x001E44B0): "t922pending",
-    (0x00092415, 0xA, 0x001E45C8): "t922pending",
-    (0x0009442E, 0x14, 0x001E4E10): "t922pending",
-    (0x00094451, 0x3, 0x001E4E88): "t922pending",
-    (0x0009457B, 0x1A, 0x001E4EAC): "t922pending",
-    (0x00094687, 0xA, 0x001E4EC8): "t922pending",
-    (0x000A3179, 0x1C2, 0x000F7625): "t922pending",
-    (0x000AADCA, 0x59, 0x000F7625): "t922pending",
-    (0x000F82DF, 0x72, 0x000F7625): "t922pending",
-    (0x00111E6B, 0x36, 0x00111E0A): "t922pending",
+    # 9.3 T2.c4 (2026-12-19): the 12 t922pending keys STALE after re-cut t93p (targets pinned by 9.3 T2.c2/c3;
+    # C0305) dropped; t922pending was 12 keys, now 0; was 17 accepted sites, now 5
 }
 
 
@@ -1023,7 +1013,7 @@ def check_cut(rows):
                   f" {ACCEPTED_REASONS[key][2]})")
     for ln in fails[:200]:
         print(f"  {ln}")
-    if any(ln.endswith("neither pinned nor residue") for ln in fails):  # 9.2.1 T7 (cookbook/gen8/C0567, cookbook/gen8/C0572)
+    if any(ln.endswith("neither pinned nor residue") for ln in fails):  # 9.2.1 T7 (C0567, cookbook/gen8/C0572)
         print("  neither pinned nor residue: expected after a new candidates lane until the pin pass; a site deferred "
               "past this phase goes in ACCEPTED_SITES as a `t<phase>pending` key")
     return 1 if fails else 0
@@ -1380,7 +1370,7 @@ def apply_replant(pins, lines):
     base = SYMS_PIN.read_bytes().decode("utf-8")
     base += "" if not base or base.endswith("\n") else "\n"
     nb = len(base.split("\n")) - 1  # the appended lines start at nb + 1
-    drop = {ln: SITE_ONLY for e, ln in zip(pins, lines)  # 9.2.1 T7 (cookbook/gen8/C0570): the message names the route
+    drop = {ln: SITE_ONLY for e, ln in zip(pins, lines)  # 9.2.1 T7 (C0570): the message names the route
             if e.get("via") == "caller-xref" and e["evidence"] != "checked"}
     while True:
         keep = [ln for ln in lines if ln not in drop]
@@ -2349,7 +2339,7 @@ def main(argv):
                 raise Refuse(f"--unit {a.unit}: {len(hit)} pool unit(s) match")
             unit = hit[0]
         if a.check_cut:
-            stale = fresh()  # 9.2.1 T7 (cookbook/gen8/C0567): residue.jsonl must be this tree's canonical derive
+            stale = fresh()  # 9.2.1 T7 (C0567): residue.jsonl must be this tree's canonical derive
             if stale:
                 print(f"name_sites: REFUSED {stale_text(stale)}: run PY tools/name_sites.py first")
                 return 2

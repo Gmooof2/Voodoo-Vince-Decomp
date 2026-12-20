@@ -169,6 +169,8 @@ class VinceWhammyMain;
 // 9.2.2 T5.c1: all five WhammyResult*Main ctors now matched here; ??_GWhammyResultFlattenMain (fold-alias pin) match_one
 // bytes match, objdiff None: the cut names the VA ??_GVinceFlat in Whammy.obj, which this unit cannot emit (cut-name
 // wall). Lift: re-cut with the VA named for a this-unit alias (recut.py), then claim it.
+// 9.3 T7.c1: unchanged after the t93p re-cut (delink obj still names the VA ??_GVinceFlat); match_one
+// ??_GWhammyResultFlattenMain best: bytes match, objdiff None.
 
 // FUNCTION: USA 0x001338F3
 // PROTOTYPE: PREVIEW 0x0051DB07 identical
@@ -406,10 +408,13 @@ class WhammyProjectileMain;
 // ??_GWhammyProjectileMain: compiler-generated with the vtable WhammyProjectileMain's ctor emits (C0024)
 class WhammyProjectileMain;
 
+// 9.3 T8.c2: 11c117c60 gave Matrix its PDB field `Vector4 row[4]` (was char field_0[0x40]; Vector4 has a user ctor):
+// 92.11 -> 86.14 with that header alone (rebuilt at e975f6070 + Matrix.h/SwampVector.h of 11c117c60); the PDB type
+// stays (D78). Was best (before 9.3 T8.c2): match_one objdiff 92.11, bytes mismatch (forward's x87 schedule, early &pos push)
 // FUNCTION: USA 0x00133F82
 // PROTOTYPE: PREVIEW 0x0051E1A5 identical
 #ifdef NON_MATCHING
-// best: match_one objdiff 92.11, bytes mismatch (forward's x87 schedule, early &pos push); retail inlines nested free
+// best: match_one objdiff 86.141556, bytes REFUSED extent 0x28D != listed 0x285 (9.3 T8.c2, tracked; cause above); retail inlines nested free
 // Vector3 operator+/operator* (no PDB record, D78) that our /O1 keeps out of line; hand forms below
 void WhammyProjectileMain::FrameTick()
 {

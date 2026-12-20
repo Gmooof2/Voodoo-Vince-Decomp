@@ -259,7 +259,7 @@ def run(sym, src, config=None, rec=None, control=None, listing=False, workdir=No
         except build.BuildFailed as e:
             for f in e.failures:
                 print(f"FAIL build: {f['source']} {f['codes']}")
-                for ln in (f.get("text") or "").splitlines()[-15:]:  # 9.2.1 T7 (cookbook/gen8/C0519): cl's own output
+                for ln in (f.get("text") or "").splitlines()[-15:]:  # 9.2.1 T7 (C0519): cl's own output
                     print(f"  {ln}")
             if any("C1083" in f["codes"] for f in e.failures):  # 9.2.1 T7: a tree mistake, no object built
                 print("match_one: REFUSED build: C1083: --src must be a full copy of src/ (headers too); not counted, "
@@ -466,7 +466,7 @@ def table(ledger):
             print(f"match_one: matched without a passing attempt row (kind attempt or listing, rc 0): {s}", file=sys.stderr)
         print(f"match_one: FAIL {len(missing)} of {len(matched)} matched symbols unledgered in {' + '.join(_rel(x) for x in ledger)};"
               " table not written; after a re-cut rename: match_one --symbol <new name> --task T<n> per name listed",
-              file=sys.stderr)  # 9.2.1 T7 (C0558)
+              file=sys.stderr)  # 9.2.1 T7 (cookbook/gen8/C0558)
         return 1
     out = ["# Match attempts by function size",
            "",

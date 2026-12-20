@@ -888,15 +888,12 @@ bool LaundryCarMain::SetLine(int segment, int line, int transition)
 
 // FUNCTION: USA 0x000A179C
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7BasketCaseTryAgainMenu 0x001E84F4 is site-corr (9.2.2 T7.c3 precheck; C0571)
 BasketCaseTryAgainMenu::BasketCaseTryAgainMenu(SwampScript* script)
     : SwampSceneNode(9), _returnScript(script)
 {
     _font = GetFontManager().Load("pauseCounters");
     SoundManager::PlaySound("frontdialog", 0, 0, false, 0.0f, 0.0f);
 }
-#endif
 
 // FUNCTION: USA 0x000A1811
 // PROTOTYPE: PREVIEW 0x0048C8DC identical

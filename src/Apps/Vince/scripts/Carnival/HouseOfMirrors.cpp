@@ -345,11 +345,15 @@ private:
 };
 DECOMP_SIZE_ASSERT(EvilVinceMirrorBrokenMain, 0x50);
 
+// 9.3 T8.c2: the delinked cut runs this name over the unnamed 0x000430B1..0x000430BF gap (43 B vs listed 0x1C, to
+// ?Resurrect@Critter 0x000430C0), so objdiff stays low; ??_7 0x001D0D38 is a site-corr pin (pin_rows i10 at the gate,
+// C0571); need: a name for the gap + re-cut, and the vtable pin corr-verified. Was best (before 9.3 T8.c2): match_one
+// objdiff 60.0, bytes provisional (masked 1 = vptr store ??_7EvilVinceMirrorBrokenMain 0x001D0D38, no retail name;
+// va_dis no difference): data-pin wall, source is final; 5.3 T12.1.c2
 // FUNCTION: USA 0x00043095
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 60.0, bytes provisional (masked 1 = vptr store ??_7EvilVinceMirrorBrokenMain 0x001D0D38,
-// no retail name; va_dis no difference): data-pin wall, source is final; 5.3 T12.1.c2
+// best: match_one objdiff 60.0, bytes match (masked 0) (9.3 T8.c2, tracked; wall above)
 EvilVinceMirrorBrokenMain::EvilVinceMirrorBrokenMain(SwampSceneNode* node) : SwampScript(node), _parent(0)
 {
 }

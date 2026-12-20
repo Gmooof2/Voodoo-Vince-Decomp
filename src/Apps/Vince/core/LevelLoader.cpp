@@ -926,12 +926,15 @@ void LevelLoader::LoadAmbientSounds(Level* plevel, const BeepTDF& summary, LoadS
     }
 }
 
+// 9.3 T8.c2: this text, which leaves out the two data-word stores, gave 62.81 since its commit e42e3db97 (rebuilt there,
+// /O1 /Oy and /O1 /Oy /Oi); the 90.48 draft that held them is not in git (5.2 T3). Was best (before 9.3 T8.c2): match_one
+// objdiff 90.47619, bytes mismatch (masked 2): the two assigned values are unnamed data words in no symbol file
+// (reloc-data); retail pushes the first before `mov esi, ecx`; this draft leaves them out
 // FUNCTION: USA 0x00101FF5
 // PROTOTYPE: PREVIEW 0x004ECAE8 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 90.47619, bytes mismatch (masked 2): the two assigned values are unnamed data words in no
-// symbol file (reloc-data); retail pushes the first before `mov esi, ecx`; this draft leaves them out
+// best: match_one objdiff 62.809525, bytes REFUSED extent 0x28 != listed 0x46 (9.3 T8.c2, tracked; cause above)
 
 void LevelLoader::RequestVoodooShop(LoadScreen* loadScreen)
 {
@@ -1398,13 +1401,15 @@ void LevelLoader::LoadLevelStats(const BeepTDF& tdf)
     }
 }
 
+// 9.3 T8.c2: this text passes "" for the two unnamed data words, 87.825 since its commit d42e6ebde (rebuilt there).
+// Was best (before 9.3 T8.c2): match_one objdiff 100.0, bytes provisional (masked 4): TrolleyManager::Reset 0x0012E512 pin DISABLED at the
+// cut (R8); two retail data words 0x0021EEF8/0x0021EEFC (const char*) in no symbol file, so no placeholder passes
+// provenance_lint (not a data start); the draft that scored passed them where this text passes "" (5.2 T3.c5)
 // FUNCTION: USA 0x001076D9
 // PROTOTYPE: PREVIEW 0x004F2082 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 4): TrolleyManager::Reset 0x0012E512 pin DISABLED at the
-// cut (R8); two retail data words 0x0021EEF8/0x0021EEFC (const char*) in no symbol file, so no placeholder passes
-// provenance_lint (not a data start); the draft that scored passed them where this text passes "" (5.2 T3.c5)
+// best: match_one objdiff 87.825, bytes REFUSED extent 0xE0 != listed 0xE9 (9.3 T8.c2, tracked; cause above)
 void LevelLoader::NewGame()
 {
     g_TrolleyManager->Reset();

@@ -54,9 +54,6 @@ void SoundStreamer::Pause()
 }
 
 // FUNCTION: USA 0x000D8C2D
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): va_dis obj no difference (T7.c1)
-// need: sized pin _IDirectSoundStream_SetVolume@8 at 0x00179AD0 (symbols.txt has only ghidra's undecorated name; as _IDirectSoundStream_Pause@8)
 void SoundStreamer::SetVolume(float vol)
 {
     if (_stream) {
@@ -76,7 +73,6 @@ void SoundStreamer::SetVolume(float vol)
     }
     _volume = vol;
 }
-#endif
 
 // FUNCTION: USA 0x000D8CD4
 // PROTOTYPE: PREVIEW 0x004C42D0 identical

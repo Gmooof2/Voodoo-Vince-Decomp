@@ -1,0 +1,133 @@
+// K38 scratch trial 9.3 T4.c3, row 0x000CBF57 LightNode::GenerateShadowBuffer (SwampLight.cpp), unguarded in scratch only.
+// Drafted from scratch (tracked src: stub). match_one (scratch src, /O1 /Oy /Ob1), 13 attempts: best objdiff 98.23948,
+// bytes REFUSED (extent 0x39D vs 0x39E; first listing diff +0x7F = the je into the tail, one byte short).
+// Levers: forced core-A ApproxLength (pass 1: the asm site matches byte for byte from att 1); `#pragma intrinsic(atan, fabs)`
+// ahead of <math.h> (fpatan/fabs inline); pass 2: inline SwampRenderer::Get/SetViewTransform (TPI-recorded, no retail copy)
+// plus the viewProj temp in a block put every Matrix/SwampCamera/Frustum slot on retail's (att 6, 98.17 -> 98.24).
+// Local names/types: prototype PDB S_REGREL32 (pdb_types.py locals). Names and declaration order did not move slots.
+// Residue: (1) the two GetSurfaceLevel results: cl keeps constant 0 in esi (4 pushes) and spills one surface to 0x68,
+// retail holds the surfaces in esi/edi and pushes 0 as immediates; (2) the facing dot's y term: ours `fadd m32`,
+// retail `fld m32; faddp st(1)`.
+// Source only: no retail bytes or disassembly (D46).
+
+// in struct Vector3 (with the TPI-recorded ctors Vector3() {} and Vector3(float, float, float)):
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
+
+// scratch declarations (TPI via pdb_types.py class; D3D externs as LoadScreen.cpp/Hannah.cpp):
+//   ahead of <math.h>: extern "C" double __cdecl atan(double); extern "C" double __cdecl fabs(double); #pragma intrinsic(atan, fabs)
+//   Matrix { Matrix() {}; Multiply(const Matrix&, Matrix&) const; char field_0[0x40] (Vector4 row[4]: this unit's
+//     Vector4() {} makes cl call an out-of-line ??0Matrix) }; Frustum { Frustum(); Vector4 _Plane[5] } (0x50)
+//   D3DResource/D3DPixelContainer/D3DBaseTexture/D3DSurface/D3DTexture (GetSurfaceLevel out-param inline), D3DDevice
+//     { static SetRenderTarget inline }, _D3DFORMAT, _D3DTRANSFORMSTATETYPE { D3DTS_VIEW = 0 }, externs
+//     D3DDevice_SetRenderTarget, D3DTexture_GetSurfaceLevel2, D3DResource_Release, D3DDevice_SetRenderState_Simple,
+//     D3DDevice_GetTransform, D3DDevice_SetTransform
+//   TextureResource::GetTexture() const; TextureManager::CreateTexture(const void*, int, int, _D3DFORMAT, bool)
+//   SwampRenderer { RenderToScreen; SetProjectionTransform; GetProjectionTransform const; ClearScreen(unsigned, bool,
+//     bool, bool) const; !FAKE inline bodies GetViewTransform(Matrix&) const / SetViewTransform(const Matrix&) over
+//     D3DDevice_Get/SetTransform(D3DTS_VIEW, ...) }
+//   ZoneNode::RenderYourself(const Frustum&, const Vector3&, bool) const
+//   SwampCamera : SwampSceneNode (0x10C): ctor, virtual dtor, virtual GetViewPosition/GetViewMatrix/GetProjectionMatrix
+//     (vtable+0x24/0x28/0x2C), GetViewPlanes(bool) const, SetFOV, SetAspectRatio, inline SetUp; _fov 0xA4 .. _up 0xB4,
+//     _projection 0xCC
+//   Swamp: _renderer 0x08, _currentCamera 0x40, GetRenderer() inline, !FAKE inline SetCamera (swap, returns old)
+//   SwampSceneNode: GetZoneNode(), SetFacing(const Vector3&), InvalidateCachedWorldPos(), _Location 0x34
+//   LightNode: _lightViewProj 0x108 (Matrix), _shadowBufferSize 0x148, _shadowBufferRange 0x14C
+
+// FUNCTION: USA 0x000CBF57
+// NAME: proto-pdb:default.pdb
+static const float SHADOW_BUFFER_MAX_STATIC_FOV = 2.8f; // D162 static, retail 0x001EBE38
+ResourceHandle<TextureResource> LightNode::GenerateShadowBuffer(const Vector3* focusPos, float radius) const
+{
+    // local names, types and slots: prototype PDB S_REGREL32 records (pdb_types.py locals)
+    const float penumbra = (_type == SPOTLIGHT) ? _penumbraAngle : 6.283185307179586;
+    bool update = penumbra > SHADOW_BUFFER_MAX_STATIC_FOV; // !FAKE: no PDB record (register/flag in retail)
+    if (!_shadowBuffer.IsValid()) {
+        const_cast<ResourceHandle<TextureResource>&>(_shadowBuffer) = g_swamp->GetTextureManager().CreateTexture(0, _shadowBufferSize, _shadowBufferSize, (_D3DFORMAT)0x31, false);
+        update = true;
+    }
+    if (update) {
+        SwampRenderer& renderer = g_swamp->GetRenderer();
+        const ZoneNode* zone = const_cast<LightNode*>(this)->GetZoneNode();
+        if (!zone)
+            return _shadowBuffer;
+        D3DTexture* depthTex = _shadowBuffer._Resource->GetTexture();
+        D3DTexture colorTex = *depthTex;
+        colorTex.Format = (colorTex.Format & ~0xFF00) | (0x11 << 8);
+        D3DSurface* depthSurface; // !FAKE: no PDB record
+        D3DSurface* colorSurface; // !FAKE: no PDB record
+        colorTex.GetSurfaceLevel(0, &colorSurface);
+        depthTex->GetSurfaceLevel(0, &depthSurface);
+        D3DDevice::SetRenderTarget(colorSurface, depthSurface);
+        colorSurface->Release();
+        depthSurface->Release();
+        D3DDevice_SetRenderState_Simple(0x40358, 0);
+        renderer.ClearScreen(0, false, true, true);
+        Vector3 lightLoc = GetWorldPosition();
+        SwampCamera camera;
+        // !FAKE: hand body of SetLocation (retail inlines it here, calls 0x0001803C elsewhere in this unit)
+        camera.InvalidateCachedWorldPos();
+        camera._Location = lightLoc;
+        camera.SetAspectRatio(1.0f);
+        float fov = penumbra;
+        Vector3 dir;
+        if (focusPos) {
+            Vector3 d; // !FAKE: stands for retail's unnamed 0x48 temp
+            d.x = focusPos->x - lightLoc.x;
+            d.y = focusPos->y - lightLoc.y;
+            d.z = focusPos->z - lightLoc.z;
+            dir = d;
+            if (radius > 0.0f)
+                fov = atan(radius / dir.ApproxLength()) * 2;
+        } else {
+            Quaternion rot = GetWorldRotation();
+            Vector3 d; // !FAKE: stands for retail's unnamed 0x48 temp
+            rot.Apply(_direction, d);
+            dir = d;
+        }
+        camera.SetFacing(dir);
+        if (fabs(dir.x * 0.0f + dir.y * 1.0f + (dir.z * 0.0f)) > 0.9f)
+            camera.SetUp(Vector3(0.0f, 0.0f, 1.0f));
+        if (fov > SHADOW_BUFFER_MAX_STATIC_FOV)
+            fov = SHADOW_BUFFER_MAX_STATIC_FOV;
+        camera.SetFOV(fov);
+        Matrix origView;
+        renderer.GetViewTransform(origView);
+        Matrix origProj;
+        renderer.GetProjectionTransform(origProj);
+        SwampCamera* oldCamera = g_swamp->SetCamera(&camera); // !FAKE: no PDB record (reuses radius slot in retail)
+        Matrix lightView = camera.GetViewMatrix();
+        Matrix lightProject = camera.GetProjectionMatrix();
+        renderer.SetViewTransform(lightView);
+        renderer.SetProjectionTransform(lightProject);
+        {
+            Matrix viewProj; // !FAKE: stands for retail's unnamed -0x28c temp
+            lightView.Multiply(lightProject, viewProj);
+            const_cast<LightNode*>(this)->_lightViewProj = viewProj;
+        }
+        Frustum frustum = camera.GetViewPlanes(false);
+        zone->RenderYourself(frustum, lightLoc, true);
+        g_swamp->SetCamera(oldCamera);
+        D3DDevice_SetRenderState_Simple(0x40358, 0x01010101);
+        renderer.SetViewTransform(origView);
+        renderer.SetProjectionTransform(origProj);
+        renderer.RenderToScreen();
+    }
+    return _shadowBuffer;
+}

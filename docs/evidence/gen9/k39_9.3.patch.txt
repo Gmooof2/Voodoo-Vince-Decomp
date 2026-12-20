@@ -1,0 +1,51 @@
+9.3 T5.c1 (K39): diff of tools/relink.py against T5's scratch copy, at HEAD b50a31860, admit hunks only (page: k39_9.3.md).
+xbe_write.py: not touched (the link did not miscount). Tail pad (:1155-1161): not touched.
+
+## Repoint lines (the scratch copy ran four folders below the repo; not part of the change)
+- :130 sys.path.insert(0, str(Path(__file__).resolve().parents[4] / "tools"))  # was: .parent
+- :138 REPO = Path(__file__).resolve().parents[4]  # was: .parent.parent
+- :139 + T5OUT = Path(__file__).resolve().parent / "out"
+- :140 + byte_compare._phase_run_dir = lambda: T5OUT
+- :1552 ld = T5OUT / "link" / (...)  # was: root / "link" / (...)
+
+## Admit hunks
+@@ -555,7 +557,8 @@ def _retail_layout(rx):
+         if n in xs:
+             out.append({"name": n, "va": xs[n]["virtualAddr"], "vsize": struct.unpack_from("<I", hdr, o + 8)[0],
+-                        "chars": struct.unpack_from("<I", hdr, o + 36)[0]})
++                        "chars": struct.unpack_from("<I", hdr, o + 36)[0],
++                        "raw": xs[n]["rawSize"]})  # T5.c1 (K39): XBE raw size, for _placed's .data tail admit
+     return out, x["entry"]["va"]
+
+@@ -815,9 +818,14 @@ def _placed(path, layout, sname, va, t, num):
+     sec = _sec_at(layout, va)
+     base = sname.split("$")[0]
+-    if sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]:
++    # T5.c1 (K39, C0553): our .bss in retail .data's zero tail (at or past the XBE raw end, within the PE vsize) ->
++    # placed as .data (initialized zero data in _link's staged copy, `.data$<va8>` VA order); else refused as before
++    tail = (base == ".bss" and sec is not None and sec["name"] == ".data" and va >= sec["va"] + sec["raw"]
++            and va + t["size"] <= sec["va"] + sec["vsize"])
++    if not tail and (sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]):
+         refuse(f"{path.name}: {sname} at 0x{va:08X} lies in retail {sec and sec['name']}")
+-    return {"sec": sname, "rsec": sec["name"], "va": va, "size": t["size"], "num": num}
++    return {"sec": sname, "rsec": sec["name"], "va": va, "size": t["size"], "num": num,
++            **({"bss": True} if tail else {})}  # T5.c1: + "bss" (its hole's group is .data)
+
+@@ -1167,7 +1175,9 @@ def _link(...)
+             holes.append({"lo": dd["va"], "hi": dd["va"] + dd["size"], "sec": dd["rsec"], "sym": ext[0] if ext else None,
+-                          "ob": ob, "data": dd in ob["data"], "grp": dd["sec"], "num": dd["num"]})
++                          "ob": ob, "data": dd in ob["data"], "num": dd["num"],
++                          "grp": ".data" if dd.get("bss") else dd["sec"],  # T5.c1: a .data tail .bss of ours joins
++                          **({"bss": True} if dd.get("bss") else {})})  # .data VA order; was: "grp": dd["sec"]
+
+@@ -1553,6 +1563,9 @@ def _link(...)
+         rename(ocopy[p][0], h["num"], f"{h['sec']}${h['lo']:08X}")  # was: f".rdata${h['lo']:08X}" (5.1 T13: .data)
++        if h.get("bss"):  # T5.c1 (K39): our .bss in the .data tail -> initialized zero data with .data's chars
++            t = ocopy[p][0]["secs"][h["num"] - 1]
++            t["raw"], t["chars"] = bytes(t["size"]), (layout[idx[".data"]]["chars"] & ~0x00F00000) | (t["chars"] & 0x00F00000)
+
+## Notes
+- hole sec = retail .data (rsec), grp .data -> joins rsort (sortg[".data"]); staged copy section renamed `.data$00238C20`;
+  the cut tail after it gets `.data$00238C24` (no `.bss~` group; .data VA order 6 sections of ours, 6 cut pieces).
+- placed dict keeps sec `.bss` (first try set sec `.data`: green, but check_whole's map line printed `.bss absent`
+  from the section symbol's name; info only, rc 0 then too).

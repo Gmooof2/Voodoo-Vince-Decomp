@@ -248,13 +248,10 @@ public:
 // FUNCTION: USA 0x00049BD5
 // PROTOTYPE: PREVIEW 0x004374DC ambiguous
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: objdiff 100.0, bytes match; held: pin_rows i10, vptr ??_7OnBotRegionMain 0x001D2448 is site-corr (9.2.2 T7.c3 precheck; C0571)
 OnBotRegionMain::OnBotRegionMain(SwampSceneNode* node)
     : SwampScript(node)
 {
 }
-#endif
 
 class Camera_elevatorMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:

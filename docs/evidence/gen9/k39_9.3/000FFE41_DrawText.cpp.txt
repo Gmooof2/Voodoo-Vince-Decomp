@@ -1,0 +1,115 @@
+// FUNCTION: USA 0x000FFE41
+// PROTOTYPE: PREVIEW 0x004EA982
+// NAME: proto-pdb:default.pdb
+// T5.c2 best: match_one objdiff 99.4012, bytes mismatch first +0x25D (masked 2). Needs (see log.md): extern decls floor,
+// wcslen, wcscpy, _alloca, D3DDevice_SetVertexDataColor/SetVertexData4f, WordWrap_SetCallback/FindNextLineW, CXBFont::GetTextExtent(4-arg),
+// the 5-arg GetTextExtent overload for retail 0x000FFC5C (INVENTED, no name evidence: D78 wall), g_CurrentFont/WordWrapCallback unguarded.
+long CXBFont::DrawText(float fOriginX, float fOriginY, unsigned long dwColor, const unsigned short* strText, unsigned long dwFlags, float fMaxPixelWidth)
+{
+    Begin();
+    D3DDevice_SetVertexDataColor(3, dwColor);
+    m_fCursorX = (float)floor(fOriginX);
+    m_fCursorY = (float)floor(fOriginY);
+
+    // !FAKE: c2 register allocation; stand-in local; the '.' glyph kept in eax (no PDB local)
+    GLYPH_ATTR* pDot = &m_Glyphs[m_TranslatorTable[L'.']];
+    const float fEllipsesPixelWidth = (float)(pDot->wAdvance + pDot->wOffset) * (m_fXScaleFactor * m_fXBaseScaleFactor * 3.0f);
+    float customScale;
+    int bStartingNewLine;
+
+    if (dwFlags & 8) {
+        if (fMaxPixelWidth <= 0.0f) {
+            dwFlags &= ~8;
+        } else {
+            float w, h;
+            GetTextExtent(strText, &w, &h, 1);
+            if (w <= fMaxPixelWidth)
+                dwFlags &= ~8;
+        }
+    } else if (fMaxPixelWidth > 0.0f && GetTextWidth(strText) > fMaxPixelWidth) {
+        g_CurrentFont = this;
+        WordWrap_SetCallback(WordWrapCallback, 0);
+        // !FAKE: c2 register allocation; stand-in locals buf, line; the copy and the line cursor kept in edi (no PDB local)
+        unsigned short* buf = (unsigned short*)_alloca((wcslen(strText) + 1) * sizeof(unsigned short));
+        wcscpy(buf, strText);
+        strText = buf;
+        const unsigned short* line = buf;
+        while (line) {
+            const unsigned short* endOfLine;
+            line = WordWrap_FindNextLineW(line, (unsigned int)fMaxPixelWidth, &endOfLine);
+            if (line)
+                ((unsigned short*)endOfLine)[1] = L'\n';
+        }
+    }
+
+    if (dwFlags & 4) {
+        float w, h;
+        GetTextExtent(strText, &w, &h, 0);
+        m_fCursorY = (float)floor(m_fCursorY - h * 0.5f);
+    }
+
+    customScale = 1.0f;
+    bStartingNewLine = 1;
+    while (*strText) {
+        if (bStartingNewLine) {
+            if (dwFlags & 3) {
+                float w, h;
+                GetTextExtent(strText, &w, &h, customScale, 1);
+                if (dwFlags & 1)
+                    m_fCursorX = (float)floor(fOriginX - w);
+                if (dwFlags & 2)
+                    m_fCursorX = (float)floor(fOriginX - w * 0.5f);
+            }
+            bStartingNewLine = 0;
+        }
+
+        // !FAKE: c2 register allocation; stand-in local; the character kept in ax (XDK name, no PDB local)
+        unsigned short letter = *strText++;
+        if (letter == L'\n') {
+            m_fCursorX = fOriginX;
+            m_fCursorY += m_verticalSpacing + m_fFontYAdvance;
+            bStartingNewLine = 1;
+            continue;
+        }
+        if (letter == L'\\') {
+            // !FAKE: c2 x87; stand-in local; the scaling code kept in st(0) (no PDB local)
+            float s = GetScalingCode(strText);
+            if (s > 0.0f) {
+                customScale = s;
+                strText += 3;
+                continue;
+            }
+            break;
+        }
+
+        // !FAKE: c2 register allocation; stand-in local; the glyph kept in edi (XDK name, no PDB local)
+        GLYPH_ATTR* pGlyph = &m_Glyphs[letter <= m_cMaxGlyph ? m_TranslatorTable[letter] : 0];
+        float fOffset = pGlyph->wOffset * ((customScale * m_fXScaleFactor) * m_fXBaseScaleFactor);
+        float fAdvance = pGlyph->wAdvance * ((customScale * m_fXScaleFactor) * m_fXBaseScaleFactor);
+        float fWidth = pGlyph->wWidth * ((customScale * m_fXScaleFactor) * m_fXBaseScaleFactor);
+        // !FAKE: c2 x87 CSE; stand-in local; the glyph height kept in st(0) across the truncation test (no PDB local)
+        float fHeight = m_fYBaseScaleFactor * m_fYScaleFactor * m_fFontHeight * customScale;
+
+        if (dwFlags & 8) {
+            if (m_fSlantFactor + m_fCursorX + fWidth + fOffset + fEllipsesPixelWidth > fOriginX + fMaxPixelWidth) {
+                DrawText(m_fCursorX, m_fCursorY, dwColor, L"...", 0, 0.0f);
+                break;
+            }
+        }
+
+        m_fCursorX += fOffset;
+        float left1 = m_fCursorX;
+        float left2 = left1 + m_fSlantFactor;
+        float top = m_fCursorY;
+        float bottom = top + fHeight;
+        m_fCursorX += fAdvance;
+
+        D3DDevice_SetVertexData4f(-1, left1, bottom, pGlyph->tu1, pGlyph->tv2);
+        D3DDevice_SetVertexData4f(-1, left2, top, pGlyph->tu1, pGlyph->tv1);
+        D3DDevice_SetVertexData4f(-1, left2 + fWidth, top, pGlyph->tu2, pGlyph->tv1);
+        D3DDevice_SetVertexData4f(-1, left1 + fWidth, bottom, pGlyph->tu2, pGlyph->tv2);
+    }
+
+    End();
+    return 0;
+}

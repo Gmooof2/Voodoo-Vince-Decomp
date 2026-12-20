@@ -596,6 +596,8 @@ DECOMP_SIZE_ASSERT(ClockPlatformMain, 0xDC);
 // ??_GClockFigureMain 0x000857EE unmatched, no draft (9.2.2 T5.c1): bytes match, objdiff None: the cut names the VA
 // ??_GClockFigureNightMain (ClockFigureDay/NightMain share the body; their ctors are not matched), so our emitted
 // ??_GClockFigureMain has no partner (cut-name wall). Lift: re-cut with the VA named ??_GClockFigureMain (recut.py).
+// 9.3 T7.c1: unchanged after the t93p re-cut (delink obj still names the VA ??_GClockFigureNightMain); match_one
+// best: bytes match, objdiff None.
 class ClockFigureMain : public SwampScript {
 public:
     enum States {
@@ -1474,3 +1476,34 @@ FigureTimeInfo::~FigureTimeInfo()
 {
 }
 #endif
+
+class VinceWalkOut : public SwampScript { // NAME: proto-pdb:default.pdb
+public:
+    enum Messages { // NAME: proto-pdb:default.pdb
+        MESSAGE_SETWALKOUTANIM = 0x0
+    };
+    VinceWalkOut(SwampSceneNode* node);
+    virtual void FrameTick();
+    virtual bool LosingControl(const SwampString&);
+    virtual void Message(SwampScript*, int, void*);
+    Vince* GetVince() { return (Vince*)_node; }
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+
+    int _oldBone;                      // 0x4C
+    SwampString _animName;             // 0x50
+    bool _onFloor;                     // 0x6C
+};
+DECOMP_SIZE_ASSERT(VinceWalkOut, 0x70);
+
+// FUNCTION: USA 0x00085F5C
+// NAME: proto-pdb:default.pdb
+bool VinceWalkOut::LosingControl(const SwampString& newname)
+{
+    return false;
+}

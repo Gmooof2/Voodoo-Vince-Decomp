@@ -506,7 +506,10 @@ void RegionTrigger::Show() const
     }
 }
 
-// 7.3 T19.c3: re-check of the draft below 56.95, bytes differ at +0x10; AABox codegen wall, no new lever
+// 7.3 T19.c3: re-check of the draft below 56.95 (the comma form, 9.3 T8.c2), bytes differ at +0x10; AABox codegen wall, no new lever
+// 9.3 T8.c2: that comma form (`_shape((_bounds.low.z = _bounds.low.y = _bounds.low.x = 3.402823466e+38F,
+// _bounds.high.z = _bounds.high.y = _bounds.high.x = -3.402823466e+38F, REGION_OTHER))`) was committed at 7.1 T11 with
+// AABox() kept (RegionTrigger.cpp:204): 56.95, extent 0x67 vs 0x53; restored the 63.57 form (rebuilt at e2f9b91fe and HEAD)
 // FUNCTION: USA 0x000C8F3A
 // PROTOTYPE: PREVIEW 0x004B419F identical
 // NAME: proto-pdb:default.pdb
@@ -515,13 +518,7 @@ void RegionTrigger::Show() const
 // 7.1 T9 re-test: same 63.57; hand forms AABox() init-list low(FLT_MAX x3)/high(-FLT_MAX x3) and low.Set/high.Set: AABox() itself stays out of line at /O1 (call ??0AABox); /O2 control inlines but as int movs, retail is x87 fld/fst via lea eax,[esi+0xa8]; need: an /O1 inline lever D117 allows
 // 7.1 T11.c4: with AABox() deleted (no ??0AABox in retail) this gives 65.24: the six stores as fst [esi+0xa8..], retail
 // via lea eax,[esi+0xa8] (an inlined this); low/high.Set in the comma: one lea per half (60.86); Clear() a call (57.86)
-RegionTrigger::RegionTrigger()
-    // !FAKE: inliner; comma in _shape's initializer; hand form of AABox() of _bounds in member-init order (C0347)
-    // Stands in for: _shape(REGION_OTHER) and the implicit _bounds() (AABox() { Clear(); })
-    : SwampSceneNode(Region),
-      _shape((_bounds.low.z = _bounds.low.y = _bounds.low.x = 3.402823466e+38F,
-              _bounds.high.z = _bounds.high.y = _bounds.high.x = -3.402823466e+38F, REGION_OTHER)),
-      _enabled(true)
+RegionTrigger::RegionTrigger() : SwampSceneNode(Region), _shape(REGION_OTHER), _enabled(true)
 {
 }
 #endif

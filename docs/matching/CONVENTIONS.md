@@ -187,7 +187,7 @@ generic or where 1.4/1.5 cl 13.10 evidence supports it; the rest waits for a rep
   - switch: inline accessor tell, jump-table statics, `$L<n>` labels (C0031).
   - COMDAT Selection 2 = an inline copy, not a function row (C0032).
   - target-side: objdiff below 100 on a byte-matched function (Ghidra caseD labels C0033; no code relocs C0034;
-    same-section rel32 never relocated cookbook/gen2/C0035). A `blocked` finding about the delinked target, never a gate tuning;
+    same-section rel32 never relocated cookbook/C0615). A `blocked` finding about the delinked target, never a gate tuning;
     pick candidates with zero such sites (`docs/matching/next_candidates.md`).
 - Class roll-call (2.2 T11; verdicts from 2.2 task summaries T4-T10; no class reached a wall, D55):
   - float/x87: match, 4 rows first attempt (Swamp::MarkSceneRenderingStartTime, DoorStorageRoomMain::TimerEvent,

@@ -50,10 +50,29 @@ public:
     ResourceHandle() : _Resource(0) {}
     ResourceHandle(const ResourceHandle& h) : _Resource(h._Resource) { if (_Resource) _Resource->AddRef(); }
     ~ResourceHandle() { if (_Resource) _Resource->SubRef(); }
+    ResourceHandle& operator=(const ResourceHandle& h);
     T& operator()() { return *_Resource; }
 
     T* _Resource;                      // 0x00
 };
+
+template <class T> class ResourceManager { // NAME: proto-pdb:default.pdb
+public:
+    ResourceHandle<T> Load(const SwampString& name);
+};
+
+class AnimationManager : public ResourceManager<AnimationResource> { // NAME: proto-pdb:default.pdb
+};
+
+class Swamp { // NAME: proto-pdb:default.pdb
+public:
+    AnimationManager& GetAnimationManager() const { return *_animationManager; }
+
+    char field_0[0x18];                // 0x00
+    AnimationManager* _animationManager; // 0x18
+};
+
+extern Swamp* g_swamp; // NAME: proto-pdb:default.pdb
 
 class AnimationControl : public ResourceBase { // NAME: proto-pdb:default.pdb
 public:
@@ -271,6 +290,7 @@ public:
     DoorExitMain(SwampSceneNode* node);
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
     struct RegisterMe { // NAME: proto-pdb:default.pdb
         RegisterMe();
     };
@@ -427,6 +447,16 @@ void BellRingerMain::Message(SwampScript* source, int message, void* data)
         GetCritter()->StartAnimation(_strike, false, false);
         RegisterTimerEvent(TIMER_STRIKE, 0.15f, false);
     }
+}
+
+// FUNCTION: USA 0x0006C614
+// PROTOTYPE: PREVIEW 0x00458918 ambiguous
+// NAME: proto-pdb:default.pdb
+DoorExitMain::DoorExitMain(SwampSceneNode* node)
+    : CritterMain(node)
+{
+    _state = STATE_CLOSED;
+    _open = g_swamp->GetAnimationManager().Load("doorexit_open");
 }
 
 // FUNCTION: USA 0x0006C69D

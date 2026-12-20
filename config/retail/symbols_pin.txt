@@ -3157,6 +3157,14 @@
 0x000244CE func 0x1C ??_GCarnivalLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GFrenchquarterLevelMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GBakeryRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c2 (c): fold-alias ??_G of ctors walled on slot 0 (??_7 slot 0 -> 0x000244CE); last line stays the cut name (C0008)
+0x000244CE func 0x1C ??_GCaptainsRoomRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000244CE func 0x1C ??_GRocketLabRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c3 (e): fold-alias ??_G of ctors walled on the fold overlap (??_7 slot 0 -> 0x000244CE); last line stays the cut name (C0008)
+# provisional (9.3 T2.1): rests on site-corr ??_7 0x001CD510
+0x000244CE func 0x1C ??_GTheBogWallowRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# provisional (9.3 T2.1): rests on site-corr ??_7 0x001D1158
+0x000244CE func 0x1C ??_GHouseOMirrorsRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000244CE func 0x1C ??_GMainstreetRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00025012 func - ??_EAssDoorRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x00025012 func - ??_EBcboStartBattleRegionMain@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -4109,6 +4117,10 @@
 0x00025128 func 0x1C ??_GSwampLightningFlash@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025128 func 0x1C ??_GSwampSceneNode@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025128 func 0x1C ??_GSwampShadow@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c2 (c): fold-alias ??_G of a ctor walled on slot 0 (??_7 slot 0 -> 0x00025128); last line stays the cut name (C0008)
+0x00025128 func 0x1C ??_GGatekeeperTryAgainMenu@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c3 (e): fold-alias ??_G of a ctor walled on the fold overlap (??_7 slot 0 -> 0x00025128); last line stays the cut name (C0008)
+0x00025128 func 0x1C ??_GBasketCaseTryAgainMenu@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025128 func 0x1C ??_GUINode@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0002942C <- proto 0x004181E9 (2 publics, proc length 28); slots ??_7WindyBits@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x0002942C func 0x1C ??_EWindyBits@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4337,6 +4349,8 @@
 0x0006C681 func 0x1C ??_GSwitchMuseumMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GTargetSwitchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GGateHarpMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c2 (c): fold-alias ??_G of a ctor walled on slot 0 (??_7 slot 0 -> 0x0006C681); last line stays the cut name (C0008)
+0x0006C681 func 0x1C ??_GDoorExitMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x0006C681 func 0x1C ??_GWheelPlatformAMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x0006DE98 <- proto 0x0045A1D8 (4 publics, proc length 29); slots ??_7FFlyMinMaxCtrl@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x0006DE98 func 0x1D ??_EFFlyController@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -4554,6 +4568,9 @@
 0x000E2D89 func 0x1C ??_GVinceThrowApple@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GWrenchMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GVoodooShopVinceMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c2 (c): fold-alias ??_G of ctors walled on slot 0 (??_7 slot 0 -> 0x000E2D89); last line stays the cut name (C0008)
+0x000E2D89 func 0x1C ??_GUIBagIconMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+0x000E2D89 func 0x1C ??_GUIHeartIconMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x000E2D89 func 0x1C ??_GUIHealthMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 # pass vtable; evidence fold; 0x000E6178 <- proto 0x004D14CA (2 publics, proc length 28); slots ??_7PauseUI@@6B@ slot 0; pool rows carried 0, freed alone 0
 0x000E6178 func 0x1C ??_EPauseUI@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
@@ -5909,6 +5926,10 @@
 0x00025012 func 0x1C ??_GVinceWindmillGibletsMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func 0x1C ??_GWalkwayDebrisMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func 0x1C ??_GKosmoEnter@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c2 (c): fold-alias ??_G of a ctor walled on slot 0 (??_7 slot 0 -> 0x00025012); last line stays the cut name (C0008)
+0x00025012 func 0x1C ??_GVinceExitTrolley@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
+# 9.3 T2.c3 (e): fold-alias ??_G of a ctor walled on the fold overlap (??_7 slot 0 -> 0x00025012); last line stays the cut name (C0008)
+0x00025012 func 0x1C ??_GOnBotRegionMain@@UAEPAXI@Z proto-pdb-public+fold-alias+callee-bytes disasm-verified
 0x00025012 func - ??_GPopup@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x001089F9 func 0x2A ??_ECutsceneDriver@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
 0x001089F9 func 0x2A ??_GCutsceneDriver@@UAEPAXI@Z proto-pdb-public+site-corr+callee-bytes disasm-verified
@@ -9691,3 +9712,18 @@
 0x000F82DF func 0xE4 ?StartFallOfDoom@Vince@@QAEXABV?$ResourceHandle@VAnimationResource@@@@@Z proto-pdb-public+retail-disasm disasm-verified
 # 9.2.2 T8 name_sites --promote-class: 11 lines retagged in place; checker tools/pin_rows.py +slot-names (slot_names), class V +vptr-store (D153), class S +single-caller (D154)
 # 9.2.2 T8 name_sites --promote-corr: 1 lines promoted in place; checker tools/pin_rows.py corr-verified / callee route (D113), near route (D115, 4.2 T9)
+# 9.3 T2.c2 name_sites proposals (derived/name_sites/pins.txt, bare run): 9 lines, the 12 t922pending keys' targets
+0x000F7625 func - ?DoCommonDeathStuff@Vince@@QAEXXZ proto-pdb-public+site-corr site-corr
+0x00111E0A func - ?insert@?$vector@VParam@@V?$allocator@VParam@@@std@@@std@@QAE?AViterator@12@V312@ABVParam@@@Z proto-pdb-public+site-corr site-corr
+0x001E44B0 data - ??_7DollGivesMissionCutscene@@6B@ proto-pdb-public+site-corr site-corr
+0x001E45A0 data - ??_C@_0CH@OMCLDIBK@CaptainsRoom?2CaptainsRoomCutscen@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001E45C8 data - ??_C@_0BJ@HDNDKEBC@DollGivesMissionCutscene?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001E4E10 data - ??_7VinceArrivalFrontPorchCutscene@@6B@ proto-pdb-public+site-corr site-corr
+0x001E4E88 data - ??_C@_0CD@KJFOOOCA@FrontPorch?2FrontPorchCutscenes?4c@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001E4EAC data - ??_C@_0N@KHAIPPGH@vince_idle15?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+0x001E4EC8 data - ??_C@_0BP@PCCKIII@VinceArrivalFrontPorchCutscene?$AA@ proto-pdb-public+site-corr+literal-bytes disasm-verified
+# 9.3 T2.c2 (a) hand pin, layout evidence (pin_hand.txt; compiler_pin.md ### Hand pins (9.3 T2))
+0x001E4528 data - ??_7DollThanksVinceCutscene@@6B@ proto-pdb-public+retail-data disasm-verified
+# 9.3 T2.c3 (f): XDK callee of ?SetVolume@SoundStreamer 0x000D8C2D; import decorated name site-corr+callee-bytes (6.4 T14.c2
+#   class; the near route fails route-near:no-agreeing-site); pin_rows func route, the ghidra symbols.txt name is the undecorated one
+0x00179AD0 func 0x5 _IDirectSoundStream_SetVolume@8 proto-pdb-public+site-corr+callee-bytes disasm-verified

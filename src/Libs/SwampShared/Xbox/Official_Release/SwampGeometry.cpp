@@ -5,6 +5,24 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
     float Length() const;
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
 
     float x; // 0x00
     float y; // 0x04
@@ -221,26 +239,30 @@ bool Frustum::IsVisible(const Vector3* points, int num_points, float farPlaneDis
 // FUNCTION: USA 0x000DE394
 // PROTOTYPE: PREVIEW 0x004C974F identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 68.22, wall: retail's radius is an inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, no SSE realignment), D116 forbids __asm
 bool Frustum::IsVisible(const AABox& bounds, float farPlaneDist) const
 {
-    // !FAKE: inliner; hand form of the Vector3 sum, scale and difference, stand-ins v1, v2, v3, v4; no free operator in the PDB, no before/after recorded
-    Vector3 v1(bounds.high.x + bounds.low.x, bounds.high.y + bounds.low.y, bounds.high.z + bounds.low.z);
-    Vector3 center(v1.x * 0.5f, v1.y * 0.5f, v1.z * 0.5f);
+    // !FAKE: inliner; reference locals a, b: operand kind gives retail's high-first fadd order (C0584; 9.3 T8.c3 98.06 -> 99.29)
+    // Stands in for: Vector3 center = (bounds.low + bounds.high) * 0.5f; (no operator+ or operator* in the PDB)
+    const Vector3& a = bounds.low;
+    const Vector3& b = bounds.high;
+    // !FAKE: inliner; hand form of the Vector3 sum, scale and difference, stand-ins v1, v2, v3, v4; no free operator in the PDB
+    Vector3 v1(a.x + b.x, a.y + b.y, a.z + b.z);
+    // !FAKE: inliner; center bound to the scaled temporary (the PDB's center is a Vector3 local); sets the z, x, y
+    // dot-term order in the plane loop (9.3 T8.c3 99.28 -> 99.40)
+    const Vector3& center = Vector3(v1.x * 0.5f, v1.y * 0.5f, v1.z * 0.5f);
+    // Stands in for: float v3 = (bounds.high - center).ApproxLength(); (no operator- in the PDB)
     Vector3 v2(bounds.high.x - center.x, bounds.high.y - center.y, bounds.high.z - center.z);
-    float v3 = v2.Length();
+    float v3 = v2.ApproxLength();
     float v4;
     for (int i = 0; i < 5; i++) {
         v4 = center.z * _Plane[i].z + center.x * _Plane[i].x + center.y * _Plane[i].y + _Plane[i].w;
         if (v4 <= -v3)
             return false;
     }
-    if (farPlaneDist != 0.0f && !(v4 < v3 + farPlaneDist))
+    if (farPlaneDist != 0.0f && v4 >= v3 + farPlaneDist)
         return false;
     return true;
 }
-#endif
 
 // FUNCTION: USA 0x000DE491
 // PROTOTYPE: PREVIEW 0x004C984C identical

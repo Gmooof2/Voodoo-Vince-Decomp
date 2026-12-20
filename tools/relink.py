@@ -555,7 +555,8 @@ def _retail_layout(rx):
         n = hdr[o:o + 8].rstrip(b"\0").decode("latin-1")
         if n in xs:
             out.append({"name": n, "va": xs[n]["virtualAddr"], "vsize": struct.unpack_from("<I", hdr, o + 8)[0],
-                        "chars": struct.unpack_from("<I", hdr, o + 36)[0]})
+                        "chars": struct.unpack_from("<I", hdr, o + 36)[0],
+                        "raw": xs[n]["rawSize"]})  # 9.3 T6.c1 (K39, from T5.c1): XBE raw size, for _placed's .data tail admit
     return out, x["entry"]["va"]
 
 
@@ -815,9 +816,15 @@ def _placed(path, layout, sname, va, t, num):
     the retail section is the one LINK puts sname in (its name before `$`, or MERGED)."""
     sec = _sec_at(layout, va)
     base = sname.split("$")[0]
-    if sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]:
+    # 9.3 T6.c1 (K39, from T5.c1; C0587): our .bss in retail .data's zero tail (at or past the XBE raw end, within the
+    # PE vsize) -> placed as .data (initialized zero data in _link's staged copy, `.data$<va8>` VA order); else refused as before
+    tail = (base == ".bss" and sec is not None and sec["name"] == ".data" and va >= sec["va"] + sec["raw"]
+            and va + t["size"] <= sec["va"] + sec["vsize"])
+    # was: if sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]:
+    if not tail and (sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]):
         refuse(f"{path.name}: {sname} at 0x{va:08X} lies in retail {sec and sec['name']}")
-    return {"sec": sname, "rsec": sec["name"], "va": va, "size": t["size"], "num": num}
+    return {"sec": sname, "rsec": sec["name"], "va": va, "size": t["size"], "num": num,
+            **({"bss": True} if tail else {})}  # 9.3 T6.c1 (K39, from T5.c1): + "bss" (its hole's group is .data)
 
 
 def _weak_plant(o, path, mine, defs):
@@ -1167,7 +1174,9 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
         for dd in ob["data"] + ob.get("code", []):
             ext = [nm for nm, (num, v) in ob["defs"].items() if num == dd["num"] and v == 0]
             holes.append({"lo": dd["va"], "hi": dd["va"] + dd["size"], "sec": dd["rsec"], "sym": ext[0] if ext else None,
-                          "ob": ob, "data": dd in ob["data"], "grp": dd["sec"], "num": dd["num"]})
+                          "ob": ob, "data": dd in ob["data"], "num": dd["num"],
+                          "grp": ".data" if dd.get("bss") else dd["sec"],  # 9.3 T6.c1 (K39): a .data tail .bss of ours
+                          **({"bss": True} if dd.get("bss") else {})})  # joins .data VA order; was: "grp": dd["sec"]
     holes.sort(key=lambda h: (h["lo"], "num" in h))  # 4.3 T2: a matched row first at one VA (the kept fold copy)
 
     fpins = set()  # 4.3 T2: (VA, name) of every func pin (C0130 fold aliases share one VA)
@@ -1553,6 +1562,9 @@ def _link(cfg, sha1, x, rx, names, reverse_text=False, sub=None, control=None, l
             # was: od / "ours" / p.name (5.1 T14.c3, cookbook/gen5/C0309: core/ and french_quarter/Switch.obj overwrote each other)
             ocopy[p] = (_obj_load(p.read_bytes()), od / "ours" / f"{len(ocopy):03d}_{p.name}")
         rename(ocopy[p][0], h["num"], f"{h['sec']}${h['lo']:08X}")  # was: f".rdata${h['lo']:08X}" (5.1 T13: .data)
+        if h.get("bss"):  # 9.3 T6.c1 (K39, from T5.c1): our .bss in the .data tail -> initialized zero data with .data's chars
+            t = ocopy[p][0]["secs"][h["num"] - 1]
+            t["raw"], t["chars"] = bytes(t["size"]), (layout[idx[".data"]]["chars"] & ~0x00F00000) | (t["chars"] & 0x00F00000)
     for nm, lo in sorted({(h["sym"], h["lo"]) for h, _g in folds}):  # 4.3 T2: every COMDAT copy of ours of an extra
         for ob in [ob for ob in sub["objs"] if nm in ob["defs"]]:  # name -> `<name>@fold_<va8>` (unreferenced:
             p = ob["path"]  # /OPT:REF drops it); its object's references -> a new undefined `<name>`, weak to the kept
@@ -1933,6 +1945,28 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                                 "kept": {1}})
         print(f"control literal: {nm} 0x{va:08X} in literal_a.obj and literal_b.obj (byte 0 flipped), "
               f"{cd.relative_to(REPO).as_posix()}")
+    if control in ("bss-straddle", "bss-stored"):  # 9.3 T6.c1 (K39, C0587): one synthetic object, one 8 B `.bss` in retail
+        ds = next(s for s in layout if s["name"] == ".data")  # .data outside its zero tail -> _placed's refusal:
+        end = ds["va"] + ds["raw"]  # straddling the XBE raw end, or stored zero bytes below it
+        va = end - 4
+        if control == "bss-stored":
+            rx2 = _retail_bytes(cfg_path)
+            va = next((v for v in range(ds["va"], end - 8, 4) if xbe_info.va_to_off(rx2[0], v + 7) is not None
+                       and rx2[1][xbe_info.va_to_off(rx2[0], v):][:8] == bytes(8)), None)
+            if va is None:
+                refuse("control bss-stored: no stored zero .data w8")
+        cd = rd / "control"
+        if cd.exists():
+            shutil.rmtree(cd)
+        cd.mkdir(parents=True)
+        o = _obj_load(_coff([(".bss", 0xC0300080, 8)], [("__bss_control", 0, 1, 0)]))
+        q = cd / "bss_control.obj"
+        q.write_bytes(_obj_dump(o))
+        print(f"control {control}: .bss w8 at 0x{va:08X} (.data raw end 0x{end:08X}) in {q.name}, "
+              f"{cd.relative_to(REPO).as_posix()}")
+        sub["objs"].append({"unit": q.name, "path": q, "o": o, "rows": [], "defs": {"__bss_control": (1, 0)}, "und": [],
+                            "data": [_placed(q, layout, ".bss", va, o["secs"][0], 1)], "code": [], "unref": 0,
+                            "kept": {1}})
     if control == "fold":  # 4.3 T3: two synthetic objects, one COMDAT (Selection ANY) .text copy each under another
         fp, used = {}, set()  # fold-alias func pin name at the first such VA none of ours covers; _link flips one
         with open(PINS, encoding="utf-8") as f:
@@ -2267,7 +2301,8 @@ WHOLE_CONTROLS = ("one-function", "rdata-unsorted", "entry", "literal", "fold", 
                   "samevt", "xdata-order", "data-order",  # 5.1 T4: +samevt, +xdata-order; 5.1 T13: +data-order
                   "label-unref", "unit-key",  # 5.1 T14: +label-unref, +unit-key
                   "site-past-buffer",  # 5.3 T2
-                  "alias")  # 5.4 T3 (G8)
+                  "alias",  # 5.4 T3 (G8)
+                  "bss-straddle", "bss-stored")  # 9.3 T6.c1 (K39)
 
 
 def check_section(args):

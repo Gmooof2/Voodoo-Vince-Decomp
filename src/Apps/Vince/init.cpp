@@ -369,7 +369,7 @@ template void std::_Tree<std::_Tset_traits<SwampScriptManager::ScriptTimerEvent,
 
 // logic_error's inline members (0x000115FB, 0x00011618 tagged here; 0x0001179C, 0x00011A7B below, split so each NAME
 // tag finds code within the lint's window) are emitted through a use: erase's out_of_range throw (its ctor calls the
-// logic_error ctor; vtable: dtor, what; throw-info: copy ctor); retail Init.obj has no length_error (cookbook/gen5/C0302)
+// logic_error ctor; vtable: dtor, what; throw-info: copy ctor); retail Init.obj has no length_error (cookbook/C0650)
 // FUNCTION: USA 0x000114FB
 // PROTOTYPE: PREVIEW 0x0040095E identical
 // NAME: proto-pdb:default.pdb

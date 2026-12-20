@@ -262,7 +262,7 @@ def build_units(d, st, resolve=True):
     xsecs = [s for s in d["x"]["sections"] if s["flags"] & XBE_EXEC]
     units, split_mods, stray = [], Counter(), [0, 0]
     tail_mods, d24 = Counter(), []
-    # main run per module first; tail of a section = runs starting at/after every main run's end there (cookbook/gen1/C0020)
+    # main run per module first; tail of a section = runs starting at/after every main run's end there (cookbook/C0603)
     mains = {}
     for m in pdb["modules"]:
         mr, own = modruns.get(m["index"], []), modown[m["index"]]
@@ -824,6 +824,7 @@ class Route:
         self.pin_st, self.pin_size = {}, {}  # 5.2 T2: every func pin name -> (va, status); size field (None for -)
         self.pin_tag = {}  # 5.5 T4.c3 (S8): the pin_st row's tag (f[4])
         self.pin_hand = pin_rows.State.load_hand()  # 5.5 T4.c3: {(VA, name)} of config/pin_hand.txt
+        self.vt_pins = {}  # 9.3 T2.c1: ??_7<Class>@@6B@ data pin name -> retail table VA
         for line in PINS.read_text(encoding="utf-8").splitlines():
             f = line.split(" ")
             if not line.startswith("#") and len(f) == 6 and f[1] == "func" and f[5] == "disasm-verified":
@@ -833,7 +834,22 @@ class Route:
                 self.pin_st[f[3]] = (int(f[0], 16), f[5])
                 self.pin_size[f[3]] = None if f[2] == "-" else int(f[2], 16)
                 self.pin_tag[f[3]] = f[4]
+            if not line.startswith("#") and len(f) == 6 and f[1] == "data" and f[3].startswith("??_7") \
+                    and f[3].endswith("@@6B@"):  # 9.3 T2.c1: ??_7 pins, any status (DISABLED lines are comments)
+                self.vt_pins.setdefault(f[3], int(f[0], 16))
         self.pin_at = {v: n for n, v in self.pins.items()}
+        self.cls_units = defaultdict(set)  # 9.3 T2.c1: class -> units (PDB modules) with a proc scoped in it
+        for m in d["pdb"]["modules"]:
+            for p in m["procs"]:
+                for c in _scopes(p["name"]):
+                    self.cls_units[c].add(m["index"])
+        self.cls_units = dict(self.cls_units)
+        self.mod_units = defaultdict(set)  # 9.3 T2.1.c1: PDB module name (proto_map row `modules` entry) -> units
+        for m in d["pdb"]["modules"]:
+            self.mod_units[m["name"]].add(m["index"])
+        self.mod_units = dict(self.mod_units)
+        self.pub_vas = sorted(self.pubs)  # name_sites.vt_slots extent
+        self._slots = None
         self.pub_va = {n: v for v, ns in self.pubs.items() for n in ns}
         self.gf = sorted((int(r["entry"], 16), r["size"]) for r in d["funcs"])
         self.gfa = [g[0] for g in self.gf]
@@ -853,6 +869,71 @@ class Route:
         if r is None:
             return "none"
         return _short(r) if self.cur[r["index"]].get("delink") is True else f"none (in range of {_short(r)}, uncut)"
+
+    def slot_owners(self):  # 9.3 T2.c1 (cookbook C0478): retail VA -> [(??_7 name, table VA, slot, units, size)]
+        if self._slots is None:  # size: the proto slot proc's length (proto_map row); was None without a row, now no entry (9.3 T2.1.c1)
+            import name_sites
+            so = defaultdict(list)
+            for n, t in sorted(self.vt_pins.items(), key=lambda x: (x[1], x[0])):
+                pt, us = self.pub_va.get(n), frozenset(self.cls_units.get(n[4:-5].split("@")[0], ()))
+                if pt is None or not us:
+                    continue
+                for k, (pv, rv) in enumerate(name_sites.vt_slots(self.im, self.pub_vas, pt, t)):
+                    row = self.byva.get(pv) or {}  # 9.3 T2.1.c1: an owner only when (a) retail rv is masked-equal
+                    n_ = row.get("length")  # to proto pv over its row length (no row/length = no owner) and (b)
+                    if not n_ or not self.im.masked_equal(pv, rv, n_):  # the unit is one pv's own module list names
+                        continue
+                    ul = us & frozenset(i for m in row.get("modules") or () for i in self.mod_units.get(m, ()))
+                    if ul:
+                        so[rv].append((n, t, k, ul, n_))
+            self._slots = dict(so)
+        return self._slots
+
+    def _slot_size(self, v, i):  # the one size of slot target v among unit i's tables, else None
+        sz = {o[4] for o in self.slot_owners().get(v, ()) if i in o[3]}
+        return sz.pop() if len(sz) == 1 and None not in sz else None
+
+    def _slot_run(self, x, y, i):  # True iff [x, y) is back-to-back slot targets of unit i (sizes as slot_owners)
+        while x < y:
+            sz, w = self._slot_size(x, i), self.unit_at(x)
+            if sz is None or (w is not None and w["index"] != i):  # never through another units.toml range
+                return False
+            x += sz
+        return x == y
+
+    def slot_owner(self, v, mine):  # -> (unit, [(name, table, slot)]) iff exactly one owner unit of slot target v has
+        own = self.slot_owners().get(v)  # a range contiguous with v (mine = (index, s, e) of the unit being decided)
+        if not own:
+            return None
+        hit, w = [], self.unit_at(v)
+        for i in sorted(set().union(*(o[3] for o in own))):
+            if w is not None and w["index"] != i:  # inside another unit's units.toml range: that unit's
+                continue
+            c = self.cur.get(i, {})
+            r = (mine[1], mine[2]) if i == mine[0] else (c["text_start"], c["text_end"]) if "text_start" in c \
+                else self.seed[i]["_range"] if i in self.seed else None
+            sz = self._slot_size(v, i)
+            if r is not None and (r[0] <= v < r[1] or (v < r[0] and self._slot_run(v, r[0], i))
+                                  or (v >= r[1] and sz is not None and self._slot_run(r[1], v + sz, i))):
+                hit.append(i)
+        return (hit[0], [o[:3] for o in own if hit[0] in o[3]]) if len(hit) == 1 else None
+
+    def slot_extend(self, u, s, e):  # 9.3 T2.c1: s (e) extends over contiguous procs u owns by slot -> (s, e, notes)
+        notes, mine = [], u["index"]
+        while True:
+            vs = [v for v in self.slot_owners() if s - 0x10000 < v < s and (z := self._slot_size(v, mine)) and v + z == s]
+            o = self.slot_owner(vs[0], (mine, s, e)) if len(vs) == 1 else None
+            if o is None or o[0] != mine:
+                break
+            s = vs[0]
+            notes.append(f"start slot-owned: 0x{s:08X} by " + ", ".join(f"{n} 0x{t:08X} slot {j}" for n, t, j in o[1]))
+        while True:
+            o = self.slot_owner(e, (mine, s, e))
+            if o is None or o[0] != mine:
+                break
+            notes.append(f"end slot-owned: 0x{e:08X} by " + ", ".join(f"{n} 0x{t:08X} slot {j}" for n, t, j in o[1]))
+            e += self._slot_size(e, mine)
+        return s, e, notes
 
     def bracket(self, v):  # nearest LIS anchors (retail VA order) at/below and above v
         k = bisect.bisect_right(self.ancv, v) - 1
@@ -1388,12 +1469,18 @@ class Route:
                 s = v
             else:
                 e = v
+        if not kept:  # 9.3 T2.c1 (C0478): own small COMDATs by ??_7 slot just outside the edges
+            s, e, sn = self.slot_extend(u, s, e)
+            notes += sn
         rng = (s, e)
         if not kept:
             s0, e0 = u["_range"]
-            for a, b in ((s, s0), (e0, e)):  # cookbook/gen1/C0020: newly covered bytes hold only own procs
+            for a, b in ((s, s0), (e0, e)):  # cookbook/C0603: newly covered bytes hold only own procs
                 for t, p in self.ident_t.items():
                     if a <= t < b and self.owner.get(p) != u["index"]:
+                        so = self.slot_owner(t, (u["index"], s, e))  # 9.3 T2.c1: ours by ??_7 slot, contiguous
+                        if so is not None and so[0] == u["index"]:
+                            continue
                         o = self.owner.get(p)
                         kept.append((f"range 0x{s:08X}-0x{e:08X}", f"widened part 0x{a:08X}-0x{b:08X}",
                                      f"covers 0x{t:08X} of {_short(self.seed[o]) if o is not None else 'no main run'}"))
@@ -1413,6 +1500,12 @@ class Route:
                 else:
                     continue
                 if not (s <= v < e):
+                    so = self.slot_owner(v, (u["index"], s, e))  # 9.3 T2.c1: another unit's by ??_7 slot -> no stray
+                    if so is not None and so[0] != u["index"]:
+                        outs.append((None, f"slot-owned: of {_short(u)}: proto 0x{q['va']:08X} -> 0x{v:08X}: "
+                                     f"{_short(self.seed[so[0]])} by "
+                                     + ", ".join(f"{n} 0x{t:08X} slot {j}" for n, t, j in so[1])))
+                        continue
                     why, ev = self.explain(u, q, r["class"], v)
                     outs.append((why, ev))
                     if why is not None:
@@ -1428,6 +1521,10 @@ class Route:
         elif u["_incons"]:
             kept.append((f"inconsistent: {u['_incons']} procs outside range", "not searched", "edges not fixed"))
         return {"release": not kept, "range": rng, "edges": tuple(edges), "kept": kept, "notes": notes, "outs": outs}
+
+
+def _scopes(n):  # 9.3 T2.c1: classes a PDB module proc name is scoped in (`A::B::f` -> A, B)
+    return n.split("::")[:-1]
 
 
 def _reason(kept):
@@ -1478,10 +1575,12 @@ def _edit_block(lines, u, dec):
                 blk[ri + 1:ri + 1] = ev
         for n in dec["notes"]:  # 5.2 T2 (D125): stray record replaces the D120 line of its VA, also in cut blocks
             m = re.search(r" proto 0x[0-9A-F]{8} -> (0x[0-9A-F]{8}):", n)
-            if not n.startswith(("stray (D125): ", "explained (exact VA): ")) or m is None or f"# route: {n}" in blk:
+            if not n.startswith(("stray (D125): ", "explained (exact VA): ", "slot-owned: ")) or m is None \
+                    or f"# route: {n}" in blk:  # 9.3 T2.c1: a slot-owned note replaces its VA's stray line too
                 continue
             at = next((i for i, x in enumerate(blk) if x.startswith(("# route: stray stays uncut (D120): ",
-                                                                      "# route: stray (D125): "))
+                                                                      "# route: stray (D125): ",
+                                                                      "# route: slot-owned: "))
                        and f" -> {m.group(1)}:" in x), None)
             if at is None:
                 at = max((i for i, x in enumerate(blk) if x.startswith("# route: ")), default=None)
@@ -1550,7 +1649,7 @@ def do_route(cfg_path, cls, apply, only=None):
             for _i, _s, w in dec["kept"]:
                 for x in w.split(" | "):
                     why_t[x] += 1
-            stale = c.get("delink_reason") != _reason(dec["kept"])  # 9.2.1 T7 (cookbook/gen8/C0570): as RELEASE's `(units.toml already)`
+            stale = c.get("delink_reason") != _reason(dec["kept"])  # 9.2.1 T7 (C0570): as RELEASE's `(units.toml already)`
             print(f"KEEP {_short(u)}: {_reason(dec['kept'])}{' (reason text changes with --apply)' if stale else ''}")
         for n in dec["notes"]:
             print(f"  {n}")

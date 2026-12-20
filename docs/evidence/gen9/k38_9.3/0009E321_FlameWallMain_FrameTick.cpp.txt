@@ -1,0 +1,67 @@
+// 9.3 T4.c1 best draft (scratch only; unguarded there). match_one: objdiff 98.16, bytes: extent 0x295 vs 0x299,
+// first diff +0x12 (jne displacement); residue: dot-product y term `fadd m32` where retail has `fld m32; faddp` (both
+// sites, 2 bytes each). Frame (0xac), every stack slot and both core-A asm sites equal retail.
+// Needs (scratch unit RocketLab.cpp): Vector3 in-class `__forceinline float ApproxLength() const` (hand dot product +
+// core-A __asm, // !FAKE:, asm_sqrt.md §f); Vector4 `operator Vector3()` hand body; Globals 0x97C-0x988
+// (_rocketLabPipeFlameDist/Radius, _rocketLabFlameWallDist/Radius); Vince::SetOnFire(float, bool).
+void FlameWallMain::FrameTick()
+{
+    if (_state != STATE_ON)
+        return;
+    float flameWallDist = gSettings._rocketLabFlameWallDist;
+    float flameWallRadius = gSettings._rocketLabFlameWallRadius;
+    // !FAKE: c2 register allocation; stand-in local; retail holds the node in ebx
+    GatorNode* node = (GatorNode*)_node;
+    Matrix flameBone = node->GetBoneOrientation("sweeper");
+    Vector3 flameStart;
+    {
+        // !FAKE: inliner; one full expression keeps the GetWorldRotation and GetWorldPosition temporaries live
+        // together, as the inline Apply + operator+ expression does; b, r, v stand in for the conversion temp, the
+        // inline Apply's local and its return copy; the pointer stands in for operator+'s reference (C0538)
+        Vector3 b;
+        Vector3 r;
+        Vector3 v;
+        const Quaternion* rot;
+        const Vector3* p;
+        (b = flameBone.row[3], rot = &node->GetWorldRotation(), rot->Apply(b, r), v = r,
+         p = &node->GetWorldPosition(),
+         flameStart.x = v.x + p->x, flameStart.y = v.y + p->y, flameStart.z = v.z + p->z);
+    }
+    Critter* canister = pManager->Find("gascanister");
+    {
+        Vector3 tocanister;
+        const Vector3* p = &canister->GetWorldPosition();
+        tocanister.x = p->x - flameStart.x;
+        tocanister.y = p->y - flameStart.y;
+        tocanister.z = p->z - flameStart.z;
+        float dot = tocanister.x * 0.0f + tocanister.y * 1.0f + (tocanister.z * 0.0f);
+        if (dot > 0.0f && dot <= flameWallDist) {
+            Vector3 q(0.0f, 1.0f, 0.0f);
+            q.x *= dot;
+            q.y *= dot;
+            q.z *= dot;
+            Vector3 e(tocanister.x - q.x, tocanister.y - q.y, tocanister.z - q.z);
+            if (e.ApproxLength() < flameWallRadius)
+                canister->GetScript()->Message(this, 0x19, 0);
+        }
+    }
+    Vince* vince = pManager->_vinceCache;
+    {
+        Vector3 tovince;
+        const Vector3* p = &vince->GetWorldPosition();
+        tovince.x = p->x - flameStart.x;
+        tovince.y = p->y - flameStart.y;
+        tovince.z = p->z - flameStart.z;
+        tovince.y += vince->GetHeight() * 0.5f;
+        float dot = tovince.x * 0.0f + tovince.y * 1.0f + (tovince.z * 0.0f);
+        if (dot > 0.0f && dot <= flameWallDist) {
+            Vector3 q(0.0f, 1.0f, 0.0f);
+            q.x *= dot;
+            q.y *= dot;
+            q.z *= dot;
+            Vector3 e(tovince.x - q.x, tovince.y - q.y, tovince.z - q.z);
+            if (e.ApproxLength() < flameWallRadius)
+                vince->SetOnFire(5.0f, true);
+        }
+    }
+}

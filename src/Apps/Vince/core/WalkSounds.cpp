@@ -206,11 +206,12 @@ template ResourceHandle<SoundResource> * std::vector<ResourceHandle<SoundResourc
 // NAME: proto-pdb:default.pdb
 template void std::_Tree<std::_Tmap_traits<unsigned int,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > >,std::less<unsigned int>,std::allocator<std::pair<unsigned int const ,std::vector<ResourceHandle<SoundResource>,std::allocator<ResourceHandle<SoundResource> > > > >,0> >::_Init();
 
+// 9.3 T8.c2: was best match_one objdiff 99.92 (5.2 T12); 99.95763 first seen 7.3 T1.c1, line not updated then
 // FUNCTION: USA 0x00115A82
 // PROTOTYPE: PREVIEW 0x005002D0 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.92, bytes match; wall (C0155): delink tags the 0x10000/0x50000 table tags as DIR32 relocs
+// best: match_one objdiff 99.95763, bytes match (9.3 T8.c2, tracked); wall (C0155): delink tags the 0x10000/0x50000 table tags as DIR32 relocs
 // (ResourceHandle's PDB dtor, `if (_Resource) _Resource->SubRef();` = ResourceBase 0x1C `_RefCount--`, is declared above;
 // with it the _Destroy_range/vector _Tidy copies at 0x000C787B/0x000C78E3/0x000C7B97 are byte-equal, 7.2 T10.c1)
 WalkSounds::WalkSounds(const SwampString& characterName)

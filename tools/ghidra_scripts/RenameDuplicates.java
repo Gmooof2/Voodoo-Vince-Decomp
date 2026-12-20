@@ -1,7 +1,7 @@
 // RenameDuplicates (phase 2.3 T4.c2): run by tools/relink.py cut before DelinkProgram.java on the read-only project.
 // DelinkProgram fails a whole object on a duplicate symbol name (T4.c1: `xboxkrnl.exe::thunk_XcSHAUpdate` on thunks
 // 0x000172B8 and 0x0001786C; ApplySymbols renames duplicate thunks to `thunk_<name>`, which stays duplicate for two
-// thunks to one import, cookbook/gen1/C0021). Every function whose fully qualified name another function also has, except the
+// thunks to one import, cookbook/C0604). Every function whose fully qualified name another function also has, except the
 // first in address order, is renamed in memory to `<name>_<va8>` (upper hex), same namespace and source type.
 // The project is opened -readOnly: nothing is saved. Prints "RenameDuplicates: groups G renamed R" and each rename;
 // a failed rename throws (DelinkProgram does not run). Firewall D46: names and addresses only.

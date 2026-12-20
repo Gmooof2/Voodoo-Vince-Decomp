@@ -17,6 +17,7 @@ Each phase close adds one row, at the close's rev. Commands (PY = the project Py
 | 2026-12-17 | 8.5 | ba4bedb52 | 2503 | 801 | 2782 | 3784 (327 / 8 / 3449) | 4183 of 7942 (52.67%) | 443023 of 1210992 (36.58%) | 2026-12-17T17:28:37+00:00 |
 | 2026-12-18 | 9.1 | 3e0c621c5 | 2503 | 807 | 2789 | 3814 (327 / 8 / 3479) | 4194 of 7942 (52.81%) | 443769 of 1210992 (36.65%) | 2026-12-18T11:08:51+00:00 |
 | 2026-12-19 | 9.2.2 | ca29f3add | 2521 | 828 | 2811 | 3855 (327 / 8 / 3520) | 4253 of 7942 (53.55%) | 447106 of 1210992 (36.92%) | 2026-12-19T10:36:49+00:00 |
+| 2026-12-19 | 9.3 | 611740dea | 2542 | 830 | 2816 | 3918 (327 / 8 / 3583) | 4276 of 7942 (53.84%) | 449740 of 1210992 (37.14%) | 2026-12-19T23:51:44+00:00 |
 
 8.1: census at 5264cc8f9; progress.py run 2026-12-15 during 8.2 T1 (heads 9a8d8a6f4 to 7b6353988, rules/ commits
 only); `git diff --stat 5264cc8f9 HEAD -- src config` empty and src, config clean at both (8.2 T1.c5).
@@ -36,3 +37,6 @@ and config clean (8.4 T17.c1).
 and screen close) and progress.py run at HEAD ca29f3add, `git diff --stat ca29f3add HEAD -- src config` empty; +59
 functions, +3337 bytes, labels +18, casts +21, placeholders +22, comments +41 (all uncited) against 9.1, the last row
 (9.2.2 T12.c1).
+9.3: census at 611740dea (`--rev HEAD`, 9.3 T11.c2, src clean); gate and progress.py run at HEAD 744c81c8b, `git diff
+--stat 611740dea 744c81c8b -- src config` = config/pool_notes.toml only (2 matched notes dropped; no src); +23
+functions, +2634 bytes, labels +21, casts +2, placeholders +5, comments +63 (all uncited) against 9.2.2 (9.3 T11.c2).

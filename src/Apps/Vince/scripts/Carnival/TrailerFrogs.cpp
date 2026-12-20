@@ -169,6 +169,8 @@ DECOMP_SIZE_ASSERT(BasicWallSwitchMain, 0x13C);
 // folded (12 ??_G names); the row's name is WheelOfMystery.obj's class; match_one: `not defined in TrailerFrogs.obj` (C0320, 5.3 T6)
 // 9.2.2 T5.c1: ??_GSwitch_TrailerFrogsMain (fold-alias pin, ctor matched) match_one bytes match, objdiff None: the cut
 // names the VA ??_Gswitch_wheelOfMysteryMain (cut-name wall). Lift: re-cut with the VA named for this class (recut.py).
+// 9.3 T7.c1: unchanged after the t93p re-cut (delink obj still names the VA ??_Gswitch_wheelOfMysteryMain); match_one
+// best: bytes match, objdiff None.
 class Switch_TrailerFrogsMain : public BasicWallSwitchMain { // NAME: proto-pdb:default.pdb
 public:
     struct RegisterMe { // NAME: proto-pdb:default.pdb

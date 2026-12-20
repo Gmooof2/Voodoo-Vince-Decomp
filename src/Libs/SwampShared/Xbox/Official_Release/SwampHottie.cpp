@@ -91,14 +91,10 @@ bool operator<(const HottieFile& hf0, const HottieFile& hf1); // NAME: proto-pdb
 
 // FUNCTION: USA 0x000DF1C5
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.3 T13.c1); precheck relink refused: swamphottie.obj .bss at 0x00238C20 lies in retail .data (_searchMe; `= 0` initializer still .bss)
-// need: relink placement of a zero-initialized D162 static that retail holds in .data (tool/rule decision for _searchMe); cause: rule wall
 bool operator<(const HottieFile& hf0, const HottieFile& hf1)
 {
     return strcmp(searchMe->GetString(hf0.locName), searchMe->GetString(hf1.locName)) < 0;
 }
-#endif
 
 // FUNCTION: USA 0x000DF25E
 // PROTOTYPE: PREVIEW 0x004CA635 identical
@@ -112,9 +108,6 @@ SwampString MakeLower(const SwampString& s);
 // FUNCTION: USA 0x000DF2B5
 // PROTOTYPE: PREVIEW 0x004CA68C identical
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes match (8.4 T15.c3); guarded: writes _searchMe like 0x000DF1C5, relink refuses `.bss at 0x00238C20 lies in retail .data`
-// need: relink placement of a zero D162 static in the retail .data tail (V8.4-R2); cause: rule wall
 const HottieFile* HottieBundle::GetFileInfo(const SwampString& name) const
 {
     SwampString lowerName = BeepLib::MakeLower(name);
@@ -130,7 +123,6 @@ const HottieFile* HottieBundle::GetFileInfo(const SwampString& name) const
     searchMe = 0;
     return p;
 }
-#endif
 
 // FUNCTION: USA 0x000DF215
 // PROTOTYPE: PREVIEW 0x004CA5EC identical

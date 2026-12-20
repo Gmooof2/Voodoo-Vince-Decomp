@@ -17,8 +17,14 @@ import pin_rows  # noqa: E402  (TAGS for near-pin-tag)
 import units_seed  # noqa: E402
 
 
+def _no_slots(rt):  # 9.3 T2.c1: a Route copy without ??_7 slot owners (Whammy's 0x001338E4 is its own by slot 5 of
+    r2 = copy.copy(rt)  # five WhammyResult*Main tables, so the slot guard would fix the start before O11/exact-VA run)
+    r2.vt_pins, r2._slots = {}, None
+    return r2
+
+
 def _ctl_o11_own(rt, seed):  # real data: Whammy#460's stray copy sits under its own start anchor -> KEEP
-    r2 = copy.copy(rt)
+    r2 = _no_slots(rt)
     r2.explained = {}  # without its exact-VA entry (the ruling on the question) the O11 label must keep it
     dec = r2.decide(seed[460])
     return not dec["release"] and any("copy bracketed by own anchor on " in w for _i, _s, w in dec["kept"])
@@ -150,7 +156,7 @@ def _ctl_near_pin_strand_pos(rt, seed):  # 9.1 T11: VinceWalkIn#496 strands noth
 
 
 def _ctl_explained_exact(rt, seed):  # Whammy#460 releases only through its exact entry; same shape elsewhere stops
-    u = seed[460]
+    u, rt = seed[460], _no_slots(rt)  # 9.3 T2.c1: was the shared Route (slot guard off, see _no_slots)
     dec = rt.decide(u)
     ok = dec["release"] and any(n.startswith("explained (exact VA): of Whammy.obj#460: ") and "-> 0x001338E4:" in n
                                 for n in dec["notes"])
@@ -162,6 +168,79 @@ def _ctl_explained_exact(rt, seed):  # Whammy#460 releases only through its exac
     return ok
 
 
+SLOT_PLANT = {"??_7DollGivesMissionCutscene@@6B@": 0x001E44B0,  # 9.3 T2.c1: pin_pass_9.2.2.md 7.1, slot 25 each
+              "??_7DollThanksVinceCutscene@@6B@": 0x001E4528}
+
+
+def _slot_route(rt, cls_units=None):  # a Route copy with SLOT_PLANT added to its ??_7 pins (and class units replaced)
+    r2 = copy.copy(rt)
+    r2.vt_pins = {**getattr(rt, "vt_pins", {}), **SLOT_PLANT}
+    r2.cls_units = {**getattr(rt, "cls_units", {}), **(cls_units or {})}
+    r2._slots = None
+    return r2
+
+
+def _stray(dec, v):
+    return any(n.startswith("stray (D125): ") and f"-> 0x{v:08X}:" in n for n in dec["notes"])
+
+
+def _ctl_slot_pos(rt, seed):  # 9.3 T2.c1: CaptainsRoomCutscenes#344 owns 0x00091448/0x00091456 by its classes' slot 25
+    r2 = _slot_route(rt)
+    d344, d301 = r2.decide(seed[344]), r2.decide(seed[301])
+    print(f"slot-owner-positive: #344 start 0x{d344['range'][0]:08X} release {d344['release']}; "
+          f"#301 stray 0x00091448 {_stray(d301, 0x00091448)}")
+    return d344["release"] and d344["range"][0] == 0x00091448 and not _stray(d301, 0x00091448)
+
+
+def _ctl_slot_noncontig(rt, seed):  # 9.3 T2.c1: the planted classes' unit is #301 (not adjacent): its stray stands
+    r2 = _slot_route(rt, {"DollGivesMissionCutscene": {301}, "DollThanksVinceCutscene": {301}})
+    so = getattr(r2, "slot_owners", None)
+    seen = so is not None and any(301 in x[3] for x in so().get(0x00091448, ()))
+    d344, d301 = r2.decide(seed[344]), r2.decide(seed[301])
+    print(f"slot-owner-noncontig: owner #301 seen {seen}; #344 start 0x{d344['range'][0]:08X}; "
+          f"#301 stray 0x00091448 {_stray(d301, 0x00091448)}")
+    return seen and d344["range"][0] == 0x00091464 and _stray(d301, 0x00091448)
+
+
+def _ctl_slot_bytes(rt, seed):  # 9.3 T2.1.c1: real BoltroidBattle#340 end 0x00095DE8 is ??_7TrainSwitchA/B/CMain slot 2,
+    dec = rt.decide(seed[340])  # its proto proc 0x0048086C (class absent) not masked-equal there -> no owner, end stays
+    own = rt.slot_owners().get(0x00095DE8, ())
+    print(f"slot-owner-bytes: 0x00095DE8 owners {len(own)}; #340 end 0x{dec['range'][1]:08X}")
+    return not own and dec["range"][1] == 0x00095DE8 and not any(
+        n.startswith("end slot-owned: 0x00095DE8") for n in dec["notes"])
+
+
+def _ctl_slot_module(rt, seed):  # 9.3 T2.1.c1: CaptainsRoom#343 planted as a Doll class unit; not in the procs' module
+    r2 = _slot_route(rt, {"DollGivesMissionCutscene": {343, 344}, "DollThanksVinceCutscene": {343, 344}})
+    seen = any(343 in x[3] for v in (0x00091448, 0x00091456) for x in r2.slot_owners().get(v, ()))
+    d344 = r2.decide(seed[344])  # lists (CaptainsRoomCutscenes.obj is) -> #343 never an owner, #344 still extends
+    print(f"slot-owner-module: #343 seen {seen}; #344 start 0x{d344['range'][0]:08X}")
+    return not seen and d344["range"][0] == 0x00091448
+
+
+def _ctl_slot_end(rt, seed):  # 9.3 T2.1.c1: #344 planted to end at 0x00091448: extends over both slot-25 procs; its twin
+    r2 = _slot_route(rt)  # (proc 0x004620C1's row without CaptainsRoomCutscenes.obj in `modules`) stays at 0x00091448
+    _s, e, notes = r2.slot_extend(seed[344], 0x00091400, 0x00091448)
+    r3 = _slot_route(rt)
+    row = rt.byva[0x004620C1]
+    r3.byva = {**rt.byva, 0x004620C1: dict(row, modules=[m for m in row["modules"]
+                                                         if not m.endswith("\\CaptainsRoomCutscenes.obj")])}
+    _s3, e3, notes3 = r3.slot_extend(seed[344], 0x00091400, 0x00091448)
+    print(f"slot-owner-end: positive end 0x{e:08X} ({len(notes)} notes); twin end 0x{e3:08X} ({len(notes3)} notes)")
+    return e == 0x00091464 and len(notes) == 2 and all(n.startswith("end slot-owned: ") for n in notes) \
+        and e3 == 0x00091448 and not notes3
+
+
+def _ctl_slot_other_range(rt, seed):  # 9.3 T2.1.c1: BusyButler#336's units.toml end planted over 0x00091448-0x00091464
+    r2 = _slot_route(rt)  # (#344 back at 0x00091464): #344's start never extends into #336's range
+    r2.cur = {**rt.cur, 336: {**rt.cur[336], "text_end": 0x00091464}, 344: {**rt.cur[344], "text_start": 0x00091464}}
+    r2.ranged = sorted((c for c in r2.cur.values() if "text_start" in c), key=lambda c: c["text_start"])
+    r2.rstarts = [c["text_start"] for c in r2.ranged]
+    d344 = r2.decide(seed[344])
+    print(f"slot-owner-other-range: #344 start 0x{d344['range'][0]:08X}")
+    return d344["range"][0] == 0x00091464 and not any(n.startswith("start slot-owned: ") for n in d344["notes"])
+
+
 CONTROLS = [("o11-own-anchor", _ctl_o11_own), ("o11-same-other", _ctl_o11_same), ("explained-va-exact", _ctl_explained_exact),
             ("d125-containing-cut", _ctl_d125_cut),  # (name, fn(route, seed) -> True iff the expected failure shows)
             ("near-pin-status", _ctl_near_pin_status), ("near-pin-tag", _ctl_near_pin_tag),  # 5.5 T4.c3 (S8)
@@ -169,7 +248,10 @@ CONTROLS = [("o11-own-anchor", _ctl_o11_own), ("o11-same-other", _ctl_o11_same),
             ("near-pin-strand-positive", _ctl_near_pin_strand_pos),  # 9.1 T11; positive: True iff near-pin kept
             ("near-cand-noentry", _ctl_near_noentry),
             ("near-cand-notadjacent", _ctl_near_notadj), ("near-cand-claimed", _ctl_near_claimed),
-            ("near-cand-positive", _ctl_near_positive)]  # 5.2 T2 (M27); positive: True iff it releases
+            ("near-cand-positive", _ctl_near_positive),  # 5.2 T2 (M27); positive: True iff it releases
+            ("slot-owner-positive", _ctl_slot_pos), ("slot-owner-noncontig", _ctl_slot_noncontig),  # 9.3 T2.c1
+            ("slot-owner-bytes", _ctl_slot_bytes), ("slot-owner-module", _ctl_slot_module),  # 9.3 T2.1.c1
+            ("slot-owner-end", _ctl_slot_end), ("slot-owner-other-range", _ctl_slot_other_range)]  # 9.3 T2.1.c1
 
 
 def do_controls(cfg_path):

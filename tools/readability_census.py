@@ -8,7 +8,7 @@ compile; progress.py imports it); extract_src(rev, dst) -> files written; lever_
 the V6.5-F4 kind test; matched functions holding a lever, lever lines, scaffold lines; progress.py, public_walk.py).
 6.2 T5: the ruled forms (docs/matching/readability_standard.md §1.1, §1.2, §1.5, §3, §6): NAMES/HEADER/Partial lines and
 `Stands in for:` are annotations; class `params` (signature parameter names vs the PDB proc's); unit-file forms, `!FAKE`
-levers and `field_` placeholders (form_counts). --rev REV: census of REV's src as committed blob bytes (cookbook/gen3/C0165), extracted
+levers and `field_` placeholders (form_counts). --rev REV: census of REV's src as committed blob bytes (cookbook/C0630), extracted
 under .run/<phase>/ and removed after; config/ is read from the working tree. A run holds the shared gate marker (D139).
 --label NAME --out P writes P: one section per label, delimited by `<!-- readability:NAME -->` /
 `<!-- /readability:NAME -->`; a run replaces only its own section. P is `.run/<phase>/<file>` (a by-close census,
@@ -533,7 +533,7 @@ def lever_counts(src, matched):
 
 def extract_src(rev, dst):
     """Write REV's src tree under dst (dst = the src root) as its committed blob bytes: `git ls-tree` + `git cat-file
-    --batch`, no autocrlf or attribute filter (cookbook/gen3/C0165); -> files written."""
+    --batch`, no autocrlf or attribute filter (cookbook/C0630); -> files written."""
     dst = Path(dst)
     r = subprocess.run(["git", "-C", str(REPO), "ls-tree", "-r", "-z", rev, "--", "src"], capture_output=True)
     if r.returncode:

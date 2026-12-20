@@ -70,6 +70,18 @@ FIELDS = {"function": {"symbol": str, "unit": str, "va": int, "size": int, "xbe_
           "emitter": {"symbol": str, "unit": str, "reason": str}}
 HEX40 = re.compile(r"^[0-9a-f]{40}$")
 ASM = re.compile(r"(?<![A-Za-z0-9_])_?_asm(?![A-Za-z0-9_])")
+# 9.3 T6.c2 (K38, V8.4-R1): the one admitted asm, the whole pinned core-A helper member (asm_sqrt.md §c/§f); every
+# token fixed, whitespace runs only flexible. _asm_verdict blanks it before ASM; provenance_lint exempts its lines.
+PINNED_HELPER = (
+    "__forceinline float ApproxLength() const { float f = x * x + y * y + z * z; float r; __asm { rsqrtss xmm0, f "
+    "fld f movss r, xmm0 fld r fmul st, st(1) fldz fxch st(2) fcomip st, st(2) fcmovbe st, st(1) ffree st(1) } }")
+PINNED = re.compile(r"(?<![A-Za-z0-9_])" + r"\s+".join(re.escape(t) for t in PINNED_HELPER.split())
+                    + r"(?![A-Za-z0-9_])")
+
+
+def blank_pinned(text):
+    """9.3 T6.c2 (K38): text with each PINNED occurrence's non-newline chars replaced by spaces (line count kept)."""
+    return PINNED.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"')  # 5.5 T12.c4: as provenance_lint.INCLUDE
 LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 FUNCLET = re.compile(r"^(?:__ehhandler\$(.+)|__(?:unwindfunclet|catch|tryend)\$(.+)\$\d+)$")
@@ -402,6 +414,7 @@ def _asm_verdict(src, flags, bindir, src_root):
         if not ok:
             return f"fail: preprocess failed {codes} {text[:200]}"
         body = LITERAL.sub('""', out.read_text(encoding="utf-8", errors="replace"))
+        body = blank_pinned(body)  # 9.3 T6.c2 (K38, V8.4-R1): the pinned helper only; was: no strip
         hits = [i + 1 for i, l in enumerate(body.splitlines()) if ASM.search(l)]
         return f"fail: __asm/_asm in preprocessed source at line(s) {hits[:10]}" if hits else "pass"
     finally:

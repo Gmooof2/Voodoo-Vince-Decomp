@@ -447,12 +447,15 @@ private:
 };
 DECOMP_SIZE_ASSERT(RoachBombMain, 0xD4); // was 0xCC
 
-// FUNCTION: USA 0x00132414
-#ifdef NON_MATCHING
-// best: match_one objdiff 81.57, bytes mismatch at +0x5: frame 0x24 vs retail 0x30; the GetWorldPosition temps sit at
+// RoachMain::FrameTick: frame 0x24 vs retail 0x30; the GetWorldPosition temps sit at
 // -0x18/-0x24 (ours share tovince's slot) vs retail -0x24/-0x30; body otherwise equal. Retail inlines a Vector3
 // difference the PDB records no operator for (D78/D117); 9 hand forms tried (T11.c4 log)
 // 7.4 T20 M17 fable: tovince declared first, componentwise fill: probe first diff +0x3 -> +0x3 (frame still 0x24), 0 runs, best 81.57
+// 9.3 T8.c3: re-measure of this body 99.95775 (81.57 was the older scorer); `const Vector3&` bound call results: 89.69,
+// extent 0xAF (worse); 20 att, stop; cause: stack layout
+// FUNCTION: USA 0x00132414
+#ifdef NON_MATCHING
+// best: match_one objdiff 99.95775, bytes mismatch +0x5 (9.3 T8.c3); frame 0x24 vs retail 0x30
 void RoachMain::FrameTick()
 {
     float alertRange = gSettings.GetRoachAlertRange();

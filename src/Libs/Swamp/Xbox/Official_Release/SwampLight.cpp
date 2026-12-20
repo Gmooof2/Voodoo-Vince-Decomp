@@ -545,6 +545,9 @@ SpotBeam::~SpotBeam()
 {
 }
 
+// 9.3 T8.c4 D165 trial: sqrtf(dist2) -> d.ApproxLength() with the D165 helper in this unit's Vector3: match_one 64.98
+// (2 att, extent 0x11A vs 0x103). Retail's dot is shared with dist2 (stored [ebp-4], copied to the asm's [ebp+8]),
+// which fits an inlined ApproxLength, but the inlined asm member takes &d and spills d to memory; retail keeps d in x87.
 // FUNCTION: USA 0x000CB7AC
 // PROTOTYPE: PREVIEW 0x004B834E identical
 // NAME: proto-pdb:default.pdb

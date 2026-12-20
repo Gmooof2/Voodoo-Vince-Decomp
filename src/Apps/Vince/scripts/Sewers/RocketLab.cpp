@@ -169,7 +169,15 @@ void* operator new(unsigned int size, const char* file, int line);
 
 class LevelScript : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
+    LevelScript(SwampSceneNode* node, bool isZone);
+    virtual ~LevelScript();
+    virtual void TimerEvent(unsigned int timerId);
     virtual void EnteringRegion(SwampSceneNode*);
+    virtual void LeavingRegion(SwampSceneNode* node);
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void Load(const BeepTDF& tdf);
+    virtual SwampString Save();
+    virtual bool DoProgressHint(int level, const SwampString& name); // vtable+0x64
 
     bool _isZone;                      // 0x4C
     bool _inRegion;                    // 0x4D
@@ -1039,6 +1047,13 @@ void FlamePipesMain::Message(SwampScript* source, int message, void* data)
         CritterMain::Message(source, message, data);
     else
         GetCritter()->StartAnimation(_multiAnim.FetchAnim(), true, false);
+}
+
+// FUNCTION: USA 0x0009EC00
+// NAME: proto-pdb:default.pdb
+RocketLabRegionMain::RocketLabRegionMain(SwampSceneNode* node)
+    : LevelScript(node, true)
+{
 }
 
 // FUNCTION: USA 0x0009EC1A

@@ -1429,8 +1429,10 @@ def run_checks(src, pdb, xbe, rev, matched, list_path=MATCHED, accepted=ACCEPTED
             m = HEDGE.search(text)
             if m and ("src/" + rel, ls[i].strip()) not in acc:
                 fails.append(f"FAIL hedge src/{rel}:{i + 1}: hedge word `{m.group(1)}` in a comment")
+        # 9.3 T6.c2 (K38, V8.4-R1): forceinline reads the lines with the pinned helper blanked (line count kept)
+        unpinned = matched_set.blank_pinned("\n".join(ls)).split("\n")
         for i, line in enumerate(ls):  # forceinline: every file, `// !FAKE:` or not (D116, D117)
-            if FORCEINLINE.search(code_part(line)):
+            if FORCEINLINE.search(code_part(unpinned[i])):  # was: code_part(line)
                 fails.append(f"FAIL forceinline src/{rel}:{i + 1}: `__forceinline` is refused, `// !FAKE:` or not "
                              f"(D116, D117)")
             if NOINLINE.search(code_part(line)):  # 4.5 T16.2 G9: every file, `// !FAKE:` or not (D116)

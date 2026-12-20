@@ -34,7 +34,7 @@ CLI: delink.py --repro [--config P]   (T11)
   config/retail/{symbols.txt,symbols_pin.txt,units.toml ignoring opt} equal their blobs at the last commit touching
   config/delink_cut.sha256, both digests equal its digest (else `repro: pin check skipped: ...`; 8.2 T14: with
   changed inputs, digests equal to it print `pin check: both runs equal ... (inputs changed since ...)`). Unlinks
-  <snapshot dir>/scripts.stamp first (cookbook/gen2/C0057) and writes it last on a pass (sha256 of ApplySymbols, DelinkRanges,
+  <snapshot dir>/scripts.stamp first (cookbook/C0614) and writes it last on a pass (sha256 of ApplySymbols, DelinkRanges,
   ExportProgram); recut.py refuses without a matching stamp. Was (T11-T7): two full-route runs.
 CLI: delink.py --snapshot-control [--config P]   (6.3 T7, stamp cases 6.3 T18)
   No Ghidra: planted-stale snapshot keys refused by input name, a matching key accepted; no scripts stamp refused, a
@@ -160,7 +160,7 @@ def load_jsonl(p):
 # 6.3 T7: --fresh reuses the project state after import + TrimAnalyzers (preScript) + auto-analysis, saved before any
 # postScript. ApplySymbols is a postScript, so symbols land after analysis: symbols.txt, symbols_pin.txt and
 # pin_hand.txt shape nothing saved and are not keyed. Home <ghidra_project_dir>/snapshot-<sha8>/ beside retail-<sha8>/;
-# snapshot.key is written last and removed first (cookbook/gen2/C0057) and records a digest of the snapshot's own files.
+# snapshot.key is written last and removed first (cookbook/C0614) and records a digest of the snapshot's own files.
 SNAPSHOT_FORMAT = "1"
 SNAPSHOT_KEY = "snapshot.key"
 SNAPSHOT_FIELDS = (("format", "format"), ("xbe_sha1", "XBE sha1"), ("ghidra", "Ghidra"), ("xbeloader", "XbeLoader"),
@@ -168,7 +168,7 @@ SNAPSHOT_FIELDS = (("format", "format"), ("xbe_sha1", "XBE sha1"), ("ghidra", "G
                    ("import_argv", "import argv"))
 _SNAPSHOT_SEEN = {}  # verdict of the last _snapshot_ready call (6.3 T18)
 # 6.3 T18: <snapshot dir>/scripts.stamp, `<sha256>  <name>` per script that shapes the cut, written last by a passing
-# --repro (which unlinks it first, cookbook/gen2/C0057); recut.py refuses unless it matches the scripts on disk.
+# --repro (which unlinks it first, cookbook/C0614); recut.py refuses unless it matches the scripts on disk.
 STAMP = "scripts.stamp"
 STAMP_SCRIPTS = ("ApplySymbols.java", "DelinkRanges.java", "ExportProgram.java")
 
@@ -264,7 +264,7 @@ def _snapshot_ready(cfg, root, tag, xbe, sha1):
     print(f"snapshot: {verdict} ({what}): {'building' if verdict == 'miss' else 'rebuilding'}")
     if ghidra_mem_guard("snapshot"):  # before the old snapshot is removed
         return 2, None
-    (snap / SNAPSHOT_KEY).unlink(missing_ok=True)  # cookbook/gen2/C0057: the key goes first
+    (snap / SNAPSHOT_KEY).unlink(missing_ok=True)  # cookbook/C0614: the key goes first
     if snap.exists():
         if snap.parent != root or not snap.name.startswith("snapshot-"):
             return refuse(f"refusing to delete {snap}: not a snapshot-* child of {root}"), None
@@ -973,7 +973,7 @@ def _pin_check(digests):
 
 def repro(args):
     """6.3 T18: run 1 --fresh on the full route, run 2 --fresh on the snapshot route (a hit, built first if needed);
-    exit 0 only if both hashes.txt are byte-equal and _pin_check holds. scripts.stamp is unlinked first (cookbook/gen2/C0057) and
+    exit 0 only if both hashes.txt are byte-equal and _pin_check holds. scripts.stamp is unlinked first (cookbook/C0614) and
     written last on a pass. Was (T7): two full-route runs."""
     cfg = vv_inputs.load_config(args.config)
     got = _pinned_inputs(cfg)
@@ -982,7 +982,7 @@ def repro(args):
     sha1, _data, xbe, _t5 = got
     root = Path(cfg["ghidra_project_dir"]).resolve()
     snap = root / f"snapshot-{sha1[:8]}"
-    (snap / STAMP).unlink(missing_ok=True)  # cookbook/gen2/C0057: first
+    (snap / STAMP).unlink(missing_ok=True)  # cookbook/C0614: first
     t0 = time.monotonic()
     runs = []
     for k, snapshot in ((1, False), (2, True)):

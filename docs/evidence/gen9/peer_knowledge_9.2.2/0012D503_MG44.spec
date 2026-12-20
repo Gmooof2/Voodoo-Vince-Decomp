@@ -1,0 +1,3 @@
+{'base': [('#ifdef NON_MATCHING\n// best: match_one objdiff 94.64286', '#if 1\n// best: match_one objdiff 94.64286')],
+ 'ret_unsigned': [('#ifdef NON_MATCHING\n// best: match_one objdiff 94.64286', '#if 1\n// best: match_one objdiff 94.64286'), ('    int GetActiveStopCount() { return _activeStops.size(); }', '    unsigned int GetActiveStopCount() { return _activeStops.size(); }')],
+ 'cast_unsigned': [('#ifdef NON_MATCHING\n// best: match_one objdiff 94.64286', '#if 1\n// best: match_one objdiff 94.64286'), ('if (g_TrolleyManager->GetActiveStopCount() <= 1)', 'if ((unsigned int)g_TrolleyManager->GetActiveStopCount() <= 1)')]}

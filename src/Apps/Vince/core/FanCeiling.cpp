@@ -484,3 +484,48 @@ void ClownMissileMain::HitBy(CollisionType type, SwampSceneNode* hitby, const Pt
 {
     CollidedWith(type, hitby, cr);
 }
+
+class FireFlyNode;           // NAME: proto-pdb:default.pdb
+class SoundNode;             // NAME: proto-pdb:default.pdb
+
+class RoachBombMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    enum States { // NAME: proto-pdb:default.pdb
+        STATE_FALL = 0,
+        STATE_ARMED = 1,
+        STATE_ARMED_PAUSED = 2,
+        STATE_BOOM = 3,
+        STATE_BOOM_FINISH = 4
+    };
+    virtual void AnimationFinished();
+    virtual void Message(SwampScript* source, int message, void* data);
+    virtual void SetState(int state);
+
+private:
+    void DoExplosion();
+
+    FireFlyNode* _effect;              // 0xBC
+    float _killRadius;                 // 0xC0
+    float _age;                        // 0xC4
+    float _initAnimSpeed;              // 0xC8
+public:
+    struct RegisterMe { // NAME: proto-pdb:default.pdb
+        RegisterMe();
+    };
+    static RegisterMe registerMe;
+private:
+    static SwampScript* creationFunc(SwampSceneNode* node);
+public:
+    RoachBombMain(SwampSceneNode* node);
+private:
+    SoundNode* _loopSound;             // 0xCC
+    bool _falling;                     // 0xD0
+};
+DECOMP_SIZE_ASSERT(RoachBombMain, 0xD4);
+
+// FUNCTION: USA 0x00132407
+// NAME: proto-pdb:default.pdb
+void RoachBombMain::AnimationFinished()
+{
+    SetState(STATE_ARMED);
+}

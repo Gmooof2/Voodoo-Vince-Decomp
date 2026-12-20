@@ -141,7 +141,7 @@ protected:
         if (_Count == 0)
             ;
         else if (max_size() - size() < _Count)
-            _Xlen();
+            _Xlen(), __assume(0); // decl-only _Xlen hides noreturn (C0268); was `_Xlen();` (9.3 T8.c2: extent 0x20E vs 0x209)
         else if (_Capacity < size() + _Count) {
             _Capacity = max_size() - _Capacity / 2 < _Capacity ? 0 : _Capacity + _Capacity / 2;
             if (_Capacity < size() + _Count)
@@ -2180,7 +2180,9 @@ template TrolleyManager::MapStop * std::_Uninit_copy<TrolleyManager::MapStop *,T
 #endif
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 3) with the call written to a placeholder member (the provenance lint refuses a placeholder name at a VA with no function start, so the draft leaves the call as a comment): +0x1C call 0x000E82D5 (HUDUI member, one bool, no retail name), literals "notrolleys" 0x001F8408 and "intswitch" 0x001F83FC unnamed (needs pins)
+// best: match_one objdiff 94.64286, bytes REFUSED extent 0x96 != listed 0xA3 (9.3 T8.c2, tracked): the call left as a
+// comment (as below), 94.64 since its commit 3a6729c69 (rebuilt there); 100.0 was the placeholder-call draft
+// was best (before 9.3 T8.c2): match_one objdiff 100.0, bytes provisional (masked 3) with the call written to a placeholder member (the provenance lint refuses a placeholder name at a VA with no function start, so the draft leaves the call as a comment): +0x1C call 0x000E82D5 (HUDUI member, one bool, no retail name), literals "notrolleys" 0x001F8408 and "intswitch" 0x001F83FC unnamed (needs pins)
 // FUNCTION: USA 0x0012D503
 // NAME: proto-pdb:default.pdb
 void SignTrolleyMain::Activate()
@@ -2291,7 +2293,8 @@ void TrolleyManager::ReadTDF()
 #endif
 
 #ifdef NON_MATCHING
-// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153438 has no retail name (needs a pin; bytes equal to the catch label); measured with _Xlen declared __declspec(noreturn), removed (no before/after recorded)
+// best: match_one objdiff 100.0, bytes provisional (masked 1): +0x1 mov eax,__ehhandler$ funclet 0x00153438 has no retail name (needs a pin; bytes equal to the catch label); measured with _Xlen declared __declspec(noreturn), removed (no before/after recorded); 9.3 T8.c2: without it 99.4709,
+// extent 0x20E != 0x209; restored by `_Xlen(), __assume(0);` in _Insert_n (C0268): 100.0, provisional (masked 1), tracked run
 // FUNCTION: USA 0x0012E8D5
 // NAME: proto-pdb:default.pdb
 template void std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::_Insert_n(std::vector<TrolleyManager::MapStop,std::allocator<TrolleyManager::MapStop> >::iterator,unsigned int,TrolleyManager::MapStop const &);

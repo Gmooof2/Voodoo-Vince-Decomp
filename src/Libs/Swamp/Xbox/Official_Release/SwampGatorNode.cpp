@@ -59,6 +59,24 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3(float _x, float _y, float _z) : x(_x), y(_y), z(_z) {}
     unsigned int GetRGB() const;
     float Length() const;
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
     Vector3& operator+=(const Vector3& v) { x += v.x; y += v.y; z += v.z; return *this; }
 
     float x;                           // 0x00
@@ -821,11 +839,16 @@ void TextureManager::SetAnimatedTextureControl(const ResourceHandle<AnimationCon
     _animScript = script;
 }
 
+// GatorNode::CalcBounds (9.3 T8.c3, D165 helper, 8 att): 79.80 -> 91.39 (ApproxLength) -> 97.43 (ref-bound sum temp, C0584;
+// frame 0x6c as retail). An out-of-class `inline` AABox::Empty (C0222) gives 98.64 (bone box kept in esi as retail;
+// Empty's row still 100), not kept: it changes Empty's register summary for every matched caller in this unit.
+// Residue then: v1.z = center.z + radius is `fadd m32` (radius dies) where retail does `fld m32; fadd st(1)` and pops
+// radius after the copy; extent 0x20C vs 0x210; v1 3-float ctor and ref-center forms unchanged; cause: x87 order
 // FUNCTION: USA 0x000AE936
 // PROTOTYPE: PREVIEW 0x00499721 identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 79.80, bytes mismatch (Vector3::Length call vs retail inline rsqrtss); wall: inline-asm sqrt, D116 (C0219)
+// best: match_one objdiff 97.434555, bytes refused (extent 0x20C vs 0x210) (9.3 T8.c3)
 void GatorNode::CalcBounds(unsigned int numBones) const
 {
     AABox bounds;
@@ -858,15 +881,18 @@ void GatorNode::CalcBounds(unsigned int numBones) const
             if (!v2.Empty()) {
                 Vector3 pts[2];
                 _deformMatrices[b].BatchApply(&v2.low, pts, 2);
-                Vector3 center;
-                center.x = (pts[1].x + pts[0].x) * 0.5f;
-                center.y = (pts[1].y + pts[0].y) * 0.5f;
-                center.z = (pts[1].z + pts[0].z) * 0.5f;
+                // !FAKE: inliner; reference locals p0, p1 and a ref-bound sum temporary (C0584); retail keeps the sum
+                // in its own slot before the scale
+                // Stands in for: Vector3 center = (pts[0] + pts[1]) * 0.5f; (no operator+ or operator* in the PDB)
+                const Vector3& p0 = pts[0];
+                const Vector3& p1 = pts[1];
+                const Vector3& sum = Vector3(p0.x + p1.x, p0.y + p1.y, p0.z + p1.z);
+                Vector3 center(sum.x * 0.5f, sum.y * 0.5f, sum.z * 0.5f);
                 Vector3 v3;
                 v3.x = pts[0].x - center.x;
                 v3.y = pts[0].y - center.y;
                 v3.z = pts[0].z - center.z;
-                float v4 = v3.Length();
+                float v4 = v3.ApproxLength();
                 Vector3 v0;
                 v0.x = center.x - v4;
                 v0.y = center.y - v4;

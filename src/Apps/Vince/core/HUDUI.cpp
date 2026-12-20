@@ -342,6 +342,7 @@ class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     CritterMain(SwampSceneNode* node);
     virtual ~CritterMain();
+    virtual void Message(SwampScript*, int, void*);                // vtable+0x34
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&); // vtable+0x4C
     virtual void Load(const BeepTDF&);                             // vtable+0x54
     virtual SwampString Save();                                    // vtable+0x58
@@ -1391,10 +1392,11 @@ void HealthUIMain::FrameTick()
 // name in symbols.txt/symbols_pin.txt (the .data pin was refused: proto operand ?SETTINGS_FILE@@3PBDB+4, no retail
 // public); nearest retail name below is ?SwampMayaBlendModes@@3PAPBDA+0x48 (a char* table, not this float: D78).
 // Lift: a pin naming the 0x21EE68 float (5.4 T15.c1: still unpinned, no attempt spent)
+// 9.3 T8.c2: no regression; the old best line's `bytes equal` read as bytes match to the stale-guard sweep
 // FUNCTION: USA 0x000E1053
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: probe bytes equal but the fmul operand: retail reads 0.125f at 0x21EE68 (unnamed .data float, unresolved),
+// best: match_one objdiff 100.0, bytes mismatch +0x22 (9.3 T8.c2, tracked, as 5.4 T6): the fmul operand: retail reads 0.125f at 0x21EE68 (unnamed .data float, unresolved),
 // ours __real@3e000000 (5.3 T9.c1). Its visible definition is what gives the UIBeadMain ctor retail's `add esp, 4`
 Vector3 GetBeadDest()
 {
@@ -2337,6 +2339,16 @@ UIClusterMain::UIClusterMain(SwampSceneNode* node) : SwampScript(node)
     RegisterFrameTick();
 }
 
+// FUNCTION: USA 0x000E3DB9
+// PROTOTYPE: PREVIEW 0x004CF109 ambiguous
+// NAME: proto-pdb:default.pdb
+UIBagIconMain::UIBagIconMain(SwampSceneNode* node) : CritterMain(node)
+{
+    GetCritter()->SetCollidable(false);
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("dustBag_idle"), false, false);
+    _node->SetOption(SwampSceneNode::Unlit, true, true);
+}
+
 // FUNCTION: USA 0x000E3E3B
 // NAME: proto-pdb:default.pdb
 void UIBagIconMain::AnimationFinished()
@@ -2407,6 +2419,15 @@ void PagesUI::RestartDefaultAnimations()
 void PagesUIMain::AnimationFinished()
 {
     GetUINode()->RestartDefaultAnimations();
+}
+
+// FUNCTION: USA 0x000E43A7
+// NAME: proto-pdb:default.pdb
+UIHeartIconMain::UIHeartIconMain(SwampSceneNode* node) : CritterMain(node)
+{
+    GetCritter()->SetCollidable(false);
+    GetCritter()->StartAnimation(g_swamp->GetAnimationManager().Load("extraLife_idle"), false, false);
+    _node->SetOption(SwampSceneNode::Unlit, true, true);
 }
 
 // FUNCTION: USA 0x000E4429

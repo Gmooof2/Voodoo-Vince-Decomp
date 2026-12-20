@@ -17,7 +17,7 @@ Xbox\OfficialRelease\BumpercarBumpoff.obj	0x0004DD3F	0x0004EAC8
 Xbox\OfficialRelease\BusyButler.obj	0x000902AC	0x00091347
 Xbox\OfficialRelease\Cannon.obj	0x0005D50B	0x0005E2A9
 Xbox\OfficialRelease\CaptainsRoom.obj	0x0008ECD7	0x0008FD62
-Xbox\OfficialRelease\CaptainsRoomCutscenes.obj	0x00091464	0x0009248D
+Xbox\OfficialRelease\CaptainsRoomCutscenes.obj	0x00091448	0x0009248D
 Xbox\OfficialRelease\Carnival.obj	0x0003AEF0	0x0003B042
 Xbox\OfficialRelease\CircusCannon.obj	0x000542DA	0x0005481D
 Xbox\OfficialRelease\ClockPlatform.obj	0x00083F38	0x00085F61

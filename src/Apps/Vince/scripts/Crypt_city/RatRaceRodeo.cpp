@@ -1507,12 +1507,15 @@ public:
 
 extern CameraManager* g_CameraManager; // NAME: proto-pdb:default.pdb
 
+// 9.3 T8.c2: the committed text (c66a8ef65) never gave 99.35: rebuilt at c66a8ef65 it is 98.71698, first diff +0x487
+// (push before the _node load); the scored 99.35 draft (first diff +0x48A) is lost (ledger sha 65dc30770e, no kept source;
+// SetShadowBone has no PDB record). Was best (before 9.3 T8.c2): match_one objdiff 99.35, bytes mismatch +0x48A: retail
+// loads _node once after the "move" temp and keeps it in the dead node slot across GetBoneIndex; ours reloads it for the
+// _shadowBone store (stand-in local: 98.81, loads first; PDB inline SetShadowBone(GetBoneIndex()) form: 99.35, reloads)
 // FUNCTION: USA 0x00064515
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 99.35, bytes mismatch +0x48A: retail loads _node once after the "move" temp and keeps it in
-// the dead node slot across GetBoneIndex; ours reloads it for the _shadowBone store (stand-in local: 98.81, loads first;
-// PDB inline SetShadowBone(GetBoneIndex()) form: 99.35, reloads)
+// best: match_one objdiff 98.71698, bytes REFUSED extent 0x4B6 != listed 0x4BB (9.3 T8.c2, tracked; cause above)
 // need: a form that evaluates _node after the string temp and holds it across the call (no PDB local; T19.c8, 3 att)
 RodeoRatMain::RodeoRatMain(SwampSceneNode* node)
     : CritterMain(node), _runSound(0), _vinceCowboy(0), _move(0.0f, 0.0f), _staggerTimer(0.0f), _speedDrag(1.0f),

@@ -298,6 +298,31 @@ Format: `id | item | class | transfer word (H/M/L/POL from the report)`.
 - LS10 | ~300 KB .text is library code | n/a | H
 - LS11 | identical functions folded: [names] folded aliases | known C0130 | M
 
+## Refresh 9.3 T16 (R9.3-009 part 1; sources fetched 2026-12-19 per R9.3-005)
+Classed as lines 16-19 (cookbook/INDEX.md greps, T16.c1). MG ids in this record are our sequential ordinals from
+R9.2.2-005 (lines 25-179), not jsrf numbers (the guide has headings only): MG30, MG34 under "File-static data and
+riders", MG44 under "Conditions and branches", MG109 under "Constants in registers". jsrf's own 9.3 finding numbers
+(12, 13) are a different scheme: they are not MG12/MG13.
+- H-C1 (changed scope) | halo2 C2_ORDER_RULES §1 says commutative FLOAT operand order by symbol-id rank; line 23's
+  generic ADD/MUL and "highest first" are wider than the source | new (C0399, C0141 near) | probed below
+- H-L22 (changed detail) | MATCHING_WITH_LANES (967fef2): register priority weight 2 per loop level; the order esi edi
+  ebx ebp is stated by no report (R9.3-009) | known C0545 (partial) | probed below
+- jsrf finding 12 (new) | reload order can come from declarations above the function: unused externs prepended shift
+  reload order with period 64 (VC 7.0, cl 13.00.9466, flags not stated) | new (near C0353, C0256 global reload)
+- jsrf finding 12 (narrowed) | values from an earlier inline helper | new
+- jsrf finding 13 (new) | a store through the full path keeps a later load behind it; write the first store through
+  the local's source path | new (near C0216 store paths)
+- jsrf LESSONS LS12-14 | upstream has 14 lessons, record LS1-11; content not given by any report | unclassified
+- Unchanged: halo2 C2_ORDER_RULES otherwise (82d29d8), decompathon WORKBENCH (items 13, 16, 43, 46 = D13, D16, D43,
+  D46), rbr, rvs-toolchain, jade-empire; no decomp.me / permuter / objdiff / reccmp change for MSVC 7.x.
+
+Shortlist rule (9.3 T16): the nine items the developer named stay: H-C1, H-C15, H-C16, H-L22, H-L24, MG30, MG34,
+MG44, MG109. Each was kept because it is classed `new` or `partial`, is a codegen rule that a source form can test
+at our flags (no /GL, no SSE needed), and was not probed before. A refreshed item enters the probes only where it
+changes a named item's statement: H-C1 is float-only, H-L22's weight is 2 per loop level. The other refreshed items
+(jsrf findings 12 and 13, LESSONS 12-14) are classed above and stay untried leads for a later round. halo2 items were
+observed under /GL (LTCG), ours is not; jsrf items are VC 7.0.
+
 ## Reproductions
 
 Command form (Git Bash, repo root; `PY` = the card's Python): `PY tools/probe_form.py <src> --symbol '<sym>' --va <VA>
@@ -366,6 +391,148 @@ lines, identical in every form. 13 probe_form runs, no match_one, tracked src un
 
 ### Optional R28 (C0486), MG63 (C0489): not run.
 
+9.3 T16.c1 rounds below: same command form, `--out .run/9.3/t16/c1/<item>`, all `--flip 0` on matched rows (unit
+flags `/O1 /Oy`). Slot maps from `--opt "/O1 /Oy /FAs /Fa<tag>.asm"` (cl writes the listing into --out); "refs" =
+static `name$[esp..]` operands in that listing, not cl's IL counts. Predictions were written before each run. The halo2
+rules were observed under /GL; a result may hinge on it wherever cross-module ranking or allocation is involved.
+
+### H-C1 commutative float operands by symbol-id rank (spelling inert): not reproduced
+- Prediction: swapping `a + b` / `a * b` spelling is inert; moving which operand is first defined flips fld/fmul.
+- `ClockPlatformMain::FrameTick` 0x000859BE (matched, `?FrameTick@ClockPlatformMain@@UAEXXZ`, `000859BE_H-C1.spec`):
+  base nd 0; four swaps (`dtime * _turnRate`, `decel * _turnRate`, `gSettings.. * dtime`, the `tod` sum) nd 0 each:
+  inert, but every pair is a scalar local vs a member or global, where the memory operand is folded anyway.
+- `RegionTrigger::TestLineSegmentCollision` 0x000C9045 (matched,
+  `?TestLineSegmentCollision@RegionTrigger@@QBEXPAVSwampSceneNode@@ABUVector3@@1_N@Z`, `000C9045_H-C1.spec`): base nd 0;
+  `swap_add` (`moverel.y + startrel.y`, two fields of Vector3 locals) nd 4: our load order flips to follow the spelling
+  (left operand loaded first), so spelling is not inert here; `swap_mul` (`v2 * moverel.x`) nd 0; `v2_early` (dead
+  `float v2 = 0.0f;` before startrel, C0399's lever) nd 0.
+- FrameTick `def_late` (dtime defined inside the if, after `_turnRate` is read) nd 70: the code moved, dtime still
+  loaded first; no flip seen.
+- 2 rows. The rank half did not show; the spelling half fails for two aggregate fields (as C0399's Rocket note says).
+
+### H-C15 frame packing size ascending, ties by reference count descending: reproduced
+- Prediction: moving a 4-byte local's ref count past a neighbour's moves its slot past that neighbour.
+- `HealthUI::Render` 0x000E15BA (matched, frame 0xb4, `?Render@HealthUI@@UBEXABUMatrix@@@Z`, `000E15BA_H-C15.spec`):
+  base slots from the bottom renderer 8 refs, lefttodraw 6, x 6, midy 5, health 4, totalbags 4, wasDepth (bool) 2, v
+  (112 B) 56 at the top. `renderer_less` (3 uses read through `g_swamp->GetRenderer()`, nd 324): renderer at 5 refs
+  moves up to beside midy (5); `totalbags_more` (2 more compares, nd 149): totalbags at 6 moves down beside lefttodraw (6).
+- `HelpUI::Render` 0x000E6234 (matched, frame 0x48, `?Render@HelpUI@@UBEXABUMatrix@@@Z`, `000E6234_H-C15.spec`): base
+  nd 6 (its 6 `push 0 || push A` reloc lines); slots from the top y 10, x 5, HELP_Y 5, x2 4, str (28 B) lowest.
+  `x2_more` (2 DrawText calls use x2 for x, nd 14): x2 at 6 moves above HELP_Y (5); x, now dead before y is born, shares y's slot.
+- Read only: `SkullUI::Render` 0x000E1EC9 (frame 0xa4) bottom-up x 6, lefttodraw 5, midy 5, bool, v; `LivesUI::Render`
+  0x000E2A7B (frame 0x58) top-down LIVES_Y 2, LIVES_X 2, bool 2, m2 (64 B).
+- 4 rows read, 3 variants on 2 rows moved as predicted. Frames over 0x80 fill from the bottom, frames under from the
+  top; a bool takes one 4-byte cell. The "<= 0x80 keep creation order" clause (H-C18) did not hold: HelpUI's y,
+  created last, has the top slot. Ties (6/6, 5/5) not explained. Banked C0667.
+
+### H-C16 object joins the most recent non-interfering slot, else a new slot: not reproduced
+- Prediction: disjoint lifetimes share a slot, overlapping ones get a new one; a third disjoint local joins the most
+  recently created non-interfering slot.
+- HelpUI::Render (above; `000E6234_H-C16.spec`; `x2_more` in `000E6234_H-C15.spec`): base x and y overlap, separate
+  slots, frame 0x48; `x2_more` ends x before y is defined: x and y share -4, frame 0x44. That half holds.
+- `split_y` (second-half y renamed y2, nd 11): at y2's definition x, y and HELP_Y are all dead; y2 joins HELP_Y's slot
+  (HELP_Y's last use is y2's initializer), not y's, the most recently created. `split_y_overlap` (y kept live past y2,
+  nd 14): y2 still joins HELP_Y's slot, frame unchanged. Fits a "most recently freed" reading, untested.
+- `HealthUI::Render` (`000E15BA_H-C16.spec`): `v9_outer` (v9 out of its inner block) nd 0, inert; `v9_overlap` (v9
+  used in the later loop, nd 165) changed allocation and hoisted the conversion, no layout reading. Base: v9 and v13
+  share [esp+0x1c], v11 sits at [esp+0x48].
+- 2 rows. The share-when-disjoint half is C0346's liveness packing.
+
+### H-L22 callee-saved registers by weighted use count, esi edi ebx ebp: not reproduced
+- Prediction: when v0's weighted use count passes p's, v0 takes edi and p takes ebx.
+- `LivesUI::Render` 0x000E2A7B (matched, `?Render@LivesUI@@UBEXABUMatrix@@@Z`, `000E2A7B_H-L22.spec`): base this esi,
+  p (renderer) edi, v0 (alpha) ebx, nd 0. `v0_plus2` / `v0_plus4` / `v0_plus8` (2/4/8 more `SetRenderState(.., v0)`
+  calls; disassembly lines naming ebx 5 -> 13 vs edi 10; nd 28 / 34 / 45), `v0_loop1` / `v0_loop2` / `v0_loop4` (1/2/4 uses inside a loop, nd 32 / 36 / 42):
+  v0 stays ebx in all six. `p_less2_v0_plus4` (3 p uses read through g_swamp, v0 +4, nd 67): still p edi, v0 ebx.
+  `p_less` (p's last use removed, nd 79): p dies before v0, and v0 reuses edi.
+- 1 row, 8 variants. Allocation here follows definition order (this, p, v0 -> esi, edi, ebx), not counts; the halo2
+  weights may hinge on /GL. C0545's single-use diagnostics flipped other webs; this pair did not cross.
+
+### H-L24 scratch registers eax ecx edx rotate, skipping busy ones: not reproduced
+- Prediction: an extra short-lived temporary early shifts the later temporaries one register along.
+- LivesUI::Render (`000E2A7B_H-L24.spec`): base temps eax (safe-area sum), ecx (`_heart`), then eax again for
+  `lea eax,[ebp-0x18]` while edx was free (rotation would give edx). `early_temp` (an `and`/`cmp` test in eax before
+  LIVES_X, nd 86) and `early_temp2` (two temps eax, ecx, nd 89): the later temps stay eax, ecx, eax.
+- 1 row, 2 variants plus the base reading. Lowest free scratch register fits; rotation does not.
+
+Round 2 (9.3 T16.c2: jsrf MG30, MG34, MG44, MG109; the class-layout switch). Command form as above, `--flip 0` on
+every run (draft guards flipped by a spec pair). The MG rules were observed on VC 7.0 (cl 13.00.9466); every result
+below is ours on cl 13.10.3077 /O1, unit flags. 11 probe_form runs (1 refused for an unflipped guard and rerun; 2
+failed to compile: see MG34 dead ends), no match_one, tracked src untouched.
+
+### MG30 file-static, address never taken, load/store order free: reproduced (1 row)
+- Row: `HottieBundle::GetFileInfo` 0x000DF2B5 (matched),
+  `?GetFileInfo@HottieBundle@@QBEPBUHottieFile@@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z`;
+  file-static `searchMe` (D162 `_searchMe`), written `= this` before the `lower_bound` call and `= 0` after it.
+- Spec `000DF2B5_MG30.spec`. Prediction: without an address-take, moving `searchMe = this;` inside its call-free span
+  is inert; with `&searchMe` taken elsewhere in the unit (an added `SearchMeAddr()` returning it), the same move
+  changes code.
+- base (store after `hf.locName = ..`) nd 0, store sunk to just before the `lower_bound` pushes; `late` (moved in source
+  to just before `lower_bound`) nd 0, same code. `addr` (address-take, store in base position) nd 7: the store
+  rises to right after the `locName` subtraction, ahead of the `hf.locName` stack store; `addr_late` nd 0.
+  So with the address taken the two source positions give two codes; without it, one.
+- Not strict source order on our compiler: with the address taken the static store lands one stack store earlier
+  than its source position. `top` / `addr_top` (moved above the external `MakeLower` call): nd 19 both, store stays
+  above the call either way; the freedom is within a call-free span, not across an external call.
+- Search for a second row: non-const file-scope statics in src/ are 4 (`g_CurrentFont` xbfont.cpp, read once;
+  `readErrorHandler` BeepFile.cpp, read only; `searchMe`; the const `wheelItems` table); only `searchMe` is
+  written in a row. Near C0522 (that entry is section placement, not scheduling). Banked C0668.
+
+### MG34 wrong field type changes code (`__ftol2` / int-float conversion): reproduced (2 rows)
+- Rows (both matched): `RumbleResource::SamplesRequired` 0x000D1AE8 `?SamplesRequired@RumbleResource@@QBEIXZ`
+  (`return (unsigned int)ceil(_rate * _duration);`), spec `000D1AE8_MG34.spec`; `RumbleResource::RumbleResource`
+  0x000D1B35 `??0RumbleResource@@QAE@ABV?$basic_string@DU?$char_traits@D@std@@V?$allocator@D@2@@std@@@Z`
+  (`_duration = GetFloatRecord(..)`), spec `000D1B35_MG34.spec`. Scratch only; D78 stands: this proves nothing
+  about a true type.
+- SamplesRequired base nd 0 (38 B; unsigned `_rate` read via fild plus a sign test and an fadd fixup). `rate_float`
+  nd 13 (23 B, fld, no fixup); `rate_int` nd 13 (23 B, fild, no fixup: signedness alone costs 15 B);
+  `duration_int` nd 10 (42 B, integer imul then one fild of the product). The tail `jmp` to the final conversion
+  stays in every tag (the result is a double either way).
+- Ctor base nd 3 (253 B, `fstp` of the float result into the field); `duration_int` nd 53 (256 B): one `call
+  __ftol2` added after `GetFloatRecord` and an integer store, later code shifted.
+- Prediction (a type flip on one field changes the code, float read as int adds `__ftol2`): seen on both rows.
+  Dead ends: `SwampSpookyRenderer::FinishRender` 0x000D64A2 and `TrolleyScreen::Update` 0x0012FA69 drafts fail to
+  compile with only their own guard flipped (C2676 Vector3 operators; C2039 `Update` not a member): not usable.
+  Banked C0669.
+
+### MG44 unsigned vs signed jump follows the callee's return type: reproduced (2 rows)
+- Rows: `SwitchMuseumMain::TimerEvent` 0x0008B638 (matched) `?TimerEvent@SwitchMuseumMain@@UAEXI@Z`,
+  `if (p->GetHealth() > 0)` with inline `int GetHealth()`, spec `0008B638_MG44.spec`; `SignTrolleyMain::Activate`
+  0x0012D503 (draft) `?Activate@SignTrolleyMain@@UAEXXZ`, `if (g_TrolleyManager->GetActiveStopCount() <= 1)` with
+  inline `int GetActiveStopCount()` returning `size()`, spec `0012D503_MG44.spec`.
+- Prediction: `unsigned int` on the getter's return type, or an `(unsigned int)` cast at the compare, flips the jump
+  class and nothing else.
+- TimerEvent: base nd 1 (reloc line) -> `ret_unsigned` nd 2, `cast_unsigned` nd 2; the one new line is `jbe` for
+  retail's `jle`; size 150 B in all three. Activate: base nd 45 (draft) -> 46 both tags; the one new line is `ja`
+  for retail's `jg`; size 150 B in all three.
+- Retail has the signed jump on both rows, consistent with the `int` returns in source. The return type and a cast
+  at the compare are interchangeable. Near C0028 (a `jbe` example, not the rule). Banked C0670.
+
+### MG109 constant use counts, register vs immediate: reproduced for the constant 0, not reproduced for imm32 (2 rows)
+- Rows (both matched): `KosmoJustDessertsCutscene::KosmoJustDessertsCutscene` 0x00056BC5
+  `??0KosmoJustDessertsCutscene@@QAE@PAVSwampSceneNode@@@Z` (spec `00056BC5_MG109.spec`, base nd 1),
+  `KosmobotPreludeCutscene::KosmobotPreludeCutscene` 0x0004FA56 `??0KosmobotPreludeCutscene@@QAE@PAVSwampSceneNode@@@Z`
+  (spec `0004FA56_MG109.spec`, base nd 1). Tags replace the store block by N stores of one constant to GatorNode*
+  members, before `Init()` (straight) or one before and N-1 after it (across the call); 0 and an imm32 (0x12345).
+- Prediction (peer): straight line 3 uses -> register, 2 -> immediate; across calls 5/3/4.
+- Ours, both rows the same where both were run: zero straight: 2 -> `and [m],0` x2, 3 and 4 -> `xor eax,eax` + stores.
+  Zero across the call: 2, 3, 4 -> immediates, 5 -> `xor edi,edi` (callee-saved, pushed). imm32 straight: 1 ->
+  `mov [m],imm32`, 2 already -> `mov eax,imm32` + stores. imm32 across the call: 2 -> immediates, 3 -> `mov edi,imm32`.
+- The vptr store (`mov [esi], ??_7..`) is not counted. Matched bases agree: 11 zero stores straight -> `xor eax,eax`;
+  16 zeros with a bool zero after the call -> `xor ebx,ebx`.
+- Verdict: the count-threshold shape holds; zero's thresholds (3 straight, 5 across a call) equal the peer's 3 and
+  its first across-call number; imm32 differs (2 straight, 3 across a call), so the peer's thresholds do not hold
+  exactly. Which peer number maps to which case is not stated in the source. Banked C0671 with our numbers.
+
+### /d1reportSingleClassLayout on cl 13.10.3077 (R1616; lead from R9.3-008): not reproduced
+- cl run directly on `src/Apps/Vince/core/Bead.cpp` with the unit flags (`/O1 /Oy` + include roots, as probe_form)
+  plus `/d1reportSingleClassLayoutBeadMain`: `c1xx : fatal error C1007: unrecognized flag
+  '-reportSingleClassLayoutBeadMain' in 'c1xx'`. Second spelling `/d1reportAllClassLayout`: `c1xx : fatal error
+  C1007: unrecognized flag '-reportAllClassLayout' in 'c1xx'`. Control (no switch): exit 0.
+- The switch is rejected, so no offsets were compared with the PDB TPI layout (`pdb_types class`; the prototype's
+  PDB, reference only). Stopped after two spellings. For a class layout from our compiler, a `/FAs` listing or the
+  PDB types remain the routes.
+
 ## Tools and services recheck
 Rechecked 2026-12-18 from the tools' own sources through retriever-web (R9.2.2-004, R9.2.2-006); nothing installed,
 cloned or run. The local permuter run the plan allowed was not made: the README already rules out x86 and MSVC, so
@@ -386,3 +553,13 @@ a run could not confirm support (GENERATION_PLAN.md:94; the hand-variant trial i
 - Contradicted: R28 (C0486), MG7 (C0479), MG41 (C0483), MG63 (C0489); recorded, not probed. MG items are VC 7.0.
 - H-L29 negative result worth knowing: cl 13.10 /O1 already turns repeated division by one value into one reciprocal
   plus `fmul` without a named local (LightBeam ctor 0x0006B0A9, three spellings nd 4 -> 4).
+- 9.3 T16 round (2026-12-19; the nine shortlisted items, leads only, nothing landed at the gate):
+  reproduced H-C15 (C0667), MG30 (C0668), MG34 (C0669), MG44 (C0670); MG109 reproduced for the constant 0 and not
+  for imm32 (C0671, our numbers); not reproduced H-C1, H-C16, H-L22, H-L24. None not applicable. Each banked entry
+  carries its transfers-when line (M42). MG items are VC 7.0; halo2 items were observed with /GL, ours has none.
+- Negative results worth knowing: callee-saved registers on LivesUI::Render 0x000E2A7B follow definition order, not
+  use counts (H-L22, 1 row); scratch temporaries take the lowest free register, no rotation (H-L24, 1 row); float
+  operand load order can follow spelling (H-C1, RegionTrigger 0x000C9045; C0399); a third disjoint local joins the
+  slot freed at its own definition, not the latest slot (H-C16, HelpUI::Render 0x000E6234).
+- `/d1reportSingleClassLayout` (R1616): cl 13.10.3077 rejects it with C1007; not reproduced, nothing banked.
+- Totals now: 17 of 269 items probed (8 in 9.2.2, 9 here); 7 reproduced, 1 in part, 9 not reproduced.

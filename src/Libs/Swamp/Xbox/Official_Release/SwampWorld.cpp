@@ -2685,15 +2685,19 @@ bool DrawLevel::DrawPendingStuff(std::vector<ZoneRenderInfo>& zr)
     return QueuePortalChecks();
 }
 
-// FUNCTION: USA 0x000C5257
-// PROTOTYPE: PREVIEW 0x004B0518 identical
-// NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: match_one objdiff 99.87, bytes mismatch first diff +0x6D (T12.c2: portal-offset/bit slot at -8 and child at -4; retail (PDB) bit -4, front/back -8; if-decl front/back keeps frame 0x28;
+// 9.3 T8.c2: 6.5 T18.c1 (88134f82b) declared vector<LightNode*/FloodChunk*/BogNode*>::size() decl-only (C0331, for the
+// matched insert<> rows), so this body calls size() out of line twice where retail inlines it; 99.87 at f17534071, 91.48
+// from 88134f82b on. Notes kept from the guard (moved above the tags, NAME 7-line window):
+// was best (before 9.3 T8.c2): match_one objdiff 99.87, bytes mismatch first diff +0x6D (T12.c2: portal-offset/bit slot at -8 and child at -4; retail (PDB) bit -4, front/back -8; if-decl front/back keeps frame 0x28;
 // T12.c2c: function-scope `child` before the bit loop, same 99.87 +0x6D)
 // 6.4 T14.c4 (M17 lever, 0 runs): PDB front/back (both bprel -8) in sibling blocks, if-decls or body scope, root
 // push bare / in a block / via a named local: 16 free probes; bit lands at -4 as retail but the root push temp
 // takes its own slot (frame 0x28/0x2c vs 0x24); merged child keeps 0x24 with bit at -8; 6.5 T15 M17 trial: F2 root via block-scoped local + if-decl front/back, both: 10 probes, first diff +0x6B -> +0x3, 0 runs, best 99.87
+// FUNCTION: USA 0x000C5257
+// PROTOTYPE: PREVIEW 0x004B0518 identical
+// NAME: proto-pdb:default.pdb
+#ifdef NON_MATCHING
+// best: match_one objdiff 91.47794, bytes REFUSED extent 0x18D != listed 0x182 (9.3 T8.c2, tracked; cause above)
 void ZoneNode::Init()
 {
     std::map<unsigned int, unsigned int> materialMap;

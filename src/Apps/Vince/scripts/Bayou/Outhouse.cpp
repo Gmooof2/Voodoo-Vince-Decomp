@@ -196,10 +196,14 @@ public:
 };
 DECOMP_SIZE_ASSERT(OuthouseDoorRegionMain, 0x4C);
 
+// 9.3 T8.c2: the delinked cut runs this name over the unnamed 0x000228B0..0x000228E3 gap (76 B vs listed 0x18), so
+// objdiff stays low; ??_7 0x001CB040 is a site-corr pin (pin_rows i10 at the gate, C0571); need: a name for the gap +
+// re-cut, and the vtable pin corr-verified. Was best (before 9.3 T8.c2): match_one objdiff 29.6, bytes provisional
+// (masked 1: vptr store ??_7OuthouseDoorRegionMain 0x001CB040 unnamed; code bytes equal)
 // FUNCTION: USA 0x00022898
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 29.6, bytes provisional (masked 1: vptr store ??_7OuthouseDoorRegionMain 0x001CB040 unnamed; code bytes equal)
+// best: match_one objdiff 29.62963, bytes match (masked 0) (9.3 T8.c2, tracked; wall above)
 OuthouseDoorRegionMain::OuthouseDoorRegionMain(SwampSceneNode* node)
     : SwampScript(node)
 {

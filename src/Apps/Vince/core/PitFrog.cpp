@@ -10,7 +10,9 @@ public:
     basic_string(const basic_string& _Right);
     ~basic_string() { _Tidy(true); }
     basic_string& operator=(const basic_string& _Right) { return assign(_Right, 0, npos); }
+    basic_string& operator=(const E* _Ptr) { return assign(_Ptr); }
     basic_string& assign(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
+    basic_string& assign(const E* _Ptr);
     basic_string& operator+=(const basic_string& _Right) { return append(_Right); }
     basic_string& append(const basic_string& _Right) { return append(_Right, 0, npos); }
     basic_string& append(const basic_string& _Right, unsigned int _Roff, unsigned int _Count);
@@ -72,6 +74,8 @@ public:
 };
 class DumbBase { // NAME: proto-pdb:default.pdb
 public:
+    void SubRef() { _RefCount--; }
+
     unsigned int _RefCount;            // 0x00
 };
 
@@ -87,6 +91,11 @@ class CollisionResultObject : public BSPQueryResultObject { // NAME: proto-pdb:d
 
 template <class T> class Ptr { // NAME: proto-pdb:default.pdb
 public:
+    ~Ptr()
+    {
+        if (_Object)
+            _Object->SubRef();
+    }
     bool IsValid() const { return _Object != 0; }
     const T* operator->() const { return _Object; }
 
@@ -96,6 +105,25 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3() {}
     Vector3(float _x, float _y, float _z) { x = _x; y = _y; z = _z; }
     void RotateJ(float);
+    // !FAKE: inliner; forced in-class hand body of the PDB-named ApproxLength; core-A asm sqrt, value left in st0
+    // (asm_sqrt.md §c/§f)
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
 
     float x;                           // 0x00
     float y;                           // 0x04
@@ -103,7 +131,32 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
 };
 DECOMP_SIZE_ASSERT(Vector3, 0xC);
 
+struct Vector4 { // NAME: proto-pdb:default.pdb
+    // !FAKE: inliner; hand form of the PDB inline conversion operator; no before/after recorded
+    operator Vector3() const { return *(const Vector3*)this; }
+
+    float x;                           // 0x00
+    float y;                           // 0x04
+    float z;                           // 0x08
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Vector4, 0x10);
+
+struct Matrix { // NAME: proto-pdb:default.pdb
+    Vector4 row[4];                    // 0x00
+};
+DECOMP_SIZE_ASSERT(Matrix, 0x40);
+
+struct Quaternion { // NAME: proto-pdb:default.pdb
+    void Apply(const Vector3&, Vector3&) const;
+
+    Vector3 v;                         // 0x00
+    float w;                           // 0x0C
+};
+DECOMP_SIZE_ASSERT(Quaternion, 0x10);
+
 class AABox;                          // NAME: proto-pdb:default.pdb
+class SwampScript;                    // NAME: proto-pdb:default.pdb
 
 class SwampSceneNode { // NAME: proto-pdb:default.pdb
 public:
@@ -114,12 +167,24 @@ public:
     virtual ~SwampSceneNode();                                     // vtable+0x00
     virtual const AABox& GetBounds() const;                        // vtable+0x04
     virtual Vector3 GetWorldPosition() const;                      // vtable+0x08
+    virtual Quaternion GetWorldRotation() const;                   // vtable+0x0C
+    virtual void SetWorldPosition(const Vector3&);                 // vtable+0x10
+    virtual void Invalidate();                                     // vtable+0x14
+    virtual void UpdateAnimation(unsigned int);                    // vtable+0x18
+    virtual void Update();                                         // vtable+0x1C
+    virtual void Render(const Matrix&) const;                      // vtable+0x20
+    SwampScript* GetScript() const;
     Vector3 GetFacing() const;
     bool GetRenderingOption(unsigned int option) const { return (_RenderingOptions & option) != 0; }
     bool IsValid() const { return !GetRenderingOption(Invalid); }
     void SetScale(float);
+    const Quaternion& GetRotation() const { return _Rotation; }
+    const Vector3& GetScale() const { return _Scale; }
 
-    char field_4[0x88 - 0x4];          // 0x04
+    char field_4[0x40 - 0x4];          // 0x04
+    Quaternion _Rotation;              // 0x40
+    Vector3 _Scale;                    // 0x50
+    char field_5C[0x88 - 0x5C];        // 0x5C
     unsigned int _RenderingOptions;    // 0x88
 };
 
@@ -169,13 +234,23 @@ class ModelManager : public ResourceManager<ModelResource> { // NAME: proto-pdb:
 class TextureManager : public ResourceManager<TextureResource> { // NAME: proto-pdb:default.pdb
 };
 
+class SwampInput { // NAME: proto-pdb:default.pdb
+public:
+    float GetElapsedTime() const { return _elapsed; }
+
+    float _elapsed;                    // 0x00
+};
+
 class Swamp { // NAME: proto-pdb:default.pdb
 public:
+    SwampInput& GetInput() const { return *_input; }
     AnimationManager& GetAnimationManager() const { return *_animationManager; }
     ModelManager& GetModelManager() const { return *_modelManager; }
     TextureManager& GetTextureManager() const { return *_textureManager; }
 
-    char field_0[0x18];                // 0x00
+    char field_0[0x4];                 // 0x00
+    SwampInput* _input;                // 0x04
+    char field_8[0x18 - 0x8];          // 0x08
     AnimationManager* _animationManager; // 0x18
     char field_1C[0x28 - 0x1C];        // 0x1C
     ModelManager* _modelManager;       // 0x28
@@ -206,8 +281,15 @@ public:
 };
 DECOMP_SIZE_ASSERT(MultiModel, 0x14);
 
-// src proto-pdb:default.pdb CollidableCylinder : CollidableNode : SwampSceneNode, at 0x0; CollidableNode not modelled
-class CollidableCylinder : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+// src proto-pdb:default.pdb CollidableCylinder : CollidableNode : SwampSceneNode, at 0x0; CollidableNode fields not modelled
+class CollidableNode : public SwampSceneNode { // NAME: proto-pdb:default.pdb
+public:
+    virtual Ptr<CollisionResultObject> CheckLine(const Vector3&, const Vector3&, float) const; // vtable+0x24
+    virtual bool CanJorgeCollideWithMe(const SwampSceneNode*, const Vector3&) const; // vtable+0x28
+    virtual bool DoesJorgeRepelMe(const SwampSceneNode*, bool) const; // vtable+0x2C
+};
+
+class CollidableCylinder : public CollidableNode { // NAME: proto-pdb:default.pdb
 public:
     void SetHeight(float);
     void SetRadius(float);
@@ -222,10 +304,14 @@ class GatorNode : public CollidableCylinder { // NAME: proto-pdb:default.pdb
 public:
     void OverrideTexture(const SwampString& original, const SwampString& replacement);
     void SetShadow(bool, float);
+    virtual void SetModel(const ResourceHandle<ModelResource>&);   // vtable+0x30
     void SetShadowTexture(const ResourceHandle<TextureResource>&);
+    Matrix GetBoneOrientation(const SwampString&) const;
 
     ResourceHandle<ModelResource> _model; // 0xB4
-    char field_B8[0xF4 - 0xB8];        // 0xB8
+    char field_B8[0xD4 - 0xB8];        // 0xB8
+    int _posBone;                      // 0xD4
+    char field_D8[0xF4 - 0xD8];        // 0xD8
     int _shadowBone;                   // 0xF4
     char field_F8[0x200 - 0xF8];       // 0xF8
 };
@@ -246,12 +332,24 @@ enum CritterType { // NAME: proto-pdb:default.pdb
 // only CollidableCylinder's _height/_radius, GatorNode's _model/_shadowBone and Critter modelled
 class Critter : public GatorNode { // NAME: proto-pdb:default.pdb
 public:
+    virtual void Load(const BeepTDF&);                             // vtable+0x34
+    virtual SwampString Save();                                    // vtable+0x38
+    virtual void Stun(float);                                      // vtable+0x3C
+    virtual float GetGravity();                                    // vtable+0x40
     float GetHeight() const { return _height; }
     void MakeDead(bool);
+    bool IsDead() const { return _dead; }
+    void PlaySound(const SwampString&, unsigned int, bool, float, float);
 
-    char field_200[0x234 - 0x200];     // 0x200
+    float _MaxSpeed;                   // 0x200
+    float _CurSpeed;                   // 0x204
+    float _stunTimer;                  // 0x208
+    Vector3 _Velocity;                 // 0x20C
+    SwampString _species;              // 0x218
     Vector3 _homePosition;             // 0x234
-    char field_240[0x268 - 0x240];     // 0x240
+    char field_240[0x261 - 0x240];     // 0x240
+    bool _dead;                        // 0x261 proto 0x253
+    char field_262[0x268 - 0x262];     // 0x262
     CritterType _CritterType;          // 0x268 proto 0x258
     int _health;                       // 0x26C proto 0x25C
     int _maxHealth;                    // 0x270 proto 0x260
@@ -260,6 +358,8 @@ public:
 DECOMP_SIZE_ASSERT(Critter, 0x2C8);
 
 class Vince : public Critter { // NAME: proto-pdb:default.pdb
+public:
+    bool CanBeAttacked() const;
 };
 
 class CritterManager { // NAME: proto-pdb:default.pdb
@@ -293,24 +393,34 @@ public:
 
 namespace BeepLib { // NAME: proto-pdb:default.pdb
 double RandomFloat(float, float);
+unsigned int Random();
 }
 
 class Globals { // NAME: proto-pdb:default.pdb
 public:
     float GetPitFrogPatrolRadius() const { return _pitFrogPatrolRadius; }
     float GetPitFrogLeashRadius() const { return _pitFrogLeashRadius; }
+    float GetPitFrogAlertRange() const { return _pitFrogAlertRange; }
+    float GetPitFrogAttackRange() const { return _pitFrogAttackRange; }
+    float GetPitFrogTongueSize() const { return _pitFrogTongueSize; }
     float GetPitFrogTurnRate() const { return _pitFrogTurnRate; }
+    float GetPitFrogWalkSpeed() const { return _pitFrogWalkSpeed; }
     float GetPitFrogSizeVariance() const { return _pitFrogSizeVariance; }
+    float GetPitFrogChaseRange() const { return _pitFrogChaseRange; }
     float GetPitFrogPatrolAfterVinceTime() const { return _pitFrogPatrolAfterVinceTime; }
 
     char field_0[0x494];               // 0x00
     float _pitFrogPatrolRadius;        // 0x494
     float _pitFrogLeashRadius;         // 0x498
-    char field_49C[0x4AC - 0x49C];     // 0x49C
+    float _pitFrogAlertRange;          // 0x49C
+    float _pitFrogAttackRange;         // 0x4A0
+    float _pitFrogAttackRestTime;      // 0x4A4
+    float _pitFrogTongueSize;          // 0x4A8
     float _pitFrogTurnRate;            // 0x4AC
-    char field_4B0[0x4B8 - 0x4B0];     // 0x4B0
+    float _pitFrogWalkSpeed;           // 0x4B0
+    float _pitFrogRunSpeed;            // 0x4B4
     float _pitFrogSizeVariance;        // 0x4B8
-    char field_4BC[0x4C0 - 0x4BC];     // 0x4BC
+    float _pitFrogChaseRange;          // 0x4BC
     float _pitFrogPatrolAfterVinceTime; // 0x4C0
 };
 extern Globals gSettings; // NAME: proto-pdb:default.pdb
@@ -349,6 +459,7 @@ public:
     void RegisterFrameTick();
     void UnRegisterFrameTick();
     void RemoveTimerEvents();
+    void RegisterTimerEvent(unsigned int, float, bool);
 
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
@@ -356,9 +467,29 @@ public:
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
+class CritterCollision { // NAME: proto-pdb:default.pdb
+public:
+    Ptr<CollisionResultObject> _wall;  // 0x00
+    Ptr<CollisionResultObject> _floor; // 0x04
+};
+DECOMP_SIZE_ASSERT(CritterCollision, 0x8);
+
+struct DamageSourceInfo { // NAME: proto-pdb:default.pdb
+    DamageSourceInfo();
+    ~DamageSourceInfo();
+
+    SwampString sourceType;            // 0x00
+    SwampString attackType;            // 0x1C
+    float _multiplier;                 // 0x38
+    bool _canBlock;                    // 0x3C
+};
+DECOMP_SIZE_ASSERT(DamageSourceInfo, 0x40);
+
 class CritterMain : public SwampScript { // NAME: proto-pdb:default.pdb
 public:
     virtual ~CritterMain();
+    void UpdateWander();
+    CritterCollision MoveMe(float gravity);
     virtual bool CanChaseTo(const Vector3&);                       // vtable+0x64
     virtual bool CanPatrolTo(const Vector3&);                      // vtable+0x68
     virtual void SetState(int);                                    // vtable+0x6C
@@ -374,7 +505,8 @@ public:
     char field_78[0xA4 - 0x78];        // 0x78
     float _wanderTurnRate;             // 0xA4
     bool _wanderAvoidLedges;           // 0xA8
-    char field_A9[0xBC - 0xA9];        // 0xA9
+    char field_A9[0xB8 - 0xA9];        // 0xA9
+    float _chaseRangeOverride;         // 0xB8
 };
 DECOMP_SIZE_ASSERT(CritterMain, 0xBC);
 
@@ -394,6 +526,7 @@ public:
     MonsterMain(SwampSceneNode*);
     virtual ~MonsterMain();
     AttackDirection CheckAttackDir();
+    void UpdateKnockBack();
     virtual void Message(SwampScript*, int, void*);
     virtual void DeathFX();                                        // vtable+0x70
     virtual void CollidedWith(CollisionType, SwampSceneNode*, const Ptr<CollisionResultObject>&);
@@ -455,6 +588,13 @@ public:
         STATE_DEAD = 0x10,
         STATE_GOHOME = 0x11,
         STATE_CELEBRATE = 0x12
+    };
+    enum Timers { // NAME: proto-pdb:default.pdb
+        TIMER_BORED = 0,
+        TIMER_CHECK_VINCE = 1,
+        TIMER_IDLE_SOUND = 2,
+        TIMER_SETMOVEBONE = 3,
+        TIMER_SAMPLEPITPOS = 4
     };
     virtual void Message(SwampScript* source, int message, void* data);
     virtual void TimerEvent(unsigned int timerId);
@@ -682,23 +822,220 @@ void PitFrogMain::Message(SwampScript* source, int message, void* data)
 
 // FUNCTION: USA 0x00116013
 // NAME: proto-pdb:default.pdb
-#ifdef NON_MATCHING
-// best: not drafted (8.3 T14.c8, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame, no and esp,-16) at 0x00116227
-// need: D116 wall (C0324, C0410): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
 void PitFrogMain::TimerEvent(unsigned int timerId)
 {
-    // not drafted: wall screened before drafting (8.3 T14.c8); body left to the round that lifts the wall
+    switch (timerId) {
+    case TIMER_SETMOVEBONE:
+        if (_state == STATE_HOVERLAND) {
+            GetPitFrog()->_posBone = GetPitFrog()->_model().GetBoneIndex("move", false);
+            GetPitFrog()->_CritterType = CRITTER_TYPE_ENEMY;
+        }
+        break;
+    case TIMER_SAMPLEPITPOS: {
+        Matrix m = GetPitFrog()->GetBoneOrientation("move");
+        // !FAKE: inliner; one comma expression with a node local; v0 stands in for the CSE'd node load retail spills
+        // across Apply (TimerEvent pass 1 97.83 -> 100.0, k38_9.3)
+        Critter* v0;
+        // !FAKE: inliner; component temporaries; v1, v2, v3 stand in for Apply's local, its return copy and the sum,
+        // live together as in the inline Apply + operator+ expression (k38_9.3)
+        // Stands in for: _pitPos = GetPitFrog()->GetRotation().Apply(m.row[3]) + GetPitFrog()->GetWorldPosition();
+        Vector3 v1, v2, v3;
+        const Vector3* p;
+        ((v0 = GetPitFrog())->GetRotation().Apply(m.row[3], v1), v2 = v1, p = &v0->GetWorldPosition(),
+         v3.x = v2.x + p->x, v3.y = v2.y + p->y, v3.z = v2.z + p->z);
+        _pitPos = v3;
+        break;
+    }
+    case TIMER_BORED:
+        switch (_state) {
+        case STATE_HIDDEN_WAIT:
+            SetState(STATE_HIDDEN);
+            break;
+        case STATE_IDLE:
+            SetRandomPatrolDir();
+            SetState(STATE_PATROL);
+            break;
+        case STATE_PATROL:
+            SetState(STATE_IDLE2);
+            break;
+        }
+        break;
+    case TIMER_CHECK_VINCE:
+        if (_state == STATE_HIDDEN) {
+            Vince* vince = pManager->_vinceCache;
+            // !FAKE: inliner; pointer to the call result; stands in for the inline operator's reference (C0538), no before/after recorded
+            const Vector3* p = &vince->GetWorldPosition();
+            Vector3 d(p->x - _wanderPatrolCenter.x, p->y - _wanderPatrolCenter.y, p->z - _wanderPatrolCenter.z);
+            if (d.ApproxLength() < gSettings.GetPitFrogAlertRange()) {
+                const Vector3* fp = &GetPitFrog()->GetWorldPosition();
+                const Vector3* vp = &vince->GetWorldPosition();
+                Vector3 tovince(vp->x - fp->x, vp->y - fp->y, vp->z - fp->z);
+                const Vector3* f = &_landingFacing;
+                if (tovince.x * f->x + tovince.y * f->y + tovince.z * f->z > 0.0f) {
+                    SetState(STATE_HOVERLAND);
+                    break;
+                }
+            }
+            RegisterTimerEvent(TIMER_CHECK_VINCE, 0.2f, false);
+        }
+        break;
+    case TIMER_IDLE_SOUND:
+        switch (_state) {
+        case STATE_PATROL:
+            if (!(BeepLib::Random() & 1))
+                GetPitFrog()->PlaySound("frogpat01", 0x28, true, 0.0f, 0.0f);
+            else
+                GetPitFrog()->PlaySound("frogpat02", 0x28, true, 0.0f, 0.0f);
+            break;
+        case STATE_IDLE:
+        case STATE_IDLE2:
+            GetPitFrog()->PlaySound("frogidle", 0x28, true, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    }
 }
-#endif
 
 // FUNCTION: USA 0x001162EF
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: not drafted (8.3 T14.c8, 0 att): screened as a wall; retail inlines Vector3::Length as inline-asm sqrt (rsqrtss + fcompi/fcmovbe/ffree, ebp frame, no and esp,-16) at 0x00116446, 0x00116698
-// need: D116 wall (C0324, C0410): __asm is barred and _mm_rsqrt_ss adds and esp,-16; lift only by a ruling on the asm sqrt; cause: rule wall
+// best: match_one objdiff 99.72, bytes differ at +0x42, length equal (9.3 T4, 15 att; K38 helper in-class)
+// residue: both inlined ApproxLength sums x,z,y in retail vs z,y,x ours; temp-slot permutations; cause: c2 x87 order
 void PitFrogMain::FrameTick()
 {
-    // not drafted: wall screened before drafting (8.3 T14.c8); body left to the round that lifts the wall
+    Vector3 vel;
+    float chaseRange = gSettings.GetPitFrogChaseRange();
+    if (_chaseRangeOverride != 0.0f)
+        chaseRange = _chaseRangeOverride;
+    float elapsed = g_swamp->GetInput().GetElapsedTime();
+    Vince* vince = pManager->_vinceCache;
+    vel = GetPitFrog()->_Velocity;
+    vel.z = 0.0f;
+    vel.x = 0.0f;
+    GetPitFrog()->_Velocity = vel;
+
+    switch (_state) {
+    case STATE_HOVERLAND:
+        return;
+    case STATE_PATROL:
+    case STATE_CHASE:
+    case STATE_GOHOME:
+        UpdateWander();
+        break;
+    case STATE_ATTACK_ALT: {
+        float speed = gSettings.GetPitFrogWalkSpeed();
+        // !FAKE: inliner; pointer to the call result and t; stand in for the inline Vector3 * float temp (C0538), no before/after recorded
+        const Vector3* f = &_node->GetFacing();
+        Vector3 t(speed * f->x, speed * f->y, speed * f->z);
+        vel.x = t.x;
+        vel.y += t.y;
+        vel.z = t.z;
+        GetPitFrog()->_Velocity = vel;
+        break;
+    }
+    case STATE_DAMAGE:
+    case STATE_DEAD:
+        UpdateKnockBack();
+        break;
+    }
+
+    MoveMe(GetPitFrog()->GetGravity());
+    if (GetPitFrog()->IsDead())
+        return;
+
+    switch (_state) {
+    case STATE_IDLE:
+    case STATE_IDLE2:
+    case STATE_PATROL:
+    case STATE_CHASE:
+    case STATE_GOHOME: {
+        const Vector3* np = &GetPitFrog()->GetWorldPosition();
+        const Vector3* vp = &vince->GetWorldPosition();
+        // !FAKE: inliner; pointer locals and ref-bound temp; stand in for the inline operator- (C0538, C0324), no before/after recorded
+        const Vector3& d = Vector3(vp->x - np->x, vp->y - np->y, vp->z - np->z);
+        float dist = d.ApproxLength();
+        if (_state == STATE_CHASE) {
+            _vinceAwayTimer = gSettings.GetPitFrogPatrolAfterVinceTime();
+            if (dist > chaseRange || !CanChaseTo(vince->GetWorldPosition())) {
+                SetState(STATE_PATROL);
+                return;
+            }
+        } else if (vince->CanBeAttacked() && dist < chaseRange && CanChaseTo(vince->GetWorldPosition())) {
+            SetState(STATE_CHASE);
+            return;
+        }
+        if (_haspit && _vinceAwayTimer > 0.0f) {
+            _vinceAwayTimer -= elapsed;
+            if (_vinceAwayTimer <= 0.0f) {
+                _vinceAwayTimer = 0.0f;
+                SetState(STATE_GOHOME);
+                return;
+            }
+        }
+        if (vince->CanBeAttacked() && dist < gSettings.GetPitFrogAttackRange() * GetPitFrog()->_Scale.x) {
+            if (!_canUseAltAttack || (BeepLib::Random() & 3) == 1)
+                SetState(STATE_WINDUP_ALT);
+            else if (CheckAttackDir())
+                SetState(STATE_WINDUP);
+        }
+        break;
+    }
+    case STATE_ATTACKL:
+    case STATE_ATTACKR:
+    case STATE_ATTACKS:
+    case STATE_ATTACKU: {
+        Vince* vince = pManager->_vinceCache;
+        Matrix m = GetPitFrog()->GetBoneOrientation("tongue03");
+        // !FAKE: inliner; one comma expression as in TimerEvent (C0585); node, r, s, sc, p stand in for the inline
+        // Apply, componentwise scale and sum temps; up/c for the inlined `+ Vector3(0, h, 0)` (gen7/C0224)
+        Critter* node;
+        Vector3 r;
+        Vector3 s;
+        Vector3 tonguePos;
+        const Vector3* sc;
+        const Vector3* p;
+        ((node = GetPitFrog())->GetRotation().Apply(m.row[3], r), tonguePos = r, sc = &GetPitFrog()->GetScale(),
+         s.x = tonguePos.x * sc->x, s.y = tonguePos.y * sc->y, s.z = tonguePos.z * sc->z,
+         p = &node->GetWorldPosition(),
+         tonguePos.x = s.x + p->x, tonguePos.y = s.y + p->y, tonguePos.z = s.z + p->z);
+        Vector3 up(0.0f, vince->GetHeight() * 0.5f, 0.0f);
+        const Vector3* vp = &vince->GetWorldPosition();
+        Vector3 c;
+        c.x = vp->x + up.x;
+        c.y = up.y + vp->y;
+        c.z = vp->z + up.z;
+        const Vector3& d = Vector3(c.x - tonguePos.x, c.y - tonguePos.y, c.z - tonguePos.z);
+        if (d.ApproxLength() < gSettings.GetPitFrogTongueSize() * GetPitFrog()->_Scale.x) {
+            SetState(STATE_ATTACK_FINISH);
+            DamageSourceInfo dsi;
+            dsi.attackType = "tongue";
+            dsi.sourceType = GetPitFrog()->_species;
+            vince->GetScript()->Message(this, 0, &dsi);
+            // !FAKE: c2 block layout; return after the damage block; with the tongue case first (PDB scope order) `return`
+            // makes cl keep this copy of the damage block and the ATTACK_ALT copy jump to it, as retail (FrameTick pass 1
+            // 85.38 -> 99.72, k38_9.3)
+            return;
+        }
+        break;
+    }
+    case STATE_ATTACK_ALT: {
+        Vince* vince = pManager->_vinceCache;
+        const Vector3* fp = &GetPitFrog()->GetWorldPosition();
+        const Vector3* vp = &vince->GetWorldPosition();
+        Vector3 tovince(vp->x - fp->x, vp->y - fp->y, vp->z - fp->z);
+        if (tovince.y > -vince->GetHeight() && tovince.y < GetPitFrog()->GetHeight()) {
+            float r = GetPitFrog()->_radius * 1.5f + vince->_radius;
+            if (tovince.x * tovince.x + tovince.z * tovince.z < r * r) {
+                SetState(STATE_ATTACK_FINISH);
+                DamageSourceInfo dsi;
+                dsi.attackType = "tongue";
+                dsi.sourceType = GetPitFrog()->_species;
+                vince->GetScript()->Message(this, 0, &dsi);
+            }
+        }
+        break;
+    }
+    }
 }
 #endif
 

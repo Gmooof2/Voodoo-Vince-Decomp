@@ -1,0 +1,155 @@
+// 9.3 T4.c4 best draft (scratch only; unguarded there). match_one (attempts 11, 15): FAIL objdiff 99.71622, bytes
+// mismatch (masked 0) first differing byte +0x42; length 1304 B = retail. Not a match claim; needs the forced core-A
+// ApproxLength helper (D116/D117 bars, asm gate layer) and the gate.
+// Levers, in order of effect: (1) string assignments through the PDB `operator=(const E*)` -> `assign(const E*)`
+// (85.38 -> 86.21; also gives retail's frame 0x140); (2) damage-block tail merge: ATTACK_ALT before tongue (98.37), then
+// tongue first (PDB scope order) with `return` after its damage block (99.72; ATTACK_ALT's temps also take retail's
+// slots); (3) tongue case: comma chain + `&GetScale()` pointer + `Vector3(0, h, 0)` stand-in (98.37 -> 99.66).
+// Residue (48 diff lines, all in place, no length change): (a) both inlined ApproxLength sums are x*x, z*z, y*y in
+// retail and z*z, y*y, x*x here (inert: named local, ref-bound temp, rvalue temp, member assigns, copy of a temp,
+// mixed ref operands); (b) temp slots: elapsed 0x34 vs 0x40, proximity/CanChaseTo/facing temps, tongue r/b/GWP temps,
+// tonguePos and s swapped (0x60/0x54 vs 0x54/0x60), up.y 0x58 vs -4, ATTACK_ALT tovince.z 0x4c vs 0x5c (inert: PDB
+// declaration order, s/tonguePos declaration order, ref-bound m/s/up/c; proximity case last is worse, 99.66).
+// Needs (scratch unit PitFrog.cpp, all PDB names): basic_string `operator=(const E*)` + `assign(const E*)`;
+// DumbBase::SubRef + Ptr dtor; SwampSceneNode virtuals 0x0C-0x20, GetScript(), _Scale (0x50) + GetScale();
+// CollidableNode (CheckLine, CanJorgeCollideWithMe, DoesJorgeRepelMe at 0x24-0x2C); GatorNode::SetModel (0x30);
+// Critter Load/Save/Stun/GetGravity (0x34-0x40), _MaxSpeed.._species (0x200-0x218), _dead (0x261, proto 0x253),
+// IsDead(); Vince::CanBeAttacked() const; SwampInput::_elapsed + Swamp::_input (0x04) + GetInput();
+// Globals _pitFrogAttackRange/_AttackRestTime/_TongueSize/_WalkSpeed/_RunSpeed/_ChaseRange (0x4A0-0x4BC) + getters;
+// CritterCollision; DamageSourceInfo (0x40); CritterMain UpdateWander(), MoveMe(float), _chaseRangeOverride (0xB8);
+// MonsterMain::UpdateKnockBack().
+void PitFrogMain::FrameTick()
+{
+    Vector3 vel;
+    float chaseRange = gSettings.GetPitFrogChaseRange();
+    if (_chaseRangeOverride != 0.0f)
+        chaseRange = _chaseRangeOverride;
+    float elapsed = g_swamp->GetInput().GetElapsedTime();
+    Vince* vince = pManager->_vinceCache;
+    vel = GetPitFrog()->_Velocity;
+    vel.z = 0.0f;
+    vel.x = 0.0f;
+    GetPitFrog()->_Velocity = vel;
+
+    switch (_state) {
+    case STATE_HOVERLAND:
+        return;
+    case STATE_PATROL:
+    case STATE_CHASE:
+    case STATE_GOHOME:
+        UpdateWander();
+        break;
+    case STATE_ATTACK_ALT: {
+        float speed = gSettings.GetPitFrogWalkSpeed();
+        // !FAKE: inliner; pointer to the call result and t stand in for the inline Vector3 * float temp (C0538)
+        const Vector3* f = &_node->GetFacing();
+        Vector3 t(speed * f->x, speed * f->y, speed * f->z);
+        vel.x = t.x;
+        vel.y += t.y;
+        vel.z = t.z;
+        GetPitFrog()->_Velocity = vel;
+        break;
+    }
+    case STATE_DAMAGE:
+    case STATE_DEAD:
+        UpdateKnockBack();
+        break;
+    }
+
+    MoveMe(GetPitFrog()->GetGravity());
+    if (GetPitFrog()->IsDead())
+        return;
+
+    switch (_state) {
+    case STATE_IDLE:
+    case STATE_IDLE2:
+    case STATE_PATROL:
+    case STATE_CHASE:
+    case STATE_GOHOME: {
+        const Vector3* np = &GetPitFrog()->GetWorldPosition();
+        const Vector3* vp = &vince->GetWorldPosition();
+        // !FAKE: inliner; pointer locals and ref-bound temp stand in for the inline operator- (C0538, C0324)
+        const Vector3& d = Vector3(vp->x - np->x, vp->y - np->y, vp->z - np->z);
+        float dist = d.ApproxLength();
+        if (_state == STATE_CHASE) {
+            _vinceAwayTimer = gSettings.GetPitFrogPatrolAfterVinceTime();
+            if (dist > chaseRange || !CanChaseTo(vince->GetWorldPosition())) {
+                SetState(STATE_PATROL);
+                return;
+            }
+        } else if (vince->CanBeAttacked() && dist < chaseRange && CanChaseTo(vince->GetWorldPosition())) {
+            SetState(STATE_CHASE);
+            return;
+        }
+        if (_haspit && _vinceAwayTimer > 0.0f) {
+            _vinceAwayTimer -= elapsed;
+            if (_vinceAwayTimer <= 0.0f) {
+                _vinceAwayTimer = 0.0f;
+                SetState(STATE_GOHOME);
+                return;
+            }
+        }
+        if (vince->CanBeAttacked() && dist < gSettings.GetPitFrogAttackRange() * GetPitFrog()->_Scale.x) {
+            if (!_canUseAltAttack || (BeepLib::Random() & 3) == 1)
+                SetState(STATE_WINDUP_ALT);
+            else if (CheckAttackDir())
+                SetState(STATE_WINDUP);
+        }
+        break;
+    }
+    case STATE_ATTACKL:
+    case STATE_ATTACKR:
+    case STATE_ATTACKS:
+    case STATE_ATTACKU: {
+        Vince* vince = pManager->_vinceCache;
+        Matrix m = GetPitFrog()->GetBoneOrientation("tongue03");
+        // !FAKE: inliner; one comma expression as in TimerEvent (C0585); node, r, s, sc, p stand in for the inline
+        // Apply, componentwise scale and sum temps; up/c for the inlined `+ Vector3(0, h, 0)` (gen7/C0224)
+        Critter* node;
+        Vector3 r;
+        Vector3 s;
+        Vector3 tonguePos;
+        const Vector3* sc;
+        const Vector3* p;
+        ((node = GetPitFrog())->GetRotation().Apply(m.row[3], r), tonguePos = r, sc = &GetPitFrog()->GetScale(),
+         s.x = tonguePos.x * sc->x, s.y = tonguePos.y * sc->y, s.z = tonguePos.z * sc->z,
+         p = &node->GetWorldPosition(),
+         tonguePos.x = s.x + p->x, tonguePos.y = s.y + p->y, tonguePos.z = s.z + p->z);
+        Vector3 up(0.0f, vince->GetHeight() * 0.5f, 0.0f);
+        const Vector3* vp = &vince->GetWorldPosition();
+        Vector3 c;
+        c.x = vp->x + up.x;
+        c.y = up.y + vp->y;
+        c.z = vp->z + up.z;
+        const Vector3& d = Vector3(c.x - tonguePos.x, c.y - tonguePos.y, c.z - tonguePos.z);
+        if (d.ApproxLength() < gSettings.GetPitFrogTongueSize() * GetPitFrog()->_Scale.x) {
+            SetState(STATE_ATTACK_FINISH);
+            DamageSourceInfo dsi;
+            dsi.attackType = "tongue";
+            dsi.sourceType = GetPitFrog()->_species;
+            vince->GetScript()->Message(this, 0, &dsi);
+            // !FAKE: tail-merge direction; with the tongue case first (PDB scope order) `return` makes cl keep this
+            // copy of the damage block and the ATTACK_ALT copy jump to it, as retail
+            return;
+        }
+        break;
+    }
+    case STATE_ATTACK_ALT: {
+        Vince* vince = pManager->_vinceCache;
+        const Vector3* fp = &GetPitFrog()->GetWorldPosition();
+        const Vector3* vp = &vince->GetWorldPosition();
+        Vector3 tovince(vp->x - fp->x, vp->y - fp->y, vp->z - fp->z);
+        if (tovince.y > -vince->GetHeight() && tovince.y < GetPitFrog()->GetHeight()) {
+            float r = GetPitFrog()->_radius * 1.5f + vince->_radius;
+            if (tovince.x * tovince.x + tovince.z * tovince.z < r * r) {
+                SetState(STATE_ATTACK_FINISH);
+                DamageSourceInfo dsi;
+                dsi.attackType = "tongue";
+                dsi.sourceType = GetPitFrog()->_species;
+                vince->GetScript()->Message(this, 0, &dsi);
+            }
+        }
+        break;
+    }
+    }
+}

@@ -1,0 +1,85 @@
+// 9.3 T4.c1 best draft (scratch only; unguarded there). match_one (attempt 11): PASS objdiff 100.0, PASS bytes: match
+// (masked 0), /O1 /Oy. Not a match claim: needs the forced core-A ApproxLength helper (D116/D117 bars, asm gate layer)
+// and the gate. Levers, in order of effect: (1) outer case source order SETMOVEBONE, SAMPLEPITPOS before BORED,
+// CHECK_VINCE, IDLE_SOUND (97.83 -> 99.21; string/Vector3 temp slots follow case source order); (2) inner STATE_PATROL
+// before STATE_IDLE (-> 99.24, last string slots); (3) node assigned inside the Apply object expression of one full
+// comma expression (last movsd/spill schedule swap -> 100).
+// Needs (scratch unit PitFrog.cpp): Vector3 in-class `__forceinline float ApproxLength() const` (hand dot product +
+// core-A __asm, // !FAKE:, asm_sqrt.md §f); Vector4 `operator Vector3()` hand body; Matrix; Quaternion
+// Apply(const Vector3&, Vector3&) const; SwampSceneNode::_Rotation (0x40) + inline GetRotation(); GatorNode::_posBone
+// (0xD4) + GetBoneOrientation(const SwampString&) const; Critter::PlaySound(const SwampString&, unsigned, bool, float,
+// float); BeepLib::Random(); SwampScript::RegisterTimerEvent(unsigned, float, bool); Globals::_pitFrogAlertRange
+// (0x49C) + GetPitFrogAlertRange(); PitFrogMain::Timers (PDB enum).
+void PitFrogMain::TimerEvent(unsigned int timerId)
+{
+    switch (timerId) {
+    case TIMER_SETMOVEBONE:
+        if (_state == STATE_HOVERLAND) {
+            GetPitFrog()->_posBone = GetPitFrog()->_model().GetBoneIndex("move", false);
+            GetPitFrog()->_CritterType = CRITTER_TYPE_ENEMY;
+        }
+        break;
+    case TIMER_SAMPLEPITPOS: {
+        Matrix m = GetPitFrog()->GetBoneOrientation("move");
+        // !FAKE: inliner; one full expression keeps the temporaries live together, as the inline Apply + operator+
+        // expression does; r, v, t stand in for Apply's local, its return copy and the sum; node stands in for the
+        // CSE'd node load retail spills across Apply
+        Critter* node;
+        Vector3 r;
+        Vector3 v;
+        Vector3 t;
+        const Vector3* p;
+        ((node = GetPitFrog())->GetRotation().Apply(m.row[3], r), v = r, p = &node->GetWorldPosition(),
+         t.x = v.x + p->x, t.y = v.y + p->y, t.z = v.z + p->z);
+        _pitPos = t;
+        break;
+    }
+    case TIMER_BORED:
+        switch (_state) {
+        case STATE_HIDDEN_WAIT:
+            SetState(STATE_HIDDEN);
+            break;
+        case STATE_IDLE:
+            SetRandomPatrolDir();
+            SetState(STATE_PATROL);
+            break;
+        case STATE_PATROL:
+            SetState(STATE_IDLE2);
+            break;
+        }
+        break;
+    case TIMER_CHECK_VINCE:
+        if (_state == STATE_HIDDEN) {
+            Vince* vince = pManager->_vinceCache;
+            // !FAKE: inliner; pointer to the call result stands in for the inline operator's reference (C0538)
+            const Vector3* p = &vince->GetWorldPosition();
+            Vector3 d(p->x - _wanderPatrolCenter.x, p->y - _wanderPatrolCenter.y, p->z - _wanderPatrolCenter.z);
+            if (d.ApproxLength() < gSettings.GetPitFrogAlertRange()) {
+                const Vector3* fp = &GetPitFrog()->GetWorldPosition();
+                const Vector3* vp = &vince->GetWorldPosition();
+                Vector3 tovince(vp->x - fp->x, vp->y - fp->y, vp->z - fp->z);
+                const Vector3* f = &_landingFacing;
+                if (tovince.x * f->x + tovince.y * f->y + tovince.z * f->z > 0.0f) {
+                    SetState(STATE_HOVERLAND);
+                    break;
+                }
+            }
+            RegisterTimerEvent(TIMER_CHECK_VINCE, 0.2f, false);
+        }
+        break;
+    case TIMER_IDLE_SOUND:
+        switch (_state) {
+        case STATE_PATROL:
+            if (!(BeepLib::Random() & 1))
+                GetPitFrog()->PlaySound("frogpat01", 0x28, true, 0.0f, 0.0f);
+            else
+                GetPitFrog()->PlaySound("frogpat02", 0x28, true, 0.0f, 0.0f);
+            break;
+        case STATE_IDLE:
+        case STATE_IDLE2:
+            GetPitFrog()->PlaySound("frogidle", 0x28, true, 0.0f, 0.0f);
+            break;
+        }
+        break;
+    }
+}

@@ -34,6 +34,24 @@ struct Vector3 { // NAME: proto-pdb:default.pdb
     Vector3(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
 
     float Length() const;
+    // !FAKE: TPI ApproxLength, body = hand dot product + retail core-A asm (asm_sqrt.md §c); forced inline; value in st0
+    __forceinline float ApproxLength() const
+    {
+        float f = x * x + y * y + z * z;
+        float r;
+        __asm {
+            rsqrtss xmm0, f
+            fld f
+            movss r, xmm0
+            fld r
+            fmul st, st(1)
+            fldz
+            fxch st(2)
+            fcomip st, st(2)
+            fcmovbe st, st(1)
+            ffree st(1)
+        }
+    }
 
     float x; // 0x00
     float y; // 0x04
@@ -552,11 +570,14 @@ bool GingerDeadMan::DoesJorgeRepelMe(const SwampSceneNode* jorgeNode, bool bHori
     return Critter::DoesJorgeRepelMe(jorgeNode, bHorizontal);
 }
 
+// GingerDeadManMain::FrameTick (9.3 T8.c3, D165 helper): 84.36 -> 98.08, frame 0x34 as retail. Residue: the second
+// state test is `cmp [esi+0x4c],2` where retail reloads and does `dec eax; dec eax` (1 B longer); the node-position
+// and GetFacing temps swap slots (ours -0x10/-0x28, retail -0x28/-0x10); cause: stack layout (not yet levered)
 // FUNCTION: USA 0x0007A228
 // PROTOTYPE: PREVIEW 0x0046622F identical
 // NAME: proto-pdb:default.pdb
 #ifdef NON_MATCHING
-// best: match_one objdiff 84.36, bytes mismatch (wall: retail inlines Vector3::Length as __asm rsqrtss/fcompi/fcmovbe, D116; frame 0x38 vs 0x34)
+// best: match_one objdiff 98.07971, bytes refused (extent 0x16E vs 0x16F) (9.3 T8.c3)
 void GingerDeadManMain::FrameTick()
 {
     switch (_state) {
@@ -586,7 +607,7 @@ void GingerDeadManMain::FrameTick()
             Vector3 facing = _node->GetFacing();
             // !FAKE: c2 block layout; neutral stand-in local; one dot product for both tests
             float v1 = tovince.x * facing.x + tovince.y * facing.y + tovince.z * facing.z;
-            if (v1 > 0.0f && v1 < attackRange && tovince.Length() < attackRange) {
+            if (v1 > 0.0f && v1 < attackRange && tovince.ApproxLength() < attackRange) {
                 SetState(STATE_ATTACK);
             }
         }

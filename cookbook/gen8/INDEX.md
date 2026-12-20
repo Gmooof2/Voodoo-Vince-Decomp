@@ -1,10 +1,7 @@
 <!-- Cookbook index. One line per entry, appended by tools/cookbook_add.sh. Grep this file by tag or title; never read it whole; never read an entry you did not find here. -->
 <!-- C<nnnn> | <title> | <tags> | <date> | <phase>/<task> | origin: <source section or report id> -->
-C0527 | String-concat call args evaluated before pushes; global load form; REFUSED ledger row | msvc,cl,o1,string,temporary,operator,stack,slot,stand-in,global,provenance,lint,ledger,match_one,matching | 2026-12-16 | 8.3/T14 | T14.c7
-C0505 | D140 (iv) sweep: read per (hand line, cited table) pair; skip proto-VA citations; never enumerate tables on fold slots | d140,d158,vtable,slot,pin_hand,pin_rows,fold,sweep,evidence,c0364 | 2026-12-15 | 8.2/T4 | T4.c1/c2
 C0572 | Gen 9 close traps: offpool drops flag section; census path; tNNpending at close | close,offpool,flag_census,census,naming_levers,check-cut,name_sites,pending | 2026-12-18 | 9.1/T7 | T7.c1 FAIL 3
 C0570 | Re-cut after a refused cut: replace derived from pre/; settle pins before units_seed --apply; replant drops site-only pins | recut,derived,pre,restore,units_seed,route,name_sites,replant,check-cut,recut_proof | 2026-12-18 | 9.1/T4 | T4.c3
-C0567 | A new candidates lane turns name_sites --check-cut red until a pin pass; trace a FAIL by its target | name_sites,check-cut,candidates,lane,residue,recut | 2026-12-17 | 9.1/T3 | T3.c2 check-cut 145
-C0519 | Literal-freed near wave: match_one error codes, --listing before va_dis, LAB_ disasm stop, <string> compare overlap | matching,near-lane,match_one,va_dis,listing,llvm-objdump,lab,relink,string,specialization,register-allocation | 2026-12-16 | 8.3/T13 | T13.c6 11 near rows
 C0507 | fold-alias route proposes only bodies with an ambiguous-candidates row | pins,fold-alias,name_sites,ambiguous,route,alias | 2026-12-15 | 8.2/T8 | T8.c1 ActivatorMain
 C0499 | Stale ' M' after an in-place CRLF-to-LF rewrite: git add --renormalize clears it, staging nothing | git,eol,autocrlf,gitattributes,status | 2026-12-15 | 8.1/T11 | 8.1 T11 working copy, 1,115 rows
+C0558 | Close re-run: flag_census --flag needs --out under .run; pool_buckets --flag-census takes that dir | close,flag_census,offpool,pool_buckets,pa_guard | 2026-12-17 | 8.4/T17 | T17.c1

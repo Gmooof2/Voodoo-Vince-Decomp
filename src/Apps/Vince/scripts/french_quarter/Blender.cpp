@@ -1086,6 +1086,8 @@ VinceShared::VinceShared(SwampSceneNode* node) : CritterMain(node), _dropRespawn
 // ??_EVinceInBlender 0x0007823D unmatched, no draft (9.2.2 T5.c1): the cut names the VA ??_EVinceInBlender, our build
 // emits only ??_GVinceInBlender (fold-alias pin, same VA): match_one ??_E `not defined`, ??_G bytes match, objdiff
 // None (cut-name wall). Lift: re-cut with the VA named ??_GVinceInBlender (recut.py), then claim it here.
+// 9.3 T7.c1: unchanged after the t93p re-cut (delink obj still names the VA ??_EVinceInBlender); match_one ??_G
+// best: bytes match, objdiff None.
 // FUNCTION: USA 0x00078259
 // PROTOTYPE: PREVIEW 0x0046429D identical
 // NAME: proto-pdb:default.pdb

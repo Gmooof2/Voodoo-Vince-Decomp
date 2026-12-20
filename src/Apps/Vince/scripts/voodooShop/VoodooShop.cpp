@@ -1397,3 +1397,26 @@ SwampScript* PictureFrameDMain::creationFunc(SwampSceneNode* node)
     // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
     return new("VoodooShop.cpp", 943) PictureFrameDMain(node);
 }
+
+class BasicDoorMain : public CritterMain { // NAME: proto-pdb:default.pdb
+public:
+    enum State { // NAME: proto-pdb:default.pdb
+        STATE_CLOSED = 0,
+        STATE_OPEN = 1,
+        STATE_OPENING = 2,
+        STATE_CLOSING = 3,
+        STATE_LOCKEDOPEN = 4,
+        STATE_BASICDOOR_USER = 5
+    };
+    virtual int GetDefaultState() const;                           // vtable+0x70
+
+    char field_BC[0x110 - 0xBC];       // 0xBC (not reached)
+};
+DECOMP_SIZE_ASSERT(BasicDoorMain, 0x110);
+
+// FUNCTION: USA 0x00138E4E
+// NAME: proto-pdb:default.pdb
+int BasicDoorMain::GetDefaultState() const
+{
+    return STATE_CLOSED;
+}

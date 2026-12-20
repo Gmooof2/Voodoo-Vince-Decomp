@@ -143,6 +143,8 @@ public:
     char field_4[0x1C];                // 0x04
     SwampSceneNode* _node;             // 0x20
     char field_24[0x28];               // 0x24
+protected:
+    SwampScript(SwampSceneNode* node);
 };
 DECOMP_SIZE_ASSERT(SwampScript, 0x4C);
 
@@ -167,6 +169,13 @@ private:
 DECOMP_SIZE_ASSERT(VinceExitTrolley, 0x4C);
 
 void* operator new(unsigned int size, const char* file, int line);
+
+// FUNCTION: USA 0x00130426
+// NAME: proto-pdb:default.pdb
+VinceExitTrolley::VinceExitTrolley(SwampSceneNode* node)
+    : SwampScript(node)
+{
+}
 
 // FUNCTION: USA 0x0013043E
 // PROTOTYPE: PREVIEW 0x00518E71 identical

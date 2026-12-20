@@ -30,7 +30,7 @@ config/retail/symbols.txt + symbols_pin.txt, derived/ghidra/retail-<pin8>/applie
 A NOTES/NOTES_VA key no unmatched row uses fails (exit 1, `FAIL note key ...`): its row was matched, drop the key
 (5.5 T6; was a WARN line). Refused (2) when candidates.fresh() reports candidates.jsonl stale against its inputs.
 9.2.1 T7: `--offpool` without `--flag-census` is refused (2) when the offpool_census.md it would write has a filled
-V7.1-O6 section (not the `not run:` stub; was: rewritten to the stub, cookbook/gen8/C0567, cookbook/gen8/C0572).
+V7.1-O6 section (not the `not run:` stub; was: rewritten to the stub, C0567, cookbook/gen8/C0572).
 """
 EPILOG = """Exit 0 written; 1 a checked sum or note key fails (`pool_buckets: FAIL` lines); 2 refused: missing input,
   candidates.jsonl stale, cut check, unit absent from units.toml or the cut, --flag-census without --offpool,
@@ -686,7 +686,7 @@ def main(argv):
             refuse("--flag-census needs --offpool")
         import offpool_census
         o6_tsv = offpool_census.o6_census_tsv(a.flag_census)  # stops naming flag_census when missing
-    elif a.offpool:  # 9.2.1 T7: a plain --offpool run would drop the O6 section (cookbook/gen8/C0567, cookbook/gen8/C0572); was: dropped silently
+    elif a.offpool:  # 9.2.1 T7: a plain --offpool run would drop the O6 section (C0567, cookbook/gen8/C0572); was: dropped silently
         import offpool_census
         cp = Path(a.out).resolve().parent / offpool_census.OUT_NAME
         o6 = cp.read_text(encoding="utf-8").partition(offpool_census.O6_HEAD) if cp.is_file() else ("", "", "")
