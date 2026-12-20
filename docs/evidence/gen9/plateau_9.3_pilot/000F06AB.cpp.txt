@@ -1,0 +1,7 @@
+// T18.c3 draft, unit src/Apps/Vince/core/Critter.cpp (scratch copy), placed before the 0x000F0906 row. match_one rc 0
+// (objdiff 100.0, bytes match masked 0) at attempt 1; body = the shell's existing VC 7.1 clear(). Gate wall: callee
+// _Erase<int> 0x000F003E pin status site-corr (guarded in Critter.cpp for that reason) -> pin_rows i10 (C0571).
+
+// FUNCTION: USA 0x000F06AB
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,int,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,int> >,0> >::clear();

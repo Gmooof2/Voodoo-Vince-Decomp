@@ -1,0 +1,35 @@
+// T18.c3 draft, unit src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp (scratch copy; opaque std shell).
+// match_one attempt 1: objdiff 100.0, bytes provisional (masked 1): mov eax,0x00152B64 (EH funcinfo/handler label for
+// __EH_prolog) has no pin. Neighbours SplitString 0x00035D50 (caller) and _Ucopy 0x00035CBC still rc 0.
+// Callees resolve: size 0x001114D9 (fold), _Buy 0x000309CC (symbols.txt), _Ucopy 0x00035CBC, _Tidy 0x0001A63E.
+
+// after #include <string.h>:
+// !FAKE: c1xx front end; file-scope warning pragma; the vector copy ctor's try/catch without /EH warns C4530
+#pragma warning(disable: 4530)
+
+// class vector, replacing `vector(const vector& _Right);` and the const_iterator block (VC 7.1 <vector> body):
+    vector(const vector& _Right) : _Alval(_Right._Alval) // src proto-pdb:default.pdb vector
+    {
+        if (_Buy(_Right.size()))
+            try {
+                _Mylast = _Ucopy(_Right.begin(), _Right.end(), _Myfirst);
+            } catch (...) {
+                _Tidy();
+                throw;
+            }
+    }
+    class const_iterator { // NAME: proto-pdb:default.pdb
+    public:
+        const_iterator(_Ty* _Ptr) : _Myptr(_Ptr) {} // src proto-pdb:default.pdb const_iterator
+        _Ty* _Myptr;
+    };
+    const_iterator begin() const { return (const_iterator(_Myfirst)); } // src proto-pdb:default.pdb begin
+    const_iterator end() const { return (const_iterator(_Mylast)); } // src proto-pdb:default.pdb end
+    unsigned int size() const; // src proto-pdb:default.pdb size
+protected:
+    bool _Buy(unsigned int _Capacity); // src proto-pdb:default.pdb _Buy
+
+// after the 0x00035CBC row:
+// FUNCTION: USA 0x00035CD4
+// NAME: proto-pdb:default.pdb
+template std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > >(std::vector<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,std::allocator<std::basic_string<char,std::char_traits<char>,std::allocator<char> > > > const &);

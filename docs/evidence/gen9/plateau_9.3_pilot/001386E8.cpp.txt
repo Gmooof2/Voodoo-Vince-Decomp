@@ -1,0 +1,12 @@
+// unit: src/Apps/Vince/scripts/voodooShop/VoodooShop.cpp
+// class VoodooShopCameraMain: added `public: VoodooShopCameraMain(SwampSceneNode* node);` (PDB method x2, vanilla (SwampSceneNode*))
+// placed before Camera_SavedGameAMain::creationFunc (0x0013895D). Param name `node` from PDB locals.
+// match_one rc 0, attempt 1. Gate wall: reloc provisional - vptr target ??_7Camera_SavedGameAMain@@6B@ (0x001FA2E8)
+// pinned status site-corr -> pin_rows i10 (C0571). Callee ??0VoodooShopCameraMain 0x00138628 disasm-verified, unmatched.
+
+// FUNCTION: USA 0x001386E8
+// NAME: proto-pdb:default.pdb
+Camera_SavedGameAMain::Camera_SavedGameAMain(SwampSceneNode* node)
+    : VoodooShopCameraMain(node)
+{
+}

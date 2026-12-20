@@ -252,15 +252,17 @@ HELPER_ASM = ("        __asm {\n            rsqrtss xmm0, f\n            fld f\n
               "            fcmovbe st, st(1)\n            ffree st(1)\n")  # 9.3 T6.c2 (K38): matched_set.PINNED's block
 
 
-def _helper_struct(extra_asm="", extra_member=""):  # 9.3 T6.c2 (K38): the pinned helper in a file-scope struct
-    return ("struct ZzGateVector3 {\n    // !FAKE: inliner; gate control\n    __forceinline float ApproxLength() const\n"
+def _helper_struct(extra_asm="", extra_member="", name="Vector3"):  # 9.3 T6.c2 (K38): the pinned helper in a struct
+    # 9.4 T6.c1 (G2, D165): name, default the admitted `Vector3`; was: always `ZzGateVector3`
+    return (f"struct {name} {{\n    // !FAKE: inliner; gate control\n    __forceinline float ApproxLength() const\n"
             "    {\n        float f = x * x + y * y + z * z;\n        float r;\n" + HELPER_ASM + extra_asm
             + "        }\n    }\n" + extra_member + "    float x;\n    float y;\n    float z;\n};\n")
 
 
-def _c_asm_helper(d, extra_asm, tail, what):  # 9.3 T6.c2 (K38, V8.4-R1)
+def _c_asm_helper(d, extra_asm, tail, what, plant=None):  # 9.3 T6.c2 (K38, V8.4-R1); 9.4 T6.c1: plant (default
+    # the file-scope helper struct)
     s = _src_copy(d)
-    _edit_text(s / LOC_SRC, TAIL, TAIL + _helper_struct(extra_asm) + tail)
+    _edit_text(s / LOC_SRC, TAIL, TAIL + (_helper_struct(extra_asm) if plant is None else plant) + tail)
     print(f"control {what}: pinned ApproxLength helper planted in {LOC_SRC.as_posix()}; {what} beside it")
     return {"src_root": s}, lambda r, v, g, i: (
         v[LOC_SYM]["build"] == "pass" and v[LOC_SYM]["asm"].startswith("fail: __asm/_asm in preprocessed"),
@@ -274,6 +276,15 @@ def _c_asm_helper_nop(d):  # one extra `nop` in the pinned block: the pin no lon
 def _c_asm_helper_second(d):  # the exact pinned helper plus a second asm block elsewhere in the unit
     return _c_asm_helper(d, "", "int zz_gate_asm_second()\n{\n    __asm { nop }\n    return 0;\n}\n",
                          "asm-helper-second")
+
+
+def _c_asm_helper_otherclass(d):  # 9.4 T6.c1 (G2, D165): the exact helper alone, but in `struct ZzGateVector3`
+    return _c_asm_helper(d, "", "", "asm-helper-otherclass", _helper_struct(name="ZzGateVector3"))
+
+
+def _c_asm_helper_local(d):  # 9.4 T6.c1 (G2, D165): the exact helper in a `struct Vector3` local to a function body
+    return _c_asm_helper(d, "", "", "asm-helper-local",
+                         "int zz_gate_asm_local()\n{\n" + _helper_struct() + "    return 0;\n}\n")
 
 
 def _c_audit(d):
@@ -1172,6 +1183,12 @@ def _c_relink_bss_straddle(d):  # 9.3 T6.c1 (K39, C0587): the .data zero-tail ad
 def _c_relink_bss_stored(d):  # 9.3 T6.c1 (K39, C0587): nor a .bss over stored zero bytes below the raw end
     return _relink_refused("bss-stored", "bss_control.obj: .bss at 0x", "a synthetic 8 B .bss over stored zero .data bytes",
                            (" lies in retail .data",))
+
+
+def _c_relink_bss_initialized(d):  # 9.4 T5.c1 (G1, V9.4-G7): nor a .bss storing non-zero bytes in the zero tail
+    return _relink_refused("bss-initialized", "bss_control.obj: .bss at 0x",
+                           "a synthetic 8 B .bss storing bytes 01..08 in .data's zero tail",
+                           (" stores non-zero bytes in retail .data's zero tail",))
 
 
 def _c_relink_samename(d):  # 4.4 T3 (C0215): the same-name row merge must not swallow a differing copy
@@ -2238,6 +2255,11 @@ def _c_forceinline_other(d):  # 9.3 T6.c2 (K38, V8.4-R1): a non-pinned `__forcei
     return _prov_plant(d, TAIL, TAIL + _helper_struct(extra_member="    __forceinline int zz_gate_other() const "
                                                                     "{ return 0; }\n"), ("forceinline",),
                        {"forceinline": "__forceinline int zz_gate_other"})
+
+
+def _c_forceinline_otherclass(d):  # 9.4 T6.c1 (G2, D166): the exact helper alone in `struct ZzGateVector3` fails
+    return _prov_plant(d, TAIL, TAIL + _helper_struct(name="ZzGateVector3"), ("forceinline",),
+                       {"forceinline": "__forceinline float ApproxLength"})
 
 
 def _c_prov_pragma(d):  # 4.5 T16.2 G9 (D116): an in-body `#pragma` is refused even under a `// !FAKE:` line
@@ -4938,6 +4960,86 @@ def _c_gate_lock(d):  # kw `direct` (5.1 T2, O21): a held run lock refuses main 
     return {"direct": True, "undo": undo}, expect
 
 
+PHASE_CHILD = """import msvcrt, sys, time
+from pathlib import Path
+tools, repo, phase, mode, pyc = sys.argv[1:6]
+sys.pycache_prefix = pyc  # scratch bytecode only: no repo __pycache__ read or written (C0158)
+sys.path.insert(0, tools)
+import annotations, audit_public, build, byte_compare, coff_info, matched_set, pin_rows, provenance_lint, relink
+import timing, verifier_lock, vv_inputs
+R = Path(repo)
+vv_inputs.REPO = R
+byte_compare._phase_run_dir = vv_inputs.phase_run_dir = lambda: R / ".run" / phase
+import gate
+p = gate.RUN_LOCK
+if mode == "hold":
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.open("a").close()
+    fh = p.open("r+b")
+    fh.seek(gate.RUN_LOCK_AT)
+    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+    print("held", p, flush=True)
+    time.sleep(600)
+else:
+    print(p, flush=True)
+"""
+
+
+def _c_gate_lock_phase(d):  # kw `direct` (9.4 T7, V9.4-G9 G3): two gates of one repo under different open phases
+    # share one run lock: gate imported in two children on scratch repo d/repo, phases 9.x-a (holds) and 9.x-b (prints)
+    r, child_py = d / "repo", d / "phase_child.py"
+    r.mkdir(parents=True, exist_ok=True)
+    child_py.write_text(PHASE_CHILD, encoding="utf-8", newline="\n")
+    g, names = vars(G), ("RUN_LOCK", "run")
+    saved = {k: g[k] for k in names if k in g}
+    child, calls = [], []
+    print("control gate-lock-phase: child A holds gate.RUN_LOCK under phase 9.x-a, child B prints it under 9.x-b; "
+          "main([]) on B's path, run stubbed")
+
+    def undo():
+        for p in child:
+            if p.poll() is None:
+                p.kill()
+            p.wait()
+        for k in names:
+            if k in saved:
+                g[k] = saved[k]
+            else:
+                g.pop(k, None)
+
+    def spawn(phase, mode):
+        p = subprocess.Popen([sys.executable, str(child_py), str(TOOLS), str(r), phase, mode, str(d / f"pyc-{phase}")],
+                             stdout=subprocess.PIPE, text=True)
+        child.append(p)
+        return p.stdout.readline().strip()
+
+    def rel(s):
+        try:
+            return Path(s).relative_to(d).as_posix()
+        except ValueError:
+            return s
+
+    def expect(r_, v, gl, i):
+        a_line = spawn("9.x-a", "hold")
+        b_line = spawn("9.x-b", "print")
+        a_path = a_line[len("held "):] if a_line.startswith("held ") else ""
+        g["RUN_LOCK"] = Path(b_line) if b_line else d / "no-child-path"
+        g["run"] = lambda *a, **k: (calls.append("run"), (0, {}, {}, {}))[1]
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = main([])
+        out, n = buf.getvalue(), calls.count("run")
+        for p in child:
+            if p.poll() is None:
+                p.kill()
+            p.wait()
+        print(f"control gate-lock-phase: A {rel(a_path) if a_path else repr(a_line)}; B {rel(b_line) if b_line else '<none>'}; "
+              f"main rc {rc} run calls {n} out {out.strip()!r}")
+        ok = bool(a_path) and bool(b_line) and rc == 2 and "another gate is running" in out and n == 0
+        return ok, "run lock per repo (a gate under another phase holds it -> rc 2, run not called)"
+    return {"direct": True, "undo": undo}, expect
+
+
 def _c_ms_extra_emitter(d):  # 5.1 T2 (D124): an [[emitter]] row naming an unmarked hand-written body fails extra
     s = _src_copy(d)
     with open(s / LOC_SRC, "a", encoding="utf-8", newline="\n") as f:
@@ -5128,7 +5230,9 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("body_sha1", _c_body),
             ("xbe_sha1", _c_xbe), ("empty-list", _c_empty), ("missing-list", _c_missing), ("extra", _c_extra),
             ("marker", _c_marker), ("asm", _c_asm), ("asm-helper-nop", _c_asm_helper_nop),  # 9.3 T6.c2 (K38)
-            ("asm-helper-second", _c_asm_helper_second), ("audit", _c_audit), ("clean-build", _c_clean), ("d26", _c_d26),
+            ("asm-helper-second", _c_asm_helper_second), ("asm-helper-otherclass", _c_asm_helper_otherclass),
+            ("asm-helper-local", _c_asm_helper_local),  # 9.4 T6.c1 (G2)
+            ("audit", _c_audit), ("clean-build", _c_clean), ("d26", _c_d26),
             ("lock-edit", _c_lock_edit), ("lock-missing", _c_lock_missing), ("lock-fp-missing", _c_lock_fp_missing),
             ("lock-fp-empty", _c_lock_fp_empty), ("lock-unlisted", _c_lock_unlisted), ("lock-crlf", _c_lock_crlf),
             ("lock-pyc", _c_lock_pyc), ("lock-pyc-prefix-reuse", _c_lock_pyc_prefix_reuse),  # 6.6 T8
@@ -5143,6 +5247,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("prov-placeholder", _c_prov_place), ("prov-src", _c_prov_src), ("prov-fake-diff", _c_prov_fake),
             ("prov-locals", _c_prov_locals), ("prov-d66", _c_prov_d66), ("prov-accepted", _c_prov_accepted),
             ("prov-forceinline", _c_prov_forceinline), ("prov-forceinline-other", _c_forceinline_other),  # 9.3 T6.c2
+            ("prov-forceinline-otherclass", _c_forceinline_otherclass),  # 9.4 T6.c1 (G2)
             ("prov-pragma", _c_prov_pragma), ("prov-noinline", _c_prov_noinline),  # 4.5 T16.2.c2
             ("prov-include-body", _c_prov_include_body),
             ("build-include-root", _c_build_include_root), ("prov-file-macro", _c_prov_file_macro),  # 6.2 T8
@@ -5192,6 +5297,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("objdiff-noexec", _c_objdiff_noexec), ("prov-include-dotdot", _c_prov_include_dotdot),  # 5.1 T1
             ("prov-pragma-if0", _c_prov_pragma_if0),
             ("gate-lock", _c_gate_lock), ("ms-extra-emitter", _c_ms_extra_emitter),  # 5.1 T2
+            ("gate-lock-phase", _c_gate_lock_phase),  # 9.4 T7
             ("ms-parallel", _c_ms_parallel),
             ("pin-accepted-other-conflict", _c_pin_accepted_other_conflict),  # 5.1 T3
             ("pin-near-listed", _c_pin_near_listed),  # 5.1 T3.1
@@ -5213,6 +5319,7 @@ CONTROLS =(("objdiff", _c_objdiff), ("bytes-alone", _c_bytes), ("target", _c_tar
             ("matched-twin-rowok", _c_matched_twin_rowok),  # 5.5 T27 (D137)
             ("relink-alias", _c_relink_alias),  # 5.4 T3 (G8)
             ("relink-bss-straddle", _c_relink_bss_straddle), ("relink-bss-stored", _c_relink_bss_stored),  # 9.3 T6.c1
+            ("relink-bss-initialized", _c_relink_bss_initialized),  # 9.4 T5.c1 (G1)
             ("selftest-parallel-pass", _c_selftest_parallel_pass),  # 5.4 T5.c2
             ("lane-audit-missing", _c_lane_audit_missing), ("lane-raise", _c_lane_raise),  # 5.4 T5.c3
             ("build-pool", _c_build_pool),  # 5.4 T5.c4

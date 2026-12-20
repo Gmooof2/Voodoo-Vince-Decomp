@@ -1,0 +1,10 @@
+// unit: src/Libs/BeepLib/Xbox/Official_Release/BeepFile.cpp
+// class ZipFileHandler: added `virtual ~ZipFileHandler();` after SeekRelative (PDB: onemethod ~ZipFileHandler virtual)
+// placed after ZipFileHandler::SeekFromEnd. match_one rc 0, attempt 1.
+
+// FUNCTION: USA 0x0003748B
+// NAME: proto-pdb:default.pdb
+ZipFileHandler::~ZipFileHandler()
+{
+    Close();
+}

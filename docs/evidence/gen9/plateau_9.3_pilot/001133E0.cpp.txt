@@ -1,0 +1,21 @@
+// T18.c3 draft, unit src/Apps/Vince/core/Music.cpp (scratch copy). match_one: objdiff 100.0, bytes provisional (masked 1:
+// call target 0x00113147, the 4-arg _Destroy_range, has no pin). 1 attempt.
+
+// namespace std, replacing the decl-only 3-arg line (after struct _Nonscalar_ptr_iterator_tag):
+template <class _Ty, class _Alloc> void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al, _Nonscalar_ptr_iterator_tag); // retail 0x00113147
+template <class _Ty, class _Alloc> void _Destroy_range(_Ty* _First, _Ty* _Last, _Alloc& _Al) // retail 0x001133E0
+{
+    // !FAKE: c1xx front end; hand form of _Ptr_cat (no PDB/public name, C0024); the named uninitialised tag gives
+    // retail's push [ebp-4]
+    // Stands in for: _Destroy_range(_First, _Last, _Al, _Ptr_cat(_First, _Last));
+    _Nonscalar_ptr_iterator_tag tmp;
+    _Destroy_range(_First, _Last, _Al, tmp);
+}
+
+// class SwampScript, public:
+    class SaveLoadVar;                 // NAME: proto-pdb:default.pdb
+
+// after the vector<Overlay>::erase instantiation:
+// FUNCTION: USA 0x001133E0
+// NAME: proto-pdb:default.pdb
+template void std::_Destroy_range<SwampScript::SaveLoadVar,std::allocator<SwampScript::SaveLoadVar> >(SwampScript::SaveLoadVar *,SwampScript::SaveLoadVar *,std::allocator<SwampScript::SaveLoadVar> &);

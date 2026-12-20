@@ -1,0 +1,8 @@
+// T18.c2 draft; unit src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp; inserted before `// FUNCTION: USA 0x0005EC9A`
+// match_one rc 0 at attempt 1 (objdiff 100.0, bytes match masked 0), --src scratch copy
+// note: base ctor ??0CryptBlockMain 0x0005E8BF is guarded in this unit (precheck relink wall, ??_GCryptBlockMain fold)
+// FUNCTION: USA 0x0005E97F
+// NAME: proto-pdb:default.pdb
+CryptBlock_BbMain::CryptBlock_BbMain(SwampSceneNode* node) : CryptBlockMain(node)
+{
+}

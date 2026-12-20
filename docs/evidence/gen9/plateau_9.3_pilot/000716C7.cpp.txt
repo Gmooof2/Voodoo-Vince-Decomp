@@ -1,0 +1,10 @@
+// T18.c2 draft; unit src/Apps/Vince/scripts/french_quarter/theSquare.cpp
+// match_one rc 0 at attempt 2 (att 1: C2664, base ctor undeclared); objdiff 100.0, bytes match masked 0
+// declaration added to class StoreDialogueRegionMain (PDB proc ??0StoreDialogueRegionMain, pin 0x00071693):
+//     StoreDialogueRegionMain(SwampSceneNode* node);
+// body, inserted before `// FUNCTION: USA 0x00071769`:
+// FUNCTION: USA 0x000716C7
+// NAME: proto-pdb:default.pdb
+DialogueJazzRegionMain::DialogueJazzRegionMain(SwampSceneNode* node) : StoreDialogueRegionMain(node)
+{
+}

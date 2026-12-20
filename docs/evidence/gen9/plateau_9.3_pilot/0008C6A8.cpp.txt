@@ -1,0 +1,13 @@
+// T18.c2 draft; unit src/Apps/Vince/scripts/french_quarter/ZapHat.cpp (file has no NAME tags: follows file form)
+// form from gen_creationfunc.py ZapHat.obj 0x0008C6A8 --out scratch; match_one rc 0 at attempt 1
+// declaration added to class ZapHatMain, public (mangled ??0ZapHatMain@@QAE..., pin 0x0008C5D2 site-corr):
+//     ZapHatMain(SwampSceneNode* node);
+// before class SwampScriptManager:
+void* operator new(unsigned int size, const char* file, int line); // retail ??2@YAPAXIPBDH@Z
+
+// FUNCTION: USA 0x0008C6A8
+SwampScript* ZapHatMain::creationFunc(SwampSceneNode* node)
+{
+    // !FAKE: retail string literal; __FILE__/__LINE__ text; the original passes its build's __FILE__/__LINE__ (relative path), ours differs
+    return new("museum\\ZapHat.cpp", 30) ZapHatMain(node);
+}

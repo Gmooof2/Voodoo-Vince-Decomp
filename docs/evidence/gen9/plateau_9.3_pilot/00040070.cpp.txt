@@ -1,0 +1,8 @@
+// T18.c2 draft; unit src/Apps/Vince/scripts/Carnival/ScareHouse.cpp; inserted before `// FUNCTION: USA 0x0003FFD9`
+// match_one rc 0 at attempt 1 (objdiff 100.0, bytes match masked 0), --src scratch copy
+// FUNCTION: USA 0x00040070
+// NAME: proto-pdb:default.pdb
+NeedleHatMain::NeedleHatMain(SwampSceneNode* node) : CritterMain(node)
+{
+    ((NeedleHat*)_node)->SetVisible(false);
+}

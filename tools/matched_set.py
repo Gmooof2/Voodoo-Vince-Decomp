@@ -79,9 +79,47 @@ PINNED = re.compile(r"(?<![A-Za-z0-9_])" + r"\s+".join(re.escape(t) for t in PIN
                     + r"(?![A-Za-z0-9_])")
 
 
+# 9.4 T6.c1 (G2, D165): scope of an admitted occurrence. MASK: comments, string/char literals and `#` directive
+# lines (with `\` continuations), blanked to spaces in a same-length copy; an opener's head is that copy's text after
+# the previous `;`, `{` or `}`, whitespace collapsed.
+MASK = re.compile(r'//[^\n]*|/\*.*?\*/|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|^[ \t]*#(?:[^\n]*\\\n)*[^\n]*',
+                  re.S | re.M)
+VECTOR3_HEAD = re.compile(r"(?:struct|class) Vector3(?: ?:(?!:)[\w ,:<>]*)?")  # `: base` list; never `Vector3::`
+NAMESPACE_HEAD = re.compile(r"namespace(?: [A-Za-z_]\w*)?")
+
+
 def blank_pinned(text):
-    """9.3 T6.c2 (K38): text with each PINNED occurrence's non-newline chars replaced by spaces (line count kept)."""
-    return PINNED.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    """9.3 T6.c2 (K38): text with each admitted PINNED occurrence's non-newline chars replaced by spaces (line count
+    kept). 9.4 T6.c1 (G2, D165): admitted = its innermost open `{` opens a `struct`/`class Vector3` body (optional
+    `: base` list) and every outer open `{` opens a namespace (named or anonymous); any other occurrence is left, so
+    ASM / FORCEINLINE hit it. Matched on the MASK copy, the same spans blanked in text. An unbalanced brace scan
+    blanks nothing (fail closed). was: every PINNED occurrence, wherever it stood."""
+    if "ApproxLength" not in text:
+        return text
+    masked = MASK.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)), text)
+    spans = [m.span() for m in PINNED.finditer(masked)]
+    if not spans:
+        return text
+    stack, admitted, sep, k = [], [], 0, 0
+    for m in re.finditer(r"[{};]", masked):
+        while k < len(spans) and spans[k][0] < m.start():
+            if stack and VECTOR3_HEAD.fullmatch(stack[-1]) and all(NAMESPACE_HEAD.fullmatch(h) for h in stack[:-1]):
+                admitted.append(spans[k])
+            k += 1
+        c = m.group(0)
+        if c == "{":
+            stack.append(" ".join(masked[sep:m.start()].split()))
+        elif c == "}":
+            if not stack:
+                return text
+            stack.pop()
+        sep = m.end()
+    if stack:
+        return text
+    out = list(text)
+    for a, b in admitted:
+        out[a:b] = re.sub(r"[^\n]", " ", text[a:b])
+    return "".join(out)
 INCLUDE = re.compile(r'^\s*#\s*include\s*"([^"]+)"')  # 5.5 T12.c4: as provenance_lint.INCLUDE
 LITERAL = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'')
 FUNCLET = re.compile(r"^(?:__ehhandler\$(.+)|__(?:unwindfunclet|catch|tryend)\$(.+)\$\d+)$")

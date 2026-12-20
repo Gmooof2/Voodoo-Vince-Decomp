@@ -347,6 +347,8 @@ in the pin and relink layers. Precheck is still not a match claim: the gate deci
   their bytes stay provisional. An EH label or callee has no pin, and no source change fixes that. 0x001133E0 also
   carries a two-name fold alias. Blocker: an unresolved target. These drafts stopped at objdiff 100 with only a
   masked difference left, short of 20 attempts.
+- The 12 unlanded drafts, as drafted (source only, each with its coder's header; not matched, not in src):
+  `plateau_9.3_pilot/<VA8>.cpp.txt`. They are the starting point when a pin pass clears their blockers (9.3 T12).
 
 **Rates.**
 

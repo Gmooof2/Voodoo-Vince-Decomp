@@ -538,3 +538,7 @@ C0671 | Constant use counts for register vs immediate: 0 needs 3 (5 across a cal
 C0672 | Ambiguous-lane drafts: match_one rc 0 is cheap, precheck decides; reloc-check rows are pin walls | ambiguous,precheck,pin_rows,site-corr,reloc-provisional,??_G,fold,c0039,packs.py,trap,pilot,matching | 2026-12-19 | 9.3/T18 | T18.c1-c4 pilot, 15 rows
 C0673 | Batch that matches a noted row drops its pool note, or close pool_buckets fails | pool_notes,pool_buckets,match_finish,close,stale,batch | 2026-12-19 | 9.3/T11 | T11.c2 close: 2 T18 notes
 C0674 | Trial new walk steps on a scratch public tree before the cut: export, clone, walk(clone=) | public,walk,public_walk,export_public,scratch,trial,figures,ghidra | 2026-12-19 | 9.3/T11 | T11.c3/c4 scratch walk rc 0
+C0675 | trap astra_review.py: landings across phases reads the live plan, not each phase's | trap,astra_review.py,landings,admission,gate-review | 2026-12-20 | 9.4/T2 | 9.4 T2 landings over Gen 9
+C0676 | relink zero-tail admit: refuse non-zero stored bytes; _coff controls store zeros | relink,bss,data,K39,tail,control,dnf,trap,relink.py | 2026-12-20 | 9.4/T5 | T5.c1 f71ad95c6
+C0677 | Clone swap after a later locked fix: swap every LISTED file changed since the cut | public,clone,verifier,lock,self-test,controls,c0448 | 2026-12-20 | 9.4/T6 | T6.c1 clone self-test 302->303
+C0678 | Control for a module-level path: child imports deps, patches inputs, then imports the module | control,negative-control,dnf,import,child,lock,gate_controls,c0036 | 2026-12-20 | 9.4/T7 | T7.c1 gate-lock-phase

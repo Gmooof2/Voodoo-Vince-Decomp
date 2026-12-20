@@ -1,0 +1,334 @@
+where	loc	cont_of	text
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:263	matched		// retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:285	matched	fake	// the 0.5/0.5/0 stores forward and the negation folds to fld -0.5 (+0x6A), retail reloads each and fchs
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:309	matched		// ??_GDecal (alias ??_EDecal): compiler-generated in this unit beside ~Decal (6.4 T16 match_one PASS while
+src/Libs/Swamp/Xbox/Official_Release/Decal.cpp:310	matched		// the ctor ??0Decal 0x0014FA4E is still a fail row); calls ??1 out of line
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:432	matched	fake	// in retail; the PDB records only edge1, norm
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:437	matched	fake	// fld [edge1.y] / fld [edge1.x] operand choice in norm.x and norm.z (no PDB local)
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:452	nm	best	// g_swamp not reloaded after the four fogParams stores (stores into an address-passed local are no kill for cl)
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:453	nm	best	// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:481	nm		// retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:513	nm		// retail: registers 4-6 biased by 96
+src/Libs/Swamp/Xbox/Official_Release/HeatShimmer.cpp:106	matched	fake	// retail inlines it with the box in esi (match_one 76.19 -> 77.52 hand form -> 100.0 with the local)
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:40	other		// visible body: cl 13.10 /O1 elides a null temporary's dtor after operator= only with it (C0136)
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:201	matched		// ??_GLoadScreen: compiler-generated with the vtable LoadScreen's ctor emits (C0024)
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:250	other		// 7.1 T10.c3: re-test 97.64 unchanged, first diff +0x33 (retail stores txtmgr, then reloads g_swamp); no pin need,
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:251	other		// a codegen-order wall; PDB locals/types already as drafted
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:252	other		// 7.3 T19.c3: re-check 97.64, first diff +0x33 (g_swamp reload) unchanged
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:258	nm	best	// 4.4 T4.c6: vtable slots now pinned, codegen wall only; tried dev after GetPersistedSurface: 91.92, reverted
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:296	nm	best	// first 0x28 B differ: retail loads and stores renderer first, then reloads g_swamp for the input; renderer declared first
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:297	nm	best	// keeps it in ebx (no ebx = 0), declared after the input lines gives retail's allocation but its load comes last (LoadScreen() same reload wall)
+src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:298	nm	best	// 7.4 T20 M17 fable: volatile local renderer read first: lands in [ebp-8] with ebx = 0, g_swamp reload for the input still absent (275 vs 280 B), 1 run, 95.48; WALL D116 (the reload needs the barred volatile read); draft kept in the baselined form
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:68	other		// Retail layout: DiskQueue shrank 0x84 -> 0x7C, so _dvdQueue sits at 0x7C (proto 0x84).
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:387	nm		// best (local Run 0x000D9E55): byte-equal with this guard flipped (8.4 T7.c5 probe_form normdiff 0, hidden 0); not emitted while PlayMovie is guarded (C0244 local-class wall)
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:388	nm		// ghidra-named (C0192 xdk-callee-unnamed); PlayMovie 0x000DA03A has no symbols.txt name and calls unnamed 0x000B9E3C
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:404	nm	fake	// hThread with mov after pop edi (match_one 92.45 -> 99.91; proto PDB lists hThread/pDecoder non-volatile)
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:430	nm		// retail: g_swamp->GetSoundManager() member call 0x000B9E3C with (1, 1); callee unnamed (no symbols.txt start;
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:431	nm		// proto calls SoundManager::SetMute(bool) here)
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:445	nm		// retail: g_swamp->GetSoundManager() member call 0x000B9E3C with (0, 0); callee unnamed
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:450	matched		// callees/literals pinned 5.4 T25.c1
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:457	matched	fake	// the proto PDB lists no such local
+src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:472	matched	fake	// the proto PDB lists no such local
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:9	other	fake	// keeps the iterator in esi across it) and calls assign out of line (named VA), whose body would emit the _Copy
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:10	other	fake	// __ehhandler$ funclet; declared after <xstring>, before <stdexcept> instantiates it (C2908 otherwise)
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:20	other	fake	// erase's out_of_range throw calls it out of line (retail ParticleManager.obj refs it); 5.2 T13.c1
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:59	other		// retail SetCloneEffect inlines it: 0, 0, -1.0f (0xBF800000)
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:75	other	fake	// the delinked object names the VA by the LangInfo alias, so the row instantiates the PDB LangInfo element type
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:111	other	fake	// their header bodies would emit _Buynode/_Copy __ehhandler$ funclets and _Xlen/_Xran RTTI .data here (gate objects
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:112	other	fake	// extra; relink: data section with no VA by name)
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:119	other		// was: template <> void NameTree::_Init(); template <> void CloneTree::_Init(); (decl-only). 6.5 T12.c19: _Init is
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:120	other		// a row (0x000B802D, 0x000B8052); it calls _Buynode() out of line (pinned 0x000B7EF7, 0x000B7F7F), kept decl-only
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:126	other		// was: template <> NameTree::iterator NameTree::erase(NameTree::iterator); (decl-only). 5.2 T13.c1: the <xtree> body
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:127	other		// (in-class, so inline/pick-any) now emits this unit's FireFlyNode* alias of the fold 0x00011B38 (row: Init.cpp
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:128	other		// _Tree<string,void*>::erase); relink merges it byte-equal into the row (C0233 Fix 1, C0270)
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:130	other		// was: template <> CloneTree::_Pairib CloneTree::insert(const CloneTree::value_type&); (decl-only). 6.5 T13.c3:
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:131	other		// insert is a row (0x000B89E0); it calls _Insert (pinned 0x000B86DA) out of line; _Dec stays the <xtree> body
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:132	other		// (a decl-only _Dec moves _Where's register, 73.2); it emits this unit's alias of the fold 0x000FDE05
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:187	other		// retail: no _bin null test before GetEmitters, so IsValid is the _bin/_tdf pair
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:302	matched		// 6.5 T15.c4: draft unchanged matches after later unit edits (match_one 100.0, bytes match); was 99.88 frame 0x5c
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:303	matched		// 5.2 T12.c21 (at 20): pair/clone-info/insert-result split into two statements gives retail's slots but moves the
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:304	matched		// MakeLower dtor before insert (95.36); pointer-to-temp, comma, block, ctor-body, decl-only pair ctor forms: no packing
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:371	matched		// fold VA: the cut object names it by the FontManager::LangInfo alias; the FireFlyNodeCloneInfo row shares these bytes (C0043)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:7	other	fake	// length_error calls these out of line (0x000117DE, 0x00011753, 0x000111D6); the header bodies would emit them here with EH funclets (C0090)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:63	other	fake	// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:64	other	fake	// _Lbound stays visible: its fold VA 0x000D7CEC is the ZoneNode-alias row below; our ProfileEntry copy is byte-equal and
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:65	other	fake	// merges as a fold duplicate (C0233 fix 1)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:70	other		// Register: basic_string ctor/assign/compare are called by name (assign 0x00011655 and compare 0x00019E98 are other
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:71	other		// units' rows, C0215); the map's find stays visible: with its body cl keeps end() in edi across the find loop
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:75	other		// ProfileBar ctor: assign(const char*) and deque<unsigned int>::push_back are other units' rows (0x00011779, fold 0x0005955B)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:78	other		// the ctor's vector unwind calls _Tidy, the fold-alias pin 0x000AD5F9; our copy would sit unplaced in .text (C0154)
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:80	other		// the ctor's map instantiates _Tidy (a cut object's row); keep it out of line here
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:82	other		// _Insert (0x000D7EAE): its 5-arg _Buynode is the pinned 0x000D7D15 (try/catch funclet; as SwampLight.cpp)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:116	other		// _Inc body visible: cl then keeps the iterator in edi across RegionManager::Create's loop calls (C0245;
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:117	other		// Create 92.36 -> 98.36); it stays out of line, emitting this unit's alias at fold VA 0x000ECEA5 (bytes equal)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:123	other		// _Ptr = _Min(_Right(_Ptr)), the VC 7.1 static helper written out
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:202	other		// retail 0x000C8F3A inlines this: low = __real@7f7fffff x3, high = __real@ff7fffff x3; our /O1 keeps
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:203	other		// Clear out of line (inlines at /O2 control, or with half the body)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:360	matched		// ??_GRegionTrigger: compiler-generated with the vtable RegionTrigger's ctor emits (C0024)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:439	matched	fake	// stand-ins p, v1, tmp: p keeps the _size copy ahead of the loads, v1 sets the x87 pops (90.36 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:509	other		// 7.3 T19.c3: re-check of the draft below 56.95 (the comma form, 9.3 T8.c2), bytes differ at +0x10; AABox codegen wall, no new lever
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:510	other		// 9.3 T8.c2: that comma form (`_shape((_bounds.low.z = _bounds.low.y = _bounds.low.x = 3.402823466e+38F,
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:511	other		// _bounds.high.z = _bounds.high.y = _bounds.high.x = -3.402823466e+38F, REGION_OTHER))`) was committed at 7.1 T11 with
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:512	other		// AABox() kept (RegionTrigger.cpp:204): 56.95, extent 0x67 vs 0x53; restored the 63.57 form (rebuilt at e2f9b91fe and HEAD)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:518	nm	best	// 7.1 T9 re-test: same 63.57; hand forms AABox() init-list low(FLT_MAX x3)/high(-FLT_MAX x3) and low.Set/high.Set: AABox() itself stays out of line at /O1 (call ??0AABox); /O2 control inlines but as int movs, retail is x87 fld/fst via lea eax,[esi+0xa8]; need: an /O1 inline lever D117 allows
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:519	nm	best	// 7.1 T11.c4: with AABox() deleted (no ??0AABox in retail) this gives 65.24: the six stores as fst [esi+0xa8..], retail
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:520	nm	best	// via lea eax,[esi+0xa8] (an inlined this); low/high.Set in the comma: one lea per half (60.86); Clear() a call (57.86)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:551	matched	fake	// local pins its whole scope, so these keep retail -0x24/-0x30 out of the other cases' slots (frame 0x54)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:574	matched	fake	// tmp shares moverel's -0x18, v4 intersectrel's -0x54)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:703	nm	best	// 6.5 T15 M17 trial: F3 reference-bound Save() temp (block and function scope), both: 3 probes, first diff +0x3 -> +0x208, 1 run, best 99.43
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:752	nm	best	// 6.5 T15 M17 trial: F4 trigger->GetZone() into a neutral local before the compare, both: 9 probes, first diff +0x113 -> +0x3, 1 run, best 98.27
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:843	other		// _Lbound body visible: its fold VA 0x0010A38F is Locator.obj's row; our RegionTrigger-alias COMDAT is the
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:844	other		// byte-equal fold duplicate relink merges (C0233 Fix 1); out of class, so cl keeps it out of line as retail calls it;
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:845	other		// only RegionManager::Create (under NON_MATCHING) instantiates it
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:162	other		// C0231: the verbatim body (SwampResourceManager.cpp); the call's fold VA 0x000C1028 is that unit's matched row,
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:163	other		// so our byte-equal copy rides its hole as a fold duplicate
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:219	nm	best	// prototype->retail delta is left: once samples and offset die, ours reuses samples' home 0x74 first (the prototype's
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:220	nm	best	// choice), retail offset's 0x7C (decayt, sustaint, fild temps), and the square/fallback stores load samples first;
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:221	nm	best	// invariant to index form, names, const params, adsr declaration order/dead inits, counter types (log T12.c3)
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:139	other		// Retail layout: the volume getters inline with retail bodies (proto has out-of-line getters with a _mute
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:140	other		// test); retail reads 0x70/0x78/0x80/0x84 (proto PDB names differ by version: field_<off>).
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:267	matched		// ??_GSoundNode: compiler-generated with the vtable SoundNode's ctor emits (C0024)
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:342	matched		// callees/literals pinned 5.4 T25.c1
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:463	matched		// unguarded 6.4 T16.c3: callee pin _IDirectSoundBuffer_StopEx@16 (0x00179A58) landed
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:516	matched	fake	// error block after the body (match_one 89.2 -> 100.0)
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:587	other	fake	// fold-VA row 0x000B9037 (SwampSoundResource.cpp) as a byte-equal COMDAT; inline gives it pick-any selection (relink same() refuses NODUPLICATES)
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:601	other		// VC 7.1 bodies (retail 0x000C5E01, 0x000C6110); _Lbound 0x000B93E6 is pinned now (fold-alias), lifting the 4.3 T12.c44 guard
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:25	other		// Retail layout: DiskQueue shrank 0x84 -> 0x7C, so _dvdQueue sits at 0x7C (proto 0x84), as MoviePlayer.cpp.
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:93	matched	fake	// MoviePlayer::Stop); the proto PDB lists no such local
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:106	other		// callees/literals pinned 5.4 T25.c1
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:108	nm		// 5.5 T7.c5 D115 (R518): callee ?Play@SoundStreamer@@QAEXXZ 0x000D9104 pin disabled; relink cannot resolve the call by name; leaves the matched set
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:117	nm	fake	// the proto PDB lists no such local
+src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:174	nm		// 5.5 T7.c5 D115 (R518): callee ?Play@SoundStreamer@@QAEXXZ 0x000D9104 pin disabled; relink cannot resolve the call by name; leaves the matched set
+src/Libs/Swamp/Xbox/Official_Release/Sprite.cpp:142	other	fake	// (out-of-line ??0Matrix call) that retail Render lacks
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:188	matched		// if/else with the return-0 arm first: cl keeps the shared return-0 block right after the _anim test, as retail
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:301	other		// C0231: the verbatim body (SwampResourceManager.cpp); the call's fold VA 0x000C1028 is that unit's matched row,
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:302	other		// so our byte-equal copy rides its hole as a fold duplicate
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:302	nm	best	// ctor 0x0002DE9D) inline; with a Vector4 ctor (inline or out of line) and Matrix() {} or implicit, cl calls
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:303	nm	best	// ??0Matrix out of line (/O1 /Oy, /Ob1, /Ob2, /O2 tried); without a Vector4 ctor no ??_H; wall: inliner (cf. Frustum
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:304	nm	best	// 0x000C133F) (6.5 T18); 7.2 T8.c1: with PDB Vector4() {} and Matrix() {} match_one 86.06 (call ??0Matrix at +0x38),
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:305	nm	best	// control /O1 /Oy /Ot 58.18 (vptr store moves to +0xA)
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:411	matched		// needs the visible ResourceHandle::operator= body (C0136; 69.22 opaque); its COMDAT ??4?$ResourceHandle@VAnimationControl@@
+src/Libs/Swamp/Xbox/Official_Release/SwampCamera.cpp:412	matched		// copy is byte-identical to the matched Generator.obj row 0x0003B04D and rides it in relink (T3 change, D117)
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:3	other		// Opaque std (C0090, C0132): bodies copied from the VC 7.1 headers (<xmemory>, <vector>, <xutility>); no
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:4	other		// #include <vector>, whose <stdexcept> instantiates basic_string members into this unit
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:133	other		// retail calls _Uninit_copy (0x000B218A) and _Uninit_fill_n (0x000B240E) out of line; declared only
+src/Libs/Swamp/Xbox/Official_Release/SwampCollide.cpp:432	matched		// fold VA: SwampBSP2node.cpp emits its ??4?$Ptr@VBSPQueryResultObject@@... alias with this body (C0233 Fix 1)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:2	other	fake	// the CRT sin/cos declared first so the pragma precedes <math.h> (its sin(float) inline then gets fsin, else call _sin)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:208	other		// Opaque std (C0090): VC 7.1 bodies only for the rows; the full <set>/<vector> would emit basic_string EH
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:209	other		// funclets and out_of_range throw info here
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:357	other		// AddSphere/AddCylinder call push_back<unsigned short> out of line; its header body would emit unclaimed COMDATs here
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:391	other		// VC 7.1 <xtree> body, in-class (pick-any COMDAT, C0270): a declaration-only _Inc reloads _Ptr after each
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:392	other		// call in DestroyAll (89.67); fold VA 0x000B9037 (SwampSoundResource.cpp), the DebugGeometryNode* alias (C0233)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:676	matched		// fold VA: FrontEndUI.cpp emits its LevelEntry alias as a byte-equal COMDAT that relink merges here (C0233)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:756	matched		// fold VA: the delinked cut names it by the SoundStreamer* alias, objdiff matches by that name (C0043)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:868	matched	fake	// in the width slot that the reference argument reads (C0221)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:919	matched	fake	// in the width slot that the reference argument reads (C0221)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:950	matched	fake	// SwampMatrix.cpp, also writes the identity rows)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:964	matched	fake	// in the scale slot that the reference argument reads (C0221)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:1044	matched	fake	// in the radius slot that the reference argument reads (C0221)
+src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:1148	matched	fake	// in the capped slot that the reference argument reads (C0221)
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:30	other		// verbatim VC 7.1 <vector> iterator members the heap rows use (C0132)
+src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:215	matched		// callees/literals pinned 5.4 T25.c1
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:545	nm	best	// ??_7FFlyRenderer (no retail name or VA): precheck relink `data section .rdata: 0 VAs from its symbols by name` (8.4 T7.c4: still unpinned; no __purecall vtable beside ??_7ParticleRenderer 0x001EB468)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:995	nm	best	// tried (T13, T7.c4, T7.c8 probes): renderer ptr/dead-init/comma def after emitter read, this/emitter stand-ins, zwrite bool, block, inline SVSC; def at first use packs [ebp+8] but loads late (74.14)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:1023	nm	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:1034	nm	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:1040	nm	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:1053	nm	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:1095	matched	fake	// chained stores give retail's single loads and x-first store order
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:7	other	fake	// before <vector>/<stdexcept> so their bodies call it rather than emit it (4.4 T4.c4 setup for the throw rows)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:14	other	fake	// (cf. Blender.cpp:5, C0153)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:17	nm		// for the guarded GatorNode::Update draft (7.2 T7.c5)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:28	other	fake	// its visible body would emit an __ehhandler$ funclet here (C0090: gate objects extra, relink .text$x refusal)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:32	other	fake	// (GatorNode::UpdateAnimLight); their header bodies would emit here with the memcpy/strlen externals
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:36	other	fake	// GatorNode::UpdateModel (rows of other units); their header bodies would emit copies here that relink refuses
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:48	other	fake	// GatorNode::UpdateModel (rows of other units); declared inside namespace std unqualified (C0212 ICE trap)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:123	other		// retail (GatorNode::StartAnimation 0x000AF0F1) increments the new pointer's count with no null test
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:136	other		// visible body: cl 13.10 /O1 elides a null temporary's dtor after operator= only with it (C0136)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:154	other		// access: the retail ctor symbol is protected (??0AnimationControl@@IAE...); GatorNode constructs it
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:447	matched		// ??_GGatorNode: compiler-generated with the vtable the ctor emits; calls ??1 out of line (5.3 T6)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:599	other		// Generated by tools/gen_stl.py (4.3 T7.c1); bodies from the VC 7.1 headers
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:602	other	fake	// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:619	other		// was: template <> void vector<unsigned int,std::allocator<unsigned int> >::resize(unsigned int,unsigned int); (6.5 T13.c7: a row)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:634	other	fake	// _Tidy out of line at the 0x000AD5F9 fold row
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:642	other	fake	// matched Blender.obj row 0x00078D38 (a same-name COMDAT copy here: relink refuses the overlap)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:705	matched	fake	// its loop pointer in esi across the call as retail does (C0222)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:842	other		// GatorNode::CalcBounds (9.3 T8.c3, D165 helper, 8 att): 79.80 -> 91.39 (ApproxLength) -> 97.43 (ref-bound sum temp, C0584;
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:843	other		// frame 0x6c as retail). An out-of-class `inline` AABox::Empty (C0222) gives 98.64 (bone box kept in esi as retail;
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:844	other		// Empty's row still 100), not kept: it changes Empty's register summary for every matched caller in this unit.
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:845	other		// Residue then: v1.z = center.z + radius is `fadd m32` (radius dies) where retail does `fld m32; fadd st(1)` and pops
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:846	other		// radius after the copy; extent 0x20C vs 0x210; v1 3-float ctor and ref-center forms unchanged; cause: x87 order
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:885	nm	fake	// in its own slot before the scale
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:982	matched		// needs the visible ResourceHandle::operator= body (C0136); its COMDAT ??4?$ResourceHandle@VAnimationControl@@
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:983	matched		// copy is byte-identical to the matched Generator.obj row 0x0003B04D and rides it in relink (T3 change, D117)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1023	matched		// needs the visible ResourceHandle::operator= body (C0136); its COMDAT ??4?$ResourceHandle@VAnimationControl@@
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1024	matched		// copy is byte-identical to the matched Generator.obj row 0x0003B04D and rides it in relink (T3 change, D117)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1129	other		// 7.2 T7.c5: retail schedules the v store after the loop's inc/cmp (inc edi; cmp; fstp [esi+4]; jb), ours stores first;
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1130	other		// tried: v local spill (needed), u/v product orders (dt * (rate * speed) fixes the u order), (float) cast, ++i, fmod(v, 1.0f)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1131	other		// (out-of-line ?fmod@@YAMMM@Z, worse)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1158	nm	fake	// the v sum before the u fmod
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1169	nm	fake	// the v sum before the u fmod
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1209	nm	best	// 5.2 T12.c19 at-stop 20: every head spelling (local, ref, Ptr, ==false, bool) and /Oi /Ob1 /Op /Oa /Ow still cmp mem,0
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1210	nm	best	// 6.4 T14.c4 (M17 lever, 0 runs): two-definition `AnimationControl* anim = &_currentAnim()` (second def inline, own
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1211	nm	best	// statement, late, reused for _secondaryAnim, single def): 8 free probes, all fold to cmp mem,0; single def spills [ebp-0xc]
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1250	matched		// needs the visible ResourceHandle::operator= body (C0136); its COMDAT ??4?$ResourceHandle@VAnimationControl@@
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1251	matched		// copy is byte-identical to the matched Generator.obj row 0x0003B04D and rides it in relink (T3 change, D117)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1307	matched		// companion of ??_GGatorNode 0x000B0B93: emits the vtable (5.3 T6)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1309	matched	fake	// of line (match_one bytes provisional, call ??0Quaternion@@QAE@MMM@Z); retail calls Quaternion::Set 0x000DC99B before the
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1310	matched	fake	// _platformPosTime store, so the Set call rides in its initializer (cf. LevelLoader.cpp:1178)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1474	other	fake	// VAs); its visible body emits out_of_range throw info (.xdata$x) here, which relink refuses
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1499	other	fake	// function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1509	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1541	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1548	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1661	other	fake	// funclets with no retail name; retail's _Uninitialized_copy/_Uninitialized_fill_n rows call these out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1690	matched		// fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1739	nm	best	// ?erase@?$vector@PBVCritter@@V?$allocator@PBVCritter@@@std@@@std@@QAE?AViterator@12@V312@0@Z (a fold alias), so objdiff finds no pair for this row's name
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1740	nm	best	// T12.c26: not claimed under that alias: Critter is a Vince app class this Swamp lib unit never names (D78)
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1741	nm	best	// 9.2.2 T6.c2 screen: wall unchanged, 0 att
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1798	matched		// fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+src/Libs/Swamp/Xbox/Official_Release/SwampInput.cpp:620	matched	fake	// the (double) compare gives retail's `fld K; fld st(1); fcompp`
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:6	other	fake	// these out of line (0x000117DE, 0x00011655, 0x000111D6); the header bodies would emit them here (C0090)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:15	other		// <string>'s operator+, declared only (as ScareHouse.cpp); retail calls it out of line (0x00029ABD)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:215	matched		// ??_GLightNode: compiler-generated with the vtable ~LightNode emits (5.3 T6.c10)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:360	matched	fake	// a same-unit register summary (C0128, C0251; _Lbound 87.3, _Ubound 87.9, insert 74.1 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:416	other	fake	// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:427	other		// insert<CachedII> (row below) calls size (fold 0x0012A4C0, another unit's) and _Insert_n (0x000CD3B0) out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:430	other		// _Ucopy<CachedII*> (row below) calls _Uninitialized_copy<CachedII*> (0x000CC443) out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:468	matched	fake	// same-unit register summary (C0128, C0251)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:548	other		// 9.3 T8.c4 D165 trial: sqrtf(dist2) -> d.ApproxLength() with the D165 helper in this unit's Vector3: match_one 64.98
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:549	other		// (2 att, extent 0x11A vs 0x103). Retail's dot is shared with dist2 (stored [ebp-4], copied to the asm's [ebp+8]),
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:550	other		// which fits an inlined ApproxLength, but the inlined asm member takes &d and spills d to memory; retail keeps d in x87.
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:556	nm	best	// D116 forbids __asm (C0219); the asm also gives ballFactor/dist2 memory homes (push ecx frame) ours keeps in x87
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:646	matched	fake	// the pointer stands for its this: w is stored and reloaded for the compare (match_one 97.96 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:743	matched		// SwampCamera::StartPlayback form (0x000CB3E3); ??4?$ResourceHandle@VAnimationControl@@ rides Generator.obj 0x0003B04D
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:771	nm		// not drafted: wall screened before drafting (8.3 T14.c3); body left to the round that lifts the wall
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:847	other		// name: proto PDB S_LDATA32 INTENSITY_TO_RANGE (module symbols); pinned _INTENSITY_TO_RANGE 0x001EBE30 (D162, 8.3 T10); read by
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:848	other		// LightNode::UpdateAnimation and LightManager::CreateDefinedLight
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:853	matched		// unguarded 8.3 T14.c3: co-referrer CreateDefinedLight 0x000CDEED matched (was: relink refused, _INTENSITY_TO_RANGE)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:898	matched	fake	// expression (sin(..) * length) length is held in st and stored by fld/fstp, retail fmul [ebp+0xc] and stores it by mov eax
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:930	matched		// VC 7.1 <vector> body verbatim as an explicit specialization: the header's _Xlen cannot be redeclared noreturn
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:931	matched		// (C2381), so `__assume(0)` restates its throw body's effect (C0237, !FAKE) and no throw-info is emitted
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1069	matched	fake	// expression compares ints (match_one 84.43 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1119	nm	best	// forward/reverse walk, ours keeps forward; ls/doneCount frame slots follow; ambient type test `mov edx; test` vs `cmp`)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1120	nm	best	// lever C (T12.c27): visible _Dec (decl-only spec dropped) 89.57, first diff +0x6E, ls in esi not _Myhead; ConsiderLight body: no change
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1236	matched	fake	// gives a different x87 operand order, the reference-bound one retail's (match_one 95.25 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1301	matched	fake	// the float local keeps intensity in st(0) as retail (match_one 92.97 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:182	nm	best	// 5.2 T12.c21 (at 20): renderer ref/pointer locals, if/else layouts, double stand-ins, inverted compares: g_swamp CSE'd in all (C0345)
+src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:183	nm	best	// 7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:48	other	fake	// _Tidy(true) by name, so _Tidy stays declared only (C0245)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:144	other		// retail calls these out of line at their named fold VAs (0x0007F3FD, 0x00033F35): declared only
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:267	other	fake	// retail 0x0001D5C2 (named fold alias) is called out of line and _Growmap does not reload eax after it; the VC 7.1
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:268	other	fake	// body (throw length_error) gives that but emits unnamed throw-info data (C0236)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:421	matched		// ??_GBundleWrapper: compiler-generated with the vtable BundleWrapper's ctor emits (C0024)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:524	other		// C0231: the verbatim body (SwampResourceManager.cpp); the calls' fold VA 0x000BE119 is that unit's matched row,
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:525	other		// so our byte-equal copies ride its hole as fold duplicates
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:560	other	fake	// row (same name, no fold merge), so the call stays external to it
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:571	other		// Retail layout: DiskQueue shrank 0x84 -> 0x7C, so _dvdQueue sits at 0x7C (proto 0x84).
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:687	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:694	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:701	matched		// constants from retail disasm: PAGE_READWRITE 4, PAGE_READONLY 2, MEM_TOP_DOWN 0x100000
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:766	other		// retail 0x000BDC97 (called out of line, home unit not this one); with this body and QueueUnpackJob's compiled,
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:767	other		// cl's same-unit summary lets SwampLoader::Update keep the new Ptr in esi across the call (Update 85.71 -> 100)
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:809	nm	best	// ??1BundleBackgroundLoader@@UAE@XZ at retail 0x000DAA98, unnamed in symbols.txt/symbols_pin.txt; relink refuses
+src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:810	nm	best	// `external ??1BundleBackgroundLoader@@UAE@XZ does not resolve by name` (4.4 T4.c7). Lift: pin the dtor (callee-bytes).
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:15	other		// retail calls _Uninit_copy (0x000D5230) and _Uninit_fill_n (0x000D51C5) out of line; declared only
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:72	nm		// for the guarded FixupEnvmaps draft only: a visible ~vector makes every vector member's implicit dtor call
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:73	nm		// _Tidy, which has no name for vector<ResourceBundle> (relink refuses; 4.3 T16)
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:366	other		// C0231: the verbatim bodies (SwampResourceManager.cpp); the calls' fold VAs 0x000C1028 and 0x000C0299 are that
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:367	other		// unit's matched rows, so our byte-equal copies ride their holes as fold duplicates
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:433	matched		// fold VA: the CollidableInfo and FFlyEffect::Entry aliases share these bytes (C0233)
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:460	nm	best	// 6.5 T15 M17 trial: C8 vector copy ctor visible + fit init by 1st find, both: 6 probes, first diff +0x5 -> +0x5, 3 runs, best 95.28
+src/Libs/Swamp/Xbox/Official_Release/SwampMaterialResource.cpp:660	matched		// fold VA: the cut object names it by the FixupInfo alias; the CollidableInfo alias shares these bytes (C0043)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:17	other		// out of line in retail (0x000BAB11 for Override)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:26	other		// out of line in retail (0x000BAB59 for Override)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:36	other		// out of line in retail (0x000BB470, 0x000BB4C3, 0x000BB530; try/catch bodies)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:46	other		// out of line in retail (0x000BB960, 0x000BB9C9; try/catch bodies)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:481	other	fake	// its body here would emit copy and the unnamed _Copy_opt it calls (precheck relink: external _Copy_opt does not resolve by name) (6.5 T12.c10)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:781	matched	fake	// counter or the name; v1 computes the name before c_str as retail (74.53 -> 100.0)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:815	other		// the cut names fold row 0x000BAD46 by this element type's allocator::construct (C0043); its element type only
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:853	matched		// fold VA: the cut names it by the SwampScene::DelayedDrawRef alias (the BSP* and BeepTDF* aliases share these bytes)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:881	matched	fake	// reference gives retail's ecx/eax roles (direct call 93.06, matrix reference 98.06 -> 100.0)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:902	matched	fake	// p first gives retail's induction slots (v0 first 99.83 -> 100.0)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:935	matched	fake	// deformations
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:942	matched	fake	// keeps them out of line, 30.29), stand-in temps v2..v9; secondary-first sums give retail's x87 spills and
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:943	matched	fake	// temp slots (92.68 -> 97.66 -> 100.0)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:988	matched	fake	// deformations
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:994	matched	fake	// /O1 keeps them out of line), stand-in temps v2..v9 (same form as the two-vector overload)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:1057	other		// C0231: the verbatim body (SwampResourceManager.cpp); the call's fold VA 0x000C1028 is that unit's matched row,
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:1058	other		// so our byte-equal copy rides its hole as a fold duplicate
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:1282	nm	best	// T7.c8 probe: `v0 = new ...; push_back(+v0)` shares the slot (frame 0x30) but joins the null arm in eax where retail stores per arm; ptr-to-temp, ternary no change
+src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:311	matched		// unguarded 6.4 T16.c3: callee pin _D3DDevice_Clear@24 (0x0015C280) landed
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:87	other		// decl only: 0x0003559F is BeepLib's matched const end; BeepFile emits this fold alias (C0244)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:227	other		// _Inc body visible (C0245): cl then keeps CollectGarbage's iterator in esi across the delete calls; it
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:228	other		// stays out of line, emitting this unit's alias at fold VA 0x000ECEA5
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:234	other		// _Ptr = _Min(_Right(_Ptr)), the VC 7.1 static helper written out
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:697	nm	best	// 6.5 T15 M17 trial: index-first address i[_blocks].f / (i + _blocks)->f, opus: 2 probes, first diff +0x6E -> +0x6E, 0 runs, best 99.47
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:698	nm	best	// 6.5 T15 M17 trial: constant inside the index on +4/+8/+C (flat uint/char views), fable: 4 probes, first diff +0x6E -> +0x6E, 0 runs, best 99.47
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:856	other	fake	// matched function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:863	other	fake	// unit (no matched function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:969	other	fake	// matched function deletes one); this delete-expression emits it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:993	nm	fake	// SwampModelResource.obj call these fold aliases of 0x000BE048 as externals: our byte-equal copies ride the row
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:994	nm	fake	// hole as fold duplicates (C0233 Fix 1)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1187	other	fake	// (0x000BE279) in this unit (no matched function deletes one); this delete-expression emits it instead
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1188	other	fake	// (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1196	other		// VC 7.1 <xtree> erase verbatim (_THROW expanded): retail calls erase out of line at the fold 0x00011B38
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1197	other		// (row: Init.cpp _Tree<string,void*>::erase); each instance here emits a pick-any alias that relink merges
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1198	other		// into the row (C0233 Fix 1, C0270)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1359	other		// Fold VAs below: each row is claimed under the alias the delinked cut object gives its VA (C0043)
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1362	matched	fake	// in this unit (not matched yet); the instantiations emit them instead
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:501	other	fake	// function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:508	other	fake	// function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:527	other	fake	// function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampScript.cpp:1072	other		// opaque std: the _Multi (Mfl true) path only; the unit's one _Tree is a multiset
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:268	nm	best	// (no `and esp,-16`; the _mm_rsqrt_ss intrinsic draft adds it), D116 forbids __asm (C0219); out of line 81.65
+src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:308	nm		// retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:37	other		// _Tree: VC 7.1 <xtree> const_iterator::_Inc body
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:157	other		// list: VC 7.1 <list> layout; ctor and _Insert out of line in retail (0x000B9F2D, 0x000BA3AC)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:395	other		// Retail layout: SetAllVolumes takes four floats (PDB locals sound, music, cinematic, nomute); the class record's
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:396	other		// 0x70 member name differs by version: field_70.
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:513	nm	best	// chunk offset in ecx; 22 forms tried incl. nested ifs, chunk cursor, RIFFHEADER pointers, return orders)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:556	matched		// fold VA: the cut names the SoundStreamer* alias (C0043)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:562	matched		// fold VA: SoundNode.cpp emits its SoundNode* alias with this body (C0233 Fix 1)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:568	matched		// unguarded 6.4 T16.c3: callee pins _IDirectSoundBuffer_SetFormat/SetFrequency/SetMixBins@8 landed
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:589	matched		// fold VA: the cut names the SoundStreamer* alias (C0043)
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:595	matched		// unguarded 6.4 T16.c3: callee pin _IDirectSoundBuffer_StopEx@16 (0x00179A58) landed
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:856	nm	best	// 6.5 T15 M17 trial: visible handle callees, both: skipped (0xBA3DB already live; Load body only in SwampResourceManager.cpp, GetScript out of unit: new structure, D78), 0 runs, best 94.88
+src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:857	nm	best	"// 7.4 T20 M17: WALL compiler (both models), see validation.md ""7.4 Thinker round"""
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:375	matched		// ??_GFloatyBits: compiler-generated with the vtable ~FloatyBits emits; calls ??1 out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:437	matched		// ??_GSwampPuddle: compiler-generated with the vtable ~SwampPuddle emits; calls ??1 out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:505	matched		// ??_GSwampWaterNode: compiler-generated with the vtable ~SwampWaterNode emits; calls ??1 out of line
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:756	matched	fake	// trial 6.5 T18.c6: in vertex order cl pairs each texcoord with its detailcoord (first difference +0xDA)
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:896	nm	best	// (WaterField ctor _color) forces a user Vector4() for Matrix locals, which un-inlines Matrix() (T14.c2); rest as WindyBits::Render
+src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:921	nm		// retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:12	other		// Opaque basic_string (C0090): VC 7.1 layout, _Tidy protected as retail's IAE 0x000111D6 (C0241)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:432	other		// Opaque map (VC 7.1 <xtree>/<map> names; insert declaration only, retail calls it out of line)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:682	other		// TEMPLATE FUNCTION push_heap WITH PRED
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:700	other		// TEMPLATE FUNCTION pop_heap WITH PRED
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:750	other		// TEMPLATE FUNCTION make_heap WITH PRED
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:773	other		// TEMPLATE FUNCTION sort_heap WITH PRED
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:781	other		// TEMPLATE FUNCTION sort WITH PRED
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1179	other		// body visible, in-class (pick-any COMDAT, C0270): declaration-only, GetMaterial reloads the temp after the call
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1180	other		// (92.0); fold VA 0x0001819A, the MaterialResource alias (C0233)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1381	matched		// ??_GWorldData: compiler-generated with the vtable this unit emits; calls ??1 out of line (5.3 T5)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1513	matched		// ??_GZoneNode: compiler-generated with the vtable this unit emits; calls ??1 out of line (5.3 T5)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1565	other	fake	// insert<FloodChunk*> and insert<BogNode*> call size out of line (fold VA 0x000C10C4), the header body inlines it
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1574	other	fake	// template arg each (C0154): insert is claimed as map<unsigned int, ZoneNode*>, _Rrotate as set<LightLocation>
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1790	nm		// not drafted: wall screened before drafting (8.3 T14.c3); body left to the round that lifts the wall
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1858	nm	best	// rows (SetupForRasterCheck, BeginMirrorProcessing, RenderChunks; C0125); wall: Vector4 empty-ctor conflict
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1859	nm	best	// 7.1 T9 re-test as is: match_one 19.5, bytes mismatch +0x0 (ours 3 B; retail vector ctor iterator 5x0x10, ctor 0x0002DE9D)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1920	matched	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2324	matched	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2688	other		// 9.3 T8.c2: 6.5 T18.c1 (88134f82b) declared vector<LightNode*/FloodChunk*/BogNode*>::size() decl-only (C0331, for the
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2689	other		// matched insert<> rows), so this body calls size() out of line twice where retail inlines it; 99.87 at f17534071, 91.48
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2690	other		// from 88134f82b on. Notes kept from the guard (moved above the tags, NAME 7-line window):
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2691	other		// was best (before 9.3 T8.c2): match_one objdiff 99.87, bytes mismatch first diff +0x6D (T12.c2: portal-offset/bit slot at -8 and child at -4; retail (PDB) bit -4, front/back -8; if-decl front/back keeps frame 0x28;
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2692	other		// T12.c2c: function-scope `child` before the bit loop, same 99.87 +0x6D)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2693	other		// 6.4 T14.c4 (M17 lever, 0 runs): PDB front/back (both bprel -8) in sibling blocks, if-decls or body scope, root
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2694	other		// push bare / in a block / via a named local: 16 free probes; bit lands at -4 as retail but the root push temp
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2695	other		// takes its own slot (frame 0x28/0x2c vs 0x24); merged child keeps 0x24 with bit at -8; 6.5 T15 M17 trial: F2 root via block-scoped local + if-decl front/back, both: 10 probes, first diff +0x6B -> +0x3, 0 runs, best 99.87
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2740	nm	best	// _currWorldProj (??_H of 4 Vector4) out of line, retail inlines it; Vector4() {} also un-inlines Matrix() in matched
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2741	nm	best	// rows (Frustum 0x000C133F); same wall as FFlyEmitter 0x0006DD31 (6.5 T18.c6: __forceinline byte-equal there, barred)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2760	nm	best	// world kept in edi early where retail spills it and holds 1 in esi; vertices/zone hrd at -24, VertsAux 68, retail all 0x44)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2761	nm	best	// retail 0x000BDC97 (called out of line, home unit not this one, as SwampLoader.cpp); the visible body gives cl
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2762	nm	best	// its summary, so the by-value params stay unescaped across the call (Ptr dtors `dec [ecx+4]; jne` as retail)

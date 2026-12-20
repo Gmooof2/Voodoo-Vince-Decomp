@@ -1,0 +1,56 @@
+// T18.c2 draft; unit src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp
+// match_one rc 0 at attempt 6 (objdiff 100.0, bytes match masked 0); att 1-5 86.11 (extent 0x47 != 0x40)
+// lever = C0165 (whole VC 7.1 push_back chain visible on the const& path); C0165 gate wall expected:
+// the chain bodies emit as COMDATs in the unit (push_back/insert/_Insert_n/_Ufill<Rumble ResourceBundle>,
+// retail 0x000BFD7D push_back, 0x000BE489 _Ufill, 0x000BFBB0 insert) -> relink/.text digest, not run here.
+// Supporting edits (all in the unit file):
+// 1. namespace std, after `replace` decl:
+template <class _FwdIt, class _Ty> void fill(_FwdIt _First, _FwdIt _Last, const _Ty& _Val);
+template <class _BidIt1, class _BidIt2> _BidIt2 copy_backward(_BidIt1 _First, _BidIt1 _Last, _BidIt2 _Dest);
+#pragma warning(disable: 4530)
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+inline void _Uninit_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al, _Nonscalar_ptr_iterator_tag)
+{
+    _FwdIt _Next = _First;
+    try {
+        for (; 0 < _Count; --_Count, ++_First)
+            _Al.construct(_First, _Val);
+    } catch (...) {
+        for (; _Next != _First; ++_Next)
+            _Al.destroy(_Next);
+        throw;
+    }
+}
+template <class _FwdIt, class _Diff, class _Tval, class _Alloc>
+inline void _Uninitialized_fill_n(_FwdIt _First, _Diff _Count, const _Tval& _Val, _Alloc& _Al)
+{
+    _Nonscalar_ptr_iterator_tag tmp; // stand-in for _Ptr_cat (would need !FAKE/Stands in for lines)
+    _Uninit_fill_n(_First, _Count, _Val, _Al, tmp);
+}
+// 2. allocator: `_Ty* allocate(unsigned int _Count);` `unsigned int max_size() const;` (decl only)
+// 3. vector::const_iterator: `int operator-(const const_iterator& _Right) const { return (_Myptr - _Right._Myptr); }`
+//    vector::iterator: `iterator operator+(int _Off) const { iterator _Tmp = *this; _Tmp._Myptr += _Off; return (_Tmp); }`
+// 4. vector public, after size():
+//    unsigned int max_size() const { return (_Alval.max_size()); }
+//    iterator insert(iterator _Where, const T& _Val) { unsigned int _Off = size() == 0 ? 0 : _Where - begin();
+//        _Insert_n(_Where, (unsigned int)1, _Val); return (begin() + _Off); }
+//    void push_back(const T& _Val) { if (size() < capacity()) _Mylast = _Ufill(_Mylast, 1, _Val); else insert(end(), _Val); }
+// 5. vector protected, before _Destroy: `void _Xlen() const;` `_Ucopy(T*,T*,T*)` via _Uninitialized_copy;
+//    VC 7.1 `_Insert_n` body (T _Tmp = _Val; ... as docs/evidence/t11_lever_p2.patch:50-91); `_Ufill` body
+//    (_Uninitialized_fill_n(_Ptr, _Count, _Val, _Alval); return _Ptr + _Count;)
+// 6. Ptr<T>: `Ptr() : _Object(0) {}` (PDB Ptr<BundleWrapper>::Ptr())
+// 7. ResourceManager<T>: `void AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard);` (PDB onemethod)
+// 8. after `template void ResourceManager<MaterialResource>::CollectGarbage();` (att 5 addition; kept, untested whether needed):
+template void std::vector<ResourceManager<RumbleResource>::ResourceBundle>::push_back(
+    const ResourceManager<RumbleResource>::ResourceBundle& _Val);
+
+// FUNCTION: USA 0x000C0031
+// NAME: proto-pdb:default.pdb
+template <class T> void ResourceManager<T>::AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard)
+{
+    ResourceBundle rb;
+    rb._bundle = bundle;
+    rb._dontDiscard = dontDiscard;
+    _bundles.push_back(rb);
+}
+template void ResourceManager<RumbleResource>::AddBundle(const Ptr<BundleWrapper>& bundle, bool dontDiscard);

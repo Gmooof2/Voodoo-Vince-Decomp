@@ -1,0 +1,45 @@
+// T18.c3 draft, unit src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp (scratch copy; opaque std shell).
+// match_one: attempt 1 build FAIL C4530 (pragma placed after the class template); attempt 2 objdiff 100.0, bytes
+// provisional (masked 2): call 0x000BE364 (_Node 5-arg ctor) and mov eax,0x00152FD8 (EH funcinfo/handler label) have
+// no pin. Neighbours 0x000C8FE2, 0x000C9FDF still rc 0. Same form as SignTrolley.cpp's guarded 5-arg _Buynode.
+
+// after #include decomp.h:
+// !FAKE: c1xx front end; file-scope warning pragma; the _Buynode try/catch without /EH warns C4530
+#pragma warning(disable: 4530)
+
+// namespace std, replacing `template <class T> class allocator;`:
+template <class T> class allocator {
+public:
+    T* allocate(unsigned int _Count)
+    {
+        // !FAKE: inliner; hand form of _Allocate; std::_Allocate has no PDB, public or symbols name (provenance untagged)
+        // Stands in for: return (_Allocate(_Count, (pointer)0)); (VC 7.1 xmemory)
+        return ((T*)operator new(_Count * sizeof(T)));
+    }
+    void deallocate(T* _Ptr, unsigned int) { operator delete(_Ptr); }
+};
+
+// _Tree_nod::_Node, first member:
+        _Node(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const typename Tr::value_type& _Val, char _Carg);
+// _Tree_nod, after struct _Node (PDB-recorded member, C0212):
+    allocator<_Node> _Alnod;           // 0x01
+
+// _Tree, protected, after `_Node* _Buynode();`:
+    _Node* _Buynode(_Node* _Larg, _Node* _Parg, _Node* _Rarg, const typename Tr::value_type& _Val, char _Carg)
+    {
+        _Node* _Wherenode = this->_Alnod.allocate(1);
+        try {
+            new (_Wherenode) _Node(_Larg, _Parg, _Rarg, _Val, _Carg);
+        } catch (...) {
+            this->_Alnod.deallocate(_Wherenode, 1);
+            throw;
+        }
+        return (_Wherenode);
+    }
+
+// before the 0x000C9FDF row:
+inline void* operator new(unsigned int, void* p) { return p; }
+
+// FUNCTION: USA 0x000C9DFC
+// NAME: proto-pdb:default.pdb
+template std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Node * std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Buynode(std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Node *,std::_Tree_nod<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,RegionTrigger *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> >,1> >::_Node *,std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,RegionTrigger *> const &,char);

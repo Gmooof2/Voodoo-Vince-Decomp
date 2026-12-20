@@ -1,0 +1,460 @@
+score,where,name,kinds,offsets_undocumented_anywhere,offsets_documented_elsewhere,reasons
+22,src/Apps/Vince/core/HUDUI.cpp:1052,HUDUI,offset,11,0,member _displayMissingControllerMessageOnFrame (L1088) at 0xF0 vs PDB 0xEC ;; member _letterboxAlpha (L1089) at 0xF4 vs PDB 0xF0 ;; member _letterboxFadeRate (L1090) at 0xF8 vs PDB 0xF4 ;; member _letterboxScreenPct (L1091) at 0xFC vs PDB 0xF8 ;; member _letterboxFadeRateEx (L1092) at 0x100 vs PDB 0xFC ;; member _letterboxExPct (L1093) at 0x104 vs PDB 0x100 ;; member _bloodHazeAlpha (L1094) at 0x108 vs PDB 0x104 ;; member _bloodHazeFadeRate (L1095) at 0x10C vs PDB 0x108 ;; member _uiNodeMap (L1097) at 0x260 vs PDB 0x25C ;; member _quickMessages (L1098) at 0x26C vs PDB 0x268 ;; member _subtitleQueue (L1099) at 0x278 vs PDB 0x274
+17,src/Libs/Swamp/include/SoundStreamer.h:17,SoundStreamer,offset|oversize_end|size_assert,6,0,member _file (L62) at 0xDC vs PDB 0x64 ;; member _name (L63) at 0xFC vs PDB 0x84 ;; member _format (L64) at 0x118 vs PDB 0xA0 ;; member _pauseTime (L65) at 0x12C vs PDB 0xB4 ;; member _syncTarget (L66) at 0x130 vs PDB 0xB8 ;; member _syncPacket (L67) at 0x134 vs PDB 0xBC ;; DECOMP_SIZE_ASSERT 0x13C vs PDB 0xC0 ;; end offset 0x13C (field_138) > PDB size 0xC0
+9,src/Libs/Swamp/Xbox/Official_Release/SwampSoundResource.cpp:397,SoundManager,offset|size_assert,0,6,member _volSuppressed (L449) at 0x91 vs PDB 0x7D ;; member _playing (L451) at 0xA0 vs PDB 0x8C ;; member _strPlaying (L452) at 0xAC vs PDB 0x98 ;; member _monoVoices (L453) at 0xB8 vs PDB 0xA4 ;; member _stereoVoices (L454) at 0xCC vs PDB 0xB8 ;; member _3DVoices (L455) at 0xE0 vs PDB 0xCC ;; DECOMP_SIZE_ASSERT 0xF4 vs PDB 0xE0
+7,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:475,CarriedObject,offset|offset_documented|oversize_end|size_assert,0,2,member _twoHandedCarry (L478) at 0x2F0 vs PDB 0x2E0 [documented: proto note] ;; member _canDrop (L479) at 0x2F1 vs PDB 0x2E1 ;; member _canPickUp (L480) at 0x2F2 vs PDB 0x2E2 ;; DECOMP_SIZE_ASSERT 0x2F4 vs PDB 0x2E4 ;; end offset 0x2F3 (_canPickUp) > PDB size 0x2E4
+5,src/Apps/Vince/core/GoldJuneBug.cpp:134,Critter,offset,0,5,member _wallThreshold (L137) at 0x264 vs PDB 0x254 ;; member _CritterType (L138) at 0x268 vs PDB 0x258 ;; member _pauseDuringWhammy (L140) at 0x2C5 vs PDB 0x2B5 ;; member _nonRandomIdle (L141) at 0x2C6 vs PDB 0x2B6 ;; member _isEyeItem (L142) at 0x2C7 vs PDB 0x2B7
+5,src/Apps/Vince/core/LevelLoader.cpp:570,LevelLoader::Slot,oversize_end|size_assert,0,0,DECOMP_SIZE_ASSERT 0xA4 vs PDB 0x8C ;; end offset 0xA4 (field_8C) > PDB size 0x8C
+5,src/Apps/Vince/core/Music.cpp:177,Quaternion,unknown_member,0,0,member x (L182) not in PDB class or bases ;; member y (L183) not in PDB class or bases ;; member z (L184) not in PDB class or bases
+5,src/Apps/Vince/core/RegisterMe.cpp:101,Vince,oversize_end|size_assert,0,0,DECOMP_SIZE_ASSERT 0x5C8 vs PDB 0x598 ;; end offset 0x5C8 (field_598) > PDB size 0x598
+5,src/Apps/Vince/core/RegisterMe.cpp:676,Boomerang,oversize_end|size_assert,0,0,DECOMP_SIZE_ASSERT 0x2F4 vs PDB 0x2E4 ;; end offset 0x2F4 (field_2E4) > PDB size 0x2E4
+5,src/Apps/Vince/core/VinceSwing.cpp:280,Vince,bases:missing-base|offset,2,0,bases [] vs PDB ['Critter'] (missing-base) ;; member _readyToDoubleJump (L283) at 0x545 vs PDB 0x515 ;; member _readyToSpin (L284) at 0x546 vs PDB 0x516
+5,src/Apps/Vince/scripts/Bayou/Onion.cpp:477,Vince,offset|offset_documented,2,1,member _inputEnabled (L485) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _ridingTrolley (L487) at 0x317 vs PDB 0x307 ;; member _targetLocation (L489) at 0x3A4 vs PDB 0x390 ;; member _vehicleName (L491) at 0x548 vs PDB 0x518
+5,src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:33,Quaternion,unknown_member,0,0,member x (L37) not in PDB class or bases ;; member y (L38) not in PDB class or bases ;; member z (L39) not in PDB class or bases
+5,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:88,Vector2,unknown_member,0,0,member x (L89) not in PDB class or bases ;; member y (L90) not in PDB class or bases
+5,src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:96,DiskQueue,offset|size_assert,1,0,member _numRequestsPending (L129) at 0x78 vs PDB 0x80 ;; DECOMP_SIZE_ASSERT 0x7C vs PDB 0x84
+5,src/Libs/Swamp/Xbox/Official_Release/SwampDiskArbitrator.cpp:197,DiskArbitrator,offset,2,1,member _dvdQueue (L206) at 0x7C vs PDB 0x84 ;; member _mirrorQueue (L207) at 0xF8 vs PDB 0x108 ;; member _buffer (L208) at 0x104 vs PDB 0x114
+5,src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:946,AABox,unknown_member,0,0,member min (L955) not in PDB class or bases ;; member max (L956) not in PDB class or bases
+4,src/Apps/Vince/core/Switch.cpp:285,Vince,offset,1,2,member _readyToUseObject (L288) at 0x2FB vs PDB 0x2EB ;; member _carriedObject (L290) at 0x300 vs PDB 0x2F0 ;; member _boomerangPin (L291) at 0x304 vs PDB 0x2F4
+4,src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:63,GatorNode,bases:missing-base|size_assert,0,0,bases [] vs PDB ['CollidableCylinder'] (missing-base) ;; DECOMP_SIZE_ASSERT 0x190 vs PDB 0x200
+3,src/Apps/Vince/core/HUDUI.cpp:1021,Vince,bases:missing-base|offset|offset_documented,1,0,bases [] vs PDB ['Critter'] (missing-base) ;; member _inputEnabled (L1024) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _maxSkulls (L1026) at 0x404 vs PDB 0x3F0
+3,src/Apps/Vince/core/Switch.cpp:276,CarriedObject,offset|oversize_end,0,1,member _wearable (L279) at 0x2E9 vs PDB 0x2D9 ;; end offset 0x2EA (_wearable) > PDB size 0x2E4
+3,src/Apps/Vince/core/Vince.cpp:439,HUDUI,bases:missing-base|offset_documented|oversize_end,0,0,bases [] vs PDB ['UINode'] (missing-base) ;; member _captionActive (L447) at 0x2B4 vs PDB 0x2AC [documented: proto note] ;; end offset 0x2B5 (_captionActive) > PDB size 0x2B0
+3,src/Apps/Vince/scripts/Carnival/BowlingBall.cpp:56,Critter,bases:collapsed-to-ancestor-at-0|offset_documented|oversize_end,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0) ;; member _wallThreshold (L59) at 0x264 vs PDB 0x254 [documented: proto note] ;; end offset 0x2D8 (field_268) > PDB size 0x2C8
+3,src/Apps/Vince/scripts/Carnival/BumperCar.cpp:191,Globals,bases:missing-base|offset,1,0,bases [] vs PDB ['Settings'] (missing-base) ;; member _bumperCarMaxRampAngle (L202) at 0x91C vs PDB 0x900
+3,src/Apps/Vince/scripts/french_quarter/Oven.cpp:109,Critter,offset|oversize_end,0,1,member _CritterType (L114) at 0x268 vs PDB 0x258 ;; end offset 0x2D8 (field_26C) > PDB size 0x2C8
+2,src/Apps/Vince/core/AmbientSound.cpp:85,SoundManager,offset,1,0,member _listenerPos (L88) at 0x94 vs PDB 0x80
+2,src/Apps/Vince/core/Bead.cpp:206,Critter,offset,0,2,member _wallThreshold (L216) at 0x264 vs PDB 0x254 ;; member _CritterType (L217) at 0x268 vs PDB 0x258
+2,src/Apps/Vince/core/Cutscene.cpp:105,SoundStreamer,oversize_end,0,0,end offset 0x11C (field_11A) > PDB size 0xC0
+2,src/Apps/Vince/core/Eyecam.cpp:349,CarriedObject,offset_documented|oversize_end,0,0,member _wearable (L352) at 0x2E9 vs PDB 0x2D9 [documented: proto note] ;; end offset 0x2EA (_wearable) > PDB size 0x2E4
+2,src/Apps/Vince/core/HeavyObject.cpp:56,CarriedObject,offset_documented|oversize_end,0,0,member _twoHandedCarry (L59) at 0x2F0 vs PDB 0x2E0 [documented: proto note] ;; end offset 0x2F1 (_twoHandedCarry) > PDB size 0x2E4
+2,src/Apps/Vince/core/MondoMole.cpp:267,Critter,offset_documented|oversize_end,0,0,member _isPushedByWhammyRing (L273) at 0x2C8 vs PDB 0x2B8 [documented: proto note] ;; end offset 0x2C9 (_isPushedByWhammyRing) > PDB size 0x2C8
+2,src/Apps/Vince/core/Music.cpp:256,SoundStreamer,offset,1,0,member _file (L268) at 0xDC vs PDB 0x64
+2,src/Apps/Vince/core/SignTrolley.cpp:1647,HUDUI,offset,1,0,member _overrideUI (L1659) at 0x290 vs PDB 0x288
+2,src/Apps/Vince/core/TrainingSign.cpp:58,Critter,bases:missing-base|offset,0,1,bases [] vs PDB ['GatorNode'] (missing-base) ;; member _CritterType (L61) at 0x268 vs PDB 0x258
+2,src/Apps/Vince/core/Trolley.cpp:363,Vince,offset,1,0,member _startPos (L366) at 0x368 vs PDB 0x354
+2,src/Apps/Vince/core/Vince.cpp:464,CarriedObject,offset_documented|oversize_end,0,0,member _attached (L467) at 0x2E8 vs PDB 0x2D8 [documented: proto note] ;; member _twoHandedCarry (L469) at 0x2F0 vs PDB 0x2E0 [documented: proto note] ;; end offset 0x2F1 (_twoHandedCarry) > PDB size 0x2E4
+2,src/Apps/Vince/core/Vince.cpp:473,Vince,offset_documented|oversize_end,0,0,member _readyToCelebrate (L507) at 0x2F4 vs PDB 0x2E4 [documented: proto note] ;; member _inputEnabled (L508) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _trulyDead (L510) at 0x2F7 vs PDB 0x2E7 [documented: proto note] ;; member _trulyDeadScripts (L511) at 0x2F8 vs PDB 0x2E8 [documented: proto note] ;; member _readyToUseObject (L513) at 0x2FB vs PDB 0x2EB [documented: proto note] ;; member _carriedObject (L515) at 0x300 vs PDB 0x2F0 [documented: proto note] ;; member _flames (L517) at 0x328 vs PDB 0x318 [documented: proto note] ;; member _fireTimer (L518) at 0x32C vs PDB 0x31C [documented: proto note] ;; member _fireSound (L519) at 0x330 vs PDB 0x320 [documented: proto note] ;; member _fireShimmer (L520) at 0x334 vs PDB 0x324 [documented: proto note] ;; member _beads (L523) at 0x3FC vs PDB 0x3E8 [documented: proto note] ;; member _maxBeads (L524) at 0x400 vs PDB 0x3EC [documented: proto note] ;; member _allWhammySkills (L526) at 0x408 vs PDB 0x3F4 [documented: proto note] ;; member _whammySkills (L527) at 0x418 vs PDB 0x404 [documented: proto note] ;; member _nextWhammy (L528) at 0x42C vs PDB 0x418 [documented: proto note] ;; member _whammyReady (L529) at 0x448 vs PDB 0x434 [documented: proto note] ;; member _quipsEnabled (L531) at 0x44A vs PDB 0x435 [documented: proto note] ;; member _quipsDamage (L533) at 0x44C vs PDB 0x438 [documented: proto note] ;; member _quipsPickup (L534) at 0x460 vs PDB 0x44C [documented: proto note] ;; member _quipsResurrect (L535) at 0x474 vs PDB 0x460 [documented: proto note] ;; member _quipsMonsterKilled (L536) at 0x488 vs PDB 0x474 [documented: proto note] ;; member _quipSound (L537) at 0x49C vs PDB 0x488 [documented: proto note] ;; member _hintSound (L538) at 0x4A0 vs PDB 0x48C [documented: proto note] ;; member _quietTime (L539) at 0x4A4 vs PDB 0x490 [documented: proto note] ;; member _playedFireHints (L541) at 0x5AC vs PDB 0x57C [documented: proto note] ;; member _firstDeathQuip (L543) at 0x5B0 vs PDB 0x580 [documented: proto note] ;; end offset 0x5B1 (_firstDeathQuip) > PDB size 0x598
+2,src/Apps/Vince/core/VinceDrinkjug.cpp:161,Vince,offset,0,2,member _inputEnabled (L164) at 0x2F5 vs PDB 0x2E5 ;; member _canUseEyeCam (L165) at 0x2F6 vs PDB 0x2E6
+2,src/Apps/Vince/core/VinceWalkOut.cpp:258,Vince,offset,0,2,member _inputEnabled (L263) at 0x2F5 vs PDB 0x2E5 ;; member _canUseEyeCam (L264) at 0x2F6 vs PDB 0x2E6
+2,src/Apps/Vince/scripts/Carnival/BowlingBall.cpp:63,CarriedObject,offset_documented|oversize_end,0,0,member _twoHandedCarry (L66) at 0x2F0 vs PDB 0x2E0 [documented: proto note] ;; end offset 0x2F1 (_twoHandedCarry) > PDB size 0x2E4
+2,src/Apps/Vince/scripts/ManorHouse/TrophyRoom.cpp:55,CarriedObject,offset_documented|oversize_end,0,0,member _wearable (L58) at 0x2E9 vs PDB 0x2D9 [documented: proto note] ;; end offset 0x2EA (_wearable) > PDB size 0x2E4
+2,src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:219,CarriedObject,offset_documented|oversize_end,0,0,member _twoHandedCarry (L222) at 0x2F0 vs PDB 0x2E0 [documented: proto note] ;; member _canDrop (L223) at 0x2F1 vs PDB 0x2E1 [documented: proto note] ;; member _canPickUp (L224) at 0x2F2 vs PDB 0x2E2 [documented: proto note] ;; end offset 0x2F3 (_canPickUp) > PDB size 0x2E4
+2,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:419,MonsterMain,oversize_end,0,0,end offset 0x250 (field_BC) > PDB size 0x240
+2,src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:510,LevelLoader::Slot,oversize_end,0,0,end offset 0xA4 (field_54) > PDB size 0x8C
+2,src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:83,Vince,offset,1,0,member _idlesAny (L86) at 0x4EC vs PDB 0x4D8
+1,src/Apps/Vince/core/Activator.cpp:153,Vince,bases:missing-base|offset_documented,0,0,bases [] vs PDB ['Critter'] (missing-base) ;; member _critterToActivate (L158) at 0x3DC vs PDB 0x3C8 [documented: proto note]
+1,src/Apps/Vince/core/AnimCam.cpp:165,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/BasicDoor.cpp:114,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Bead.cpp:149,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Boomerang.cpp:182,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['CollidableNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Cutscene.cpp:181,AnimCam,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GameCam'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Cutscene.cpp:186,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Cutscene.cpp:247,HUDUI,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['UINode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Eyecam.cpp:334,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Eyecam.cpp:373,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/FanCeiling.cpp:254,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['CollidableNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/FireRegion.cpp:74,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/FireRegion.cpp:90,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/GameCam.cpp:44,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Globals.h:6,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/GoldJuneBug.cpp:82,CollidableCylinder,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/HUDUI.cpp:219,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/HeavyObject.cpp:44,Critter,bases:collapsed-to-ancestor-at-0|offset_documented,0,0,bases ['CollidableNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0) ;; member _CritterType (L51) at 0x268 vs PDB 0x258 [documented: proto note]
+1,src/Apps/Vince/core/KillerDillo.cpp:64,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/LevelLoader.cpp:242,Diary,bases:missing-base,0,0,bases [] vs PDB ['SwampDiary'] (missing-base)
+1,src/Apps/Vince/core/LevelLoader.cpp:417,RootNode,bases:missing-base,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base)
+1,src/Apps/Vince/core/LevelLoader.cpp:496,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/LevelLoader.cpp:524,MaterialManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<MaterialResource>'] (missing-base)
+1,src/Apps/Vince/core/LevelLoader.cpp:554,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/LevelScript.cpp:201,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/core/Locator.cpp:306,Vince,bases:missing-base|offset_documented,0,0,bases [] vs PDB ['Critter'] (missing-base) ;; member _walkInName (L311) at 0x2D8 vs PDB 0x2C8 [documented: proto note]
+1,src/Apps/Vince/core/Locator.cpp:330,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/MondoMole.cpp:137,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Monster.cpp:651,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Music.cpp:212,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/PitFrog.cpp:399,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/PowerIcon.cpp:127,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/PowerIcon.cpp:216,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/core/Roach.cpp:92,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Roach.cpp:134,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/Roach.cpp:149,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/SignTrolley.cpp:1505,CollidableCylinder,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/SignTrolley.cpp:1526,Critter,offset,0,1,member _CritterType (L1533) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/core/SwingHook.cpp:164,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Switch.cpp:117,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/TrainingSign.cpp:156,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/TrainingSign.cpp:169,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/Trolley.cpp:292,Critter,offset,0,1,member _CritterType (L295) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/core/Vince.cpp:370,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/VinceCam.cpp:241,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/VinceCam.cpp:370,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceCarryHeavy.cpp:109,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceCarryLight.cpp:88,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceCutScene.cpp:31,CollisionResultObject,bases:collapsed-to-ancestor-at-0,0,0,bases ['DumbBase'] vs PDB ['BSPQueryResultObject'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceCutScene.cpp:56,Critter,bases:missing-base,0,0,bases [] vs PDB ['GatorNode'] (missing-base)
+1,src/Apps/Vince/core/VinceCutScene.cpp:80,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/core/VinceDrinkjug.cpp:86,CollisionResultObject,bases:collapsed-to-ancestor-at-0,0,0,bases ['DumbBase'] vs PDB ['BSPQueryResultObject'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceWalkIn.cpp:100,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/core/VinceWalkIn.cpp:130,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/core/VinceWalkOut.cpp:267,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/core/Weapon.cpp:81,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/BogWallow.cpp:731,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:442,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['CollidableNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:450,Critter,offset,0,1,member _defaultIdleAnim (L463) at 0x288 vs PDB 0x278
+1,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:73,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:445,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['CollidableNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:66,GatorNode,bases:missing-base,0,0,bases [] vs PDB ['CollidableCylinder'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/Hannah.cpp:907,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:386,AnimCam,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GameCam'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/JimmyCutscenes.cpp:79,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/Onion.cpp:1211,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/Onion.cpp:1530,Diary,bases:missing-base,0,0,bases [] vs PDB ['SwampDiary'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/Onion.cpp:1703,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/Outhouse.cpp:54,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:61,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Bayou/SwitchBoat.cpp:182,RegionTrigger,bases:missing-base,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base)
+1,src/Apps/Vince/scripts/Carnival/BumperCar.cpp:136,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/BumperCar.cpp:209,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:55,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/Generator.cpp:117,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:281,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/LandORides.cpp:108,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/Midway.cpp:39,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:321,CollidableCylinder,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:353,Critter,offset,0,1,member _CritterType (L371) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:37,Critter,bases:missing-base,0,0,bases [] vs PDB ['GatorNode'] (missing-base)
+1,src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:93,PitFrogMain,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampScript'] vs PDB ['MonsterMain'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:344,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:514,GatorNode,bases:missing-base,0,0,bases [] vs PDB ['CollidableCylinder'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/Bell.cpp:124,Critter,offset,0,1,member _CritterType (L127) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/scripts/Crypt_city/Bell.cpp:384,AnimCam,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GameCam'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:121,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:201,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:216,Critter,offset,0,1,member _CritterType (L225) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:290,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:326,BSPQueryResultObject,bases:missing-base,0,0,bases [] vs PDB ['DumbBase'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/GatekeeperJam.cpp:322,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/Lantern.cpp:79,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:57,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:90,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/LightBeam.cpp:274,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:126,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/Mirror.cpp:136,Critter,offset,0,1,member _CritterType (L139) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:152,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/Net.cpp:147,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:445,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:935,Critter,offset|offset_documented,0,1,member _CritterType (L949) at 0x268 vs PDB 0x258 ;; member _health (L950) at 0x26C vs PDB 0x25C [documented: proto note] ;; member _defaultIdleAnim (L952) at 0x288 vs PDB 0x278 [documented: proto note]
+1,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1470,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/SarcophagusHustle.cpp:88,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:399,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:426,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:357,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:386,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:85,CollidableCylinder,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/ManorHouse/BoltroidBattle.cpp:348,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:188,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/ManorHouse/TrophyRoom.cpp:42,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/ManorHouse/TumblerRoomCutscenes.cpp:71,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/ManorHouse/UnwantedGuests.cpp:33,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:312,Vince,offset|offset_documented,0,1,member _readyToUseObject (L320) at 0x2FB vs PDB 0x2EB [documented: proto note] ;; member _whammyReady (L322) at 0x448 vs PDB 0x434
+1,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:602,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:617,GameCam,bases:missing-base,0,0,bases [] vs PDB ['SwampCamera'] (missing-base)
+1,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:684,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:95,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:148,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['CollidableNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:110,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/MainTunnelCutscenes.cpp:115,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['GatorNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:38,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:670,BSPQueryResultObject,bases:missing-base,0,0,bases [] vs PDB ['DumbBase'] (missing-base)
+1,src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:86,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:89,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['GatorNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:103,CollidableCylinder,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/BigPig.cpp:87,CollisionResultObject,bases:collapsed-to-ancestor-at-0,0,0,bases ['DumbBase'] vs PDB ['BSPQueryResultObject'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/BigPig.cpp:133,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/BigPig.cpp:212,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/Blender.cpp:493,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:17,CollisionResultObject,bases:missing-base,0,0,bases [] vs PDB ['BSPQueryResultObject'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:420,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:470,HUDUI,bases:missing-base,0,0,bases [] vs PDB ['UINode'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/Cymbals.cpp:55,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:341,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:411,RegionTrigger,bases:missing-base,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:509,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:320,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:225,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/KosmoPigCutscene.cpp:64,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:483,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:611,AnimCam,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GameCam'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/Museum.cpp:65,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/Oven.cpp:94,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:170,Critter,offset,0,1,member _CritterType (L173) at 0x268 vs PDB 0x258
+1,src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:192,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/Rocket.cpp:173,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/Scale.cpp:30,BSPQueryResultObject,bases:missing-base,0,0,bases [] vs PDB ['DumbBase'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/SquareCutscenes.cpp:87,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/Switch.cpp:183,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:119,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:150,BSPQueryResultObject,bases:missing-base,0,0,bases [] vs PDB ['DumbBase'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/Terradactyl.cpp:144,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:141,Vince,offset,0,1,member _carriedObject (L146) at 0x300 vs PDB 0x2F0
+1,src/Apps/Vince/scripts/french_quarter/VinceMeetsKosmoCutscene.cpp:85,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:75,GatorNode,bases:missing-base,0,0,bases [] vs PDB ['CollidableCylinder'] (missing-base)
+1,src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:112,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/ZapHat.cpp:54,Vince,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['Critter'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/bakeryMain.cpp:67,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/french_quarter/theSquare.cpp:216,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:279,Critter,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['GatorNode'] (collapsed-to-ancestor-at-0)
+1,src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:75,Critter,offset,0,1,member _defaultIdleAnim (L80) at 0x288 vs PDB 0x278
+1,src/Apps/Vince/scripts/voodooShop/VoodooShopVince.cpp:93,Globals,bases:missing-base,0,0,bases [] vs PDB ['Settings'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:157,VertexShaderManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<VertexShaderResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:176,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:69,DiskArbitrator,offset,0,1,member _dvdQueue (L72) at 0x7C vs PDB 0x84
+1,src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:138,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:141,SoundManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:320,AnimationControl,bases:missing-base,0,0,bases [] vs PDB ['ResourceBase'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SoundStreamer.cpp:26,DiskArbitrator,offset,0,1,member _dvdQueue (L29) at 0x7C vs PDB 0x84
+1,src/Libs/Swamp/Xbox/Official_Release/SwampDebugGeometry.cpp:96,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampFireFlyNode.cpp:433,GatorNode,bases:collapsed-to-ancestor-at-0,0,0,bases ['SwampSceneNode'] vs PDB ['CollidableCylinder'] (collapsed-to-ancestor-at-0)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:554,LightNode,bases:collapsed-to-ancestor-at-0,0,0,"bases ['SwampSceneNode'] vs PDB ['SwampSceneNode', 'LightDefinition'] (collapsed-to-ancestor-at-0)"
+1,src/Libs/Swamp/Xbox/Official_Release/SwampLightning.cpp:38,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampRenderer.cpp:175,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampShadow.cpp:137,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampShapes.cpp:56,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:219,TextureManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base)
+1,src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:293,MaterialManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<MaterialResource>'] (missing-base)
+1,src/Libs/Swamp/include/SwampSoundResource.h:12,SoundManager,bases:missing-base,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base)
+0,src/Apps/Vince/core/AmbientBird.cpp:165,Critter,offset_documented,0,0,member _CritterType (L177) at 0x268 vs PDB 0x258 [documented: proto note]
+0,src/Apps/Vince/core/AnimCam.cpp:173,Vince,offset_documented,0,0,member _pause (L176) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/core/BasicDoor.cpp:126,Vince,offset_documented,0,0,member _inputEnabled (L129) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/core/BasicDoor.cpp:132,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/BasicDoor.cpp:202,BasicDoorMain,offset_documented,0,0,member _locked (L242) at 0x10D vs PDB 0x10C [documented: proto note]
+0,src/Apps/Vince/core/Boomerang.cpp:217,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/core/CameraManager.cpp:662,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/CarriedObject.cpp:198,Critter,offset_documented,0,0,member _defaultIdleAnim (L217) at 0x288 vs PDB 0x278 [documented: proto note] ;; member _isEyeItem (L219) at 0x2C7 vs PDB 0x2B7 [documented: proto note]
+0,src/Apps/Vince/core/CarriedObject.cpp:222,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Critter.cpp:933,Critter,offset_documented,0,0,member _deathTemporary (L963) at 0x260 vs PDB 0x252 [documented: proto note] ;; member _dead (L964) at 0x261 vs PDB 0x253 [documented: proto note] ;; member _wallThreshold (L966) at 0x264 vs PDB 0x254 [documented: proto note] ;; member _CritterType (L967) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _defaultIdleAnim (L969) at 0x288 vs PDB 0x278 [documented: proto note] ;; member _baseName (L970) at 0x28C vs PDB 0x27C [documented: proto note] ;; member _instanceName (L971) at 0x2A8 vs PDB 0x298 [documented: proto note] ;; member _pauseDuringWhammy (L973) at 0x2C5 vs PDB 0x2B5 [documented: proto note] ;; member _nonRandomIdle (L974) at 0x2C6 vs PDB 0x2B6 [documented: proto note]
+0,src/Apps/Vince/core/Critter.cpp:1483,Vince,offset_documented,0,0,member _vehicleName (L1486) at 0x548 vs PDB 0x518 [documented: proto note]
+0,src/Apps/Vince/core/Cutscene.cpp:213,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/DebugCam.cpp:161,ZoneNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/core/DialogueRegion.cpp:114,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/core/DialogueRegion.cpp:120,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Eyecam.cpp:355,Vince,offset_documented,0,0,member _carriedObject (L360) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/core/FanCeiling.cpp:292,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Globals.cpp:3,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/GoldJuneBug.cpp:93,ModelResource,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceBase'] (missing-base-methods-only)
+0,src/Apps/Vince/core/HUDUI.cpp:1106,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/KillerDillo.cpp:73,Critter,offset_documented,0,0,member _wallThreshold (L78) at 0x264 vs PDB 0x254 [documented: proto note]
+0,src/Apps/Vince/core/LevelLoader.cpp:222,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/LevelLoader.cpp:237,AmbientSound,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SoundNode'] (missing-base-methods-only)
+0,src/Apps/Vince/core/LevelLoader.cpp:352,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/core/LevelScript.cpp:212,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/core/MondoMole.cpp:570,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Monster.cpp:591,Critter,offset_documented,0,0,member _deathTemporary (L604) at 0x260 vs PDB 0x252 [documented: proto note] ;; member _CritterType (L606) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _health (L607) at 0x26C vs PDB 0x25C [documented: proto note] ;; member _respectsMonsterGeometry (L609) at 0x284 vs PDB 0x274 [documented: proto note] ;; member _pauseDuringWhammy (L611) at 0x2C5 vs PDB 0x2B5 [documented: proto note]
+0,src/Apps/Vince/core/Music.cpp:351,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/PitFrog.cpp:333,Critter,offset_documented,0,0,member _dead (L351) at 0x261 vs PDB 0x253 [documented: proto note] ;; member _CritterType (L353) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _health (L354) at 0x26C vs PDB 0x25C [documented: proto note] ;; member _maxHealth (L355) at 0x270 vs PDB 0x260 [documented: proto note]
+0,src/Apps/Vince/core/PitFrog.cpp:389,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/PowerIcon.cpp:130,Critter,offset_documented,0,0,member _health (L135) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/core/PowerIcon.cpp:169,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/RegisterMe.cpp:260,BoomerangMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['CarriedObjectMain'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Roach.cpp:117,Critter,offset_documented,0,0,member _health (L131) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/core/Roach.cpp:206,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/SignTrolley.cpp:1642,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Trolley.cpp:76,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Trolley.cpp:83,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Trolley.cpp:100,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Vince.cpp:43,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/Vince.h:8,Vince,offset_documented,0,0,member _inputEnabled (L15) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _invincibleTimer (L17) at 0x344 vs PDB 0x330 [documented: proto note] ;; member _whammyReady (L19) at 0x448 vs PDB 0x434 [documented: proto note]
+0,src/Apps/Vince/core/Vince.h:23,VinceMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['VinceShared'] (missing-base-methods-only)
+0,src/Apps/Vince/core/VinceCarryHeavy.cpp:117,Critter,offset_documented,0,0,member _health (L124) at 0x26C vs PDB 0x25C [documented: proto note] ;; member _defaultIdleAnim (L126) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/core/VinceCarryHeavy.cpp:132,Vince,offset_documented,0,0,member _carriedObject (L135) at 0x300 vs PDB 0x2F0 [documented: proto note] ;; member _oldMaxSpeed (L137) at 0x324 vs PDB 0x314 [documented: proto note]
+0,src/Apps/Vince/core/VinceCarryLight.cpp:94,Vince,offset_documented,0,0,member _carriedObject (L97) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/core/VinceFlat.cpp:131,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/core/VinceSwing.cpp:293,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/core/VinceWalkIn.cpp:111,Vince,offset_documented,0,0,member _inputEnabled (L114) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _canUseEyeCam (L115) at 0x2F6 vs PDB 0x2E6 [documented: proto note] ;; member _pause (L117) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/core/VinceWalkOut.cpp:83,ModelResource,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/BogWallow.cpp:177,Critter,offset_documented,0,0,member _health (L194) at 0x26C vs PDB 0x25C [documented: proto note] ;; member _defaultIdleAnim (L196) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/BogWallow.cpp:384,Vince,offset_documented,0,0,member _inputEnabled (L392) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _pause (L394) at 0x316 vs PDB 0x306 [documented: proto note] ;; member _monsterIgnoreTimer (L396) at 0x34C vs PDB 0x338 [documented: proto note] ;; member _vehicleName (L398) at 0x548 vs PDB 0x518 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/BogWallow.cpp:516,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/BogWallow.cpp:580,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:625,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:636,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:644,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:711,WorldData,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SmartBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:907,Vince,offset_documented,0,0,member _inputEnabled (L910) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:191,Decal,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:464,Critter,offset_documented,0,0,member _wallThreshold (L476) at 0x264 vs PDB 0x254 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:481,Vince,offset_documented,0,0,member _walkInName (L489) at 0x2D8 vs PDB 0x2C8 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/FanBoat.cpp:526,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/HannaCutscenes.cpp:82,Vince,offset_documented,0,0,member _pause (L87) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/Hannah.cpp:302,Vince,offset_documented,0,0,member _inputEnabled (L305) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _pushVel (L307) at 0x564 vs PDB 0x534 [documented: proto note]
+0,src/Apps/Vince/scripts/Bayou/Hannah.cpp:554,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/Hannah.cpp:600,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:391,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/HurricaneHannah.cpp:453,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/JimmysFanboatCutscenes.cpp:29,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/Onion.cpp:494,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/Onion.cpp:1152,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/Outhouse.cpp:49,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Bayou/VinceInWind.cpp:263,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/BumperCar.cpp:151,Critter,offset_documented,0,0,member _wallThreshold (L161) at 0x264 vs PDB 0x254 [documented: proto note] ;; member _CritterType (L162) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _health (L163) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/BumperCar.cpp:186,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:156,Vince,offset_documented,0,0,member _inputEnabled (L161) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _canUseEyeCam (L162) at 0x2F6 vs PDB 0x2E6 [documented: proto note] ;; member _pause (L164) at 0x316 vs PDB 0x306 [documented: proto note] ;; member _whammyReady (L166) at 0x448 vs PDB 0x434 [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:202,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:208,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/BumperCarCutscenes.cpp:227,AreaLoadLocatorMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['LocatorMain'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/BumpercarBumpoff.cpp:205,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Generator.cpp:111,SoundNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:147,Vince,offset_documented,0,0,member _inputEnabled (L152) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:164,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:169,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/InsideKosmobotCutscenes.cpp:189,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Kosmo.cpp:619,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Kosmo.cpp:715,SoundNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Kosmo.cpp:721,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Kosmo.cpp:727,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/LandORides.cpp:183,SoundNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/LandORides.cpp:190,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/LandORides.cpp:195,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Midway.cpp:47,Critter,offset_documented,0,0,member _deathTemporary (L53) at 0x260 vs PDB 0x252 [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/Midway.cpp:93,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/Midway.cpp:275,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:403,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:409,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:431,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/ScareHouse.cpp:443,Vince,offset_documented,0,0,member _readyToUseObject (L450) at 0x2FB vs PDB 0x2EB [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/ShootingCam.cpp:55,AnimationControl,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:356,Vince,offset_documented,0,0,member _carriedObject (L361) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:450,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Carnival/WheelOfMystery.cpp:597,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:230,Vince,offset_documented,0,0,member _inputEnabled (L236) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _carriedObject (L238) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/Cannon.cpp:337,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/GatekeeperJam.cpp:230,Vince,offset_documented,0,0,member _readyToUseObject (L233) at 0x2FB vs PDB 0x2EB [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/GatekeeperJam.cpp:333,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/GatekeeperJam.cpp:340,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/GatekeeperJam.cpp:355,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/Lantern.cpp:84,Critter,offset_documented,0,0,member _defaultIdleAnim (L92) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/Lantern.cpp:196,Vince,offset_documented,0,0,member _inputEnabled (L203) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/Lantern.cpp:219,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/Lantern.cpp:328,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:37,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:158,Critter,offset_documented,0,0,member _defaultIdleAnim (L163) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:166,Vince,offset_documented,0,0,member _pause (L172) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:188,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:682,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1367,Vince,offset_documented,0,0,member _whammyReady (L1374) at 0x448 vs PDB 0x434 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1816,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/RatRaceRodeoCutscenes.cpp:148,Vince,offset_documented,0,0,member _whammyReady (L153) at 0x448 vs PDB 0x434 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/SarcophagusHustle.cpp:108,WorldData,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SmartBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/Spring.cpp:51,ReggieWreckageMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['CritterMain'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:358,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:363,Critter,offset_documented,0,0,member _health (L377) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:386,Vince,offset_documented,0,0,member _carriedObject (L394) at 0x300 vs PDB 0x2F0 [documented: proto note] ;; member _fadeInAnim (L396) at 0x388 vs PDB 0x374 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:179,Critter,offset_documented,0,0,member _pauseDuringWhammy (L194) at 0x2C5 vs PDB 0x2B5 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:199,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:484,Vince,offset_documented,0,0,member _inputEnabled (L491) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _carriedObject (L493) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:528,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:266,Critter,offset_documented,0,0,member _instanceName (L271) at 0x2A8 vs PDB 0x298 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:276,Vince,offset_documented,0,0,member _pause (L281) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/Crypt_city/switchCrypt.cpp:295,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:198,Critter,offset_documented,0,0,member _defaultIdleAnim (L204) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:211,Vince,offset_documented,0,0,member _inputEnabled (L214) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/scripts/ManorHouse/CaptainsRoom.cpp:775,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/ManorHouse/TrophyRoom.cpp:61,Vince,offset_documented,0,0,member _carriedObject (L68) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/ManorHouse/TrophyRoom.cpp:82,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/ManorHouse/TrophyRoom.cpp:87,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/ManorHouse/UnwantedGuests.cpp:50,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/ManorHouse/UnwantedGuests.cpp:283,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:296,Critter,offset_documented,0,0,member _defaultIdleAnim (L306) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/Sewers/BasketCase.cpp:596,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:104,Vince,offset_documented,0,0,member _whammyReady (L109) at 0x448 vs PDB 0x434 [documented: proto note]
+0,src/Apps/Vince/scripts/Sewers/JaniceCutscenes.cpp:125,FireFlyNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:257,SoundNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:289,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/MainTunnel.cpp:1068,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/PropellerRoom.cpp:43,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:188,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:266,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:584,Vince,offset_documented,0,0,member _carriedObject (L591) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:702,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLab.cpp:743,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:52,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:66,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/RocketLabCutscene.cpp:132,AreaLoadLocatorMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['LocatorMain'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/Sewers/ThrottleUp.cpp:251,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/BigPig.cpp:168,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/BigPig.cpp:183,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Blender.cpp:564,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Blender.cpp:628,Critter,offset_documented,0,0,member _health (L637) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Blender.cpp:646,Vince,offset_documented,0,0,member _inputEnabled (L652) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _carriedObject (L654) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:353,Critter,offset_documented,0,0,member _health (L366) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:373,Vince,offset_documented,0,0,member _inputEnabled (L376) at 0x2F5 vs PDB 0x2E5 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:414,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:483,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:488,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Courtyard.cpp:51,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Cymbals.cpp:93,Vince,offset_documented,0,0,member _carriedObject (L96) at 0x300 vs PDB 0x2F0 [documented: proto note] ;; member _critterToActivate (L98) at 0x3DC vs PDB 0x3C8 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/DinoBoss.cpp:163,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/DinoCutscenes.cpp:11,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/DinoCutscenes.cpp:20,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/DocksMain.cpp:85,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/DoorStorageRoom.cpp:111,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:193,Critter,offset_documented,0,0,member _wallThreshold (L211) at 0x264 vs PDB 0x254 [documented: proto note] ;; member _CritterType (L212) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _isEyeItem (L214) at 0x2C7 vs PDB 0x2B7 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:238,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:388,AnimationControl,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:441,Critter,offset_documented,0,0,member _deathTemporary (L467) at 0x260 vs PDB 0x252 [documented: proto note] ;; member _dead (L468) at 0x261 vs PDB 0x253 [documented: proto note] ;; member _health (L471) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:1204,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:256,Critter,offset_documented,0,0,member _OnFloor (L278) at 0x260 vs PDB 0x250 [documented: proto note] ;; member _CritterType (L280) at 0x268 vs PDB 0x258 [documented: proto note] ;; member _health (L281) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/GingerDM.cpp:348,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:236,Critter,offset_documented,0,0,member _defaultIdleAnim (L239) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:244,Vince,offset_documented,0,0,member _carriedObject (L247) at 0x300 vs PDB 0x2F0 [documented: proto note] ;; member _pause (L249) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:277,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:286,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/HorseStatue.cpp:292,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:140,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:556,Vince,offset_documented,0,0,member _pause (L563) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:669,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Mainstreet.cpp:674,WorldData,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SmartBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Museum.cpp:142,CutsceneDriver,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampScript'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Museum.cpp:158,VinceCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/MuseumWalkWay.cpp:122,Critter,offset_documented,0,0,member _wallThreshold (L132) at 0x264 vs PDB 0x254 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Oven.cpp:142,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:105,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:126,ModelResource,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceBase'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Pterybomb.cpp:124,Critter,offset_documented,0,0,member _wallThreshold (L137) at 0x264 vs PDB 0x254 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/ReggiePrimoCutscenes.cpp:24,Critter,offset_documented,0,0,member _baseName (L29) at 0x28C vs PDB 0x27C [documented: proto note] ;; member _instanceName (L30) at 0x2A8 vs PDB 0x298 [documented: proto note] ;; member _shouldBeSaved (L31) at 0x2C4 vs PDB 0x2B4 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/ReggiePrimoCutscenes.cpp:65,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:236,GameCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampCamera'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:254,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:290,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Scale.cpp:164,Critter,offset_documented,0,0,member _defaultIdleAnim (L171) at 0x288 vs PDB 0x278 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Scale.cpp:179,Vince,offset_documented,0,0,member _inputEnabled (L187) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _carriedObject (L189) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Scale.cpp:260,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/Switch.cpp:189,Critter,offset_documented,0,0,member _health (L194) at 0x26C vs PDB 0x25C [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Switch.cpp:199,Vince,offset_documented,0,0,member _readyToUseObject (L202) at 0x2FB vs PDB 0x2EB [documented: proto note] ;; member _pause (L204) at 0x316 vs PDB 0x306 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/Switch.cpp:218,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:182,FireFlyNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SwampSceneNode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:149,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/TrainingFrog.cpp:163,Vince,bases:missing-base-methods-only,0,0,bases [] vs PDB ['Critter'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/VinceZapHat.cpp:25,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:125,Vince,offset_documented,0,0,member _readyToUseObject (L130) at 0x2FB vs PDB 0x2EB [documented: proto note] ;; member _carriedObject (L132) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:146,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/ZapHat.cpp:87,VinceMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['VinceShared'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/theSquare.cpp:211,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/french_quarter/theSquare.cpp:243,Vince,offset_documented,0,0,member _inputEnabled (L251) at 0x2F5 vs PDB 0x2E5 [documented: proto note] ;; member _carriedObject (L253) at 0x300 vs PDB 0x2F0 [documented: proto note]
+0,src/Apps/Vince/scripts/french_quarter/theSquare.cpp:334,AnimCam,bases:missing-base-methods-only,0,0,bases [] vs PDB ['GameCam'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:361,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:396,HUDUI,bases:missing-base-methods-only,0,0,bases [] vs PDB ['UINode'] (missing-base-methods-only)
+0,src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:733,VoodooShopLevelMain,bases:missing-base-methods-only,0,0,bases [] vs PDB ['LevelScript'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/LoadScreen.cpp:147,TextureManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/MoviePlayer.cpp:159,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:102,GatorNode,bases:missing-base-methods-only,0,0,bases [] vs PDB ['CollidableCylinder'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:32,SoundManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<SoundResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/Swamp.cpp:37,TextureManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/SwampLoader.cpp:572,DiskArbitrator,offset_documented,0,0,member _dvdQueue (L577) at 0x7C vs PDB 0x84 [documented: proto note]
+0,src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:586,MaterialManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<MaterialResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/SwampWater.cpp:209,VertexShaderManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<VertexShaderResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/swamptextureeffects.cpp:43,BundleWrapper,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SmartBase'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/swamptextureeffects.cpp:211,VertexShaderManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<VertexShaderResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/Xbox/Official_Release/swamptextureeffects.cpp:224,TextureManager,bases:missing-base-methods-only,0,0,bases [] vs PDB ['ResourceManager<TextureResource>'] (missing-base-methods-only)
+0,src/Libs/Swamp/include/BundleWrapper.h:8,BundleWrapper,bases:missing-base-methods-only,0,0,bases [] vs PDB ['SmartBase'] (missing-base-methods-only)

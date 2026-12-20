@@ -823,6 +823,11 @@ def _placed(path, layout, sname, va, t, num):
     # was: if sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]:
     if not tail and (sec is None or sec["name"] != MERGED.get(base, base) or va + t["size"] > sec["va"] + sec["vsize"]):
         refuse(f"{path.name}: {sname} at 0x{va:08X} lies in retail {sec and sec['name']}")
+    # 9.4 T5.c1 (G1, V9.4-G7): an admitted tail .bss storing non-zero bytes -> refused (staging zeroes `raw`, which hid
+    # them); raw None (true .bss) and stored all-zero bytes stay admitted
+    # was: (no check; any stored bytes admitted)
+    if tail and t["raw"] is not None and any(t["raw"]):
+        refuse(f"{path.name}: {sname} at 0x{va:08X} stores non-zero bytes in retail .data's zero tail")
     return {"sec": sname, "rsec": sec["name"], "va": va, "size": t["size"], "num": num,
             **({"bss": True} if tail else {})}  # 9.3 T6.c1 (K39, from T5.c1): + "bss" (its hole's group is .data)
 
@@ -1945,9 +1950,10 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                                 "kept": {1}})
         print(f"control literal: {nm} 0x{va:08X} in literal_a.obj and literal_b.obj (byte 0 flipped), "
               f"{cd.relative_to(REPO).as_posix()}")
-    if control in ("bss-straddle", "bss-stored"):  # 9.3 T6.c1 (K39, C0587): one synthetic object, one 8 B `.bss` in retail
-        ds = next(s for s in layout if s["name"] == ".data")  # .data outside its zero tail -> _placed's refusal:
-        end = ds["va"] + ds["raw"]  # straddling the XBE raw end, or stored zero bytes below it
+    # was: if control in ("bss-straddle", "bss-stored"):
+    if control in ("bss-straddle", "bss-stored", "bss-initialized"):  # 9.3 T6.c1 (K39, C0587): one synthetic object,
+        ds = next(s for s in layout if s["name"] == ".data")  # one 8 B `.bss` in retail .data outside its zero tail ->
+        end = ds["va"] + ds["raw"]  # _placed's refusal: straddling the XBE raw end, or stored zero bytes below it
         va = end - 4
         if control == "bss-stored":
             rx2 = _retail_bytes(cfg_path)
@@ -1955,11 +1961,19 @@ def _all_ours(cfg_path, layout, control=None, list_path=None, bdir=None):
                        and rx2[1][xbe_info.va_to_off(rx2[0], v):][:8] == bytes(8)), None)
             if va is None:
                 refuse("control bss-stored: no stored zero .data w8")
+        if control == "bss-initialized":  # 9.4 T5.c1 (G1, V9.4-G7): inside the zero tail, 8 stored non-zero bytes
+            cov = [(d["va"], d["va"] + d["size"]) for ob in sub["objs"] for d in ob["data"] + ob.get("code", [])]
+            va = next((v for v in range((end + 3) & ~3, ds["va"] + ds["vsize"] - 7, 4)
+                       if not any(a < v + 8 and v < b for a, b in cov)), None)
+            if va is None:
+                refuse("control bss-initialized: no .data zero-tail w8 free of ours")
         cd = rd / "control"
         if cd.exists():
             shutil.rmtree(cd)
         cd.mkdir(parents=True)
         o = _obj_load(_coff([(".bss", 0xC0300080, 8)], [("__bss_control", 0, 1, 0)]))
+        if control == "bss-initialized":  # 9.4 T5.c1: synthetic bytes 01..08 (D46)
+            o["secs"][0]["raw"] = bytes(range(1, 9))
         q = cd / "bss_control.obj"
         q.write_bytes(_obj_dump(o))
         print(f"control {control}: .bss w8 at 0x{va:08X} (.data raw end 0x{end:08X}) in {q.name}, "
@@ -2302,7 +2316,8 @@ WHOLE_CONTROLS = ("one-function", "rdata-unsorted", "entry", "literal", "fold", 
                   "label-unref", "unit-key",  # 5.1 T14: +label-unref, +unit-key
                   "site-past-buffer",  # 5.3 T2
                   "alias",  # 5.4 T3 (G8)
-                  "bss-straddle", "bss-stored")  # 9.3 T6.c1 (K39)
+                  "bss-straddle", "bss-stored",  # 9.3 T6.c1 (K39)
+                  "bss-initialized")  # 9.4 T5.c1 (G1, V9.4-G7)
 
 
 def check_section(args):

@@ -60,8 +60,9 @@ GENERATION_PLAN.md, docs/gen3-standards.md, docs/gen3-handoff.md, docs/PHASE_HIS
    contradicts readability_standard.md:196-197 (stage 2 raises field_ first). "0 NAME tags" becomes "0 same-source
    tags" (D144 keeps tags for other sources).
 7. The tool-only trial sweep in 10.7 is allowed (25 of 74 lever removals held).
-8. I115: Fable-led at high for 10.1, 10.2 and each batch's review task; default tier for tool-driven phases; per-unit
-   batches decided at 10.5 from the pilot's findings per unit.
+8. I115: superseded 2026-12-20 by R1705 (developer): every judgement task is effort: high (Fable), incl. rulings,
+   the pilot, wide-sweep audits, class-copy truth, reviews, each per-folder batch and its review; only tool-only
+   tasks proven by the gate or self-test stay on the default tier; unsure -> high.
 9. R1607's long-phase yardstick for this generation: units per day reaching the criteria against the pilot's rate
    (not functions per day); the other two limits are kept.
 10. R1572 (runtime readability track) stays parked, for the next matching generation's evidence rulings.
@@ -82,8 +83,8 @@ GENERATION_PLAN.md, docs/gen3-standards.md, docs/gen3-handoff.md, docs/PHASE_HIS
 - Live lever at T9: about 390 or more untried open rows at a 10% hit rate, or a pilot of 37 or more -> matching first.
 - Pilot cannot freeze after 3 rounds and no ruling -> stop after 10.2, return to matching, keep the pilot units.
 - An edit kind breaks bytes at more than 1/3 of its pilot sites -> out of the bulk pass, listed as matching work.
-- The per-unit pass is sized over 5 phases at 10.5 -> the developer chooses a longer generation, or closes on the
-  mechanical criteria and carries the rest.
+- The per-unit pass is sized over 5 phases at 10.5 -> a longer generation (pre-answered 2026-12-20 by R1704: wide
+  and deep, matching resumes only after Gen 10's exit test; the planner still states size and order).
 - After the switch: more than ~1 in 10 matching tasks trips a ratchet, or more than 2 change proposals per checkpoint
   block -> a sitting at the next boundary.
 
@@ -153,3 +154,8 @@ has declared its readability pass finished; ours is the outlier there by design.
   checks), plus planted cheat forms in known-good units and the clean showcase units. Gemini stays one of the three
   pilot readers whatever the bake-off says (three makers, A12). The readability standard is not redone before 10.2:
   the new Gemini's read is the pilot's first input.
+  Amended 2026-12-20 (developer; Codex resets Tuesday, Gemini sooner): Astra is not re-run for the bake-off. Its side
+  is its recorded 2026-12-18 results on the same 29 cases (V9.2.1-E8/E9, effort_9.2.1.jsonl); only Gemini runs (b),
+  (c) and (e), on the identical case packets, at gemini-4-neon-high and -xhigh only (developer). (d) runs for Gemini in the
+  bake-off; Astra's own waiver repeat test (R1512) stays owed before Astra reviews waivers alone. (a) is built:
+  tools/gemini_review.py (docs/ops/gemini_review.md); its plan-mode seal is confirmed on the first bake-off call.

@@ -1,0 +1,151 @@
+where	loc	cont_of	text
+src/Libs/Swamp/Xbox/Official_Release/SoundNode.cpp:139	other		// Retail layout: the volume getters inline with retail bodies (proto has out-of-line getters with a _mute
+src/Apps/Vince/core/LevelLoader.cpp:1025	matched	fake	// retail only when the result is held (match_one 93.85 -> 100.0 under /Oi)
+src/Libs/BeepLib/Xbox/Official_Release/BeepTDF.cpp:701	matched		// 0x0003437C draft notes: the draft compiled byte-equal with a shell where _Node sits in a _Tree_nod<_Traits> base (+ _Color, _Isnil; _Buynode's
+src/Apps/Vince/core/LevelLoader.cpp:1407	other		"// provenance_lint (not a data start); the draft that scored passed them where this text passes """" (5.2 T3.c5)"
+src/Apps/Vince/scripts/Carnival/BumperCar.cpp:723	matched	fake	// unknown
+src/Apps/Vince/scripts/Crypt_city/ZombieGuidanceCounselor.cpp:1404	other	fake	// (pinned fold aliases 0x0007F3FD, 0x0001D5C2); the header bodies would emit them here with EH funclets and throw info (C0090)
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitter.cpp:653	nm	best	"// 7.4 T20 M17: WALL compiler (both models), see validation.md ""7.4 Thinker round"""
+src/Apps/Vince/scripts/Carnival/DoorPulleyBucket.cpp:161	matched	fake	// string dtor (C0267; 87.6 -> 100)
+src/Apps/Vince/init.cpp:225	matched	fake	// (not matched yet)
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:368	nm	best	// at-stop 5.2 T12.c8 (20 runs) lead: `pos.x = rand; pos.Set(pos.x, 0.0f, rand);` + LengthSquared (y*y folds) +
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:706	other	fake	// this unit defines the ctor 0x5F06C (not matched yet); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/RumbleResource.cpp:163	other		// so our byte-equal copy rides its hole as a fold duplicate
+src/Apps/Vince/core/CameraManager.cpp:801	other	fake	// with the VC 7.1 <xtree> body verbatim (_THROW expanded) so relink merges it into the row (5.2 T13.c1)
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:703	nm	best	// 6.5 T15 M17 trial: F3 reference-bound Save() temp (block and function scope), both: 3 probes, first diff +0x3 -> +0x208, 1 run, best 99.43
+src/Apps/Vince/core/Vince.cpp:894	matched	fake	// (a SwampString member would give ResourceBase a non-trivial ctor/dtor in every unit)
+src/Libs/BeepLib/Xbox/Official_Release/inflate.c:229	nm	need	// _inflate_blocks' pin verified; cause: rule wall
+src/Apps/Vince/core/Critter.cpp:1228	nm	best	// pointer stand-ins, this->setter) leave edi first in both home copies
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2762	nm	best	// its summary, so the by-value params stay unescaped across the call (Ptr dtors `dec [ecx+4]; jne` as retail)
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:450	matched		// ??_GKosmoBotMidriffMain: compiler-generated with the vtable the ctor ??0KosmoBotMidriffMain below emits; calls ??1 out of line
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:492	other		// name: proto PDB file-scope JIMMY_BURP_MIN/MAX; pinned _JIMMY_BURP_MIN 0x001C8324, _JIMMY_BURP_MAX 0x001C8328 (symbols_pin.txt)
+src/Apps/Vince/core/WalkSounds.cpp:216	nm	best	// with it the _Destroy_range/vector _Tidy copies at 0x000C787B/0x000C78E3/0x000C7B97 are byte-equal, 7.2 T10.c1)
+src/Libs/SwampShared/Xbox/Official_Release/SwampBSP2node.cpp:82	other	fake	// ??4?$Ptr@VCollisionResultObject@@... 0x000B1EC6 (SwampCollide.cpp) as a byte-equal COMDAT; inline gives it pick-any selection (relink same() refuses NODUPLICATES)
+src/Apps/Vince/scripts/french_quarter/SwitchSafe.cpp:263	matched	fake	// expression keeps a sete bool / calls GetScript before _Tidy)
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:158	other		// 9.2.2 T6.c1: callees of the rows below, unmatched (0x0006E814, fold 0x000D2F17, 0x0006E92E)
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1402	nm	best	// 5.4 wall (T6.c4): promote-corr refuses the 0x000302CF ctor pin `route-near:no-agreeing-site`, so D102 still applies
+src/Apps/Vince/init.cpp:372	matched		// logic_error ctor; vtable: dtor, what; throw-info: copy ctor); retail Init.obj has no length_error (cookbook/C0650)
+src/Apps/Vince/core/VinceFlat.cpp:294	other	fake	// emitted out of line here; this qualified call odr-uses it (matched_set [[emitter]] row)
+src/Apps/Vince/scripts/french_quarter/WallSwitch.cpp:266	nm	need	// row ??_ELighthouseMain 0x0007C238 (slot-0 fold with ??_GWallSwitchMain) is emitted only with this ctor's vtable: it waits on this guard
+src/Apps/Vince/core/KillerDillo.cpp:205	other		// fold-alias owner of Save 0x00123C87 (C0043); only Save is needed
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1212	matched		// (C2381), so `__assume(0)` restates its throw body's effect (C0237, !FAKE) and no throw-info is emitted
+src/Apps/Vince/core/Music.cpp:808	nm	best	// if/else gives retail's state block (setne, no xor); left: retail chains the pop branch into the notify tail and lays the
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2691	other		// was best (before 9.3 T8.c2): match_one objdiff 99.87, bytes mismatch first diff +0x6D (T12.c2: portal-offset/bit slot at -8 and child at -4; retail (PDB) bit -4, front/back -8; if-decl front/back keeps frame 0x28;
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:233	other		// 7.2 T7.c5: retail keeps mn in memory (int copy to [ebp+0xc]) and copies v on the x87 stack (fld st(1); fstp st(2))
+src/Apps/Vince/scripts/Bayou/CrawdadJimmys.cpp:114	other		// VC 7.1 <vector> body, out of class so cl keeps it out of line as retail calls it
+src/Apps/Vince/init.cpp:240	other	fake	// ??_H@YGXPAXIHP6EPAX0@Z@Z with no caller left in the unit; this array makes cl emit it (matched_set [[emitter]] row)
+src/Apps/Vince/core/PitFrog.cpp:1065	matched	fake	// operator, D78); direct member reads score 98.05, the C0191 pointer locals 100.0
+src/Apps/Vince/core/Critter.cpp:1506	nm	best	// T15.c6: 31 probe forms (nested ifs, !(v2||v1), else-if chain, bool v5 = v2||v1, decl order, v1 via if, positive test) leave this jump or worse
+src/Apps/Vince/core/FontManager.cpp:692	other	fake	// (0x000FE43A, unmatched); the header body would emit it and its _Erase/??_G_Node here
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1333	nm	best	// guarded with it, no other source form); wall-relink: the ??_G's call to
+src/Apps/Vince/scripts/french_quarter/theSquare.cpp:1612	other		// retail creationFunc pushes size 0x2F4 (prototype PDB 0x2E4): opaque tail, not reached
+src/Apps/Vince/core/HUDUI.cpp:2572	other	fake	// (matched_set [[emitter]] row)
+src/Apps/Vince/core/Whammy.cpp:164	other		// ??_GVinceFlat 0x001348F8 unmatched, no draft: unsized pin (size `-`, precheck ADD refuses) and fold-name wall
+src/Apps/Vince/core/HUDUI.cpp:1394	other		// Lift: a pin naming the 0x21EE68 float (5.4 T15.c1: still unpinned, no attempt spent)
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:549	other		// (2 att, extent 0x11A vs 0x103). Retail's dot is shared with dist2 (stored [ebp-4], copied to the asm's [ebp+8]),
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:1282	nm	best	// T7.c8 probe: `v0 = new ...; push_back(+v0)` shares the slot (frame 0x30) but joins the null arm in eax where retail stores per arm; ptr-to-temp, ternary no change
+src/Apps/Vince/core/Roach.cpp:453	other		// 7.4 T20 M17 fable: tovince declared first, componentwise fill: probe first diff +0x3 -> +0x3 (frame still 0x24), 0 runs, best 81.57
+src/Apps/Vince/scripts/Bayou/FanHurricane.h:16	matched		"// and -1 (on _runSpeed reaching 1, message 0x14 to ""hannah""); in STATE_OFF, while _runSpeed > 0, down to 0 and -2 (then"
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:251	matched	fake	// dot-term order in the plane loop (9.3 T8.c3 99.28 -> 99.40)
+src/Apps/Vince/core/Critter.cpp:2073	matched		// ??_G of map<string,map<string,DamageInfo>>'s _Node: compiler-generated, already emitted byte-equal here (C0024)
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1434	matched	fake	// definition here duplicates it at link (LNK2005)
+src/Apps/Vince/scripts/Bayou/Hannah.cpp:1206	nm		// retail: register 0 biased by 96 (the XDK inline SetVertexShaderConstant form)
+src/Apps/Vince/core/Whammy.cpp:173	other		// ??_GWhammyResultFlattenMain best: bytes match, objdiff None.
+src/Apps/Vince/scripts/Carnival/TrailerFrogs.cpp:36	other		// Retail layout: Critter byte proto 0x252 read at retail 0x260.
+src/Apps/Vince/core/SignTrolley.cpp:2392	nm	best	// stand-in name until a pin names it (D78)
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:26	other		// retail 0x0001D5C2 (named fold alias); the VC 7.1 body (throw length_error) emits unnamed throw-info data (C0236)
+src/Apps/Vince/core/CameraManager.cpp:517	other	fake	// at the fold 0x00108FCD; an emitted body would place its _Copy_opt alias over the const_iterator one this unit emits (C0039)
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:513	nm	best	// 9.2.2 T6.c1 (1 att): unchanged 92.31; the cut's LAB_0006e8ed label at +0x1D is no objdiff boundary; needs a re-cut
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:1002	nm	best	// Earlier: 88.36 (4.4 T13.c3), 90.58 with an inline Quaternion(x,y,z) call; T12.c17 at-stop 20 (logs T12.c17, T12.c29)
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:2741	nm	best	// rows (Frustum 0x000C133F); same wall as FFlyEmitter 0x0006DD31 (6.5 T18.c6: __forceinline byte-equal there, barred)
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:339	other	fake	// and _Tidy (AnimationFinished's temporaries) are other units' rows (precheck relink overlap at 0x000111D6 without)
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:1000	nm	best	// before Set; retail's call is ?Set@Quaternion 0xDC99B). Left: newloc += v3 folds y, z as fadd-memory where retail
+src/Apps/Vince/core/LevelLoader.cpp:1705	nm	best	// explicit instantiation: the decl-only _Xlen<AreaStats> (C0314) hides its throw body, so cl emits a jmp after call _Xlen
+src/Apps/Vince/core/MondoMole.cpp:266	other		// Retail layout (C0147): Critter _isPushedByWhammyRing 0x2B8 -> 0x2C8.
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:348	other		// 9.3 T8.c2: the delinked cut runs this name over the unnamed 0x000430B1..0x000430BF gap (43 B vs listed 0x1C, to
+src/Apps/Vince/core/Monster.cpp:981	nm	best	// the reflect statement) leave lea esi one fmul early or worsen
+src/Apps/Vince/core/WalkSounds.cpp:175	other	fake	// (named VAs 0x0011522A, 0x0011534C, _Buynode() 0x001151A2); their bodies would emit try/catch funclets here
+src/Apps/Vince/scripts/french_quarter/SafeHookRope.cpp:386	other	fake	// matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/scripts/Bayou/Onion.cpp:814	other	fake	// matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/scripts/Carnival/Generator.cpp:254	matched	fake	// unit (not matched yet); the instantiation emits it instead
+src/Apps/Vince/scripts/french_quarter/PipeGas.cpp:169	other		// Retail layout: Critter _CritterType 0x258 -> 0x268 (+0x10).
+src/Apps/Vince/init.cpp:371	matched		// tag finds code within the lint's window) are emitted through a use: erase's out_of_range throw (its ctor calls the
+src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:889	nm	best	// need (7.4 T19.c5 screen, ??_G pin landed): names for slots +0x10 0x000855B2 (FrameTick) and +0x60 0x000840B6 (InvalidateScript)
+src/Apps/Vince/core/Roach.cpp:753	matched		// emitted by pin_emit_RoachMain_dtor
+src/Libs/BeepLib/Xbox/Official_Release/BeepLib.cpp:339	matched		// unguarded 6.4 T16.c3: callee pin _GetTickCount@0 (0x0014A4D9) landed in symbols_pin.txt
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:785	nm	best	// T12.c20 wall: the PDB has no CritterManager getter (only Swamp::Get*Manager); ~35 probed stand-in placements of
+src/Apps/Vince/scripts/ManorHouse/PathHidden.cpp:147	matched		// 7.1 T10.c3: still match_one objdiff 100, bytes provisional (masked 1): the 7.1 pin pass wrote no
+src/Apps/Vince/core/Switch.cpp:347	other		// duplicate in relink (C0233 Fix 1), so the replaced SwitchSafe range no longer refuses this unit's external.
+src/Apps/Vince/scripts/Crypt_city/Net.cpp:252	other	fake	// function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/core/LoadScreens.cpp:304	nm	best	// T12.c17: goto, do/while(0), while-break, empty then, member read, bool local, scene ref: all CSE g_swamp (96.19); at-stop 20
+src/Apps/Vince/core/VinceCarryLight.cpp:247	matched		// ??_GVinceCarryLight: compiler-generated with the vtable VinceCarryLight's ctor emits (C0024; 7.5 T16.c2)
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:784	nm	best	// Quaternion::Set and loads _node into edi before it; plain pManager-> is loaded at the call, frame 0x80)
+src/Libs/Swamp/Xbox/Official_Release/FogZone.cpp:513	nm		// retail: registers 4-6 biased by 96
+src/Apps/Vince/core/SignTrolley.cpp:1806	matched	fake	// function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/core/Eyecam.cpp:2	other		// EyeCam: the PDB has two records; the first (size 0x13C, _ui 0x128) matches retail's offsets.
+src/Libs/Swamp/Xbox/Official_Release/SwampWorld.cpp:1858	nm	best	// rows (SetupForRasterCheck, BeginMirrorProcessing, RenderChunks; C0125); wall: Vector4 empty-ctor conflict
+src/Apps/Vince/core/VinceWalkOut.cpp:329	nm	best	// companion ??_GVinceWalkOut 0x00136462 is byte-equal when this compiles (8.4 T7.c5)
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:975	nm	best	// left: in the three `pos = pos = ..; u = u = ..;` pairs cl hoists the two texcoord.u fst above the 2nd pos copy, retail
+src/Apps/Vince/core/Whammy.cpp:171	other		// wall). Lift: re-cut with the VA named for a this-unit alias (recut.py), then claim it.
+src/Libs/Swamp/Xbox/Official_Release/swampsky.cpp:97	matched		// ??_GSwampSky: compiler-generated with the vtable SwampSky's ctor emits (C0024)
+src/Apps/Vince/core/Critter.cpp:998	matched	fake	// (frame 0x24 -> 0x18, match_one 92.15 -> 92.17)
+src/Apps/Vince/scripts/Crypt_city/RatRaceRodeo.cpp:1141	matched		// 7.1 T8.c2: match_one 100 under /O1 /Oy /Ob1 but precheck gate_check failed the .rdata digest (??_7RockChunkMain and
+src/Apps/Vince/core/CarriedObject.cpp:310	other		// Retail values (C0147): retail inserted a message at 0x16 (unnamed, no PDB name), USE/CANCELUSE moved up one.
+src/Apps/Vince/core/Roach.cpp:450	other		// RoachMain::FrameTick: frame 0x24 vs retail 0x30; the GetWorldPosition temps sit at
+src/Apps/Vince/scripts/french_quarter/Oven.cpp:257	matched	best	// (C0212) -- lifted 5.3 T2.c1 (C0369)
+src/Apps/Vince/core/LevelLoader.cpp:1406	other		// cut (R8); two retail data words 0x0021EEF8/0x0021EEFC (const char*) in no symbol file, so no placeholder passes
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:537	matched		// (C2381), so `__assume(0)` restates its throw body's effect (C0237, !FAKE) and no throw-info is emitted
+src/Apps/Vince/core/WalkSounds.cpp:100	other	fake	// visible (retail keeps tit in esi across the calls; decl-only 92.27) and relinks over its retail copy byte-equal
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:843	other		// frame 0x6c as retail). An out-of-class `inline` AABox::Empty (C0222) gives 98.64 (bone box kept in esi as retail;
+src/Apps/Vince/scripts/voodooShop/FrontEndUI.cpp:808	other	fake	// a caller in this unit (not matched yet); this assignment odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/scripts/Carnival/HouseOfMirrors.cpp:559	other	fake	// so no declared dtor; no matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/core/Monster.cpp:172	other	fake	// binds to Whammy.obj's unmatched inline copy at relink (.text vsize +0x1E)
+src/Libs/SwampShared/Xbox/Official_Release/SwampGeometry.cpp:285	nm	best	// 6.5 T15 M17 trial: A6 const float& v7.y alias in rotVec.x (+ A4-style const-ref v6/v7), both: 13 probes, first diff +0x11A -> +0x11A, 0 runs, best 99.25
+src/Apps/Vince/scripts/Carnival/LandORides.cpp:118	other		// (7.2 T7.c4: GatorNode added for CarnivalRideMain::Message; CollidableCylinder/CollidableNode still not modelled)
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:494	nm	need	// 7.4 T20 M17 fable: y sum in stand-in v1 before z copy, stored after: probe first diff +0x8E -> +0x94, 1 runs, best 97.10 (kept; 6 reorderings of it probed, none better); 7.4 T20 M17 opus: z in stand-in v0 before y, stored after: probe first diff +0x8E -> +0x8E (z via x87, worse), 0 runs, best 94.20
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:487	other		// Retail layout: Critter grew by 0x10 (proto offsets in comments, as Vince.cpp)
+src/Apps/Vince/scripts/Bayou/Outhouse.cpp:199	other		// 9.3 T8.c2: the delinked cut runs this name over the unnamed 0x000228B0..0x000228E3 gap (76 B vs listed 0x18), so
+src/Apps/Vince/scripts/Carnival/EvilVince.cpp:242	matched	fake	// matched yet); the instantiation emits it instead
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:1197	other		// (row: Init.cpp _Tree<string,void*>::erase); each instance here emits a pick-any alias that relink merges
+src/Apps/Vince/scripts/french_quarter/Scale.cpp:313	other	fake	// function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/include/SoundStreamer.h:16	other		// stream's status loses bit 0x10000 and release it; Stop also starts _syncTarget when that streamer's file is open.
+src/Apps/Vince/scripts/french_quarter/FlourSack.cpp:218	other		// Retail layout: proto 0x2E0 + 0x10 (Critter growth).
+src/Libs/Swamp/Xbox/Official_Release/SwampGatorNode.cpp:1798	matched		// fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyEmitterSurface.cpp:361	other		// v.Set + operator- 98.17, Ellipse velocity form 94.37; x87-lifetime wall, stop sign hit
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:430	other		// _Ucopy<CachedII*> (row below) calls _Uninitialized_copy<CachedII*> (0x000CC443) out of line
+src/Apps/Vince/core/Critter.cpp:1960	matched	fake	// this unit (no matched function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+src/Libs/Swamp/Xbox/Official_Release/SwampModelResource.cpp:781	matched	fake	// counter or the name; v1 computes the name before c_str as retail (74.53 -> 100.0)
+src/Libs/BeepLib/Xbox/Official_Release/inftrees.c:366	nm		// helper of the guarded inflate_trees_fixed
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:698	nm	best	// 6.5 T15 M17 trial: constant inside the index on +4/+8/+C (flat uint/char views), fable: 4 probes, first diff +0x6E -> +0x6E, 0 runs, best 99.47
+src/Libs/Swamp/Xbox/Official_Release/SwampAnimationResource.cpp:301	other		// C0231: the verbatim body (SwampResourceManager.cpp); the call's fold VA 0x000C1028 is that unit's matched row,
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:24	other		// VC 7.1 <xmemory>/<deque> bodies for the deque rows (C0132, VinceSpring.cpp form); deque::_Growmap is called
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:35	other		// _Uninitialized_copy, _Construct and deque::_Xlen out of line at named fold VAs (0x0007F3FD, 0x000AE5C1,
+src/Apps/Vince/core/HUDUI.cpp:2	other	fake	// the CRT sin declared first so the pragma precedes <math.h> (its sin(float) inline then gets fsin, else call _sin)
+src/Apps/Vince/scripts/Carnival/Kosmo.cpp:494	other	fake	// matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:392	other		// (0x0008BFDD, kept via the vtable) then calls ??1 out of line; relink T7 placed ??1's COMDAT from that REL32 site
+src/Libs/FireFlyLib/Xbox/Official_Release/FFlyController.cpp:153	other	fake	// header bodies would emit them here with EH funclets and throw info that relink refuses (C0090)
+src/Apps/Vince/scripts/french_quarter/GasPumps.cpp:1311	nm	best	// copy keeps its null test, +0x17 B); else-first order 16.85, compiler-temp length and esi stand-in unchanged
+src/Apps/Vince/core/LevelLoader.cpp:670	other		// Level::Level calls map<string,int>'s _Init out of line (fold 0x000EDA1B, another unit's); its header body would
+src/Apps/Vince/core/LevelLoader.cpp:24	other		// _Uninitialized_copy<AreaStats> 0x00103737 is now instantiated below; its callee _Uninit_copy<AreaStats> (now
+src/Apps/Vince/scripts/french_quarter/TeslaCoils.cpp:397	other		// clear), fails only the missing [[emitter]] row for ?pin_emit_TeslaCoilPartMain_dtor; pin_rows.check on the
+src/Libs/Swamp/Xbox/Official_Release/RegionTrigger.cpp:512	other		// AABox() kept (RegionTrigger.cpp:204): 56.95, extent 0x67 vs 0x53; restored the 63.57 form (rebuilt at e2f9b91fe and HEAD)
+src/Apps/Vince/core/VinceCarryLight.cpp:24	other		// VC 7.1 <xstring> out-of-class definition: npos folds to a constant push (C0322)
+src/Apps/Vince/core/Music.cpp:211	other		// Vince derives from Critter -> GatorNode -> ... -> SwampSceneNode (PDB); only the SwampSceneNode base is used here
+src/Libs/Swamp/Xbox/Official_Release/SwampResourceManager.cpp:227	other		// _Inc body visible (C0245): cl then keeps CollectGarbage's iterator in esi across the delete calls; it
+src/Libs/Swamp/Xbox/Official_Release/ProfileBar.cpp:75	other		// ProfileBar ctor: assign(const char*) and deque<unsigned int>::push_back are other units' rows (0x00011779, fold 0x0005955B)
+src/Apps/Vince/scripts/french_quarter/MuseumWalkWay.cpp:318	other		// 7.3 T19.c3: 100 + bytes; HitBy/Message declared; relink: ?Message@WalkWayIntactMain not by name (0x0008ABD2 pin)
+src/Apps/Vince/core/LevelLoader.cpp:21	other		// the wstring _Copy too (GenerateSaveGameName's operator+ chain reaches it; __ehhandler$ funclet) (5.2 T3.c5)
+src/Apps/Vince/core/xbfont.cpp:160	nm		// (D162, docs/evidence/compiler_pin.md:919); helper of the guarded WordWrapCallback below
+src/Apps/Vince/scripts/Crypt_city/MoleGatePuzzle.cpp:786	nm	best	// pManager (statement, object, comma in each argument) all load it before Set; a _node stand-in fixes edi only (89.15)
+src/Apps/Vince/core/Roach.cpp:614	matched	fake	// getters directly
+src/Libs/Swamp/Xbox/Official_Release/swamptextureeffects.cpp:477	nm	fake	// defines that member out of line, so ours stays decl-only (LNK2005)
+src/Libs/SwampShared/SwampVector.h:35	other		// or from an axis and an angle; Apply rotates a Vector3 by it; Matrix writes the same rotation into a Matrix.
+src/Apps/Vince/core/Whammy.cpp:142	matched		// ??1WhammyResultFrozenMain: compiler-generated (implicit, no vptr store); emitted through the class vtable, which the
+src/Apps/Vince/scripts/Crypt_city/VinceSpring.cpp:36	other		// 0x0001D5C2): declared only; fill_n (0x00033F35) keeps its inline body, retail calls it out of line anyway
+src/Apps/Vince/core/Eyecam.cpp:204	matched		// ??_GEyeCam: compiler-generated with the vtable EyeCam's ctor emits
+src/Libs/Swamp/Xbox/Official_Release/SwampLight.cpp:1120	nm	best	// lever C (T12.c27): visible _Dec (decl-only spec dropped) 89.57, first diff +0x6E, ls in esi not _Myhead; ConsiderLight body: no change
+src/Apps/Vince/core/HUDUI.cpp:2555	other		// SkullUI, BeadsUI), and each ??1 stores no vptr. Lift: match a ctor.
+src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp:9	other	fake	// keeps the iterator in esi across it) and calls assign out of line (named VA), whose body would emit the _Copy
+src/Apps/Vince/core/Whammy.h:193	other		// Adds the timers TIMER_STARTANIM and TIMER_FINISH; its TimerEvent acts on TIMER_FINISH only (AnimationFinished).
+src/Apps/Vince/scripts/french_quarter/ClockPlatform.cpp:957	matched	fake	// critter (probe: GetScript inside the test differs at +0x4, as here no difference)
+src/Apps/Vince/scripts/Bayou/FanBoat.cpp:1310	matched	fake	// prototype PDB names no cross helper (D78); no before/after recorded

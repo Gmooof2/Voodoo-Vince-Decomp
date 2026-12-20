@@ -40,3 +40,6 @@ functions, +3337 bytes, labels +18, casts +21, placeholders +22, comments +41 (a
 9.3: census at 611740dea (`--rev HEAD`, 9.3 T11.c2, src clean); gate and progress.py run at HEAD 744c81c8b, `git diff
 --stat 611740dea 744c81c8b -- src config` = config/pool_notes.toml only (2 matched notes dropped; no src); +23
 functions, +2634 bytes, labels +21, casts +2, placeholders +5, comments +63 (all uncited) against 9.2.2 (9.3 T11.c2).
+9.4: census at 0cf3ea350 (`--rev HEAD`, 9.4 T11.c1, src clean); gate and progress.py run at HEAD 0cf3ea350, `git diff
+--stat 589a13742 0cf3ea350 -- src` empty; +0 functions, +0 bytes, labels +0, casts +0, placeholders +0, comments +0
+against 9.3 (9.4 T11.c1).

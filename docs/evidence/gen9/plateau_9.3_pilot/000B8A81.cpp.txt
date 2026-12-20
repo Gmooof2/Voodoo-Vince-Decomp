@@ -1,0 +1,14 @@
+// T18.c3 draft, unit src/Libs/Swamp/Xbox/Official_Release/ParticleManager.cpp (scratch copy; real VC 7.1 <map>).
+// match_one rc 0 (objdiff 100.0, bytes match masked 0) at attempt 1. Neighbour check: ~SwampParticleManager 0x000B8E2C
+// (the one retail caller site, .text+0xF80) still rc 0. Gate wall: callee erase(first,last) 0x000B882C pin status
+// site-corr -> pin_rows i10 (C0571).
+
+// in the #ifndef NON_MATCHING decl-only block, replacing `template <> void NameTree::_Tidy();`:
+// T18.c3: NameTree::_Tidy is a row (0x000B8A81, explicit instantiation below); it calls erase(first, last) out of line
+// (pinned 0x000B882C), kept decl-only
+template <> NameTree::iterator NameTree::erase(NameTree::iterator, NameTree::iterator);
+
+// before the 0x000B8052 row:
+// FUNCTION: USA 0x000B8A81
+// NAME: proto-pdb:default.pdb
+template void std::_Tree<std::_Tmap_traits<std::basic_string<char,std::char_traits<char>,std::allocator<char> >,FireFlyNode *,std::less<std::basic_string<char,std::char_traits<char>,std::allocator<char> > >,std::allocator<std::pair<std::basic_string<char,std::char_traits<char>,std::allocator<char> > const ,FireFlyNode *> >,0> >::_Tidy();

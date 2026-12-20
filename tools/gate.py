@@ -6,7 +6,8 @@ CLI: gate.py [--self-test | --warm-audit] [--config P]
   --warm-audit as no args, the audit also reading that cache (audit_public --warm); refused with --self-test.
   --self-test  tests/gate/src + tests/gate/matched_set.toml (the gate fixture, NOT the matched set); banner first;
                never writes last.json; the positive run passes on rc 0 AND its global key set == POSITIVE_GLOBALS + `target <unit>`
-               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then the controls (7.5 T13: +lock-shadow-pkg,
+               per listed function unit (4.5 T16.2.c5; was: rc 0 only). Then the controls (9.4 T7: +gate-lock-phase
+               (direct, V9.4-G9 G3); 304 before; 7.5 T13: +lock-shadow-pkg,
                -audit-lazy-pkg, -pyc (G2), last-red-global (G1), pin-single-scan, pin-vptr-claimed (C1); 281 before;
                159 after 5.3 T2.c4: +pin-slotnames-
                unnamed, -site-corr, -count (a `??_7` row retagged `+slot-names` passes, then a slot stripped of names,
@@ -320,7 +321,9 @@ LAST = REPO / "derived" / "gate" / "last.json"
 CUT_PIN = REPO / "config" / "delink_cut.sha256"  # 4.5 T16.2.c5 (G17): sha256 of the real cut's hashes.txt
 SYMTABS = [REPO / "config" / "retail" / "symbols.txt", REPO / "config" / "retail" / "symbols_pin.txt"]
 ORDER = ("build", "target", *matched_set.REQUIRED, "objdiff", "bytes")
-RUN_LOCK = byte_compare._phase_run_dir() / "gate" / "run.lock"  # 5.1 T2 (O21): one gate at a time, held by main
+RUN_LOCK = LAST.parent / "run.lock"  # 5.1 T2 (O21): one gate at a time, held by main
+# 9.4 T7 (V9.4-G9 G3): one per repo, beside the shared last.json and all=gate link dir;
+# was: byte_compare._phase_run_dir() / "gate" / "run.lock" (per phase)
 RUN_LOCK_AT = 1 << 40  # the locked byte, past any content (as match_one.LEDGER_LOCK_AT)
 AUDIT_CACHE = byte_compare._phase_run_dir() / "audit" / "history_cache.json"  # 5.4 T5.c5: the audit's history cache
 _UNTIMED = []  # 5.4 T5.c4: non-empty in a control worker or inside a timed main: main writes no timing record

@@ -1,0 +1,182 @@
+where	loc	cont	class	flag	first 90 chars
+HUDUI.cpp:2	other	fake	S	?	the CRT sin declared first so the pragma precedes <math.h> (its sin(float) inline then gets fs
+HUDUI.cpp:10	other	fake	S	?	append rows (char_traits<wchar_t>::copy); declared first so the pragma precedes <wchar.h>'s inl
+HUDUI.cpp:245	other	-	S		SetScale(float) is inlined in retail and the prototype (z, y, x chained store); bare decl, no
+HUDUI.cpp:246	other	-	S		defines it out of line (LNK2005, C0410); UIClusterMain's ctor writes the body by hand
+HUDUI.cpp:251	other	fake	R	?	protected InvalidateCachedWorldPos
+HUDUI.cpp:484	matched	-	H		??_GHealthUI: match_one 100 with HealthUI() un-guarded (7.3 T20.c4); waits on the ctor's slot pin
+HUDUI.cpp:556	matched	-	S		PDB statics WIDTH_SMALL_SKULL / WIDTH_LARGE_SKULL (const int) not declared: an in-class initiali
+HUDUI.cpp:557	matched	-	S		unpinned data COMDAT (C0215); Render uses their retail values 17 / 28 as literals
+HUDUI.cpp:628	matched	-	U	m	??_GUIHealthMain (fold alias, calls ??1CritterMain): compiler-generated with the vtable UIHealthMa
+HUDUI.cpp:918	other	fake	S		the VC 7.1 body (throw length_error) emits unnamed throw-info data (C0236, C0237)
+HUDUI.cpp:1018	other	-	S		Retail layout: retail disasm reads _maxSkulls at 0x404 (proto PDB 0x3F0, Vince 0x598).
+HUDUI.cpp:1050	other	-	S		Retail layout: retail disasm shows every member from proto 0xEC up at +4 (proto PDB HUDUI 0x2B0);
+HUDUI.cpp:1051	other	-	S		the 4 retail-only bytes sit somewhere in 0xE6..0xF0 and stay inside the opaque span.
+HUDUI.cpp:1115	matched	fake	S	?	register summary, so retail keeps the renderer in edi across the call (out of line: edx, match_o
+HUDUI.cpp:1125	matched	fake	S	?	register summary, so retail keeps _scriptToNotify in edi across the call (out of line: edx, matc
+HUDUI.cpp:1135	matched	fake	S	?	register summary, so retail keeps _readyForMote in bl across the call (out of line: dl, match_on
+HUDUI.cpp:1281	nm	best	U	?	line; our /O1 /Oy inlines it (placing this body before RestartThrob's definition does not stop it)
+HUDUI.cpp:1282	nm	best	H		"/O1 /Oy /Ob1": 96.34, the call matches, left: SetDeleteWhenDone's byte store scheduled before the
+HUDUI.cpp:1363	matched	fake	S	?	temps for retail's shared stack slots, pointer local for retail's lea of _dest; D117 (as UIBeadM
+HUDUI.cpp:1391	other	-	H		GetBeadDest 5.4 T6.c4: match_one FAIL bytes +0x22; va_dis obj: only the fmul reloc differs. 0x21EE
+HUDUI.cpp:1392	other	-	H		name in symbols.txt/symbols_pin.txt (the .data pin was refused: proto operand ?SETTINGS_FILE@@3PBDB
+HUDUI.cpp:1393	other	-	S		public); nearest retail name below is ?SwampMayaBlendModes@@3PAPBDA+0x48 (a char* table, not thi
+HUDUI.cpp:1394	other	-	H		Lift: a pin naming the 0x21EE68 float (5.4 T15.c1: still unpinned, no attempt spent)
+HUDUI.cpp:1395	other	-	H		9.3 T8.c2: no regression; the old best line's `bytes equal` read as bytes match to the stale-gua
+HUDUI.cpp:1400	nm	best	H		ours __real@3e000000 (5.3 T9.c1). Its visible definition is what gives the UIBeadMain ctor retail
+HUDUI.cpp:1419	matched	fake	S	?	temps for retail's shared stack slots, pointer local for retail's lea of _dest; D117 (match_one 9
+HUDUI.cpp:1465	matched	fake	S	?	temps for retail's shared stack slots; D117 (match_one 93.8 -> 99.9 -> 100.0)
+HUDUI.cpp:1606	other	-	H		??_GOptionsMenuGuts: match_one 100 with ~OptionsMenuGuts un-guarded (7.3 T20.c4); waits on the dtor
+HUDUI.cpp:1650	matched	fake	S	?	adds 32 after it; no PDB local (match_one 95.55 -> 99.31)
+HUDUI.cpp:1654	matched	fake	S	?	packed with midy, a compiler temp with dx as retail (no PDB local; match_one 99.85 -> 100)
+HUDUI.cpp:1704	matched	fake	U	?	stack before the tex and loc stores (as SkullUI::Render)
+HUDUI.cpp:1930	matched	fake	U	e	stack before the tex and loc stores; this operand order also places the &v push (99.20 -> 100)
+HUDUI.cpp:2048	matched	fake	S	?	no declared dtor, C0029; no matched function odr-uses it); this qualified call odr-uses it instea
+HUDUI.cpp:2049	matched	fake	S		[[emitter]] row)
+HUDUI.cpp:2092	other	-	H		T10 (7.1): re-test after the pin pass: objdiff 98.5, bytes differ +0x5B (decl-only callee); .data
+HUDUI.cpp:2093	other	-	H		7.2 T7.c2: re-screened, 0x0021EE68 still has no symbols_pin.txt row (no re-test spent); need unch
+HUDUI.cpp:2098	nm	best	H	?	decl only: `pop ecx` for retail's `add esp, 4`, 98.5). Wall: callee-dependent: GetBeadDest 0x000E10
+HUDUI.cpp:2099	nm	best	H		row (fmul operand 0x21EE68 unnamed, see there). Lift: name 0x21EE68, match GetBeadDest, unguard bo
+HUDUI.cpp:2177	matched	fake	S	?	function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+HUDUI.cpp:2221	matched	fake	S	?	function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+HUDUI.cpp:2515	matched	fake	S	?	temps for retail's shared stack slots, pointer local for retail's lea of _dest; D117 (as UIBeadMain
+HUDUI.cpp:2552	other	-	S		??_GOptionsMenuGuts 0x000E1E61, ??_GPauseUI 0x000E6178, ??_GSkullUI 0x000E8469, ??_GHealthUI 0x000E
+HUDUI.cpp:2553	other	-	H		??_GBeadsUI 0x000E8A5E unmatched, no draft (5.3 T6.c16): companion wall: a virtual ??_G is emitted
+HUDUI.cpp:2554	other	-	H		class vtable; the ctors are fail rows (OptionsMenuGuts 0x000E4764, HealthUI 0x000E86A5) or not r
+HUDUI.cpp:2555	other	-	H		SkullUI, BeadsUI), and each ??1 stores no vptr. Lift: match a ctor.
+HUDUI.cpp:2556	other	-	H		7.3 T20.c4: ??_GOptionsMenuGuts, ??_GPauseUI, ??_GHealthUI pass match_one with the guarded ~Option
+HUDUI.cpp:2557	other	-	H		~PauseUI (both store the vptr) and HealthUI() drafts un-guarded; each waits on its class's vtable
+HUDUI.cpp:2558	other	-	H		??_GVoodooShopVinceMain 0x000E2D89 unmatched, no draft: fold-name wall: the folded ??_G (calls ??1
+HUDUI.cpp:2559	other	-	H		named for a class whose vtable is in VoodooShopVince.obj (match_one: not defined in HUDUI.obj). L
+HUDUI.cpp:2560	other	-	H		row to a HUDUI CritterMain-derived class and match that class's ctor. 9.2.2 T5.c1: claimed as ??_
+HUDUI.cpp:2561	other	-	H		(fold-alias pin at the same VA) at UIHealthMain, whose ctor is matched.
+HUDUI.cpp:2564	other	fake	S	?	no declared dtor; no matched function odr-uses it); this qualified call odr-uses it instead (match
+HUDUI.cpp:2571	other	fake	S	?	function odr-uses it; the unsymboled FUN_000E892F after it calls ??0UINode); this qualified call o
+HUDUI.cpp:2572	other	fake	S		(matched_set [[emitter]] row)
+HUDUI.cpp:2756	matched	fake	U	?e	loc.z immediate store schedules as retail (function scope: 3 slots late, match_one 98.26 -> 100)
+HUDUI.cpp:2778	matched	-	H		??_GPauseUI: match_one 100 with ~PauseUI un-guarded (7.3 T20.c4); waits on the dtor's slot pin
+HUDUI.cpp:3033	matched	-	S		0x000E8555 (and 0x000E6B97, 0x000E6B59): list<Subtitle> and list<QuickMessage> fold; the delinked
+HUDUI.cpp:3034	matched	-	S		names each VA for list<QuickMessage>, so the list<QuickMessage> instantiation claims them (C0043)
+KillerDillo.cpp:2	other	fake	S	?	the CRT functions declared first so the pragma precedes <math.h>'s float inlines (as Critter.cpp)
+KillerDillo.cpp:63	other	-	C	?	at 0x0; only Critter, GatorNode and SwampSceneNode modelled
+KillerDillo.cpp:205	other	-	S		fold-alias owner of Save 0x00123C87 (C0043); only Save is needed
+KillerDillo.cpp:311	matched	-	S		fold-alias: the cut names this VA Save@TrainMain; this unit's own copy is KillerDilloMain::Save (
+LevelLoader.cpp:18	other	fake	S	?	(_Copy 0x000112F5, _Uninitialized_copy 0x00103737 / 0x00103754); their header bodies would emit here
+LevelLoader.cpp:19	other	fake	H		__ehhandler$ funclets (gate *objects* extra) and reach the unnamed retail _Uninit_copy (relink refus
+LevelLoader.cpp:21	other	-	H	?	the wstring _Copy too (GenerateSaveGameName's operator+ chain reaches it; __ehhandler$ funclet) (5
+LevelLoader.cpp:24	other	-	S		_Uninitialized_copy<AreaStats> 0x00103737 is now instantiated below; its callee _Uninit_copy<AreaS
+LevelLoader.cpp:25	other	-	H		pinned, 0x00102523) is the declaration-only one (6.5 T12.c1)
+LevelLoader.cpp:31	other	-	H		another unit's cut object defines this _Tidy (relink: our objects and a cut object both define it
+LevelLoader.cpp:33	other	-	S		HUDUI owns _Buy 0x000E84B1 (our copy stays visible: the vector() ctor inlines _Buy(0), ??0LevelSt
+LevelLoader.cpp:34	other	-	S		would emit _Xlen<AreaStats>, a second copy of the 0x00139A45 fold that relink appends past retail
+LevelLoader.cpp:35	other	-	H		(5.2 T3.c4)
+LevelLoader.cpp:37	other	-	H		Onion's cut object defines this _Tidy (0x00019214; relink: our objects and a cut object both defin
+LevelLoader.cpp:298	other	fake	S	?	function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+LevelLoader.cpp:462	other	-	S	?	visible body: cl 13.10 /O1 elides a null temporary's dtor after operator= only with it (C0136)
+LevelLoader.cpp:569	other	-	S	?	struct: retail mangles vector<Slot> members `USlot` (?capacity@?$vector@USlot@LevelLoader@@ 0x00100
+LevelLoader.cpp:585	other	-	S		Retail layout: vector<Slot> stride 0xA4 (capacity 0x00100618 idiv 0xA4, _Buy 0x001030F8 imul 0xA4
+LevelLoader.cpp:586	other	-	S		PDB record ends at 0x8C, no Slot method reads past it.
+LevelLoader.cpp:649	other	fake	H	?	interleave walls them, 8.4 T7.c6; was EH funclets and unnamed callees, 5.2 T3.c4); the matched cal
+LevelLoader.cpp:650	other	fake	U		header bodies would emit here with __ehhandler$ funclets (gate *objects* extra) and .text$x (rel
+LevelLoader.cpp:663	other	-	S	?	insert<LevelStats> (row below) calls size (fold 0x000D39FF, another unit's) and _Insert_n (0x0010
+LevelLoader.cpp:664	other	-	S		funclets) out of line as retail does; their header bodies would inline size and emit _Insert_n h
+LevelLoader.cpp:667	other	-	S		LoadZones calls map<string,int>::insert out of line (fold 0x000F0BAB, pinned); its header body wo
+LevelLoader.cpp:668	other	-	H		_Buynode with an __ehhandler$ funclet and the _Node ctor (gate relink refusal) (5.2 T12.c1)
+LevelLoader.cpp:670	other	-	S		Level::Level calls map<string,int>'s _Init out of line (fold 0x000EDA1B, another unit's); its head
+LevelLoader.cpp:671	other	-	H		emit _Buynode with an __ehhandler$ funclet (gate relink refusal) (5.2 T12.c16)
+LevelLoader.cpp:673	other	-	S	?	the callees of rows instantiated below, called out of line as retail does; their header bodies wo
+LevelLoader.cpp:674	other	-	S		__ehhandler$ funclets (relink refusal): _Uninit_copy<AreaStats> 0x00102523, _Uninit_fill_n<LevelSt
+LevelLoader.cpp:675	other	-	H		map<string,SwampSceneNode*>::_Buynode 0x00100A5A (6.5 T12.c1); _Uninit_copy<LevelStats> 0x00104C03
+LevelLoader.cpp:678	other	-	S		_Ucopy<const_iterator> (row below) calls _Uninitialized_copy<const_iterator> out of line (fold 0x
+LevelLoader.cpp:679	other	-	H		its header body would emit it here with _Uninit_copy<const_iterator> 0x00103768, which has no re
+LevelLoader.cpp:929	other	-	H		9.3 T8.c2: this text, which leaves out the two data-word stores, gave 62.81 since its commit e42e3
+LevelLoader.cpp:930	other	-	H		/O1 /Oy and /O1 /Oy /Oi); the 90.48 draft that held them is not in git (5.2 T3). Was best (before
+LevelLoader.cpp:931	other	-	U		objdiff 90.47619, bytes mismatch (masked 2): the two assigned values are unnamed data words in no
+LevelLoader.cpp:932	other	-	S		(reloc-data); retail pushes the first before `mov esi, ecx`; this draft leaves them out
+LevelLoader.cpp:1025	matched	fake	U	e	retail only when the result is held (match_one 93.85 -> 100.0 under /Oi)
+LevelLoader.cpp:1156	other	fake	S		function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+LevelLoader.cpp:1165	matched	-	H		unguarded 6.4 T16.c3: fold pin ??1?$pair<string,string> (0x00018696) present in symbols_pin.txt
+LevelLoader.cpp:1166	matched	-	H		was: bytes provisional (masked 1): the pair<string,string> dtor is folded at 0x00018696
+LevelLoader.cpp:1167	matched	-	H		under other names (as DeclareChapterFinished) (5.2 T3.c5)
+LevelLoader.cpp:1200	matched	fake	H		ctor out of line (call ??0Quaternion@@QAE@MMM@Z, 5.2 T12.c1); retail calls Quaternion::Set 0x000DC99B between the
+LevelLoader.cpp:1201	matched	fake	H		_vinceStart and _vinceZone stores, so the Set call rides in _vinceZone's initializer (cf. Whammy.cpp:734) (5.2 T12.c16)
+LevelLoader.cpp:1307	nm	best	H		(this ctor's build emits the COMDAT a cut object also defines; C0039), 9.2.2 T7.c3 precheck with pin_rows clear
+LevelLoader.cpp:1404	other	-	H		9.3 T8.c2: this text passes "" for the two unnamed data words, 87.825 since its commit d42e6ebde (rebuilt there)
+LevelLoader.cpp:1405	other	-	H		Was best (before 9.3 T8.c2): match_one objdiff 100.0, bytes provisional (masked 4): TrolleyManager::Reset 0x0012E512 pin DISABLED at the
+LevelLoader.cpp:1406	other	-	S		cut (R8); two retail data words 0x0021EEF8/0x0021EEFC (const char*) in no symbol file, so no placeholder passes
+LevelLoader.cpp:1407	other	-	H		provenance_lint (not a data start); the draft that scored passed them where this text passes "" (5.2 T3.c5)
+LevelLoader.cpp:1427	matched	-	H		Generated by tools/gen_stl.py (5.2 T3.c4); bodies from the VC 7.1 headers
+LevelLoader.cpp:1704	nm	best	H		5.2 T12.c1: 99.49 with the
+LevelLoader.cpp:1705	nm	best	S		explicit instantiation: the decl-only _Xlen<AreaStats> (C0314) hides its throw body, so cl emits a jmp after call _Xlen
+LevelLoader.cpp:1706	nm	best	S		VC 7.1 <vector> body verbatim as an explicit specialization: _Xlen<AreaStats> stays decl-only (vsize fix, C0314)
+LevelLoader.cpp:1707	nm	best	S		and cannot be redeclared noreturn (C2381), so `__assume(0)` restates its throw body's effect (C0237, C0325, !FAKE)
+LevelLoader.cpp:1804	matched	-	H		6.5 T12.c1 tail rows; lines from tools/gen_stl.py (hand: 0x00103BB9, 0x00100D84)
+LevelLoader.cpp:1839	matched	-	H	?	fold VA: claimed under the delinked cut's alias name (C0043; T12.c26)
+LevelLoader.cpp:1890	matched	-	S		??_G of map<string,AreaStats>'s _Node: compiler-generated, already emitted byte-equal here (C0024)
+LevelLoader.cpp:1933	nm	best	S		_Construct emits the implicit ??0LevelStats copy ctor HUDUI.obj matches there (C0039); its header body also needs
+LevelLoader.cpp:1934	nm	best	S		a decl-only vector<AreaStats> copy ctor (0x000E96C2) or emits an __ehhandler$ funclet
+LevelLoader.cpp:1935	nm	best	H		9.2.2 T6.c1 screen: the HUDUI ??0LevelStats row still holds 0x000E9769; not re-drafted
+LevelLoader.cpp:1955	matched	-	H		6.5 T13.c3 tail rows
+LevelScript.cpp:192	matched	-	S	?	implicit copy ctor, claimed at the fold 0x000EC70C under the cut's alias name (C0043)
+LevelScript.cpp:316	other	fake	S	?	function odr-uses it); this copy-construction odr-uses it instead (matched_set [[emitter]] row)
+LevelScript.cpp:323	other	fake	S	?	function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+LoadScreens.cpp:303	nm	best	H		T10.c1 also tried early returns, == 0, camera local, const Swamp* local, named Matrix, no v0 (76.5)
+LoadScreens.cpp:304	nm	best	H		T12.c17: goto, do/while(0), while-break, empty then, member read, bool local, scene ref: all CSE g_swamp
+LoadScreens.cpp:305	nm	best	H		7.4 T20 M17: WALL D116 (both models): reload needs the barred volatile read
+LoadScreens.cpp:327	nm	-	S		name: proto PDB S_LDATA32 LOADING_STRIP_U_RATE, SAVING_MESSAGE_DISPLAY_TIME; pinned _LOADING_STRIP_U_RATE 0x001F3418,
+LoadScreens.cpp:328	nm	-	S		_SAVING_MESSAGE_DISPLAY_TIME 0x001F341C (D162); read only by RenderLoadScene
+LoadScreens.cpp:337	nm	best	H		8.4 T7.c1+c7 (0 att, ~38 probes, normdiff 9+): v7/v8 forms, fmod/const/ref/dead-init, C0538 string/handle ptr, stmt orders
+Locator.cpp:64	other	-	S	?	retail calls the converting ctor out of line (fold 0x000EC70C, named): declared only
+Locator.cpp:114	other	-	S	?	retail calls _Init (0x0010A36A) and _Tidy (0x0010AF92) out of line: _Init defined below the class, _Tidy declared only
+Locator.cpp:116	other	-	S	?	retail calls _Buynode (0x0010A29E) out of line: declared only
+Locator.cpp:171	other	-	S	?	retail calls find out of line (fold 0x001090EB, named): declared only
+Locator.cpp:173	other	-	S	?	retail calls insert out of line (0x0010AEF1, named): declared only
+Locator.cpp:708	matched	-	S	?	fold VA 0x0010A38F (21 aliases): the delinked retail Locator.obj names the row by this alias (C0234)
+Main.cpp:89	nm	best	H		7.1 T9 re-test: unguarded with the std block (SwampString typedef kept guarded): ??1 100 + bytes; _main objdiff 100
+Main.cpp:125	nm	fake	S	?	matched function odr-uses it); this qualified call odr-uses it instead (matched_set [[emitter]] row)
+Main.cpp:132	other	-	R	?	{
+Main.cpp:133	other	-	R	?	}
+MondoMole.cpp:266	other	-	S		Retail layout (C0147): Critter _isPushedByWhammyRing 0x2B8 -> 0x2C8.
+Monster.cpp:171	other	fake	S	?	and this unit must emit its own byte-equal alias of the fold 0x00100D84 (C0233 Fix 1): declared only, the call
+Monster.cpp:172	other	fake	S		binds to Whammy.obj's unmatched inline copy at relink (.text vsize +0x1E)
+Monster.cpp:248	other	-	S		VC 7.1 <xtree> iterators and find, the members MonsterMain::OverrideTexture uses; find's body stays visible:
+Monster.cpp:249	other	-	S		declared only, cl copies the result through the returned pointer (mov eax,[eax]; retail reads [ebp-4])
+Monster.cpp:533	other	-	S	?	visible body: cl 13.10 /O1 keeps a handle local in a register only with it (C0136, C0330)
+Monster.cpp:590	other	-	S		Retail layout (C0147): _deathTemporary 0x252 -> 0x260, _CritterType 0x258 -> 0x268, _health 0x25C -> 0x26C.
+Monster.cpp:756	matched	-	U	m	??_GMonsterMain: compiler-generated with the vtable MonsterMain's ctor emits
+Monster.cpp:960	matched	fake	S	?	the returned eax and loads _node before the first call (D117)
+Monster.cpp:979	nm	best	U	?	of the reflect's copy lands one fmul early; follows from the operator+ hand form below (retail inlines it, ours won't)
+Monster.cpp:980	nm	best	H		T11.c1 (7.1): 11 free probes (dot term operand orders, 2.0f placement, v2/v3 order, const v3, split/temp/pointer forms of
+Monster.cpp:981	nm	best	H		the reflect statement) leave lea esi one fmul early or worsen
+Monster.cpp:989	nm	fake	S	?	cl 13.10 /O1 keeps out of line here (retail inlines it and reads the result through eax); the two pointers to
+Monster.cpp:990	nm	fake	S		location set the x87 operand order (x reads the result first, y and z read location first)
+Monster.cpp:1006	nm	fake	R	?	dot product from the second copy
+Monster.cpp:1078	matched	fake	U	?	inlines it, cl 13.10 /O1 keeps the ctor out of line; neutral local
+Monster.cpp:1234	nm	best	H		?InvalidateScript@VinceBlowBack@@UAEXXZ (another class's member, not definable here); claim waits on the cut name
+Monster.cpp:1236	nm	need	H	?	(symbols_pin.txt holds both aliases, both disasm-verified); 9.1 T6.c4 screen, not re-drafted
+Music.cpp:28	other	fake	S	?	retail's push [ebp-4]
+Music.cpp:211	other	-	S		Vince derives from Critter -> GatorNode -> ... -> SwampSceneNode (PDB); only the SwampSceneNode base is used here
+Music.cpp:404	matched	-	S		??_GMusicRegion: compiler-generated with the vtable MusicRegion's ctor emits (C0024)
+Music.cpp:485	nm	-	H		5.5 T7.c5 D115 (R518): callee ?Play@SoundStreamer@@QAEXXZ 0x000D9104 pin disabled; relink cannot resolve the call by name
+Music.cpp:516	matched	fake	U	?e	repeated divisor: match_one 94.40 -> 100)
+Music.cpp:576	matched	fake	S	?	function odr-uses it); this placement new odr-uses it instead (matched_set [[emitter]] row)
+Music.cpp:594	matched	fake	S	?	ctor instead of using the ctor's eax (C0245 named block local); the block lets it share the operator+ temp slot
+Music.cpp:694	matched	fake	S	?	operator[] calls (local of size() - 1: esi/edi swapped, match_one 90.33 -> 100)
+Music.cpp:736	matched	fake	U	?e	temps live in one full-expression so GetWorldPosition's temp reuses the copy slot (match_one 88.74 -> 100)
+Music.cpp:752	other	fake	S	?	function odr-uses it); this assignment odr-uses it instead (matched_set [[emitter]] row)
+Music.cpp:808	nm	best	H	?	if/else gives retail's state block (setne, no xor); left: retail chains the pop branch into the notify tail
+Music.cpp:809	nm	best	H		name search after the idle/track jmp; cl keeps source order in 20 forms (bool/size tests, loop shapes, goto, early return)
+Music.cpp:810	nm	best	H		6.5 T15 M17 trial: notify + state tail repeated in each branch, both: 3 probes, first diff +0x38 -> +0x19 (c2 keeps the last copy; layout unchanged), 0 runs, best 46.5
+Music.cpp:811	nm	best	H		8.4 T9.c2 tail-order probe: 10 specs, 2 att (1 refused while guarded), best 81.44; body below = pop branch with its own tail copy
+PitFrog.cpp:109	other	fake	R	?	(asm_sqrt.md §c/§f)
+PitFrog.cpp:332	other	-	C	?	only CollidableCylinder's _height/_radius, GatorNode's _model/_shadowBone and Critter modelled
+PitFrog.cpp:665	matched	fake	S	?	(spill, frame 0x1C), after: the height is read after both GetWorldPosition calls as retail (frame 0x18)
+PitFrog.cpp:837	matched	fake	H	?	across Apply (TimerEvent pass 1 97.83 -> 100.0, k38_9.3)
+PitFrog.cpp:840	matched	fake	H	?	live together as in the inline Apply + operator+ expression (k38_9.3)
+PitFrog.cpp:903	nm	best	U	?	residue: both inlined ApproxLength sums x,z,y in retail vs z,y,x ours; temp-slot permutations; cause: c2 x87 order
+PitFrog.cpp:990	nm	fake	S		Apply, componentwise scale and sum temps; up/c for the inlined `+ Vector3(0, h, 0)` (gen7/C0224)
+PitFrog.cpp:1015	nm	fake	U	?	makes cl keep this copy of the damage block and the ATTACK_ALT copy jump to it, as retail (FrameTick pass 1
+PitFrog.cpp:1016	nm	fake	H		85.38 -> 99.72, k38_9.3)
+PitFrog.cpp:1065	matched	fake	S	?	operator, D78); direct member reads score 98.05, the C0191 pointer locals 100.0
+PitFrog.cpp:1099	nm	best	S		`our ranges overlap at 0x0003DEB9`: the emitted ??_GPitFrogMain lands on the ??_G fold Mainstreet.obj's ??_GGateFrogMain holds
+PitFrog.cpp:1101	nm	need	H		cause: rule wall

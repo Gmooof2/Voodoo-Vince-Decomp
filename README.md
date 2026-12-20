@@ -48,7 +48,7 @@ bash tools/run.sh gate -- python tools/gate.py   # about 60 seconds
                                           # -> "4276 passed, 0 failed of 4276"
 ```
 
-[`SETUP.md`](SETUP.md) gives every step's details and expected result. Passing means exit code 0 and that final line. `python tools/gate.py --self-test` plants known errors and proves the gate catches each one: `controls: 299 failed as expected of 299`.
+[`SETUP.md`](SETUP.md) gives every step's details and expected result. Passing means exit code 0 and that final line. `python tools/gate.py --self-test` plants known errors and proves the gate catches each one: `controls: 304 failed as expected of 304`.
 
 ## What is in the repository
 
